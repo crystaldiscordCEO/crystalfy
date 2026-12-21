@@ -6,6 +6,7 @@ mod update;
 use std::{
     collections::HashMap,
     sync::atomic::{AtomicBool, Ordering},
+    time::Duration,
 };
 
 use reqwest::header::CONTENT_TYPE;
@@ -152,6 +153,8 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 fn main() {
     let client = reqwest::Client::builder()
         .user_agent(concat!("Crystalfy/", env!("CARGO_PKG_VERSION"), " (+https://github.com/crystaldiscordCEO/crystalfy)"))
+        .connect_timeout(Duration::from_secs(8))
+        .read_timeout(Duration::from_secs(15))
         .build()
         .expect("http client");
 

@@ -107,7 +107,7 @@ Crystal.plugin({
     const catalog = async (id, seed) => {
       const p = Crystal.registry.search.get(id);
       if (!p) return [];
-      const list = await p.search(seed.value);
+      const list = p.suggest ? await p.suggest(seed.value) : await p.search(seed.value);
       return pick(list.slice(0, 12), seed.kind === "artist" ? 3 : 4).map(t => ({ ...t, provider: id }));
     };
 
@@ -195,6 +195,10 @@ Crystal.plugin({
         paint();
       }
     };
+
+    Crystal.services = Crystal.services || {};
+    Crystal.services.wave = { start };
+    api.onDispose(() => { delete Crystal.services.wave; });
 
     const card = api.ui.element(`<section class="wave-hero" hidden>
       <canvas class="wave-canvas"></canvas>

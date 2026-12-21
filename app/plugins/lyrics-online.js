@@ -78,7 +78,7 @@ Crystal.plugin({
     };
 
     const run = async (t, force) => {
-      if (!t || t.demo || t.lyricsSource === "твой текст") return;
+      if (!t || t.lyricsSource === "твой текст") return;
       if (t.lyrics.length && !force) return;
       const k = api.lib.trackKey(t) + "|" + Math.round(t.preview ? 0 : t.duration || 0);
       if (force) { cache.delete(k); t.lyrics = []; }

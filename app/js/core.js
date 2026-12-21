@@ -29,17 +29,6 @@ const THEMES = [
   { id: "light", name: "Daylight", note: "Светлая", c: ["#eceaf3", "#ffffff", "#6b4fd8", "#2a6bd8"] }
 ];
 
-const DEMOS = [
-  { title: "Неоновый дождь", artist: "Crystal Waves", album: "Ночной город", bpm: 100, root: 57, seed: 7, prog: [0, -4, 3, -2],
-    text: ["Капли падают на стекло", "Город светится в темноте", "Я иду туда, где тепло", "Неон отражается в воде", "Ритм шагов и шум машин", "Мы с тобой опять одни", "Неоновый дождь", "Смывает все наши дни"] },
-  { title: "Северное сияние", artist: "Aurora Kid", album: "Полярная ночь", bpm: 86, root: 62, seed: 21, prog: [0, 5, -3, 2],
-    text: ["Небо горит зеленым", "Над замерзшей рекой", "Снег под ногами звонкий", "И в голове покой", "Северное сияние", "Танцует для нас двоих", "Тихое мерцание", "Звезд и огней живых"] },
-  { title: "Полночный экспресс", artist: "Synth Rider", album: "Магистраль", bpm: 122, root: 55, seed: 3, prog: [0, 3, 5, 3],
-    text: ["Фары режут темноту", "Трасса тянется вперед", "Я поймал свою волну", "Время больше не идет", "Полночный экспресс", "Мчит меня сквозь города", "Нет пути назад", "Только вперед всегда"] },
-  { title: "Кристальная пыль", artist: "Lumen", album: "Призма", bpm: 110, root: 60, seed: 42, prog: [0, -5, -3, -7],
-    text: ["Свет проходит сквозь кристалл", "Распадается на цвета", "Я так долго тебя искал", "Ты как музыка проста", "Кристальная пыль", "Оседает на ресницах", "Это все было", "Или мне только снится"] }
-];
-
 const events = (() => {
   const map = new Map();
   return {
@@ -139,17 +128,6 @@ const registry = {
   playlists: new Map()
 };
 
-function rng(seed) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 function hash(str) {
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
@@ -179,10 +157,15 @@ async function nativeFetch(url, opts) {
   const res = new Response(r.status === 204 ? null : r.body, { status: r.status, headers: { "Content-Type": r.contentType || "text/plain" } });
   return Object.assign(res, { finalUrl: r.url || url });
 }
+const within = (job, ms, text = "Сервис не отвечает, проверь интернет") => {
+  let timer;
+  const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(text)), ms); });
+  return Promise.race([job, limit]).finally(() => clearTimeout(timer));
+};
 async function netFetch(url, opts = {}) {
   const proxied = PROXY_HOSTS.includes(new URL(url).host);
-  if (native && proxied) return nativeFetch(url, opts);
-  try { return await fetch(url, opts); }
+  if (native && proxied) return within(nativeFetch(url, opts), 15000);
+  try { return await fetch(url, { signal: AbortSignal.timeout(15000), ...opts }); }
   catch (e) {
     if (!location.protocol.startsWith("http") || !proxied) throw new Error("Сервис не отвечает, проверь интернет");
     const r = await fetch("/proxy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, method: opts.method || "GET", headers: opts.headers || {}, body: opts.body || "" }) });
@@ -203,111 +186,6 @@ function restoreRemoteLibrary() {
 
 const trackKey = t => t.title + "\u0001" + t.artist;
 
-function initDemos() {
-  DEMOS.forEach(d => {
-    const seconds = 48;
-    const lyrics = d.text.map((text, i) => ({ t: 2 + i * ((seconds - 4) / d.text.length), text }));
-    state.tracks.push(makeTrack({ title: d.title, artist: d.artist, album: d.album, duration: seconds, demo: { ...d, seconds }, lyrics, source: "demo" }));
-  });
-}
-
-const midi = n => 440 * Math.pow(2, (n - 69) / 12);
-
-async function renderDemo(spec) {
-  const sr = 22050;
-  const ctx = new OfflineAudioContext(1, sr * spec.seconds, sr);
-  const master = ctx.createGain();
-  master.gain.value = 0.55;
-  master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
-
-  const noise = ctx.createBuffer(1, sr, sr);
-  const nd = noise.getChannelData(0);
-  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-
-  const leadFilter = ctx.createBiquadFilter();
-  leadFilter.type = "lowpass";
-  leadFilter.frequency.value = 2400;
-  leadFilter.connect(master);
-
-  const r = rng(spec.seed);
-  const scale = [0, 3, 5, 7, 10, 12, 15, 17];
-  const patterns = Array.from({ length: 2 }, () => Array.from({ length: 16 }, () => (r() < 0.55 ? Math.floor(r() * scale.length) : -1)));
-  const step = 30 / spec.bpm;
-  const steps = Math.floor((spec.seconds - 1) / step);
-
-  const env = (g, t, peak, dur, attack = 0.005) => {
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + attack);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  };
-
-  const hit = (t, type, freq, q, peak, dur) => {
-    const src = ctx.createBufferSource();
-    src.buffer = noise;
-    const f = ctx.createBiquadFilter();
-    f.type = type;
-    f.frequency.value = freq;
-    f.Q.value = q;
-    const g = ctx.createGain();
-    env(g, t, peak, dur, 0.002);
-    src.connect(f).connect(g).connect(master);
-    src.start(t, r() * 0.5, dur + 0.05);
-  };
-
-  const tone = (type, freq, t, peak, dur, attack, dest = master, detune = 0) => {
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = type;
-    o.frequency.value = freq;
-    o.detune.value = detune;
-    env(g, t, peak, dur, attack);
-    o.connect(g).connect(dest);
-    o.start(t);
-    o.stop(t + dur + 0.05);
-    return o;
-  };
-
-  for (let i = 0; i < steps; i++) {
-    const t = 0.05 + i * step;
-    const bar = Math.floor(i / 8);
-    const chord = spec.prog[Math.floor(bar / 2) % spec.prog.length];
-    const intro = bar < 2;
-
-    if (i % 4 === 0 && !intro) {
-      const o = tone("sine", 130, t, 0.9, 0.22, 0.002);
-      o.frequency.setValueAtTime(130, t);
-      o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
-    }
-    if (i % 2 === 1 && !intro) hit(t, "highpass", 7000, 0.7, 0.12, 0.05);
-    if (i % 8 === 4 && !intro) hit(t, "bandpass", 1800, 0.8, 0.4, 0.16);
-    if (i % 2 === 0) tone("triangle", midi(spec.root + chord - 24), t, 0.32, step * 1.8, 0.01);
-    if (i % 16 === 0) [0, 3, 7, 10].forEach(iv => tone("sine", midi(spec.root + chord + iv), t, 0.05, step * 16, 0.6, master, (r() - 0.5) * 14));
-
-    const note = patterns[Math.floor(bar / 4) % 2][i % 16];
-    if (note >= 0 && bar >= 1) tone("square", midi(spec.root + 12 + scale[note]), t, 0.07, 0.28, 0.01, leadFilter);
-  }
-
-  master.gain.setValueAtTime(0.55, spec.seconds - 2);
-  master.gain.linearRampToValueAtTime(0.0001, spec.seconds - 0.1);
-  return ctx.startRendering();
-}
-
-function toWav(buffer) {
-  const data = buffer.getChannelData(0);
-  const sr = buffer.sampleRate;
-  const out = new DataView(new ArrayBuffer(44 + data.length * 2));
-  const w = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
-  w(0, "RIFF"); out.setUint32(4, 36 + data.length * 2, true); w(8, "WAVE"); w(12, "fmt ");
-  out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
-  out.setUint32(24, sr, true); out.setUint32(28, sr * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true);
-  w(36, "data"); out.setUint32(40, data.length * 2, true);
-  for (let i = 0; i < data.length; i++) {
-    const v = Math.max(-1, Math.min(1, data[i]));
-    out.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true);
-  }
-  return new Blob([out], { type: "audio/wav" });
-}
-
 function computePeaks(buffer, bars = 160) {
   const data = buffer.getChannelData(0);
   const size = Math.floor(data.length / bars);
@@ -322,13 +200,6 @@ function computePeaks(buffer, bars = 160) {
   }
   for (let b = 0; b < bars; b++) peaks[b] = max ? peaks[b] / max : 0;
   return peaks;
-}
-
-async function prepare(track) {
-  if (track.src || !track.demo) return;
-  const buf = await renderDemo(track.demo);
-  track.peaks = computePeaks(buf);
-  track.src = URL.createObjectURL(toWav(buf));
 }
 
 async function analyzeFile(track) {
@@ -393,7 +264,6 @@ function tracksFor(id) {
   const custom = registry.playlists.get(id);
   if (custom) return custom.tracks();
   if (id === "liked") return state.tracks.filter(t => state.liked.has(trackKey(t)));
-  if (id === "demo") return state.tracks.filter(t => t.source === "demo");
   if (id === "local") return state.tracks.filter(t => t.source === "local");
   return state.tracks;
 }
@@ -422,7 +292,6 @@ function playlistCover(p, tracks) {
 function playlists() {
   const base = [
     { id: "liked", name: "Любимые треки", color: "linear-gradient(135deg, #ff4f7b, #7b2ff7)", icon: ICONS.heart, fixed: true },
-    { id: "demo", name: "Демо микс", color: "linear-gradient(135deg, #3a3a3a, #8a8a8a)", icon: ICONS.note, fixed: true },
     { id: "local", name: "С компьютера", color: "linear-gradient(135deg, #2a6bd8, #0b2f6b)", icon: ICONS.folder, fixed: true }
   ];
   registry.playlists.forEach((p, id) => base.push({ ...p, id, icon: p.icon || null }));
@@ -502,7 +371,6 @@ async function load(autoplay) {
     if (state.queue.length > 1) setTimeout(() => { if (token === loadToken) next(true); }, 1200);
     return;
   }
-  await prepare(t);
   if (token !== loadToken) return;
   $("#npArtist").textContent = t.artist;
   const engine = t.engine ? engines.get(t.engine) : null;
@@ -534,7 +402,13 @@ async function load(autoplay) {
 }
 
 async function play() {
-  if (!media.src) return playList(tracksFor("all"), 0);
+  if (!media.src) {
+    const all = tracksFor("all");
+    if (all.length) return playList(all, 0);
+    if (Crystal.services?.wave) return Crystal.services.wave.start();
+    $("#search").focus();
+    return toast("Сначала найди трек в поиске");
+  }
   if (!media.engine) {
     const ctx = graph.ensure();
     if (ctx.state === "suspended") await ctx.resume();
@@ -822,7 +696,7 @@ function rowPlay(t, i, playing) {
 
 function trackTable(list, key = "main") {
   lists[key] = list;
-  if (!list.length) return '<div class="empty"><b>Здесь пока пусто</b><br>Перетащи аудиофайлы в окно или нажми «Добавить музыку»</div>';
+  if (!list.length) return '<div class="empty"><b>Здесь пока пусто</b><br>Лайкни трек в поиске, перетащи аудиофайлы в окно или нажми «Добавить музыку»</div>';
   const cur = current();
   return `<table class="tracks" data-list="${key}"><thead><tr><th>#</th><th>Название</th><th>Альбом</th><th></th><th style="text-align:right">Время</th></tr></thead><tbody>` +
     list.map((t, i) => {
@@ -841,26 +715,27 @@ const coreViews = {
   home(view) {
     const hour = new Date().getHours();
     const hi = hour < 6 ? "Доброй ночи" : hour < 12 ? "Доброе утро" : hour < 18 ? "Добрый день" : "Добрый вечер";
-    const albums = [...new Map(state.tracks.map(t => [t.album, t])).values()];
+    const albums = [...new Map(state.tracks.filter(t => t.album).map(t => [t.album, t])).values()];
     const pick = current() || state.tracks[hash(new Date().toDateString()) % state.tracks.length];
     currentList = tracksFor("all");
-    view.innerHTML = `<h1>${hi}</h1><div class="sub">Подборка на сегодня собрана из твоей медиатеки</div>
-      <div class="hero"><div class="hero-bg" style="background:${pick.cover.css}"></div>
+    const hero = pick ? `<div class="hero"><div class="hero-bg" style="background:${pick.cover.css}"></div>
         <div class="cover" style="background:${pick.cover.css}"></div>
-        <div><small>${current() ? "Сейчас играет" : "Трек дня"}</small><h2>${esc(pick.title)}</h2><p>${esc(pick.artist)} · ${esc(pick.album)}</p>
-        <button class="btn" data-play-id="${pick.id}">${PLAY_SVG}Слушать</button> <button class="btn ghost" data-view-go="plugins">Плагины</button></div></div>
+        <div><small>${current() ? "Сейчас играет" : "Трек дня"}</small><h2>${esc(pick.title)}</h2><p>${esc([pick.artist, pick.album].filter(Boolean).join(" · "))}</p>
+        <button class="btn" data-play-id="${pick.id}">${PLAY_SVG}Слушать</button> <button class="btn ghost" data-view-go="plugins">Плагины</button></div></div>` : "";
+    view.innerHTML = `<h1>${hi}</h1><div class="sub">${currentList.length ? "Подборка на сегодня собрана из твоей медиатеки" : "Найди трек в поиске сверху или включи волну. Лайкнутое появится здесь"}</div>
+      ${hero}
       <div id="homeExtra"></div>
       <h3>Твои плейлисты</h3>
       <div class="quick" style="margin-top:0">${playlists().map(p => `<button class="quick-item" data-pl="${p.id}">${plCover(p)}${esc(p.name)}</button>`).join("")}</div>
-      <h3>Альбомы для тебя</h3>
-      <div class="cards">${albums.map(a => `<button class="card" data-album="${esc(a.album)}"><div class="cover" style="background:${a.cover.css}"></div><b>${esc(a.album)}</b><span>${esc(a.artist)}</span><span class="fab">${PLAY_SVG}</span></button>`).join("")}</div>
-      <h3>Все треки</h3>${trackTable(currentList)}`;
+      ${albums.length ? `<h3>Альбомы для тебя</h3>
+      <div class="cards">${albums.map(a => `<button class="card" data-album="${esc(a.album)}"><div class="cover" style="background:${a.cover.css}"></div><b>${esc(a.album)}</b><span>${esc(a.artist)}</span><span class="fab">${PLAY_SVG}</span></button>`).join("")}</div>` : ""}
+      ${currentList.length ? `<h3>Все треки</h3>${trackTable(currentList)}` : ""}`;
   },
   search(view) {
     const q = state.query.trim().toLowerCase();
     currentList = q ? state.tracks.filter(t => (t.title + " " + t.artist + " " + t.album).toLowerCase().includes(q)) : [];
     const sources = [...registry.search.values()];
-    view.innerHTML = `<h1>Поиск</h1><div class="sub">${q ? `Ищу «${esc(state.query)}»` : sources.length ? "Впиши артиста или песню и выбери, где искать" : "Включи плагины поиска, чтобы искать треки в интернете"}</div>
+    view.innerHTML = `<h1>Поиск</h1><div class="sub">${q ? `По запросу «${esc(state.query)}»` : sources.length ? "Впиши артиста или песню и выбери, где искать" : "Включи плагины поиска, чтобы искать треки в интернете"}</div>
       ${currentList.length ? `<h3>В медиатеке</h3>${trackTable(currentList, "local")}` : ""}
       <div id="onlineResults"></div>`;
     renderOnline();
@@ -934,29 +809,48 @@ function searchIn(id, q, onPart) {
   if (searchMemo.size > 120) searchMemo.delete(searchMemo.keys().next().value);
   const job = Promise.resolve().then(() => provider.search(q, onPart));
   searchMemo.set(key, { at: Date.now(), job });
-  job.catch(() => searchMemo.delete(key));
+  job.then(list => { if (!list.length) searchMemo.delete(key); }, () => searchMemo.delete(key));
   return job;
 }
 
 const activeSource = () => registry.search.has(online.filter) ? online.filter : "all";
 
-function searchSources() {
+const SEARCH_LIMIT = 9000;
+const ELSEWHERE_AFTER = 2500;
+
+function searchSource(id, wait = 0) {
   const { q, token } = online;
+  const p = registry.search.get(id);
+  if (!p || online.results.has(id) || p.locked?.()) return;
+  let late = false;
+  const ready = items => items.map(t => makeTrack({ ...t, provider: id }));
+  const settle = result => {
+    if (token !== online.token) return;
+    online.results.set(id, result);
+    if (result.status !== "loading" && !result.items.length) searchElsewhere(id);
+    renderOnline();
+  };
+  online.results.set(id, { status: "loading", items: [] });
+  setTimeout(() => { if (token === online.token && !online.results.get(id)?.items.length) searchElsewhere(id); }, wait + ELSEWHERE_AFTER);
+  const limit = setTimeout(() => {
+    late = true;
+    if (token === online.token) settle({ status: "ok", items: online.results.get(id)?.items || [], slow: true });
+  }, wait + SEARCH_LIMIT);
+  new Promise(r => setTimeout(r, wait))
+    .then(() => token === online.token ? searchIn(id, q, items => settle({ status: late ? "ok" : "loading", items: ready(items) })) : [])
+    .then(items => settle({ status: "ok", items: ready(items) }))
+    .catch(e => settle({ status: "error", items: [], error: e?.message || "Ошибка" }))
+    .finally(() => clearTimeout(limit));
+}
+
+function searchSources() {
   const picked = activeSource();
-  registry.search.forEach((p, id) => {
-    if (online.results.has(id) || p.locked?.() || (picked !== "all" && picked !== id)) return;
-    online.results.set(id, { status: "loading", items: [] });
-    const ready = items => items.map(t => makeTrack({ ...t, provider: id }));
-    const settle = result => {
-      if (token !== online.token) return;
-      online.results.set(id, result);
-      renderOnline();
-    };
-    new Promise(r => setTimeout(r, picked === "all" ? p.pause || 0 : 0))
-      .then(() => token === online.token ? searchIn(id, q, items => settle({ status: "loading", items: ready(items) })) : [])
-      .then(items => settle({ status: "ok", items: ready(items) }))
-      .catch(e => settle({ status: "error", items: [], error: e?.message || "Ошибка" }));
-  });
+  if (picked !== "all") searchSource(picked);
+  else registry.search.forEach((p, id) => searchSource(id, p.pause || 0));
+}
+
+function searchElsewhere(id) {
+  if (activeSource() === id) registry.search.forEach((p, other) => searchSource(other));
 }
 
 function pickSource(id) {
@@ -1017,8 +911,7 @@ function runOnlineSearch(q) {
   }, 450);
 }
 
-function mergeResults() {
-  const picked = activeSource();
+function mergeResults(picked) {
   const strip = s => s.toLowerCase().replace(/ё/g, "е").replace(/(?<=\p{L})!(?=\p{L})/gu, "i").replace(/\$/g, "s").replace(/\s*[([](official|music|lyric|audio|video|hd|4k|клип)[^)\]]*[)\]]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   if (picked !== "all") return online.results.get(picked)?.items || [];
   const words = [...new Set(strip(aliasOf(online.q)?.full || online.q).split(" ").filter(Boolean))];
@@ -1058,11 +951,14 @@ function renderOnline() {
   const wanted = [...online.results].filter(([id]) => picked === "all" || picked === id);
   const errors = wanted.filter(([, r]) => r.status === "error").map(([id, r]) => `${esc(registry.search.get(id)?.name)}: ${esc(r.error)}`);
   const loading = wanted.some(([, r]) => r.status === "loading");
-  const items = mergeResults();
-  const empty = provider?.empty || "Ничего не нашлось";
+  const items = mergeResults(picked);
+  const others = provider && !items.length ? mergeResults("all") : [];
+  const slow = wanted.some(([, r]) => r.slow);
+  const status = loading ? "Ищу..." : slow ? "Площадка отвечает слишком долго. Попробуй еще раз или проверь интернет" : provider?.empty || "Ничего не нашлось";
   box.innerHTML = `<h3>${provider ? esc(provider.name) : "На всех площадках"}</h3>
     ${errors.length ? `<div class="sub" style="font-size:13px">${errors.join("<br>")}</div>` : ""}
-    ${items.length ? trackTable(items, "online") : loading ? '<div class="empty">Ищу...</div>' : `<div class="empty">${esc(empty)}</div>`}`;
+    ${items.length ? trackTable(items, "online") : `<div class="empty">${esc(status)}</div>`}
+    ${others.length ? `<h3>На других площадках</h3>${trackTable(others, "online")}` : ""}`;
 }
 
 function settingRow(key, title, hint) {
@@ -1453,7 +1349,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "0.7.1",
+  version: "0.7.2",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },
@@ -1465,7 +1361,6 @@ window.Crystal = {
   lib: { netFetch, searchIn, aliasOf, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, tracksFor, playlists, trackKey, coverFor, addFiles, accentFor },
   THEMES,
   _boot() {
-    initDemos();
     restoreRemoteLibrary();
     coreTabs();
     coreCommands();

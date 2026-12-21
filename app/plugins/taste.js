@@ -48,7 +48,7 @@ Crystal.plugin({
     };
 
     const bump = (t, amount) => {
-      if (!profile || !t || t.demo) return;
+      if (!profile || !t) return;
       const before = top(profile.genres, 1)[0]?.[0];
       profile.artists[t.artist] = Math.max(-20, (profile.artists[t.artist] || 0) + amount);
       const g = genreOf(t);
@@ -83,7 +83,7 @@ Crystal.plugin({
     api.on("ended", t => { if (t) { t.ended = true; bump(t, 2); } });
     api.on("like", ({ track, liked }) => bump(track, liked ? 6 : -4));
 
-    const providers = () => [...Crystal.registry.search.values()].filter(p => p.id !== "youtube");
+    const providers = () => [...Crystal.registry.search.values()].filter(p => p.id !== "youtube" && !p.slow?.());
     const recCache = new Map();
     const LS_TTL = 6 * 3600 * 1000;
     const MIN_ROW = 4;

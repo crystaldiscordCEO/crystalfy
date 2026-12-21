@@ -9,6 +9,14 @@ Crystal.plugin({
   start(api) {
     const { esc } = api.ui;
     const data = api.storage.get("data", { tracks: {}, artists: {}, days: {} });
+    [["Неоновый дождь", "Crystal Waves"], ["Северное сияние", "Aurora Kid"], ["Полночный экспресс", "Synth Rider"], ["Кристальная пыль", "Lumen"]].forEach(([title, artist]) => {
+      const key = api.lib.trackKey({ title, artist });
+      const old = data.tracks[key];
+      if (!old) return;
+      delete data.tracks[key];
+      data.artists[artist] = (data.artists[artist] || 0) - old.sec;
+      if (data.artists[artist] < 1) delete data.artists[artist];
+    });
     let last = null;
     let dirty = false;
 

@@ -71,7 +71,7 @@ Crystal.plugin({
       try {
         const w = SC.Widget(frame);
         const wait = ms => new Promise(r => setTimeout(r, ms));
-        const ready = await Promise.race([new Promise(r => w.bind(SC.Widget.Events.READY, () => r(true))), wait(20000)]);
+        const ready = await Promise.race([new Promise(r => w.bind(SC.Widget.Events.READY, () => r(true))), wait(9000)]);
         if (!ready) throw new Error("SoundCloud не отвечает, попробуй еще раз");
         const read = () => Promise.race([new Promise(r => w.getSounds(r)), wait(5000).then(() => [])]);
         let best = [];
@@ -104,20 +104,31 @@ Crystal.plugin({
     const MONTH = 30 * 24 * 60 * 60 * 1000;
     const profiles = api.storage.get("profiles", {});
     const catalogs = new Map();
-    let mbTurn = Promise.resolve();
+    const mbQueue = [];
+    let mbBusy = false;
 
-    const musicBrainz = path => {
-      const job = mbTurn.then(async () => {
-        for (let attempt = 0; ; attempt++) {
-          const r = await api.lib.netFetch(`https://musicbrainz.org/ws/2/${path}&fmt=json`);
-          if (r.ok) return r.json();
-          if (r.status !== 503 || attempt > 3) throw new Error(`MusicBrainz: ${r.status}`);
+    const mbNext = async () => {
+      if (mbBusy || !mbQueue.length) return;
+      mbBusy = true;
+      const { path, resolve, reject } = mbQueue.pop();
+      try {
+        const load = () => api.lib.netFetch(`https://musicbrainz.org/ws/2/${path}&fmt=json`);
+        let r = await load();
+        if (r.status === 503) {
           await new Promise(done => setTimeout(done, 1200));
+          r = await load();
         }
-      });
-      mbTurn = job.catch(() => {}).then(() => new Promise(r => setTimeout(r, 1100)));
-      return job;
+        if (!r.ok) throw new Error(`MusicBrainz: ${r.status}`);
+        resolve(await r.json());
+      } catch (e) { reject(e); }
+      setTimeout(() => { mbBusy = false; mbNext(); }, 1100);
     };
+
+    const musicBrainz = path => new Promise((resolve, reject) => {
+      mbQueue.push({ path, resolve, reject });
+      if (mbQueue.length > 3) mbQueue.shift().reject(new Error("MusicBrainz: устаревший запрос"));
+      mbNext();
+    });
 
     let directory = null;
     const artistsMap = () => directory ||= fetch("data/artists.txt").then(r => r.text()).then(text => {
@@ -130,12 +141,18 @@ Crystal.plugin({
       return map;
     }).catch(() => { directory = null; return new Map(); });
 
-    const profilesOf = async artist => {
+    const knownProfiles = async artist => {
       const key = norm(artist);
       const near = (await artistsMap()).get(key);
       if (near) return near;
       const known = profiles[key];
-      if (known && Date.now() - known.at < MONTH) return known.urls;
+      return known && Date.now() - known.at < MONTH ? known.urls : null;
+    };
+
+    const profilesOf = async artist => {
+      const known = await knownProfiles(artist);
+      if (known) return known;
+      const key = norm(artist);
       const found = await musicBrainz(`artist?query=${encodeURIComponent(`artist:"${artist.replace(/["\\]/g, " ")}"`)}&limit=6`);
       const same = (found.artists || []).filter(a => [a.name, a["sort-name"], ...(a.aliases || []).map(x => x.name)].some(n => norm(n) === key)).slice(0, 2);
       let urls = [];
@@ -210,17 +227,29 @@ Crystal.plugin({
         await pull(named[0].urls, [], []);
         return ranked().map(t => ({ ...t, loose: true }));
       }
-      if (!found.size) {
+      if (!found.size && words.join("").length > 2) {
         const lists = await Promise.allSettled(["deezer", "apple"].map(id => api.lib.searchIn(id, q)));
-        const catalog = lists.flatMap(l => l.value || []);
-        const artists = [...new Map(catalog.map(t => [norm(t.artist), t.artist])).values()].slice(0, 2);
-        await Promise.all(artists.map(async artist => {
+        const catalog = lists.flatMap(l => l.value || []).filter(t => words.every(w => has(t, w)));
+        const artists = [...new Map(catalog.map(t => t.artist.split(/,\s|\s&\s|\sfeat/i)[0]).map(a => [norm(a), a])).values()].slice(0, 10);
+        const known = await Promise.all(artists.map(async artist => ({ artist, urls: await knownProfiles(artist) })));
+        const pullArtist = (artist, urls) => {
           const who = norm(artist).split(" ");
-          const urls = await profilesOf(artist).catch(() => []);
-          await pull(urls, words.filter(w => !who.includes(w)), catalog.filter(t => t.artist === artist).map(t => norm(t.title)));
-        }));
+          const titles = catalog.filter(t => norm(t.artist).startsWith(norm(artist))).map(t => norm(t.title));
+          return pull(urls.slice(0, 1), words.filter(w => !who.includes(w)), titles);
+        };
+        const near = known.filter(x => x.urls?.length).slice(0, 4);
+        const far = known.filter(x => !x.urls).slice(0, near.length ? 1 : 2);
+        await Promise.all([
+          ...near.map(x => pullArtist(x.artist, x.urls)),
+          ...far.map(async x => pullArtist(x.artist, await profilesOf(x.artist).catch(() => [])))
+        ]);
       }
       return ranked();
+    };
+
+    const suggest = async q => {
+      const urls = (await artistsMap()).get(norm(q));
+      return urls ? (await catalogOf(urls[0])).filter(t => t.engine && !t.preview).slice(0, 12) : [];
     };
 
     const searchSC = async (q, limit = 20) => {
@@ -242,6 +271,8 @@ Crystal.plugin({
       trust: 2,
       pause: 400,
       empty: "Не нашел на страницах артистов в SoundCloud. Попробуй написать имя артиста вместе с названием",
+      slow: () => !hasKeys(),
+      suggest: q => hasKeys() ? searchSC(q) : suggest(q),
       search: (q, onPart) => hasKeys() ? searchSC(q) : searchArtists(q, onPart)
     });
 
@@ -280,9 +311,11 @@ Crystal.plugin({
     const loadScript = () => apiReady ||= new Promise((resolve, reject) => {
       if (window.SC?.Widget) { resolve(); return; }
       const s = document.createElement("script");
+      const fail = () => { clearTimeout(timer); apiReady = null; s.remove(); reject(new Error("SoundCloud недоступен, проверь интернет или VPN")); };
+      const timer = setTimeout(fail, 7000);
       s.src = "https://w.soundcloud.com/player/api.js";
-      s.onload = resolve;
-      s.onerror = () => { apiReady = null; reject(new Error("SoundCloud недоступен")); };
+      s.onload = () => { clearTimeout(timer); resolve(); };
+      s.onerror = fail;
       document.head.appendChild(s);
     });
 
@@ -314,7 +347,7 @@ Crystal.plugin({
         await loadScript();
         if (!widget) {
           iframe = document.createElement("iframe");
-          iframe.allow = "autoplay";
+          iframe.allow = "autoplay; encrypted-media";
           iframe.src = trackUrl(t.ref);
           card.appendChild(iframe);
           widget = SC.Widget(iframe);
