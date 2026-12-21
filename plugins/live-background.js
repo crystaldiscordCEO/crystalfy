@@ -26,15 +26,17 @@ Crystal.plugin({
       const t = api.player.current();
       const h1 = t ? t.cover.hue : 260;
       const h2 = t ? t.cover.hue2 : 220;
+      const sat = api.lib.isMono() ? 0 : 80;
       const blobs = el.children;
-      blobs[0].style.background = `radial-gradient(closest-side, hsl(${h1} 80% 45% / .55), transparent)`;
-      blobs[1].style.background = `radial-gradient(closest-side, hsl(${h2} 80% 40% / .5), transparent)`;
-      blobs[2].style.background = `radial-gradient(closest-side, hsl(${(h1 + 60) % 360} 70% 50% / .25), transparent)`;
+      blobs[0].style.background = `radial-gradient(closest-side, hsl(${h1} ${sat}% 45% / .55), transparent)`;
+      blobs[1].style.background = `radial-gradient(closest-side, hsl(${h2} ${sat}% 40% / .5), transparent)`;
+      blobs[2].style.background = `radial-gradient(closest-side, hsl(${(h1 + 60) % 360} ${sat}% 50% / .25), transparent)`;
     };
     const sync = () => el.classList.toggle("paused", api.audio.paused || document.hidden);
 
     paint();
     api.on("trackchange", paint);
+    api.on("theme", paint);
     api.on("play", sync);
     api.on("pause", sync);
     const vis = () => sync();

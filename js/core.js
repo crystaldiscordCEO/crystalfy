@@ -16,7 +16,9 @@ const fmt = sec => {
 };
 
 const THEMES = [
-  { id: "crystal", name: "Crystal", note: "Фирменная", c: ["#08070c", "#14121b", "#9b7bf0", "#2a6bd8"] },
+  { id: "crystal", name: "Crystal Mono", note: "Фирменная, черно-белая", mono: true, c: ["#050505", "#111111", "#ffffff", "#5a5a5a"] },
+  { id: "paper", name: "Paper", note: "Белая с черным", mono: true, c: ["#f2f2f2", "#ffffff", "#0a0a0a", "#9a9a9a"] },
+  { id: "amethyst", name: "Amethyst", note: "Фиолетовая", c: ["#08070c", "#14121b", "#9b7bf0", "#2a6bd8"] },
   { id: "obsidian", name: "Obsidian Gold", note: "Черный и золото", c: ["#050505", "#101010", "#e8d9b0", "#3a3a3a"] },
   { id: "midnight", name: "Midnight Green", note: "В духе Spotify", c: ["#000000", "#0d0d0d", "#1ed760", "#0f5c2e"] },
   { id: "apple", name: "Cupertino", note: "В духе Apple Music", c: ["#111113", "#1c1c1e", "#fa2d48", "#3b0f4f"] },
@@ -431,10 +433,13 @@ function accentFor(t) {
   return `hsl(${t.cover.hue} 85% ${light ? 48 : 68}%)`;
 }
 
+const isMono = () => !!THEMES.find(t => t.id === state.theme)?.mono;
+
 function applyAccent() {
   const t = current();
   const root = document.documentElement.style;
-  if (state.dynAccent && t) root.setProperty("--accent", accentFor(t));
+  document.body.classList.toggle("mono", isMono());
+  if (state.dynAccent && t && !isMono()) root.setProperty("--accent", accentFor(t));
   else root.setProperty("--accent", getComputedStyle(document.body).getPropertyValue("--accent-base").trim());
   events.emit("accent", getComputedStyle(document.documentElement).getPropertyValue("--accent").trim());
 }
@@ -640,7 +645,7 @@ const coreViews = {
       <div class="theme-grid">${THEMES.map(t => `<button class="theme-card ${t.id === state.theme ? "active" : ""}" data-theme="${t.id}" style="background:${t.c[1]};color:${t.id === "light" ? "#111" : "#fff"}">
         <div class="mock" style="background:${t.c[0]}"><i style="background:${t.c[1]}"></i><i style="background:linear-gradient(135deg, ${t.c[2]}, ${t.c[3]})"></i></div><b>${t.name}</b><small>${t.note}</small></button>`).join("")}</div>
       <div class="settings-list">
-        ${settingRow("dynAccent", "Акцент из обложки", "Цвет интерфейса подстраивается под играющий трек")}
+        ${settingRow("dynAccent", "Акцент из обложки", "Цвет интерфейса подстраивается под трек. В черно-белых темах не действует")}
         ${settingRow("viz", "Визуализатор", "Маленький спектр рядом с громкостью")}
         ${settingRow("eco", "Эко-режим", "Выключает анимации, размытие и визуализатор. Для слабых ПК")}
       </div>`;
@@ -711,6 +716,7 @@ function setTheme(id) {
   document.body.dataset.theme = id;
   store.set("theme", id);
   applyAccent();
+  events.emit("theme", id);
   drawWave();
   if (state.view === "themes") render();
 }
@@ -937,7 +943,7 @@ window.Crystal = {
   state, audio, graph, events, registry, store,
   player: { play, pause, toggle, next: () => next(false), prev, seek, current, playList, load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
   ui: { render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen, addCommand, $, $$, esc, fmt },
-  lib: { tracksFor, playlists, trackKey, coverFor, addFiles, accentFor },
+  lib: { isMono, tracksFor, playlists, trackKey, coverFor, addFiles, accentFor },
   THEMES,
   _boot() {
     initDemos();
