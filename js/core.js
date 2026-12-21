@@ -1,0 +1,956 @@
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("cf." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("cf." + k, JSON.stringify(v)); } catch {} }
+};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const fmt = sec => {
+  if (!isFinite(sec) || sec < 0) return "0:00";
+  return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+};
+
+const THEMES = [
+  { id: "crystal", name: "Crystal", note: "Фирменная", c: ["#08070c", "#14121b", "#9b7bf0", "#2a6bd8"] },
+  { id: "obsidian", name: "Obsidian Gold", note: "Черный и золото", c: ["#050505", "#101010", "#e8d9b0", "#3a3a3a"] },
+  { id: "midnight", name: "Midnight Green", note: "В духе Spotify", c: ["#000000", "#0d0d0d", "#1ed760", "#0f5c2e"] },
+  { id: "apple", name: "Cupertino", note: "В духе Apple Music", c: ["#111113", "#1c1c1e", "#fa2d48", "#3b0f4f"] },
+  { id: "cloud", name: "Orange Cloud", note: "В духе SoundCloud", c: ["#0b0908", "#161210", "#ff5500", "#8a2e00"] },
+  { id: "sakura", name: "Sakura", note: "Розовый вечер", c: ["#120b10", "#1e1219", "#ff8fc7", "#5a2a6a"] },
+  { id: "nord", name: "Nord", note: "Холодный север", c: ["#1d222b", "#2a303b", "#88c0d0", "#a3be8c"] },
+  { id: "retro", name: "Synthwave", note: "Неон 80-х", c: ["#08011a", "#150535", "#ff2fd3", "#00f0ff"] },
+  { id: "light", name: "Daylight", note: "Светлая", c: ["#eceaf3", "#ffffff", "#6b4fd8", "#2a6bd8"] }
+];
+
+const DEMOS = [
+  { title: "Неоновый дождь", artist: "Crystal Waves", album: "Ночной город", bpm: 100, root: 57, seed: 7, prog: [0, -4, 3, -2],
+    text: ["Капли падают на стекло", "Город светится в темноте", "Я иду туда, где тепло", "Неон отражается в воде", "Ритм шагов и шум машин", "Мы с тобой опять одни", "Неоновый дождь", "Смывает все наши дни"] },
+  { title: "Северное сияние", artist: "Aurora Kid", album: "Полярная ночь", bpm: 86, root: 62, seed: 21, prog: [0, 5, -3, 2],
+    text: ["Небо горит зеленым", "Над замерзшей рекой", "Снег под ногами звонкий", "И в голове покой", "Северное сияние", "Танцует для нас двоих", "Тихое мерцание", "Звезд и огней живых"] },
+  { title: "Полночный экспресс", artist: "Synth Rider", album: "Магистраль", bpm: 122, root: 55, seed: 3, prog: [0, 3, 5, 3],
+    text: ["Фары режут темноту", "Трасса тянется вперед", "Я поймал свою волну", "Время больше не идет", "Полночный экспресс", "Мчит меня сквозь города", "Нет пути назад", "Только вперед всегда"] },
+  { title: "Кристальная пыль", artist: "Lumen", album: "Призма", bpm: 110, root: 60, seed: 42, prog: [0, -5, -3, -7],
+    text: ["Свет проходит сквозь кристалл", "Распадается на цвета", "Я так долго тебя искал", "Ты как музыка проста", "Кристальная пыль", "Оседает на ресницах", "Это все было", "Или мне только снится"] }
+];
+
+const events = (() => {
+  const map = new Map();
+  return {
+    on(name, fn) { if (!map.has(name)) map.set(name, new Set()); map.get(name).add(fn); return () => map.get(name)?.delete(fn); },
+    emit(name, data) { map.get(name)?.forEach(fn => { try { fn(data); } catch (e) { console.error(`[event ${name}]`, e); } }); }
+  };
+})();
+
+const state = {
+  tracks: [],
+  queue: [],
+  index: -1,
+  shuffle: false,
+  repeat: store.get("repeat", 0),
+  liked: new Set(store.get("liked", [])),
+  view: "home",
+  param: null,
+  tab: "lyrics",
+  query: "",
+  theme: store.get("theme", "crystal"),
+  dynAccent: store.get("dynAccent", true),
+  viz: store.get("viz", true),
+  eco: store.get("eco", false),
+  lyricIndex: -1
+};
+
+const audio = new Audio();
+audio.preload = "metadata";
+audio.volume = store.get("volume", 0.8);
+
+const graph = {
+  ctx: null,
+  source: null,
+  analyser: null,
+  filters: [],
+  ensure() {
+    if (this.ctx) return this.ctx;
+    this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" });
+    this.source = this.ctx.createMediaElementSource(audio);
+    this.analyser = this.ctx.createAnalyser();
+    this.analyser.fftSize = 64;
+    this.analyser.smoothingTimeConstant = 0.8;
+    this.analyser.connect(this.ctx.destination);
+    this.rebuild();
+    events.emit("graph", this.ctx);
+    return this.ctx;
+  },
+  addFilter(input, output = input, order = 0) {
+    const f = { input, output, order };
+    this.filters.push(f);
+    this.filters.sort((a, b) => a.order - b.order);
+    this.rebuild();
+    return () => {
+      this.filters = this.filters.filter(x => x !== f);
+      try { f.output.disconnect(); } catch {}
+      this.rebuild();
+    };
+  },
+  rebuild() {
+    if (!this.ctx) return;
+    try { this.source.disconnect(); } catch {}
+    this.filters.forEach(f => { try { f.output.disconnect(); } catch {} });
+    let node = this.source;
+    this.filters.forEach(f => { node.connect(f.input); node = f.output; });
+    node.connect(this.analyser);
+  }
+};
+
+const registry = {
+  pages: new Map(),
+  tabs: new Map(),
+  commands: new Set(),
+  playlists: new Map()
+};
+
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+function coverFor(key) {
+  const h = hash(key);
+  const a = h % 360;
+  const b = (a + 40 + (h >> 9) % 120) % 360;
+  const ang = (h >> 3) % 360;
+  return { hue: a, hue2: b, css: `linear-gradient(${ang}deg, hsl(${a} 80% 60%), hsl(${b} 75% 32%))` };
+}
+
+function makeTrack(data) {
+  const id = "t" + Math.random().toString(36).slice(2, 10);
+  return { id, peaks: null, lyrics: [], src: null, duration: 0, ...data, cover: coverFor(data.album + data.artist) };
+}
+
+const trackKey = t => t.title + "\u0001" + t.artist;
+
+function initDemos() {
+  DEMOS.forEach(d => {
+    const seconds = 48;
+    const lyrics = d.text.map((text, i) => ({ t: 2 + i * ((seconds - 4) / d.text.length), text }));
+    state.tracks.push(makeTrack({ title: d.title, artist: d.artist, album: d.album, duration: seconds, demo: { ...d, seconds }, lyrics, source: "demo" }));
+  });
+}
+
+const midi = n => 440 * Math.pow(2, (n - 69) / 12);
+
+async function renderDemo(spec) {
+  const sr = 22050;
+  const ctx = new OfflineAudioContext(1, sr * spec.seconds, sr);
+  const master = ctx.createGain();
+  master.gain.value = 0.55;
+  master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
+
+  const noise = ctx.createBuffer(1, sr, sr);
+  const nd = noise.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+  const leadFilter = ctx.createBiquadFilter();
+  leadFilter.type = "lowpass";
+  leadFilter.frequency.value = 2400;
+  leadFilter.connect(master);
+
+  const r = rng(spec.seed);
+  const scale = [0, 3, 5, 7, 10, 12, 15, 17];
+  const patterns = Array.from({ length: 2 }, () => Array.from({ length: 16 }, () => (r() < 0.55 ? Math.floor(r() * scale.length) : -1)));
+  const step = 30 / spec.bpm;
+  const steps = Math.floor((spec.seconds - 1) / step);
+
+  const env = (g, t, peak, dur, attack = 0.005) => {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  };
+
+  const hit = (t, type, freq, q, peak, dur) => {
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    const f = ctx.createBiquadFilter();
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    const g = ctx.createGain();
+    env(g, t, peak, dur, 0.002);
+    src.connect(f).connect(g).connect(master);
+    src.start(t, r() * 0.5, dur + 0.05);
+  };
+
+  const tone = (type, freq, t, peak, dur, attack, dest = master, detune = 0) => {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    o.detune.value = detune;
+    env(g, t, peak, dur, attack);
+    o.connect(g).connect(dest);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+    return o;
+  };
+
+  for (let i = 0; i < steps; i++) {
+    const t = 0.05 + i * step;
+    const bar = Math.floor(i / 8);
+    const chord = spec.prog[Math.floor(bar / 2) % spec.prog.length];
+    const intro = bar < 2;
+
+    if (i % 4 === 0 && !intro) {
+      const o = tone("sine", 130, t, 0.9, 0.22, 0.002);
+      o.frequency.setValueAtTime(130, t);
+      o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+    }
+    if (i % 2 === 1 && !intro) hit(t, "highpass", 7000, 0.7, 0.12, 0.05);
+    if (i % 8 === 4 && !intro) hit(t, "bandpass", 1800, 0.8, 0.4, 0.16);
+    if (i % 2 === 0) tone("triangle", midi(spec.root + chord - 24), t, 0.32, step * 1.8, 0.01);
+    if (i % 16 === 0) [0, 3, 7, 10].forEach(iv => tone("sine", midi(spec.root + chord + iv), t, 0.05, step * 16, 0.6, master, (r() - 0.5) * 14));
+
+    const note = patterns[Math.floor(bar / 4) % 2][i % 16];
+    if (note >= 0 && bar >= 1) tone("square", midi(spec.root + 12 + scale[note]), t, 0.07, 0.28, 0.01, leadFilter);
+  }
+
+  master.gain.setValueAtTime(0.55, spec.seconds - 2);
+  master.gain.linearRampToValueAtTime(0.0001, spec.seconds - 0.1);
+  return ctx.startRendering();
+}
+
+function toWav(buffer) {
+  const data = buffer.getChannelData(0);
+  const sr = buffer.sampleRate;
+  const out = new DataView(new ArrayBuffer(44 + data.length * 2));
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); out.setUint32(4, 36 + data.length * 2, true); w(8, "WAVE"); w(12, "fmt ");
+  out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+  out.setUint32(24, sr, true); out.setUint32(28, sr * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true);
+  w(36, "data"); out.setUint32(40, data.length * 2, true);
+  for (let i = 0; i < data.length; i++) {
+    const v = Math.max(-1, Math.min(1, data[i]));
+    out.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true);
+  }
+  return new Blob([out], { type: "audio/wav" });
+}
+
+function computePeaks(buffer, bars = 160) {
+  const data = buffer.getChannelData(0);
+  const size = Math.floor(data.length / bars);
+  const peaks = new Float32Array(bars);
+  let max = 0;
+  for (let b = 0; b < bars; b++) {
+    let sum = 0;
+    const start = b * size;
+    for (let i = 0; i < size; i += 16) sum += Math.abs(data[start + i]);
+    peaks[b] = sum / (size / 16);
+    if (peaks[b] > max) max = peaks[b];
+  }
+  for (let b = 0; b < bars; b++) peaks[b] = max ? peaks[b] / max : 0;
+  return peaks;
+}
+
+async function prepare(track) {
+  if (track.src || !track.demo) return;
+  const buf = await renderDemo(track.demo);
+  track.peaks = computePeaks(buf);
+  track.src = URL.createObjectURL(toWav(buf));
+}
+
+async function analyzeFile(track) {
+  if (track.peaks || !track.file) return;
+  try {
+    const ctx = new OfflineAudioContext(1, 1, 22050);
+    const buf = await ctx.decodeAudioData(await track.file.arrayBuffer());
+    track.peaks = computePeaks(buf);
+    track.duration = buf.duration;
+    if (current() === track) drawWave();
+  } catch {}
+}
+
+function parseLrc(text) {
+  const out = [];
+  text.split(/\r?\n/).forEach(line => {
+    const tags = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+    const body = line.replace(/\[[^\]]*\]/g, "").trim();
+    tags.forEach(m => out.push({ t: +m[1] * 60 + +m[2], text: body || "♪" }));
+  });
+  return out.sort((a, b) => a.t - b.t);
+}
+
+async function addFiles(files) {
+  const list = [...files];
+  for (const f of list.filter(f => /\.plugin\.js$/i.test(f.name))) events.emit("plugin-file", f);
+  const lrcs = new Map();
+  for (const f of list.filter(f => /\.lrc$/i.test(f.name))) lrcs.set(f.name.replace(/\.lrc$/i, "").toLowerCase(), await f.text());
+  let added = 0;
+  list.filter(f => !/\.js$/i.test(f.name) && (f.type.startsWith("audio/") || /\.(mp3|flac|ogg|opus|wav|m4a|aac)$/i.test(f.name))).forEach(f => {
+    const base = f.name.replace(/\.[^.]+$/, "");
+    const parts = base.split(/\s+-\s+/);
+    const artist = parts.length > 1 ? parts[0].trim() : "Неизвестный артист";
+    const title = (parts.length > 1 ? parts.slice(1).join(" - ") : base).trim();
+    const lrc = lrcs.get(base.toLowerCase());
+    const t = makeTrack({ title, artist, album: "С компьютера", file: f, src: URL.createObjectURL(f), source: "local", lyrics: lrc ? parseLrc(lrc) : [] });
+    state.tracks.push(t);
+    const probe = new Audio();
+    probe.preload = "metadata";
+    probe.src = t.src;
+    probe.onloadedmetadata = () => { t.duration = probe.duration; probe.removeAttribute("src"); render(); };
+    added++;
+  });
+  if (!added && lrcs.size && current()) {
+    current().lyrics = parseLrc([...lrcs.values()][0]);
+    state.lyricIndex = -1;
+    renderPanel();
+    renderFsLyrics();
+    toast("Текст песни подключен");
+  }
+  if (added) {
+    toast(`Добавлено треков: ${added}`);
+    navigate("playlist", "local");
+  }
+}
+
+const current = () => state.tracks.find(t => t.id === state.queue[state.index]) || null;
+
+function tracksFor(id) {
+  const custom = registry.playlists.get(id);
+  if (custom) return custom.tracks();
+  if (id === "liked") return state.tracks.filter(t => state.liked.has(trackKey(t)));
+  if (id === "demo") return state.tracks.filter(t => t.source === "demo");
+  if (id === "local") return state.tracks.filter(t => t.source === "local");
+  return state.tracks;
+}
+
+function playlists() {
+  const base = [
+    { id: "liked", name: "Любимые треки", color: "linear-gradient(135deg, #6b4fd8, #c8b6ff)" },
+    { id: "demo", name: "Демо микс", color: coverFor("Призма").css },
+    { id: "local", name: "С компьютера", color: "linear-gradient(135deg, #2a6bd8, #0b2f6b)" }
+  ];
+  registry.playlists.forEach((p, id) => base.push({ id, name: p.name, color: p.color }));
+  return base.map(p => ({ ...p, n: tracksFor(p.id).length }));
+}
+
+function shuffleArr(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+async function playList(list, i = 0) {
+  if (!list.length) return;
+  state.queue = list.map(t => t.id);
+  if (state.shuffle) {
+    const first = state.queue.splice(i, 1)[0];
+    shuffleArr(state.queue).unshift(first);
+    i = 0;
+  }
+  state.index = i;
+  await load(true);
+}
+
+let loadToken = 0;
+async function load(autoplay) {
+  const t = current();
+  if (!t) return;
+  const token = ++loadToken;
+  state.lyricIndex = -1;
+  updateNowPlaying();
+  if (!t.src) $("#npArtist").textContent = "Готовлю трек...";
+  await prepare(t);
+  if (token !== loadToken) return;
+  $("#npArtist").textContent = t.artist;
+  audio.src = t.src;
+  if (t.file) analyzeFile(t);
+  drawWave();
+  events.emit("trackchange", t);
+  if (autoplay) await play();
+  render();
+}
+
+async function play() {
+  if (!audio.src) return playList(tracksFor("all"), 0);
+  const ctx = graph.ensure();
+  if (ctx.state === "suspended") await ctx.resume();
+  let allow = true;
+  events.emit("beforeplay", { prevent: () => { allow = false; } });
+  if (!allow) return;
+  try { await audio.play(); } catch {}
+}
+
+let pauseHook = null;
+function pause() {
+  if (pauseHook) return pauseHook();
+  audio.pause();
+}
+
+const toggle = () => (audio.paused ? play() : pause());
+
+function next(auto) {
+  if (!state.queue.length) return;
+  if (auto && state.repeat === 2) { audio.currentTime = 0; play(); return; }
+  if (state.index < state.queue.length - 1) state.index++;
+  else if (state.repeat === 1 || !auto) state.index = 0;
+  else { audio.pause(); return; }
+  load(true);
+}
+
+function prev() {
+  if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+  if (!state.queue.length) return;
+  state.index = (state.index - 1 + state.queue.length) % state.queue.length;
+  load(true);
+}
+
+function seek(sec) {
+  if (!isFinite(audio.duration)) return;
+  audio.currentTime = Math.max(0, Math.min(audio.duration - 0.05, sec));
+}
+
+function accentFor(t) {
+  const light = state.theme === "light";
+  return `hsl(${t.cover.hue} 85% ${light ? 48 : 68}%)`;
+}
+
+function applyAccent() {
+  const t = current();
+  const root = document.documentElement.style;
+  if (state.dynAccent && t) root.setProperty("--accent", accentFor(t));
+  else root.setProperty("--accent", getComputedStyle(document.body).getPropertyValue("--accent-base").trim());
+  events.emit("accent", getComputedStyle(document.documentElement).getPropertyValue("--accent").trim());
+}
+
+function updateNowPlaying() {
+  const t = current();
+  if (!t) return;
+  $("#npTitle").textContent = t.title;
+  $("#npArtist").textContent = t.artist;
+  ["#npCover", "#fsCover", "#fsBg"].forEach(s => { $(s).style.background = t.cover.css; });
+  $("#fsTitle").textContent = t.title;
+  $("#fsArtist").textContent = t.artist;
+  $("#likeBtn").classList.toggle("on", state.liked.has(trackKey(t)));
+  document.title = `${t.title} · ${t.artist}`;
+  applyAccent();
+  renderPanel();
+  renderFsLyrics();
+  if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: t.album });
+}
+
+function setPlayIcon() {
+  const path = audio.paused ? '<path d="M7 4.5v15l13-7.5z"/>' : '<path d="M6 4h4v16H6zm8 0h4v16h-4z"/>';
+  $("#playIcon").innerHTML = path;
+  $$(".fs-play-ico").forEach(el => { el.innerHTML = path; });
+}
+
+function drawWave() {
+  const c = $("#wave");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(c.clientWidth * dpr);
+  const h = Math.round(c.clientHeight * dpr);
+  if (!w || !h) return;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext("2d");
+  g.clearRect(0, 0, w, h);
+  const t = current();
+  const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+  const idle = getComputedStyle(document.body).getPropertyValue("--surface-2").trim();
+  const dur = audio.duration || t?.duration || 0;
+  const p = dur ? audio.currentTime / dur : 0;
+  const bw = 2.5 * dpr;
+  const gap = 2 * dpr;
+  const count = Math.floor(w / (bw + gap));
+  const r = bw / 2;
+  for (let i = 0; i < count; i++) {
+    const v = t?.peaks ? t.peaks[Math.floor((i / count) * t.peaks.length)] : 0.1;
+    const bh = Math.max(3 * dpr, v * h * 0.92);
+    g.fillStyle = i / count < p ? accent : idle;
+    const x = i * (bw + gap);
+    const y = (h - bh) / 2;
+    if (g.roundRect) { g.beginPath(); g.roundRect(x, y, bw, bh, r); g.fill(); }
+    else g.fillRect(x, y, bw, bh);
+  }
+  $("#fsProgress").style.width = p * 100 + "%";
+}
+
+let vizRaf = 0;
+let vizLast = 0;
+let vizData = null;
+function vizLoop(ts) {
+  vizRaf = 0;
+  if (audio.paused || document.hidden || !state.viz || state.eco || !graph.analyser) { clearViz(); return; }
+  vizRaf = requestAnimationFrame(vizLoop);
+  if (ts - vizLast < 33) return;
+  vizLast = ts;
+  const c = $("#viz");
+  const g = c.getContext("2d");
+  vizData ||= new Uint8Array(graph.analyser.frequencyBinCount);
+  graph.analyser.getByteFrequencyData(vizData);
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+  const bars = 12;
+  const bw = c.width / bars;
+  for (let i = 0; i < bars; i++) {
+    const bh = Math.max(2, (vizData[i + 1] / 255) * c.height);
+    g.fillRect(i * bw + 1, (c.height - bh) / 2, bw - 2.5, bh);
+  }
+}
+function clearViz() { const c = $("#viz"); c.getContext("2d").clearRect(0, 0, c.width, c.height); }
+const startViz = () => { if (!vizRaf) vizRaf = requestAnimationFrame(vizLoop); };
+
+function syncLyrics(force) {
+  const t = current();
+  if (!t || !t.lyrics.length) return;
+  const time = audio.currentTime + 0.15;
+  let idx = -1;
+  for (let i = 0; i < t.lyrics.length; i++) if (t.lyrics[i].t <= time) idx = i;
+  if (idx === state.lyricIndex && !force) return;
+  state.lyricIndex = idx;
+  [$("#panelBody .lyrics"), $("#fsLyrics")].forEach(box => {
+    if (!box) return;
+    const lines = $$("p", box);
+    lines.forEach((p, i) => { p.classList.toggle("active", i === idx); p.classList.toggle("past", i < idx); });
+    const el = lines[idx];
+    if (el && box.offsetParent !== null) {
+      const scroller = box.id === "fsLyrics" ? box : $("#panelBody");
+      const sr = scroller.getBoundingClientRect();
+      const er = el.getBoundingClientRect();
+      scroller.scrollTo({ top: scroller.scrollTop + er.top - sr.top - scroller.clientHeight / 2 + er.height / 2, behavior: state.eco ? "auto" : "smooth" });
+    }
+  });
+}
+
+function lyricsLines(t) {
+  return t.lyrics.map((l, i) => `<p data-t="${l.t}" class="${i === state.lyricIndex ? "active" : ""}">${esc(l.text)}</p>`).join("");
+}
+
+function renderFsLyrics() {
+  const t = current();
+  $("#fsLyrics").innerHTML = t && t.lyrics.length ? lyricsLines(t) : "";
+}
+
+function coreTabs() {
+  registry.tabs.set("lyrics", {
+    title: "Текст",
+    render(el) {
+      const t = current();
+      if (!t) el.innerHTML = '<div class="empty">Включи трек, и здесь появится текст</div>';
+      else if (!t.lyrics.length) el.innerHTML = '<div class="empty"><b>Текста пока нет</b><br>Перетащи в окно .lrc файл с тем же именем, что и у трека</div>';
+      else el.innerHTML = `<div class="lyrics">${lyricsLines(t)}</div>`;
+    }
+  });
+  registry.tabs.set("queue", {
+    title: "Очередь",
+    render(el) {
+      const now = current();
+      const qItem = (t, i, isNow) => `<div class="q-item ${isNow ? "now" : ""}" data-qi="${i}"><div class="cover" style="background:${t.cover.css}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div>`;
+      const upcoming = state.queue.slice(state.index + 1).map(id => state.tracks.find(t => t.id === id)).filter(Boolean);
+      el.innerHTML = (now ? `<div class="q-label">Сейчас играет</div>${qItem(now, state.index, true)}` : '<div class="empty">Очередь пуста</div>') +
+        (upcoming.length ? '<div class="q-label" style="margin-top:20px">Далее</div>' + upcoming.map((t, i) => qItem(t, state.index + 1 + i, false)).join("") : "");
+    }
+  });
+}
+
+function renderPanel() {
+  if (!registry.tabs.has(state.tab)) state.tab = "lyrics";
+  $("#tabs").innerHTML = [...registry.tabs].map(([id, t]) => `<button class="tab ${id === state.tab ? "active" : ""}" data-tab="${id}">${esc(t.title)}</button>`).join("");
+  const body = $("#panelBody");
+  body.innerHTML = "";
+  registry.tabs.get(state.tab).render(body);
+}
+
+function trackTable(list) {
+  if (!list.length) return '<div class="empty"><b>Здесь пока пусто</b><br>Перетащи аудиофайлы в окно или нажми «Добавить музыку»</div>';
+  const cur = current();
+  return `<table class="tracks"><thead><tr><th>#</th><th>Название</th><th>Альбом</th><th style="text-align:right">Время</th></tr></thead><tbody>` +
+    list.map((t, i) => {
+      const playing = cur && cur.id === t.id;
+      const num = playing && !audio.paused ? '<span class="eq-ico"><i></i><i></i><i></i></span>' : i + 1;
+      return `<tr class="row ${playing ? "playing" : ""}" data-i="${i}"><td>${num}</td>
+        <td><div class="t-main"><div class="cover" style="background:${t.cover.css}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div></td>
+        <td style="color:var(--muted)">${esc(t.album)}</td><td>${fmt(t.duration)}</td></tr>`;
+    }).join("") + "</tbody></table>";
+}
+
+const PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
+let currentList = [];
+
+const coreViews = {
+  home(view) {
+    const hour = new Date().getHours();
+    const hi = hour < 6 ? "Доброй ночи" : hour < 12 ? "Доброе утро" : hour < 18 ? "Добрый день" : "Добрый вечер";
+    const albums = [...new Map(state.tracks.map(t => [t.album, t])).values()];
+    const pick = current() || state.tracks[hash(new Date().toDateString()) % state.tracks.length];
+    currentList = tracksFor("all");
+    view.innerHTML = `<h1>${hi}</h1><div class="sub">Подборка на сегодня собрана из твоей медиатеки</div>
+      <div class="hero"><div class="hero-bg" style="background:${pick.cover.css}"></div>
+        <div class="cover" style="background:${pick.cover.css}"></div>
+        <div><small>${current() ? "Сейчас играет" : "Трек дня"}</small><h2>${esc(pick.title)}</h2><p>${esc(pick.artist)} · ${esc(pick.album)}</p>
+        <button class="btn" data-play-id="${pick.id}">${PLAY_SVG}Слушать</button> <button class="btn ghost" data-view-go="plugins">Плагины</button></div></div>
+      <div class="quick">${playlists().map(p => `<button class="quick-item" data-pl="${p.id}"><div class="cover" style="background:${p.color}"></div>${esc(p.name)}</button>`).join("")}</div>
+      <h3>Альбомы для тебя</h3>
+      <div class="cards">${albums.map(a => `<button class="card" data-album="${esc(a.album)}"><div class="cover" style="background:${a.cover.css}"></div><b>${esc(a.album)}</b><span>${esc(a.artist)}</span><span class="fab">${PLAY_SVG}</span></button>`).join("")}</div>
+      <h3>Все треки</h3>${trackTable(currentList)}`;
+  },
+  search(view) {
+    const q = state.query.toLowerCase();
+    currentList = state.tracks.filter(t => (t.title + " " + t.artist + " " + t.album).toLowerCase().includes(q));
+    view.innerHTML = `<h1>Поиск</h1><div class="sub">${q ? `Результаты по запросу «${esc(state.query)}»` : "Начни печатать в строке сверху"}</div>${trackTable(currentList)}`;
+  },
+  library(view) {
+    currentList = tracksFor("all");
+    view.innerHTML = `<h1>Медиатека</h1><div class="sub">${currentList.length} треков</div>${trackTable(currentList)}`;
+  },
+  playlist(view) {
+    const p = playlists().find(x => x.id === state.param) || playlists()[0];
+    currentList = tracksFor(p.id);
+    view.innerHTML = `<h1>${esc(p.name)}</h1><div class="sub">Плейлист · ${currentList.length} треков</div>
+      ${currentList.length ? `<p style="margin-bottom:16px"><button class="btn" data-play-list="1">${PLAY_SVG}Слушать</button></p>` : ""}${trackTable(currentList)}`;
+  },
+  album(view) {
+    currentList = state.tracks.filter(t => t.album === state.param);
+    const a = currentList[0];
+    view.innerHTML = `<div class="hero"><div class="hero-bg" style="background:${a.cover.css}"></div><div class="cover" style="background:${a.cover.css}"></div>
+      <div><small>Альбом</small><h2>${esc(a.album)}</h2><p>${esc(a.artist)} · ${currentList.length} трек.</p><button class="btn" data-play-list="1">${PLAY_SVG}Слушать</button></div></div>
+      <h3>Треки</h3>${trackTable(currentList)}`;
+  },
+  plugins(view) {
+    Crystal.ui.pluginsView(view);
+  },
+  themes(view) {
+    view.innerHTML = `<h1>Оформление</h1><div class="sub">Темы применяются мгновенно и сохраняются</div>
+      <div class="theme-grid">${THEMES.map(t => `<button class="theme-card ${t.id === state.theme ? "active" : ""}" data-theme="${t.id}" style="background:${t.c[1]};color:${t.id === "light" ? "#111" : "#fff"}">
+        <div class="mock" style="background:${t.c[0]}"><i style="background:${t.c[1]}"></i><i style="background:linear-gradient(135deg, ${t.c[2]}, ${t.c[3]})"></i></div><b>${t.name}</b><small>${t.note}</small></button>`).join("")}</div>
+      <div class="settings-list">
+        ${settingRow("dynAccent", "Акцент из обложки", "Цвет интерфейса подстраивается под играющий трек")}
+        ${settingRow("viz", "Визуализатор", "Маленький спектр рядом с громкостью")}
+        ${settingRow("eco", "Эко-режим", "Выключает анимации, размытие и визуализатор. Для слабых ПК")}
+      </div>`;
+  }
+};
+
+function settingRow(key, title, hint) {
+  return `<label class="row-set"><span><b>${title}</b><small>${hint}</small></span><span class="switch"><input type="checkbox" data-setting="${key}" ${state[key] ? "checked" : ""}><i></i></span></label>`;
+}
+
+function render() {
+  const view = $("#view");
+  $$(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === state.view));
+  $$(".nav-item[data-page]").forEach(b => b.classList.toggle("active", state.view === "page" && b.dataset.page === state.param));
+  $("#playlists").innerHTML = playlists().map(p => `<button class="pl-item ${state.view === "playlist" && state.param === p.id ? "active" : ""}" data-pl="${p.id}"><span class="pl-dot" style="background:${p.color}"></span><span>${esc(p.name)}<small>Плейлист · ${p.n}</small></span></button>`).join("");
+  const pages = [...registry.pages];
+  $("#pluginPagesTitle").hidden = !pages.length;
+  $("#pluginPages").innerHTML = pages.map(([id, p]) => `<button class="nav-item ${state.view === "page" && state.param === id ? "active" : ""}" data-page="${id}">${p.icon || ""}<span>${esc(p.title)}</span></button>`).join("");
+  if (state.view === "page") {
+    const page = registry.pages.get(state.param);
+    if (page) { view.innerHTML = ""; page.render(view); }
+    else { state.view = "home"; coreViews.home(view); }
+  } else (coreViews[state.view] || coreViews.home)(view);
+  renderPanel();
+  events.emit("render", state.view);
+}
+
+function navigate(viewName, param = null) {
+  const same = state.view === viewName && state.param === param;
+  state.view = viewName;
+  state.param = param;
+  if (same || state.eco || !document.startViewTransition) { render(); return; }
+  document.startViewTransition(() => { render(); $("#view").scrollTop = 0; });
+}
+
+function toast(text, icon = "") {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = `${icon}<span>${esc(text)}</span>`;
+  $("#toasts").appendChild(el);
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 300); }, 2600);
+}
+
+let openPop = null;
+function popover(anchor, items, title) {
+  closePopover();
+  const el = document.createElement("div");
+  el.className = "popover glass";
+  el.innerHTML = (title ? `<div class="pop-title">${esc(title)}</div>` : "") + items.map((it, i) => `<button data-i="${i}" class="${it.active ? "active" : ""}"><span>${esc(it.label)}</span><span style="color:var(--muted)">${esc(it.hint || "")}</span></button>`).join("");
+  document.body.appendChild(el);
+  const r = anchor.getBoundingClientRect();
+  const pr = el.getBoundingClientRect();
+  el.style.left = Math.min(window.innerWidth - pr.width - 12, Math.max(12, r.left + r.width / 2 - pr.width / 2)) + "px";
+  el.style.top = Math.max(12, r.top - pr.height - 10) + "px";
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button[data-i]");
+    if (!b) return;
+    items[+b.dataset.i].run();
+    closePopover();
+  });
+  setTimeout(() => { openPop = el; });
+  return el;
+}
+function closePopover() { openPop?.remove(); openPop = null; }
+
+function setTheme(id) {
+  state.theme = id;
+  document.body.dataset.theme = id;
+  store.set("theme", id);
+  applyAccent();
+  drawWave();
+  if (state.view === "themes") render();
+}
+
+function setSetting(key, value) {
+  state[key] = value;
+  store.set(key, value);
+  if (key === "eco") document.body.classList.toggle("eco", value);
+  if (key === "dynAccent") { applyAccent(); drawWave(); }
+  startViz();
+  events.emit("setting", { key, value });
+}
+
+function setVolumeUi() {
+  const v = $("#volume");
+  v.value = audio.volume;
+  v.style.setProperty("--p", audio.volume * 100 + "%");
+}
+
+function toggleLike() {
+  const t = current();
+  if (!t) return;
+  const k = trackKey(t);
+  state.liked.has(k) ? state.liked.delete(k) : state.liked.add(k);
+  store.set("liked", [...state.liked]);
+  const b = $("#likeBtn");
+  b.classList.toggle("on", state.liked.has(k));
+  b.classList.remove("pop");
+  void b.offsetWidth;
+  b.classList.add("pop");
+  events.emit("like", { track: t, liked: state.liked.has(k) });
+  render();
+}
+
+function morph(from, to, change) {
+  if (state.eco || !document.startViewTransition) { change(); return; }
+  $(from).style.viewTransitionName = "np-cover";
+  const vt = document.startViewTransition(() => {
+    $(from).style.viewTransitionName = "";
+    change();
+    $(to).style.viewTransitionName = "np-cover";
+  });
+  vt.finished.finally(() => { $(to).style.viewTransitionName = ""; });
+}
+
+function openFullscreen() {
+  if ($("#fullscreen").classList.contains("open")) return;
+  morph("#npCover", "#fsCover", () => { renderFsLyrics(); $("#fullscreen").classList.add("open"); state.lyricIndex = -1; syncLyrics(true); });
+}
+
+function closeFullscreen() {
+  if (!$("#fullscreen").classList.contains("open")) return;
+  morph("#fsCover", "#npCover", () => $("#fullscreen").classList.remove("open"));
+}
+
+function updateStats() {
+  const m = performance.memory;
+  const n = state.tracks.length;
+  $("#stats").innerHTML = m ? `<b>●</b> ${(m.usedJSHeapSize / 1048576).toFixed(1)} МБ · ${n} треков` : `${n} треков`;
+}
+
+function bindCore() {
+  document.addEventListener("click", e => {
+    if (openPop && !openPop.contains(e.target)) closePopover();
+    const t = e.target;
+    const nav = t.closest("[data-view]");
+    if (nav) { navigate(nav.dataset.view); if (nav.dataset.view === "search") $("#search").focus(); return; }
+    const go = t.closest("[data-view-go]");
+    if (go) { navigate(go.dataset.viewGo); return; }
+    const pg = t.closest("[data-page]");
+    if (pg) { navigate("page", pg.dataset.page); return; }
+    const pl = t.closest("[data-pl]");
+    if (pl) { navigate("playlist", pl.dataset.pl); return; }
+    const pid = t.closest("[data-play-id]");
+    if (pid) { const tr = state.tracks.find(x => x.id === pid.dataset.playId); if (current() === tr) toggle(); else playList([tr], 0); return; }
+    if (t.closest("[data-play-list]")) { playList(currentList, 0); return; }
+    const album = t.closest("[data-album]");
+    if (album) {
+      if (t.closest(".fab")) { playList(state.tracks.filter(x => x.album === album.dataset.album), 0); return; }
+      navigate("album", album.dataset.album); return;
+    }
+    const row = t.closest("tr.row");
+    if (row) {
+      const tr = currentList[+row.dataset.i];
+      if (current() === tr) toggle(); else playList(currentList, +row.dataset.i);
+      return;
+    }
+    const q = t.closest("[data-qi]");
+    if (q) { state.index = +q.dataset.qi; load(true); return; }
+    const lp = t.closest(".lyrics p[data-t]");
+    if (lp) { seek(+lp.dataset.t); if (audio.paused) play(); return; }
+    const tab = t.closest(".tab");
+    if (tab) { state.tab = tab.dataset.tab; renderPanel(); syncLyrics(true); return; }
+    const th = t.closest(".theme-card");
+    if (th) { setTheme(th.dataset.theme); return; }
+    const act = t.closest("[data-act]");
+    if (act) { ({ prev, next: () => next(false), toggle })[act.dataset.act](); }
+  });
+
+  document.addEventListener("change", e => {
+    const s = e.target.closest("[data-setting]");
+    if (s) setSetting(s.dataset.setting, s.checked);
+  });
+
+  $("#playBtn").onclick = toggle;
+  $("#nextBtn").onclick = () => next(false);
+  $("#prevBtn").onclick = prev;
+  $("#shuffleBtn").onclick = () => {
+    state.shuffle = !state.shuffle;
+    $("#shuffleBtn").classList.toggle("on", state.shuffle);
+    if (state.shuffle && state.queue.length) {
+      const cur = state.queue.splice(state.index, 1)[0];
+      shuffleArr(state.queue).unshift(cur);
+      state.index = 0;
+      renderPanel();
+    }
+    toast(state.shuffle ? "Перемешивание включено" : "Перемешивание выключено");
+  };
+  const repeatUi = () => {
+    const b = $("#repeatBtn");
+    b.classList.toggle("on", state.repeat > 0);
+    b.title = ["Повтор выключен", "Повтор очереди", "Повтор трека"][state.repeat];
+    b.dataset.one = state.repeat === 2 ? "1" : "";
+  };
+  $("#repeatBtn").insertAdjacentHTML("beforeend", '<b class="one">1</b>');
+  $("#repeatBtn").onclick = () => { state.repeat = (state.repeat + 1) % 3; store.set("repeat", state.repeat); repeatUi(); toast($("#repeatBtn").title); };
+  repeatUi();
+  $("#likeBtn").onclick = toggleLike;
+
+  $("#volume").oninput = e => { audio.volume = +e.target.value; setVolumeUi(); store.set("volume", audio.volume); };
+  $("#volume").addEventListener("wheel", e => { e.preventDefault(); audio.volume = Math.max(0, Math.min(1, audio.volume - Math.sign(e.deltaY) * 0.05)); setVolumeUi(); store.set("volume", audio.volume); }, { passive: false });
+
+  const wave = $("#waveWrap");
+  const seekTo = e => {
+    const r = wave.getBoundingClientRect();
+    seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (audio.duration || 0));
+  };
+  let dragging = false;
+  wave.onpointerdown = e => {
+    if (e.button !== 0) return;
+    let allow = true;
+    events.emit("wavepointer", { event: e, prevent: () => { allow = false; } });
+    if (!allow) return;
+    dragging = true;
+    wave.setPointerCapture(e.pointerId);
+    seekTo(e);
+  };
+  wave.onpointermove = e => { if (dragging) seekTo(e); };
+  wave.onpointerup = () => { dragging = false; };
+
+  audio.ontimeupdate = () => { $("#curTime").textContent = fmt(audio.currentTime); drawWave(); syncLyrics(); events.emit("time", audio.currentTime); };
+  audio.onseeked = () => { drawWave(); syncLyrics(true); };
+  audio.onloadedmetadata = () => {
+    $("#durTime").textContent = fmt(audio.duration);
+    const t = current();
+    if (t && !t.duration) { t.duration = audio.duration; render(); }
+  };
+  audio.onplay = () => { setPlayIcon(); startViz(); render(); events.emit("play"); };
+  audio.onpause = () => { setPlayIcon(); render(); events.emit("pause"); };
+  audio.onended = () => { events.emit("ended", current()); next(true); };
+
+  $("#addMusic").onclick = () => $("#fileInput").click();
+  $("#fileInput").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+
+  let dragDepth = 0;
+  window.addEventListener("dragenter", e => { e.preventDefault(); dragDepth++; $("#drop").classList.add("show"); });
+  window.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; $("#drop").classList.remove("show"); } });
+  window.addEventListener("dragover", e => e.preventDefault());
+  window.addEventListener("drop", e => { e.preventDefault(); dragDepth = 0; $("#drop").classList.remove("show"); addFiles(e.dataTransfer.files); });
+
+  $("#search").oninput = e => { state.query = e.target.value; if (state.view !== "search") navigate("search"); else render(); };
+
+  $("#fullBtn").onclick = openFullscreen;
+  $("#npCover").onclick = openFullscreen;
+  $("#fsClose").onclick = closeFullscreen;
+
+  document.addEventListener("keydown", e => {
+    if (e.defaultPrevented) return;
+    const typing = (e.target.tagName === "INPUT" && e.target.type !== "range" && e.target.type !== "checkbox") || e.target.tagName === "TEXTAREA";
+    if (typing) { if (e.code === "Escape") e.target.blur(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === "Space") { e.preventDefault(); toggle(); }
+    else if (e.code === "ArrowRight") e.shiftKey ? next(false) : seek(audio.currentTime + 5);
+    else if (e.code === "ArrowLeft") e.shiftKey ? prev() : seek(audio.currentTime - 5);
+    else if (e.code === "ArrowUp") { e.preventDefault(); audio.volume = Math.min(1, audio.volume + 0.05); setVolumeUi(); }
+    else if (e.code === "ArrowDown") { e.preventDefault(); audio.volume = Math.max(0, audio.volume - 0.05); setVolumeUi(); }
+    else if (e.code === "KeyF") openFullscreen();
+    else if (e.code === "KeyL") toggleLike();
+    else if (e.code === "Escape") { closeFullscreen(); closePopover(); }
+  });
+
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { drawWave(); startViz(); } });
+  let rt = 0;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawWave, 120); });
+
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.setActionHandler("play", play);
+    navigator.mediaSession.setActionHandler("pause", pause);
+    navigator.mediaSession.setActionHandler("nexttrack", () => next(false));
+    navigator.mediaSession.setActionHandler("previoustrack", prev);
+  }
+}
+
+function addCommand(cmd) { registry.commands.add(cmd); return () => registry.commands.delete(cmd); }
+
+function coreCommands() {
+  [
+    { title: "Играть или пауза", hint: "Пробел", run: toggle },
+    { title: "Следующий трек", hint: "Shift →", run: () => next(false) },
+    { title: "Предыдущий трек", hint: "Shift ←", run: prev },
+    { title: "Мне нравится", hint: "L", run: toggleLike },
+    { title: "Полноэкранный режим", hint: "F", run: openFullscreen },
+    { title: "Перемешать очередь", run: () => $("#shuffleBtn").click() },
+    { title: "Открыть плагины", run: () => navigate("plugins") },
+    { title: "Открыть оформление", run: () => navigate("themes") },
+    { title: "Добавить музыку с компьютера", run: () => $("#fileInput").click() },
+    { title: "Эко-режим вкл/выкл", run: () => { setSetting("eco", !state.eco); toast(state.eco ? "Эко-режим включен" : "Эко-режим выключен"); } },
+    ...THEMES.map(t => ({ title: `Тема: ${t.name}`, hint: t.note, run: () => setTheme(t.id) }))
+  ].forEach(addCommand);
+}
+
+window.Crystal = {
+  version: "0.2.0",
+  state, audio, graph, events, registry, store,
+  player: { play, pause, toggle, next: () => next(false), prev, seek, current, playList, load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
+  ui: { render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen, addCommand, $, $$, esc, fmt },
+  lib: { tracksFor, playlists, trackKey, coverFor, addFiles, accentFor },
+  THEMES,
+  _boot() {
+    initDemos();
+    coreTabs();
+    coreCommands();
+    document.body.dataset.theme = state.theme;
+    document.body.classList.toggle("eco", state.eco);
+    bindCore();
+    setVolumeUi();
+    applyAccent();
+    render();
+    drawWave();
+    updateStats();
+    setInterval(updateStats, 3000);
+  }
+};
