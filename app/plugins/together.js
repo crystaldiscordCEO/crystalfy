@@ -258,6 +258,12 @@ Crystal.plugin({
       paintRoom();
     };
 
+    const welcome = () => {
+      if (!isHost()) return;
+      send("mode", { mode: room.mode, by: me.id });
+      share(true);
+    };
+
     const apply = async () => {
       const s = room?.state;
       if (!s || !room.follow || s.by === me.id) return;
@@ -301,12 +307,11 @@ Crystal.plugin({
       if (before.size) room.members.forEach((m, id) => { if (!before.has(id) && id !== me.id) api.ui.toast(`${m.nickname} теперь в комнате`); });
       const host = hostOf(room);
       const promoted = room.host && room.host !== me.id && host === me.id;
+      const foundHost = host && host !== room.host && host !== me.id;
       room.host = host;
+      if (foundHost) send("hello", { by: me.id });
       if (promoted) api.ui.toast("Теперь ты хост комнаты");
-      if (isHost()) {
-        send("mode", { mode: room.mode, by: me.id });
-        share(true);
-      }
+      welcome();
       paintRoom();
     };
 
@@ -338,6 +343,7 @@ Crystal.plugin({
       const here = fn => msg => { if (room === mine) fn(msg?.payload); };
       ch.on("presence", { event: "sync" }, here(onPresence))
         .on("broadcast", { event: "state" }, here(onState))
+        .on("broadcast", { event: "hello" }, here(welcome))
         .on("broadcast", { event: "chat" }, here(addChat))
         .on("broadcast", { event: "react" }, here(p => floatReaction(p?.emoji)))
         .on("broadcast", { event: "mode" }, here(p => {
@@ -555,7 +561,7 @@ Crystal.plugin({
       }
       if (jumped) settle();
     });
-    api.interval(() => { if (isHost() && room.members.size > 1 && !room.wantSeek) share(true); }, 5000);
+    api.interval(() => { if (isHost() && room.members.size > 1 && !room.wantSeek) welcome(); }, 5000);
 
     api.ui.addPage({ id: "together", title: "Слушать вместе", icon: ICON.room, render: mount(roomRoot) });
     api.ui.addPage({ id: "account", title: "Аккаунт", hidden: true, icon: ICON.user, render: mount(accountRoot) });
