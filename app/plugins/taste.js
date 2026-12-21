@@ -86,42 +86,82 @@ Crystal.plugin({
     const providers = () => [...Crystal.registry.search.values()].filter(p => p.id !== "youtube");
     const recCache = new Map();
     const LS_TTL = 6 * 3600 * 1000;
+    const MIN_ROW = 4;
 
-    const searchAll = async (q, tasteGenre) => {
-      if (recCache.has(q)) return recCache.get(q);
-      const stored = api.storage.get("rc." + q, null);
+    const norm = s => String(s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const isCyrillic = s => /[а-яёіїєґ]/i.test(s);
+    const isBy = name => t => {
+      if (isCyrillic(name)) return true;
+      const wanted = norm(name);
+      const raw = String(t.artist || "");
+      return norm(raw) === wanted
+        || raw.split(/\s*(?:,|&|\/|\bfeat\.?|\bft\.?)\s*/i).some(part => norm(part) === wanted)
+        || norm(raw.slice(0, name.length)) === wanted && /^\s*[,&]/.test(raw.slice(name.length));
+    };
+
+    const interleave = lists => {
+      const out = [];
+      const max = Math.max(0, ...lists.map(l => l.length));
+      for (let i = 0; i < max; i++) lists.forEach(l => { if (l[i]) out.push(l[i]); });
+      return out;
+    };
+
+    const find = async (q, { from = providers(), keep = () => true } = {}) => {
+      let failed = 0;
+      const res = await Promise.all(from.map(p => Promise.resolve().then(() => p.search(q)).then(found => found.filter(keep).slice(0, 10).map(t => ({ ...t, provider: p.id }))).catch(() => { failed++; return []; })));
+      const items = interleave(res);
+      if (!items.length && failed) throw new Error("Каталог не отвечает");
+      return items;
+    };
+
+    const genreTracks = async r => {
+      const open = providers().filter(p => p.id !== "apple");
+      const jobs = [
+        ...r.artists.map(a => find(a, { keep: isBy(a) }).then(list => list.slice(0, 5))),
+        ...(open.length ? [find(r.q, { from: open }).then(list => list.slice(0, 5))] : [])
+      ];
+      const done = await Promise.allSettled(jobs);
+      const items = interleave(done.map(d => d.value || []));
+      if (items.length >= MIN_ROW) return items;
+      return [...items, ...await find(r.q)];
+    };
+
+    const rowTracks = r => {
+      const key = [r.q, ...(r.artists || [])].join("|");
+      if (!recCache.has(key)) recCache.set(key, loadRow(key, r).catch(e => { recCache.delete(key); throw e; }));
+      return recCache.get(key);
+    };
+
+    const loadRow = async (key, r) => {
+      const stored = api.storage.get("rc." + key, null);
       let items;
       if (stored && Date.now() - stored.at < LS_TTL) items = stored.items;
       else {
-        const res = await Promise.all(providers().map(p => Promise.resolve().then(() => p.search(q)).then(list => list.slice(0, 10).map(t => ({ ...t, provider: p.id }))).catch(() => [])));
-        items = [];
-        const max = Math.max(0, ...res.map(r => r.length));
-        for (let i = 0; i < max; i++) res.forEach(r => { if (r[i]) items.push(r[i]); });
-        items.sort((a, b) => (a.preview ? 1 : 0) - (b.preview ? 1 : 0));
+        items = r.artists ? await genreTracks(r) : await find(r.q, { keep: isBy(r.q) });
         const seen = new Set();
-        items = items.filter(t => { const k = (t.artist + t.title).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 14);
-        if (items.length) api.storage.set("rc." + q, { at: Date.now(), items });
+        items = items.filter(t => { const k = norm(t.artist + " " + t.title); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 14);
+        if (items.length >= MIN_ROW) api.storage.set("rc." + key, { at: Date.now(), items });
       }
-      const tracks = items.map(t => api.lib.makeTrack({ ...t, tasteGenre }));
-      recCache.set(q, tracks);
-      return tracks;
+      return items.map(t => api.lib.makeTrack({ ...t, tasteGenre: r.genre }));
     };
+
+    const rotate = (list, n, seed) => Array.from({ length: Math.min(n, list.length) }, (_, i) => list[(seed + i) % list.length]);
 
     const rows = () => {
       const out = [];
       const gs = top(profile.genres, 3);
       const as = top(profile.artists, 3);
       const daySeed = new Date().getDate();
-      if (gs[0]) { const g = byId[gs[0][0]]; out.push({ title: `${g.emoji} ${g.name} для тебя`, hint: "Твой главный жанр", q: g.q[daySeed % g.q.length], genre: g.id }); }
+      if (gs[0]) { const g = byId[gs[0][0]]; out.push({ title: `${g.emoji} ${g.name} для тебя`, hint: "Твой главный жанр", q: g.q[daySeed % g.q.length], artists: rotate(g.artists, 3, daySeed), genre: g.id }); }
       if (as[0]) out.push({ title: `Потому что ты слушаешь ${as[0][0]}`, hint: "Похожее и лучшее", q: as[0][0], genre: null });
-      if (gs[1]) { const g = byId[gs[1][0]]; out.push({ title: `${g.emoji} Микс: ${g.name}`, hint: "Второй любимый жанр", q: g.q[(daySeed + 1) % g.q.length], genre: g.id }); }
+      if (gs[1]) { const g = byId[gs[1][0]]; out.push({ title: `${g.emoji} Микс: ${g.name}`, hint: "Второй любимый жанр", q: g.q[(daySeed + 1) % g.q.length], artists: rotate(g.artists, 3, daySeed), genre: g.id }); }
       if (as[1]) out.push({ title: `Еще от ${as[1][0]}`, hint: "Из твоих артистов", q: as[1][0], genre: null });
       if (gs[0]) {
         const g = byId[gs[0][0]];
         const fresh = g.artists.filter(a => !(a in profile.artists));
         if (fresh.length) { const a = fresh[daySeed % fresh.length]; out.push({ title: `Открытие дня: ${a}`, hint: `Еще не слушал, но в духе ${g.name.toLowerCase()}`, q: a, genre: g.id }); }
       }
-      if (gs[2]) { const g = byId[gs[2][0]]; out.push({ title: `${g.emoji} Немного ${g.name.toLowerCase()}`, hint: "Для разнообразия", q: g.q[0], genre: g.id }); }
+      if (gs[2]) { const g = byId[gs[2][0]]; out.push({ title: `${g.emoji} Немного ${g.name.toLowerCase()}`, hint: "Для разнообразия", q: g.q[0], artists: rotate(g.artists, 3, daySeed), genre: g.id }); }
       return out;
     };
 
@@ -138,11 +178,19 @@ Crystal.plugin({
       el.innerHTML = rs.map((r, i) => `<div class="rec-row"><div class="rec-head"><div><h3>${esc(r.title)}</h3><small>${esc(r.hint)}</small></div>${i === 0 ? '<button class="chip" data-taste-refresh>Обновить</button>' : ""}</div>
         <div class="rec-scroll" data-rec="${i}">${'<div class="rec-skel"></div>'.repeat(6)}</div></div>`).join("");
       rs.forEach(async (r, i) => {
-        const tracks = await searchAll(r.q, r.genre);
+        const tracks = await rowTracks(r).catch(() => null);
         const box = el.querySelector(`[data-rec="${i}"]`);
         if (!box) return;
+        if (!tracks) {
+          box.outerHTML = '<div class="empty">Каталог сейчас не отвечает. Нажми «Обновить» чуть позже</div>';
+          return;
+        }
+        if (!tracks.length) {
+          box.closest(".rec-row").remove();
+          return;
+        }
         lists.set(String(i), tracks);
-        box.innerHTML = tracks.length ? tracks.map((t, j) => `<button class="card" data-rec-play="${i}:${j}"><div class="cover" style="background:${t.cover.css}"></div><b>${esc(t.title)}</b><span>${esc(t.artist)}</span><span class="fab">${PLAY}</span></button>`).join("") : '<div class="empty" style="grid-column:1/-1">Не получилось загрузить, проверь интернет</div>';
+        box.innerHTML = tracks.map((t, j) => `<button class="card" data-rec-play="${i}:${j}"><div class="cover" style="background:${t.cover.css}"></div><b>${esc(t.title)}</b><span>${esc(t.artist)}</span><span class="fab">${PLAY}</span></button>`).join("");
       });
     };
 
