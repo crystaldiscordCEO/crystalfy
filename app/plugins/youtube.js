@@ -33,7 +33,7 @@ Crystal.plugin({
 
     const searchYouTube = async (q, limit = 15) => {
         const key = api.storage.get("key", "");
-        if (!key) throw new Error("вставь бесплатный API ключ в настройках плагина YouTube");
+        if (!key) throw Object.assign(new Error("вставь бесплатный API ключ в настройках плагина YouTube"), { needsKey: true });
         const base = "https://www.googleapis.com/youtube/v3";
         const r = await fetch(`${base}/search?part=snippet&type=video&videoEmbeddable=true&videoCategoryId=10&maxResults=${limit}&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`);
         const j = await r.json();

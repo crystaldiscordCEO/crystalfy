@@ -26,7 +26,7 @@ Crystal.plugin({
       if (token && token.exp > Date.now() + 60000) return token.value;
       const id = api.storage.get("clientId", "");
       const secret = api.storage.get("clientSecret", "");
-      if (!id || !secret) throw new Error("вставь Client ID и Client Secret в настройках плагина SoundCloud");
+      if (!id || !secret) throw Object.assign(new Error("вставь Client ID и Client Secret в настройках плагина SoundCloud"), { needsKey: true });
       const r = await scFetch("https://secure.soundcloud.com/oauth/token", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json; charset=utf-8", Authorization: "Basic " + btoa(id + ":" + secret) },

@@ -398,6 +398,8 @@ function tracksFor(id) {
 }
 
 const ICONS = {
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>',
   heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.3h2C13.8 6.1 15.2 5 17.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21z"/></svg>',
   heartLine: '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.3h2C13.8 6.1 15.2 5 17.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21zm0-2.4c2.3-1.6 6.3-4.6 7.6-7.6.8-2-.4-4-2.4-4-1.4 0-2.4.9-3 2.3h-4.4C9.2 7.9 8.2 7 6.8 7c-2 0-3.2 2-2.4 4 1.3 3 5.3 6 7.6 7.6z"/></svg>',
   note: '<svg viewBox="0 0 24 24"><path d="M9 3h12v12.5a3.5 3.5 0 1 1-2-3.2V7h-8v10.5A3.5 3.5 0 1 1 9 14.3z"/></svg>',
@@ -811,6 +813,12 @@ function badge(t) {
   return `<span class="src-badge" style="--b:${p.color || "var(--muted)"}">${esc(p.short || p.name)}${t.preview ? " · 30с" : ""}</span>`;
 }
 
+function rowPlay(t, i, playing) {
+  const on = playing && !media.paused;
+  const num = on ? '<span class="eq-ico"><i></i><i></i><i></i></span>' : i + 1;
+  return `<button class="row-play" title="${on ? "Пауза" : "Слушать"}: ${esc(t.title)}"><span class="num">${num}</span>${on ? ICONS.pause : ICONS.play}</button>`;
+}
+
 function trackTable(list, key = "main") {
   lists[key] = list;
   if (!list.length) return '<div class="empty"><b>Здесь пока пусто</b><br>Перетащи аудиофайлы в окно или нажми «Добавить музыку»</div>';
@@ -818,8 +826,7 @@ function trackTable(list, key = "main") {
   return `<table class="tracks" data-list="${key}"><thead><tr><th>#</th><th>Название</th><th>Альбом</th><th></th><th style="text-align:right">Время</th></tr></thead><tbody>` +
     list.map((t, i) => {
       const playing = cur && cur.id === t.id;
-      const num = playing && !media.paused ? '<span class="eq-ico"><i></i><i></i><i></i></span>' : i + 1;
-      return `<tr class="row ${playing ? "playing" : ""}" data-i="${i}"><td>${num}</td>
+      return `<tr class="row ${playing ? "playing" : ""}" data-i="${i}"><td>${rowPlay(t, i, playing)}</td>
         <td><div class="t-main"><div class="cover" style="background:${t.cover.css}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div></td>
         <td style="color:var(--muted)">${badge(t)}${esc(t.album)}</td>
         <td class="like-cell"><button class="row-like ${state.liked.has(trackKey(t)) ? "on" : ""}" data-like-row="${i}" title="Нравится">${state.liked.has(trackKey(t)) ? ICONS.heart : ICONS.heartLine}</button></td><td>${fmt(t.duration)}</td></tr>`;
@@ -916,7 +923,7 @@ function runOnlineSearch(q) {
         renderOnline();
       }).catch(e => {
         if (token !== online.token) return;
-        online.results.set(id, { status: "error", items: [], error: e?.message || "Ошибка" });
+        online.results.set(id, { status: "error", items: [], error: e?.message || "Ошибка", needsKey: !!e?.needsKey });
         renderOnline();
       });
     });
@@ -958,7 +965,7 @@ function renderOnline() {
     const r = online.results.get(id);
     if (!r) return "";
     if (r.status === "loading") return " ·  ...";
-    if (r.status === "error") return " · ошибка";
+    if (r.status === "error") return r.needsKey ? " · нужен ключ" : " · ошибка";
     return ` · ${r.items.length}`;
   };
   const errors = [...online.results].filter(([, r]) => r.status === "error").map(([id, r]) => `${esc(registry.search.get(id)?.name)}: ${esc(r.error)}`);
@@ -1123,7 +1130,7 @@ function refreshRows() {
       const t = list[+row.dataset.i];
       const on = !!cur && !!t && t.id === cur.id;
       row.classList.toggle("playing", on);
-      row.firstElementChild.innerHTML = on && !media.paused ? '<span class="eq-ico"><i></i><i></i><i></i></span>' : +row.dataset.i + 1;
+      row.firstElementChild.innerHTML = t ? rowPlay(t, +row.dataset.i, on) : "";
     });
   });
   renderPanel();
