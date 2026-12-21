@@ -1,5 +1,5 @@
 param([int]$Port = 5178)
-$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$root = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "app"
 $types = @{ ".html" = "text/html; charset=utf-8"; ".js" = "text/javascript; charset=utf-8"; ".css" = "text/css; charset=utf-8"; ".png" = "image/png"; ".svg" = "image/svg+xml"; ".json" = "application/json"; ".md" = "text/plain; charset=utf-8" }
 Add-Type -AssemblyName System.Net.Http
 $client = New-Object System.Net.Http.HttpClient

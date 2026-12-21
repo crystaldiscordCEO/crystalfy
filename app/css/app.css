@@ -419,3 +419,12 @@ tr.row:hover .row-like, .row-like.on { opacity: 1; }
 .imp-card .btn { align-self: flex-start; }
 .imp-status { padding: 12px 16px; border-radius: 14px; background: var(--surface-2); margin-bottom: 14px; font-weight: 600; }
 body.mono .imp-ico { background: var(--text) !important; color: var(--bg); }
+
+.titlebar { position: fixed; inset: 0 0 auto 0; height: 34px; display: flex; align-items: stretch; z-index: 900; }
+.titlebar[hidden] { display: none; }
+.tb-drag { flex: 1; }
+.tb-btn { width: 46px; display: grid; place-items: center; color: var(--muted); background: none; border: 0; transition: background .2s var(--ease), color .2s var(--ease); }
+.tb-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.tb-btn:hover { background: var(--surface-2); color: var(--text); }
+.tb-btn.close:hover { background: #e81123; color: #fff; }
+body.native .app { padding-top: 34px; }

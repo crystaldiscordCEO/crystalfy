@@ -172,12 +172,19 @@ function makeTrack(data) {
 }
 
 const PROXY_HOSTS = ["api.soundcloud.com", "secure.soundcloud.com", "accounts.spotify.com", "api.spotify.com"];
+const native = window.__TAURI__?.core;
+async function nativeFetch(url, opts) {
+  const r = await native.invoke("net_fetch", { req: { url, method: opts.method || "GET", headers: opts.headers || {}, body: opts.body || "" } });
+  return new Response(r.status === 204 ? null : r.body, { status: r.status, headers: { "Content-Type": r.contentType || "text/plain" } });
+}
 async function netFetch(url, opts = {}) {
+  const proxied = PROXY_HOSTS.includes(new URL(url).host);
+  if (native && proxied) return nativeFetch(url, opts);
   try { return await fetch(url, opts); }
   catch (e) {
-    if (!location.protocol.startsWith("http") || !PROXY_HOSTS.includes(new URL(url).host)) throw new Error("Сервис не отвечает. Запусти плеер через Crystalfy.bat");
+    if (!location.protocol.startsWith("http") || !proxied) throw new Error("Сервис не отвечает, проверь интернет");
     const r = await fetch("/proxy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, method: opts.method || "GET", headers: opts.headers || {}, body: opts.body || "" }) });
-    if (r.status === 404) throw new Error("Запусти плеер через Crystalfy.bat");
+    if (r.status === 404) throw new Error("Запусти Crystalfy как приложение");
     return r;
   }
 }

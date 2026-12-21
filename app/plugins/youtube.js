@@ -81,7 +81,7 @@ Crystal.plugin({
       if (ready) return ready;
       ready = new Promise((resolve, reject) => {
         if (location.protocol === "file:") {
-          api.ui.toast("YouTube не играет из файла. Запусти плеер через Crystalfy.bat");
+          api.ui.toast("YouTube не играет из файла. Открой Crystalfy как приложение");
         }
         const done = () => {
           player = new YT.Player("ytMount", {
@@ -128,7 +128,7 @@ Crystal.plugin({
     };
 
     const onError = e => {
-      const msg = { 2: "неверная ссылка", 5: "ошибка плеера", 100: "видео удалено", 101: "автор запретил встраивание", 150: "автор запретил встраивание", 153: "нужен запуск через Crystalfy.bat" }[e.data] || "ошибка " + e.data;
+      const msg = { 2: "неверная ссылка", 5: "ошибка плеера", 100: "видео удалено", 101: "автор запретил встраивание", 150: "автор запретил встраивание", 153: "нужен запуск как приложение" }[e.data] || "ошибка " + e.data;
       api.ui.toast(`YouTube: ${msg}`);
       paused = true;
       clearInterval(timer);
