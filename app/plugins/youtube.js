@@ -63,7 +63,19 @@ Crystal.plugin({
         }).filter(t => !t.duration || t.duration < 1200);
     };
 
-    api.addSearchProvider({ id: "youtube", name: "YouTube", short: "YouTube", color: "#ff3b30", priority: 1, search: q => searchYouTube(q) });
+    api.addSearchProvider({
+      id: "youtube",
+      name: "YouTube",
+      short: "YouTube",
+      color: "#ff3b30",
+      icon: '<svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.6 2.6 0 0 0-1.8 1.8A27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>',
+      priority: 1,
+      trust: 2,
+      pause: 900,
+      locked: () => !api.storage.get("key", ""),
+      setup: el => this.settings(el),
+      search: q => searchYouTube(q)
+    });
 
     api.addUpgrader({
       id: "youtube",
@@ -172,6 +184,7 @@ Crystal.plugin({
       el.querySelector("button").onclick = () => {
         api.storage.set("key", el.querySelector("input").value.trim());
         api.ui.toast("Ключ сохранен");
+        Crystal.ui.searchAgain();
       };
     };
   }

@@ -47,25 +47,8 @@ Crystal.plugin({
     };
     const request = url => new Promise((resolve, reject) => { waiting.push({ url, resolve, reject }); pump(); });
 
-    const ALIASES = {
-      "фараон": "PHARAOH", "кизару": "kizaru", "мияги": "Miyagi", "моргенштерн": "MORGENSHTERN", "макан": "MACAN",
-      "биг бейби тейп": "Big Baby Tape", "оксимирон": "Oxxxymiron", "оксксимирон": "Oxxxymiron", "джони": "JONY",
-      "ог буда": "OG Buda", "майот": "MAYOT", "буда": "OG Buda", "инстасамка": "INSTASAMKA", "бульвар депо": "Boulevard Depo",
-      "тревис скотт": "Travis Scott", "трэвис скотт": "Travis Scott", "дрейк": "Drake", "эминем": "Eminem", "канье вест": "Kanye West",
-      "кендрик ламар": "Kendrick Lamar", "плейбой карти": "Playboi Carti", "лил пип": "Lil Peep", "лил памп": "Lil Pump",
-      "викенд": "The Weeknd", "уикнд": "The Weeknd", "билли айлиш": "Billie Eilish", "дуа липа": "Dua Lipa", "рианна": "Rihanna",
-      "скриллекс": "Skrillex", "рамштайн": "Rammstein", "металлика": "Metallica", "нирвана": "Nirvana", "линкин парк": "Linkin Park"
-    };
-    const aliasOf = q => {
-      const text = ` ${q.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
-      const name = Object.keys(ALIASES).sort((a, b) => b.length - a.length).find(k => text.includes(` ${k} `));
-      if (!name) return null;
-      const rest = text.replace(` ${name} `, " ").trim();
-      return { artist: ALIASES[name], full: `${ALIASES[name]} ${rest}`.trim() };
-    };
-
     const search = async q => {
-      const alias = aliasOf(q);
+      const alias = api.lib.aliasOf(q);
       if (!alias) return songs(q, 15);
       const queries = [...new Set([alias.full, alias.artist, q])];
       const lists = await Promise.allSettled(queries.map(x => songs(x, 15)));
@@ -100,7 +83,9 @@ Crystal.plugin({
       name: "Apple Music",
       short: "Apple",
       color: "#fa2d48",
+      icon: '<svg viewBox="0 0 24 24"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.8a4.9 4.9 0 0 0-4.1 2.5c-1.8 3.1-.5 7.6 1.2 10.1.8 1.2 1.8 2.6 3.1 2.5 1.3 0 1.7-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3-2.4a10 10 0 0 0 1.4-2.8c-.1 0-2.6-1-2.6-4.3zM14 5.2A3.9 3.9 0 0 0 14.9 2a4 4 0 0 0-2.6 1.4 3.7 3.7 0 0 0-.9 3.1c1 .1 2-.5 2.6-1.3z"/></svg>',
       priority: 9,
+      trust: 2,
       async search(q) {
         return (await search(q)).map(t => ({
           id: "it_" + t.trackId,
@@ -110,6 +95,7 @@ Crystal.plugin({
           genre: t.primaryGenreName || "",
           art: (t.artworkUrl100 || "").replace("100x100bb", "600x600bb"),
           duration: 30,
+          full: (t.trackTimeMillis || 0) / 1000,
           preview: true,
           src: t.previewUrl,
           link: t.trackViewUrl || "",

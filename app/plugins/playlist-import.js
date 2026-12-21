@@ -313,7 +313,7 @@ Crystal.plugin({
       } else if (!list && !data.sound) {
         throw new Error("SoundCloud не показывает этот плейлист: он закрыт или удален");
       }
-      const tracks = await sc.collect(target, total, n => status(total ? `SoundCloud: ${n} из ${total}` : `SoundCloud: нашел треков ${n}`, total ? n / total : 0));
+      const tracks = await sc.collect(target, { total, onProgress: n => status(total ? `SoundCloud: ${n} из ${total}` : `SoundCloud: нашел треков ${n}`, total ? n / total : 0) });
       if (!tracks.length) throw new Error(target.includes("/favorites") ? "В этом профиле нет открытых лайков" : "SoundCloud не отдал треки из этого плейлиста");
       return create(name, "soundcloud", tracks, art.replace("-large", "-t500x500"), { from: real, total: Math.max(total, tracks.length) });
     };

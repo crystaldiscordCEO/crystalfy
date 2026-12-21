@@ -24,6 +24,7 @@ Crystal.plugin({
       name: "Audius",
       short: "Audius",
       color: "#cc0fe0",
+      icon: '<svg viewBox="0 0 24 24"><path d="M12 3.5 22 20.5h-5.1L12 12.2 7.1 20.5H2z"/></svg>',
       priority: 2,
       async search(q) {
         const h = await getHost();
@@ -43,6 +44,19 @@ Crystal.plugin({
           link: t.permalink ? "https://audius.co" + t.permalink : "",
           source: "audius"
         }));
+      }
+    });
+
+    const norm = s => (s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    api.addUpgrader({
+      id: "audius",
+      order: 4,
+      async find(t) {
+        if (t.source === "audius" || !t.artist || !t.title) return null;
+        const seconds = t.full || (t.duration > 31 ? t.duration : 0);
+        const list = await api.lib.searchIn("audius", `${t.artist} ${t.title}`);
+        const hit = list.find(x => norm(x.artist) === norm(t.artist) && norm(x.title) === norm(t.title) && (!seconds || Math.abs(x.duration - seconds) < 12));
+        return hit ? { src: hit.src, engine: null, duration: hit.duration, link: hit.link, provider: "audius" } : null;
       }
     });
   }

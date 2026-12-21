@@ -71,6 +71,23 @@ body.eco .glass { backdrop-filter: none !important; }
 .main { display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
 .main::after { content: ""; position: absolute; inset: 0 0 auto; height: 320px; border-radius: var(--radius) var(--radius) 0 0; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 22%, transparent), transparent); pointer-events: none; z-index: -1; transition: background .8s var(--ease); }
 .topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px 28px 10px; gap: 12px; }
+.sources { position: relative; display: none; gap: 2px; margin: 0 28px 8px; padding: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; flex: none; animation: rise .4s var(--spring); }
+.sources::-webkit-scrollbar { display: none; }
+body.searching .sources { display: flex; }
+.src-pill { position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 999px; background: var(--text); transition: transform .45s var(--spring), width .45s var(--spring); }
+.t-album { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; width: 32%; }
+.src-tab { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1 0 auto; height: 34px; padding: 0 10px; border-radius: 999px; color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; transition: color .25s; }
+.src-tab svg { width: 16px; height: 16px; flex: none; }
+.src-tab:hover { color: var(--text); }
+.src-tab.active { color: var(--bg); }
+.src-tab:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.src-tab em { font-style: normal; font-size: 11px; opacity: .6; font-variant-numeric: tabular-nums; }
+.src-tab em:empty { display: none; }
+.src-tab.loading svg { animation: src-wait .8s infinite alternate ease-in-out; }
+@keyframes src-wait { to { opacity: .25; transform: scale(.82); } }
+.src-setup { padding: 22px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.src-setup > b { font-size: 17px; }
+.src-setup > div { display: flex; flex-direction: column; gap: 10px; }
 .search-box { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: 999px; padding: 11px 18px; width: min(420px, 100%); color: var(--muted); border: 1px solid var(--line); transition: border-color .25s, background .25s, box-shadow .25s; cursor: text; }
 .search-box:focus-within { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: var(--surface-2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 15%, transparent); }
 .search-box input { background: none; border: 0; outline: 0; flex: 1; color: var(--text); }

@@ -171,7 +171,7 @@ function makeTrack(data) {
   return { peaks: null, lyrics: [], src: null, duration: 0, album: "", ...data, id, cover };
 }
 
-const PROXY_HOSTS = ["api.soundcloud.com", "secure.soundcloud.com", "soundcloud.com", "on.soundcloud.com", "open.spotify.com", "spotify.link", "music.apple.com"];
+const PROXY_HOSTS = ["api.soundcloud.com", "secure.soundcloud.com", "soundcloud.com", "on.soundcloud.com", "open.spotify.com", "spotify.link", "music.apple.com", "musicbrainz.org"];
 const native = window.__TAURI__?.core;
 async function nativeFetch(url, opts) {
   const headers = Object.fromEntries(new Headers(opts.headers || {}));
@@ -829,7 +829,7 @@ function trackTable(list, key = "main") {
       const playing = cur && cur.id === t.id;
       return `<tr class="row ${playing ? "playing" : ""}" data-i="${i}"><td>${rowPlay(t, i, playing)}</td>
         <td><div class="t-main"><div class="cover" style="background:${t.cover.css}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div></td>
-        <td style="color:var(--muted)">${badge(t)}${esc(t.album)}</td>
+        <td class="t-album">${badge(t)}${esc(t.album)}</td>
         <td class="like-cell"><button class="row-like ${state.liked.has(trackKey(t)) ? "on" : ""}" data-like-row="${i}" title="Нравится">${state.liked.has(trackKey(t)) ? ICONS.heart : ICONS.heartLine}</button></td><td>${fmt(t.duration)}</td></tr>`;
     }).join("") + "</tbody></table>";
 }
@@ -860,7 +860,7 @@ const coreViews = {
     const q = state.query.trim().toLowerCase();
     currentList = q ? state.tracks.filter(t => (t.title + " " + t.artist + " " + t.album).toLowerCase().includes(q)) : [];
     const sources = [...registry.search.values()];
-    view.innerHTML = `<h1>Поиск</h1><div class="sub">${q ? `Ищу «${esc(state.query)}» в медиатеке и в интернете` : sources.length ? `Впиши артиста или песню. Ищу сразу в: ${sources.map(p => esc(p.name)).join(", ")}` : "Включи плагины поиска, чтобы искать треки в интернете"}</div>
+    view.innerHTML = `<h1>Поиск</h1><div class="sub">${q ? `Ищу «${esc(state.query)}»` : sources.length ? "Впиши артиста или песню и выбери, где искать" : "Включи плагины поиска, чтобы искать треки в интернете"}</div>
       ${currentList.length ? `<h3>В медиатеке</h3>${trackTable(currentList, "local")}` : ""}
       <div id="onlineResults"></div>`;
     renderOnline();
@@ -905,7 +905,104 @@ const coreViews = {
   }
 };
 
-const online = { q: "", results: new Map(), filter: "all", timer: 0, token: 0 };
+const ALIASES = {
+  "фараон": "PHARAOH", "кизару": "kizaru", "мияги": "Miyagi", "моргенштерн": "MORGENSHTERN", "макан": "MACAN",
+  "биг бейби тейп": "Big Baby Tape", "оксимирон": "Oxxxymiron", "оксксимирон": "Oxxxymiron", "джони": "JONY",
+  "ог буда": "OG Buda", "майот": "MAYOT", "буда": "OG Buda", "инстасамка": "INSTASAMKA", "бульвар депо": "Boulevard Depo",
+  "тревис скотт": "Travis Scott", "травис скотт": "Travis Scott", "трэвис скотт": "Travis Scott", "дрейк": "Drake", "эминем": "Eminem", "канье вест": "Kanye West",
+  "кендрик ламар": "Kendrick Lamar", "плейбой карти": "Playboi Carti", "лил пип": "Lil Peep", "лил памп": "Lil Pump",
+  "викенд": "The Weeknd", "уикнд": "The Weeknd", "билли айлиш": "Billie Eilish", "дуа липа": "Dua Lipa", "рианна": "Rihanna",
+  "скриллекс": "Skrillex", "рамштайн": "Rammstein", "металлика": "Metallica", "нирвана": "Nirvana", "линкин парк": "Linkin Park"
+};
+const aliasOf = q => {
+  const text = ` ${q.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
+  const name = Object.keys(ALIASES).sort((a, b) => b.length - a.length).find(k => text.includes(` ${k} `));
+  if (!name) return null;
+  const rest = text.replace(` ${name} `, " ").trim();
+  return { artist: ALIASES[name], full: `${ALIASES[name]} ${rest}`.trim() };
+};
+
+const online = { q: "", results: new Map(), filter: store.get("searchSource", "all"), timer: 0, token: 0 };
+const searchMemo = new Map();
+
+function searchIn(id, q, onPart) {
+  const provider = registry.search.get(id);
+  if (!provider || provider.locked?.()) return Promise.resolve([]);
+  const key = id + "|" + q.trim().toLowerCase();
+  const known = searchMemo.get(key);
+  if (known && Date.now() - known.at < 10 * 60 * 1000) return known.job;
+  if (searchMemo.size > 120) searchMemo.delete(searchMemo.keys().next().value);
+  const job = Promise.resolve().then(() => provider.search(q, onPart));
+  searchMemo.set(key, { at: Date.now(), job });
+  job.catch(() => searchMemo.delete(key));
+  return job;
+}
+
+const activeSource = () => registry.search.has(online.filter) ? online.filter : "all";
+
+function searchSources() {
+  const { q, token } = online;
+  const picked = activeSource();
+  registry.search.forEach((p, id) => {
+    if (online.results.has(id) || p.locked?.() || (picked !== "all" && picked !== id)) return;
+    online.results.set(id, { status: "loading", items: [] });
+    const ready = items => items.map(t => makeTrack({ ...t, provider: id }));
+    const settle = result => {
+      if (token !== online.token) return;
+      online.results.set(id, result);
+      renderOnline();
+    };
+    new Promise(r => setTimeout(r, picked === "all" ? p.pause || 0 : 0))
+      .then(() => token === online.token ? searchIn(id, q, items => settle({ status: "loading", items: ready(items) })) : [])
+      .then(items => settle({ status: "ok", items: ready(items) }))
+      .catch(e => settle({ status: "error", items: [], error: e?.message || "Ошибка" }));
+  });
+}
+
+function pickSource(id) {
+  online.filter = id;
+  store.set("searchSource", id);
+  if (online.q) searchSources();
+  renderOnline();
+  $("#search").focus({ preventScroll: true });
+}
+
+function searchAgain() {
+  online.results = new Map();
+  online.token++;
+  if (online.q) searchSources();
+  renderOnline();
+}
+
+function renderSources() {
+  const box = $("#sources");
+  const picked = activeSource();
+  const list = [["all", { name: "Везде", icon: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.8a15 15 0 0 0-1.3-3.3A8 8 0 0 1 18.9 8zM12 4.1c.8 1.1 1.5 2.4 1.9 3.9h-3.8c.4-1.5 1.1-2.8 1.9-3.9zM4.3 14a8 8 0 0 1 0-4h3.3a17 17 0 0 0 0 4zm.8 2h2.8a15 15 0 0 0 1.3 3.3A8 8 0 0 1 5.1 16zm2.8-8H5.1a8 8 0 0 1 4.1-3.3A15 15 0 0 0 7.9 8zM12 19.9c-.8-1.1-1.5-2.4-1.9-3.9h3.8a12 12 0 0 1-1.9 3.9zM14.3 14H9.7a15 15 0 0 1 0-4h4.6a15 15 0 0 1 0 4zm.5 5.3a15 15 0 0 0 1.3-3.3h2.8a8 8 0 0 1-4.1 3.3zm1.6-5.3a17 17 0 0 0 0-4h3.3a8 8 0 0 1 0 4z"/></svg>' }],
+    ...[...registry.search].sort((a, b) => (a[1].priority || 0) - (b[1].priority || 0))];
+  const shape = list.map(([id]) => id).join();
+  if (box.dataset.shape !== shape) {
+    box.dataset.shape = shape;
+    box.innerHTML = '<i class="src-pill"></i>' + list.map(([id, p]) => `<button class="src-tab" data-online-filter="${esc(id)}" aria-pressed="false">${p.icon || ""}<span>${esc(p.short || p.name)}</span><em></em></button>`).join("");
+  }
+  list.forEach(([id, p]) => {
+    const tab = box.querySelector(`[data-online-filter="${CSS.escape(id)}"]`);
+    const r = online.q ? online.results.get(id) : null;
+    const locked = !!p.locked?.();
+    tab.classList.toggle("active", id === picked);
+    tab.classList.toggle("loading", r?.status === "loading");
+    tab.classList.toggle("locked", locked);
+    tab.setAttribute("aria-pressed", id === picked);
+    tab.title = locked ? `${p.name}: нужен бесплатный ключ` : id === "all" ? "Искать на всех площадках" : `Искать только в ${p.name}`;
+    tab.querySelector("em").textContent = locked ? "ключ" : r?.items.length || r?.status === "ok" ? r.items.length : r?.status === "error" ? "!" : "";
+  });
+  const on = box.querySelector(".src-tab.active");
+  const pill = box.querySelector(".src-pill");
+  if (on.offsetWidth) {
+    pill.style.width = on.offsetWidth + "px";
+    pill.style.transform = `translateX(${on.offsetLeft}px)`;
+    if (on.offsetLeft < box.scrollLeft || on.offsetLeft + on.offsetWidth > box.scrollLeft + box.clientWidth) box.scrollTo({ left: on.offsetLeft - 60, behavior: "smooth" });
+  }
+}
 
 function runOnlineSearch(q) {
   clearTimeout(online.timer);
@@ -914,68 +1011,58 @@ function runOnlineSearch(q) {
   online.timer = setTimeout(() => {
     online.q = q;
     online.results = new Map();
-    const token = ++online.token;
-    if (!q) { renderOnline(); return; }
-    registry.search.forEach((p, id) => {
-      online.results.set(id, { status: "loading", items: [] });
-      Promise.resolve().then(() => p.search(q)).then(items => {
-        if (token !== online.token) return;
-        online.results.set(id, { status: "ok", items: items.map(t => makeTrack({ ...t, provider: id })) });
-        renderOnline();
-      }).catch(e => {
-        if (token !== online.token) return;
-        online.results.set(id, { status: "error", items: [], error: e?.message || "Ошибка", needsKey: !!e?.needsKey });
-        renderOnline();
-      });
-    });
+    online.token++;
+    if (q) searchSources();
     renderOnline();
   }, 450);
 }
 
 function mergeResults() {
-  const pools = [...online.results.entries()]
-    .filter(([id]) => online.filter === "all" || online.filter === id)
-    .sort((a, b) => (registry.search.get(a[0])?.priority || 0) - (registry.search.get(b[0])?.priority || 0));
-  const strip = s => s.toLowerCase().replace(/\s*[([](official|music|lyric|audio|video|hd|4k|клип)[^)\]]*[)\]]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  const full = [];
-  const previews = [];
-  const seen = new Set();
-  const max = Math.max(0, ...pools.map(([, r]) => r.items.length));
-  for (let i = 0; i < max; i++) {
-    for (const [, r] of pools) {
-      const t = r.items[i];
-      if (!t) continue;
-      (t.preview ? previews : full).push(t);
-    }
-  }
-  return [...full, ...previews].filter(t => {
-    if (online.filter !== "all") return true;
-    const k = strip(t.artist) + "|" + strip(t.title);
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return true;
+  const picked = activeSource();
+  const strip = s => s.toLowerCase().replace(/ё/g, "е").replace(/(?<=\p{L})!(?=\p{L})/gu, "i").replace(/\$/g, "s").replace(/\s*[([](official|music|lyric|audio|video|hd|4k|клип)[^)\]]*[)\]]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  if (picked !== "all") return online.results.get(picked)?.items || [];
+  const words = [...new Set(strip(aliasOf(online.q)?.full || online.q).split(" ").filter(Boolean))];
+  const scored = [...online.results].flatMap(([id, r]) => {
+    const p = registry.search.get(id);
+    return r.items.map((t, i) => {
+      const text = ` ${strip(t.artist)} ${strip(t.title)} `;
+      const hit = words.filter(w => text.includes(" " + w)).length / (words.length || 1);
+      const rest = strip(t.title).replace(strip(t.artist) + " ", "").split(" ").filter(w => !words.includes(w)).length;
+      const own = ` ${words.join(" ")} `.includes(` ${strip(t.artist)} `) ? 2 : 0;
+      return { t, key: strip(t.artist) + "|" + strip(t.title), score: hit * 4 + own + (p?.trust || 0) + (t.preview ? 0 : 1) - (t.loose ? 1.5 : 0) - Math.min(rest, 5) * 0.25 - i * 0.05 };
+    });
   });
+  const best = new Map();
+  scored.forEach(x => {
+    const old = best.get(x.key);
+    if (!old) { best.set(x.key, x); return; }
+    const lead = old.t.preview && !x.t.preview ? x : !old.t.preview && x.t.preview ? old : x.score > old.score ? x : old;
+    best.set(x.key, { ...lead, score: Math.max(old.score, x.score) });
+  });
+  return [...best.values()].sort((a, b) => b.score - a.score).map(x => x.t);
 }
 
 function renderOnline() {
+  renderSources();
   const box = $("#onlineResults");
   if (!box) return;
+  const picked = activeSource();
+  const provider = registry.search.get(picked);
+  if (provider?.locked?.()) {
+    if (box.querySelector(".src-setup")) return;
+    box.innerHTML = `<div class="src-setup"><b>${esc(provider.name)} без ключа не дает искать</b><div></div></div>`;
+    provider.setup?.(box.querySelector(".src-setup div"));
+    return;
+  }
   if (!online.q || !registry.search.size) { box.innerHTML = ""; return; }
-  const chips = [["all", "Все источники"], ...[...registry.search].map(([id, p]) => [id, p.name])];
-  const statusOf = id => {
-    const r = online.results.get(id);
-    if (!r) return "";
-    if (r.status === "loading") return " ·  ...";
-    if (r.status === "error") return r.needsKey ? " · нужен ключ" : " · ошибка";
-    return ` · ${r.items.length}`;
-  };
-  const errors = [...online.results].filter(([, r]) => r.status === "error").map(([id, r]) => `${esc(registry.search.get(id)?.name)}: ${esc(r.error)}`);
-  const loading = [...online.results.values()].some(r => r.status === "loading");
+  const wanted = [...online.results].filter(([id]) => picked === "all" || picked === id);
+  const errors = wanted.filter(([, r]) => r.status === "error").map(([id, r]) => `${esc(registry.search.get(id)?.name)}: ${esc(r.error)}`);
+  const loading = wanted.some(([, r]) => r.status === "loading");
   const items = mergeResults();
-  box.innerHTML = `<h3>В интернете</h3>
-    <div class="chips">${chips.map(([id, name]) => `<button class="chip ${online.filter === id ? "active" : ""}" data-online-filter="${id}">${esc(name)}${id === "all" ? "" : statusOf(id)}</button>`).join("")}</div>
+  const empty = provider?.empty || "Ничего не нашлось";
+  box.innerHTML = `<h3>${provider ? esc(provider.name) : "На всех площадках"}</h3>
     ${errors.length ? `<div class="sub" style="font-size:13px">${errors.join("<br>")}</div>` : ""}
-    ${items.length ? trackTable(items, "online") : loading ? '<div class="empty">Ищу...</div>' : '<div class="empty">Ничего не нашлось</div>'}`;
+    ${items.length ? trackTable(items, "online") : loading ? '<div class="empty">Ищу...</div>' : `<div class="empty">${esc(empty)}</div>`}`;
 }
 
 function settingRow(key, title, hint) {
@@ -984,6 +1071,7 @@ function settingRow(key, title, hint) {
 
 function render() {
   const view = $("#view");
+  document.body.classList.toggle("searching", state.view === "search");
   $$(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === state.view));
   $$(".nav-item[data-page]").forEach(b => b.classList.toggle("active", state.view === "page" && b.dataset.page === state.param));
   $("#playlists").innerHTML = playlists().map(p => `<button class="pl-item ${state.view === "playlist" && state.param === p.id ? "active" : ""}" data-pl="${p.id}">${plCover(p)}<span>${esc(p.name)}<small>${p.source ? esc(p.source) + " · " : "Плейлист · "}${p.n}</small></span></button>`).join("");
@@ -1202,7 +1290,7 @@ function bindCore() {
       navigate("album", album.dataset.album); return;
     }
     const of = t.closest("[data-online-filter]");
-    if (of) { online.filter = of.dataset.onlineFilter; renderOnline(); return; }
+    if (of) { pickSource(of.dataset.onlineFilter); return; }
     const row = t.closest("tr.row");
     if (row) {
       const list = lists[row.closest("table").dataset.list] || currentList;
@@ -1310,7 +1398,10 @@ function bindCore() {
     if (state.view !== "search") navigate("search"); else coreViews.search($("#view"));
     runOnlineSearch(state.query);
   };
-  $("#search").onkeydown = e => { if (e.key === "Enter") { online.q = null; runOnlineSearch(state.query); } };
+  $("#search").onfocus = () => { if (state.view !== "search") navigate("search"); };
+  $("#sources").onmousedown = e => e.preventDefault();
+  addEventListener("resize", () => { if (state.view === "search") renderSources(); });
+  $("#search").onkeydown = e => { if (e.key === "Enter") { searchMemo.clear(); online.q = null; runOnlineSearch(state.query); } };
 
   $("#fullBtn").onclick = openFullscreen;
   $("#npCover").onclick = openFullscreen;
@@ -1362,7 +1453,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "0.6.0",
+  version: "0.7.0",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },
@@ -1370,8 +1461,8 @@ window.Crystal = {
   },
   player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, enqueue, dequeue, queue: queueInfo, isLiked: t => state.liked.has(trackKey(t)), load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
   icons: ICONS,
-  ui: { confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen, addCommand, $, $$, esc, fmt },
-  lib: { netFetch, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, tracksFor, playlists, trackKey, coverFor, addFiles, accentFor },
+  ui: { searchAgain, confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen, addCommand, $, $$, esc, fmt },
+  lib: { netFetch, searchIn, aliasOf, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, tracksFor, playlists, trackKey, coverFor, addFiles, accentFor },
   THEMES,
   _boot() {
     initDemos();

@@ -18,7 +18,7 @@ use tauri::{
 
 struct CloseToTray(AtomicBool);
 
-const ALLOWED_HOSTS: [&str; 7] = [
+const ALLOWED_HOSTS: [&str; 8] = [
     "api.soundcloud.com",
     "secure.soundcloud.com",
     "soundcloud.com",
@@ -26,6 +26,7 @@ const ALLOWED_HOSTS: [&str; 7] = [
     "open.spotify.com",
     "spotify.link",
     "music.apple.com",
+    "musicbrainz.org",
 ];
 
 #[derive(Deserialize)]
@@ -150,7 +151,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 
 fn main() {
     let client = reqwest::Client::builder()
-        .user_agent(concat!("Crystalfy/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Crystalfy/", env!("CARGO_PKG_VERSION"), " (+https://github.com/crystaldiscordCEO/crystalfy)"))
         .build()
         .expect("http client");
 
