@@ -171,9 +171,20 @@ function makeTrack(data) {
   return { peaks: null, lyrics: [], src: null, duration: 0, album: "", ...data, id, cover };
 }
 
+const PROXY_HOSTS = ["api.soundcloud.com", "secure.soundcloud.com", "accounts.spotify.com", "api.spotify.com"];
+async function netFetch(url, opts = {}) {
+  try { return await fetch(url, opts); }
+  catch (e) {
+    if (!location.protocol.startsWith("http") || !PROXY_HOSTS.includes(new URL(url).host)) throw new Error("Сервис не отвечает. Запусти плеер через Crystalfy.bat");
+    const r = await fetch("/proxy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, method: opts.method || "GET", headers: opts.headers || {}, body: opts.body || "" }) });
+    if (r.status === 404) throw new Error("Запусти плеер через Crystalfy.bat");
+    return r;
+  }
+}
+
 const byId = id => state.tracks.find(t => t.id === id) || remote.get(id) || null;
 
-const SAVE_FIELDS = ["id", "title", "artist", "album", "art", "duration", "src", "engine", "ref", "source", "link", "preview", "genre", "provider"];
+const SAVE_FIELDS = ["id", "title", "artist", "album", "art", "duration", "src", "engine", "ref", "source", "link", "preview", "genre", "provider", "needsMatch"];
 function saveRemoteLibrary() {
   store.set("saved", state.tracks.filter(t => t.remote).map(t => Object.fromEntries(SAVE_FIELDS.map(k => [k, t[k]]))));
 }
@@ -335,10 +346,12 @@ function parseLrc(text) {
 async function addFiles(files) {
   const list = [...files];
   for (const f of list.filter(f => /\.plugin\.js$/i.test(f.name))) events.emit("plugin-file", f);
+  for (const f of list.filter(f => /\.crystaltheme\.json$/i.test(f.name))) Crystal.customThemes?.importTheme(f);
+  for (const f of list.filter(f => /\.(csv|txt|xml)$/i.test(f.name))) events.emit("playlist-file", f);
   const lrcs = new Map();
   for (const f of list.filter(f => /\.lrc$/i.test(f.name))) lrcs.set(f.name.replace(/\.lrc$/i, "").toLowerCase(), await f.text());
   let added = 0;
-  list.filter(f => !/\.js$/i.test(f.name) && (f.type.startsWith("audio/") || /\.(mp3|flac|ogg|opus|wav|m4a|aac)$/i.test(f.name))).forEach(f => {
+  list.filter(f => !/\.(js|json|csv|txt|xml)$/i.test(f.name) && (f.type.startsWith("audio/") || /\.(mp3|flac|ogg|opus|wav|m4a|aac)$/i.test(f.name))).forEach(f => {
     const base = f.name.replace(/\.[^.]+$/, "");
     const parts = base.split(/\s+-\s+/);
     const artist = parts.length > 1 ? parts[0].trim() : "Неизвестный артист";
@@ -376,15 +389,39 @@ function tracksFor(id) {
   return state.tracks;
 }
 
+const ICONS = {
+  heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.3h2C13.8 6.1 15.2 5 17.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21z"/></svg>',
+  heartLine: '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.3h2C13.8 6.1 15.2 5 17.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21zm0-2.4c2.3-1.6 6.3-4.6 7.6-7.6.8-2-.4-4-2.4-4-1.4 0-2.4.9-3 2.3h-4.4C9.2 7.9 8.2 7 6.8 7c-2 0-3.2 2-2.4 4 1.3 3 5.3 6 7.6 7.6z"/></svg>',
+  note: '<svg viewBox="0 0 24 24"><path d="M9 3h12v12.5a3.5 3.5 0 1 1-2-3.2V7h-8v10.5A3.5 3.5 0 1 1 9 14.3z"/></svg>',
+  folder: '<svg viewBox="0 0 24 24"><path d="M3 5h7l2 2h9v12H3z"/></svg>',
+  repeat: '<svg viewBox="0 0 24 24"><path d="M7 7h10V4l4 4-4 4V9H7v3H5V9a2 2 0 0 1 2-2zm10 10H7v3l-4-4 4-4v3h10v-3h2v3a2 2 0 0 1-2 2z"/></svg>',
+  list: '<svg viewBox="0 0 24 24"><path d="M3 5h14v2H3zm0 6h14v2H3zm0 6h9v2H3zm16-4 4 3-4 3z"/></svg>',
+  shuffle: '<svg viewBox="0 0 24 24"><path d="M17 4l4 4-4 4V9h-2.6l-7 9H3v-2h3.4l7-9H17zM3 7h4.4l2 2.6-1.3 1.6L6.4 9H3zm12.4 8H17v-3l4 4-4 4v-3h-2.6l-2.1-2.7 1.3-1.6z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7z"/></svg>'
+};
+
+function playlistCover(p, tracks) {
+  if (p.art) return `url('${p.art.replace(/['"\\\s<>()]/g, c => "%" + c.charCodeAt(0).toString(16).padStart(2, "0"))}') center/cover`;
+  const arts = tracks.filter(t => t.art).slice(0, 4);
+  if (!p.icon && arts.length >= 4) return arts.map((t, i) => t.cover.css.split(" center/cover")[0] + ` ${["left top", "right top", "left bottom", "right bottom"][i]}/50% 50% no-repeat`).join(", ");
+  if (!p.icon && arts.length) return arts[0].cover.css;
+  return p.color;
+}
+
 function playlists() {
   const base = [
-    { id: "liked", name: "Любимые треки", color: "linear-gradient(135deg, #6b4fd8, #c8b6ff)" },
-    { id: "demo", name: "Демо микс", color: coverFor("Призма").css },
-    { id: "local", name: "С компьютера", color: "linear-gradient(135deg, #2a6bd8, #0b2f6b)" }
+    { id: "liked", name: "Любимые треки", color: "linear-gradient(135deg, #ff4f7b, #7b2ff7)", icon: ICONS.heart, fixed: true },
+    { id: "demo", name: "Демо микс", color: "linear-gradient(135deg, #3a3a3a, #8a8a8a)", icon: ICONS.note, fixed: true },
+    { id: "local", name: "С компьютера", color: "linear-gradient(135deg, #2a6bd8, #0b2f6b)", icon: ICONS.folder, fixed: true }
   ];
-  registry.playlists.forEach((p, id) => base.push({ id, name: p.name, color: p.color }));
-  return base.map(p => ({ ...p, n: tracksFor(p.id).length }));
+  registry.playlists.forEach((p, id) => base.push({ ...p, id, icon: p.icon || null }));
+  return base.map(p => {
+    const tracks = tracksFor(p.id);
+    return { ...p, n: tracks.length, coverCss: playlistCover(p, tracks), dur: tracks.reduce((a, t) => a + (t.duration || 0), 0) };
+  });
 }
+
+const plCover = (p, cls = "") => `<span class="pl-cover ${cls}" style="background:${p.coverCss}">${p.icon && !p.art ? p.icon : ""}</span>`;
 
 function shuffleArr(a) {
   for (let i = a.length - 1; i > 0; i--) {
@@ -416,18 +453,28 @@ async function load(autoplay) {
   applySavedLyrics(t);
   updateNowPlaying();
   if (!t.src && !t.engine) $("#npArtist").textContent = "Готовлю трек...";
-  if (t.preview && registry.upgraders.length) {
+  if ((t.preview || t.needsMatch) && registry.upgraders.length) {
     $("#npArtist").textContent = "Ищу полную версию...";
     for (const up of [...registry.upgraders].sort((a, b) => a.order - b.order)) {
       const found = await up.find(t).catch(() => null);
       if (token !== loadToken) return;
       if (found) {
-        Object.assign(t, found, { preview: false, upgradedFrom: t.provider, provider: found.provider || up.id });
+        const wasPreview = t.preview || t.needsMatch;
+        const oldArt = t.art;
+        Object.assign(t, { preview: false, needsMatch: false }, found, { upgradedFrom: t.provider || t.source, provider: found.provider || up.id });
+        if (t.art !== oldArt) t.cover = makeTrack({ ...t }).cover;
         if (t.remote) saveRemoteLibrary();
-        toast(`Нашел полную версию: ${registry.search.get(t.provider)?.name || up.id}`);
+        events.emit("matched", t);
+        if (wasPreview && !t.preview) toast(`Нашел полную версию: ${registry.search.get(t.provider)?.name || up.id}`);
         break;
       }
     }
+  }
+  if (t.needsMatch) {
+    $("#npArtist").textContent = t.artist;
+    toast(`Не нашел «${t.title}». Вставь ключи SoundCloud или YouTube в плагинах`);
+    if (state.queue.length > 1) setTimeout(() => { if (token === loadToken) next(true); }, 1200);
+    return;
   }
   await prepare(t);
   if (token !== loadToken) return;
@@ -522,6 +569,7 @@ function updateNowPlaying() {
   $("#fsTitle").textContent = t.title;
   $("#fsArtist").textContent = t.artist;
   $("#likeBtn").classList.toggle("on", state.liked.has(trackKey(t)));
+  $("#likeBtn").innerHTML = state.liked.has(trackKey(t)) ? ICONS.heart : ICONS.heartLine;
   $("#linkBtn").hidden = !t.link;
   document.title = `${t.title} · ${t.artist}`;
   applyAccent();
@@ -738,13 +786,14 @@ function trackTable(list, key = "main") {
   lists[key] = list;
   if (!list.length) return '<div class="empty"><b>Здесь пока пусто</b><br>Перетащи аудиофайлы в окно или нажми «Добавить музыку»</div>';
   const cur = current();
-  return `<table class="tracks" data-list="${key}"><thead><tr><th>#</th><th>Название</th><th>Альбом</th><th style="text-align:right">Время</th></tr></thead><tbody>` +
+  return `<table class="tracks" data-list="${key}"><thead><tr><th>#</th><th>Название</th><th>Альбом</th><th></th><th style="text-align:right">Время</th></tr></thead><tbody>` +
     list.map((t, i) => {
       const playing = cur && cur.id === t.id;
       const num = playing && !media.paused ? '<span class="eq-ico"><i></i><i></i><i></i></span>' : i + 1;
       return `<tr class="row ${playing ? "playing" : ""}" data-i="${i}"><td>${num}</td>
         <td><div class="t-main"><div class="cover" style="background:${t.cover.css}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div></td>
-        <td style="color:var(--muted)">${badge(t)}${esc(t.album)}</td><td>${fmt(t.duration)}</td></tr>`;
+        <td style="color:var(--muted)">${badge(t)}${esc(t.album)}</td>
+        <td class="like-cell"><button class="row-like ${state.liked.has(trackKey(t)) ? "on" : ""}" data-like-row="${i}" title="Нравится">${state.liked.has(trackKey(t)) ? ICONS.heart : ICONS.heartLine}</button></td><td>${fmt(t.duration)}</td></tr>`;
     }).join("") + "</tbody></table>";
 }
 
@@ -765,7 +814,7 @@ const coreViews = {
         <button class="btn" data-play-id="${pick.id}">${PLAY_SVG}Слушать</button> <button class="btn ghost" data-view-go="plugins">Плагины</button></div></div>
       <div id="homeExtra"></div>
       <h3>Твои плейлисты</h3>
-      <div class="quick" style="margin-top:0">${playlists().map(p => `<button class="quick-item" data-pl="${p.id}"><div class="cover" style="background:${p.color}"></div>${esc(p.name)}</button>`).join("")}</div>
+      <div class="quick" style="margin-top:0">${playlists().map(p => `<button class="quick-item" data-pl="${p.id}">${plCover(p)}${esc(p.name)}</button>`).join("")}</div>
       <h3>Альбомы для тебя</h3>
       <div class="cards">${albums.map(a => `<button class="card" data-album="${esc(a.album)}"><div class="cover" style="background:${a.cover.css}"></div><b>${esc(a.album)}</b><span>${esc(a.artist)}</span><span class="fab">${PLAY_SVG}</span></button>`).join("")}</div>
       <h3>Все треки</h3>${trackTable(currentList)}`;
@@ -786,8 +835,13 @@ const coreViews = {
   playlist(view) {
     const p = playlists().find(x => x.id === state.param) || playlists()[0];
     currentList = tracksFor(p.id);
-    view.innerHTML = `<h1>${esc(p.name)}</h1><div class="sub">Плейлист · ${currentList.length} треков</div>
-      ${currentList.length ? `<p style="margin-bottom:16px"><button class="btn" data-play-list="1">${PLAY_SVG}Слушать</button></p>` : ""}${trackTable(currentList)}`;
+    const mins = Math.round(p.dur / 60);
+    const pr = registry.playlists.get(p.id);
+    view.innerHTML = `<div class="pl-hero"><div class="hero-bg" style="background:${p.coverCss}"></div>${plCover(p, "big")}
+      <div><small>${esc(p.source ? "Плейлист · из " + p.source : "Плейлист")}</small><h2>${esc(p.name)}</h2>
+      <p>${p.n} ${p.n % 10 === 1 && p.n % 100 !== 11 ? "трек" : [2, 3, 4].includes(p.n % 10) && ![12, 13, 14].includes(p.n % 100) ? "трека" : "треков"}${mins ? ` · ${mins >= 60 ? Math.floor(mins / 60) + " ч " + (mins % 60) + " мин" : mins + " мин"}` : ""}</p>
+      <div class="pl-actions">${p.n ? `<button class="btn" data-play-list="1">${PLAY_SVG}Слушать</button><button class="btn ghost" data-play-shuffle>${ICONS.shuffle}Перемешать</button>` : ""}${pr?.onDelete ? `<button class="icon" data-pl-delete="${esc(p.id)}" title="Удалить плейлист">${ICONS.trash}</button>` : ""}</div></div></div>
+      ${trackTable(currentList)}`;
   },
   album(view) {
     currentList = state.tracks.filter(t => t.album === state.param);
@@ -801,13 +855,16 @@ const coreViews = {
   },
   themes(view) {
     view.innerHTML = `<h1>Оформление</h1><div class="sub">Темы применяются мгновенно и сохраняются</div>
-      <div class="theme-grid">${THEMES.map(t => `<button class="theme-card ${t.id === state.theme ? "active" : ""}" data-theme="${t.id}" style="background:${t.c[1]};color:${t.id === "light" ? "#111" : "#fff"}">
+      <div class="theme-grid">${THEMES.filter(t => !t.custom).map(t => `<button class="theme-card ${t.id === state.theme ? "active" : ""}" data-theme="${t.id}" style="background:${t.c[1]};color:${t.id === "light" ? "#111" : "#fff"}">
         <div class="mock" style="background:${t.c[0]}"><i style="background:${t.c[1]}"></i><i style="background:linear-gradient(135deg, ${t.c[2]}, ${t.c[3]})"></i></div><b>${t.name}</b><small>${t.note}</small></button>`).join("")}</div>
+      <div id="customThemes"></div>
+      <h3>Настройки</h3>
       <div class="settings-list">
         ${settingRow("dynAccent", "Акцент из обложки", "Цвет интерфейса подстраивается под трек. В черно-белых темах не действует")}
         ${settingRow("viz", "Визуализатор", "Маленький спектр рядом с громкостью")}
         ${settingRow("eco", "Эко-режим", "Выключает анимации, размытие и визуализатор. Для слабых ПК")}
       </div>`;
+    events.emit("themes-view", $("#customThemes"));
   }
 };
 
@@ -892,7 +949,7 @@ function render() {
   const view = $("#view");
   $$(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === state.view));
   $$(".nav-item[data-page]").forEach(b => b.classList.toggle("active", state.view === "page" && b.dataset.page === state.param));
-  $("#playlists").innerHTML = playlists().map(p => `<button class="pl-item ${state.view === "playlist" && state.param === p.id ? "active" : ""}" data-pl="${p.id}"><span class="pl-dot" style="background:${p.color}"></span><span>${esc(p.name)}<small>Плейлист · ${p.n}</small></span></button>`).join("");
+  $("#playlists").innerHTML = playlists().map(p => `<button class="pl-item ${state.view === "playlist" && state.param === p.id ? "active" : ""}" data-pl="${p.id}">${plCover(p)}<span>${esc(p.name)}<small>${p.source ? esc(p.source) + " · " : "Плейлист · "}${p.n}</small></span></button>`).join("");
   const pages = [...registry.pages];
   $("#pluginPagesTitle").hidden = !pages.length;
   $("#pluginPages").innerHTML = pages.map(([id, p]) => `<button class="nav-item ${state.view === "page" && state.param === id ? "active" : ""}" data-page="${id}">${p.icon || ""}<span>${esc(p.title)}</span></button>`).join("");
@@ -944,6 +1001,15 @@ function popover(anchor, items, title) {
 }
 function closePopover() { openPop?.remove(); openPop = null; }
 
+function confirmInline(btn) {
+  if (btn.dataset.armed) return true;
+  btn.dataset.armed = "1";
+  btn.classList.add("armed");
+  toast("Нажми еще раз, чтобы удалить");
+  setTimeout(() => { delete btn.dataset.armed; btn.classList.remove("armed"); }, 3000);
+  return false;
+}
+
 function setTheme(id) {
   state.theme = id;
   document.body.dataset.theme = id;
@@ -983,7 +1049,9 @@ function toggleLike(track) {
   }
   if (t.remote) saveRemoteLibrary();
   const b = $("#likeBtn");
-  b.classList.toggle("on", !!current() && state.liked.has(trackKey(current())));
+  const isOn = !!current() && state.liked.has(trackKey(current()));
+  b.classList.toggle("on", isOn);
+  b.innerHTML = isOn ? ICONS.heart : ICONS.heartLine;
   b.classList.remove("pop");
   void b.offsetWidth;
   b.classList.add("pop");
@@ -1067,6 +1135,16 @@ function bindCore() {
     const pid = t.closest("[data-play-id]");
     if (pid) { const tr = state.tracks.find(x => x.id === pid.dataset.playId); if (current() === tr) toggle(); else playList([tr], 0); return; }
     if (t.closest("[data-play-list]")) { playList(currentList, 0); return; }
+    if (t.closest("[data-play-shuffle]")) { if (!state.shuffle) $("#shuffleBtn").click(); playList(currentList, Math.floor(Math.random() * currentList.length)); return; }
+    const pd = t.closest("[data-pl-delete]");
+    if (pd) { const pr = registry.playlists.get(pd.dataset.plDelete); if (pr?.onDelete && confirmInline(pd)) { pr.onDelete(); navigate("home"); } return; }
+    const lr = t.closest("[data-like-row]");
+    if (lr) {
+      const list = lists[lr.closest("table").dataset.list] || currentList;
+      const tr = list[+lr.dataset.likeRow];
+      if (tr) { toggleLike(tr); }
+      return;
+    }
     const album = t.closest("[data-album]");
     if (album) {
       if (t.closest(".fab")) { playList(state.tracks.filter(x => x.album === album.dataset.album), 0); return; }
@@ -1095,7 +1173,7 @@ function bindCore() {
     if (lp) { if (current()?.lyricsPlain) return; seek(+lp.dataset.t); if (media.paused) play(); return; }
     const tab = t.closest(".tab");
     if (tab) { state.tab = tab.dataset.tab; renderPanel(); syncLyrics(true); return; }
-    const th = t.closest(".theme-card");
+    const th = t.closest(".theme-card[data-theme], .theme-hit[data-theme]");
     if (th) { setTheme(th.dataset.theme); return; }
     const act = t.closest("[data-act]");
     if (act) { ({ prev, next: () => next(false), toggle })[act.dataset.act](); }
@@ -1240,8 +1318,9 @@ window.Crystal = {
     dispatch: dispatchMedia
   },
   player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
-  ui: { pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen, addCommand, $, $$, esc, fmt },
-  lib: { makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, tracksFor, playlists, trackKey, coverFor, addFiles, accentFor },
+  icons: ICONS,
+  ui: { confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen, addCommand, $, $$, esc, fmt },
+  lib: { netFetch, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, tracksFor, playlists, trackKey, coverFor, addFiles, accentFor },
   THEMES,
   _boot() {
     initDemos();

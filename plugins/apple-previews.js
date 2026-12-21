@@ -43,6 +43,20 @@ Crystal.plugin({
       }
     });
 
+    api.addUpgrader({
+      id: "apple",
+      order: 9,
+      async find(t) {
+        if (!t.needsMatch) return null;
+        const country = api.storage.get("country", "US");
+        const norm = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+        const d = await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(t.artist + " " + t.title)}&media=music&entity=song&limit=5&country=${country}`);
+        const hit = (d.results || []).find(x => x.previewUrl && norm(x.trackName).includes(norm(t.title).split(" ")[0] || ""));
+        if (!hit) return null;
+        return { src: hit.previewUrl, preview: true, needsMatch: false, duration: 30, art: t.art || (hit.artworkUrl100 || "").replace("100x100bb", "600x600bb"), link: t.link || hit.trackViewUrl, provider: "apple" };
+      }
+    });
+
     this.settings = el => {
       const c = api.storage.get("country", "US");
       el.innerHTML = `<div class="row-set"><span>Регион каталога</span><div class="seg">${["US", "RU", "KZ", "UA", "DE", "GB"].map(x => `<button data-c="${x}" class="${x === c ? "active" : ""}">${x}</button>`).join("")}</div></div>`;

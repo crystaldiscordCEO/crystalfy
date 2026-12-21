@@ -30,7 +30,7 @@
       <button class="nav-item" data-view="themes"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 21 9.8C21 6 17 3 12 3zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span>Оформление</span></button>
       <button class="add-btn" id="addMusic"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>Добавить музыку</button>
     </div>
-    <input type="file" id="fileInput" accept="audio/*,.lrc" multiple hidden>
+    <input type="file" id="fileInput" accept="audio/*,.lrc,.csv,.txt,.xml,.json" multiple hidden>
   </aside>
 
   <main class="main glass" id="main">
@@ -57,7 +57,7 @@
         <div class="np-artist" id="npArtist">Выбери трек</div>
       </div>
       <button class="icon" id="linkBtn" title="Открыть в источнике" hidden><svg viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.4l-8.3 8.3-1.4-1.4L17.6 5H14zM5 5h6v2H7v10h10v-4h2v6H5z"/></svg></button>
-      <button class="icon like" id="likeBtn" title="Нравится и в медиатеку"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.3h2C13.8 6.1 15.2 5 17.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21z"/></svg></button>
+      <button class="icon like" id="likeBtn" title="Нравится и в медиатеку"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.3h2C13.8 6.1 15.2 5 17.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21zm0-2.4c2.3-1.6 6.3-4.6 7.6-7.6.8-2-.4-4-2.4-4-1.4 0-2.4.9-3 2.3h-4.4C9.2 7.9 8.2 7 6.8 7c-2 0-3.2 2-2.4 4 1.3 3 5.3 6 7.6 7.6z"/></svg></button>
     </div>
     <div class="center">
       <div class="controls">
@@ -108,6 +108,7 @@
 <div class="drop" id="drop"><div><img src="assets/crystal.png" alt=""><b>Отпусти, чтобы добавить</b><span>Аудио, .lrc с текстом или .plugin.js</span></div></div>
 
 <script src="js/core.js"></script>
+<script src="js/themes.js"></script>
 <script src="js/plugin-host.js"></script>
 <script src="plugins/soundcloud.js"></script>
 <script src="plugins/youtube.js"></script>
@@ -115,6 +116,7 @@
 <script src="plugins/apple-previews.js"></script>
 <script src="plugins/lyrics-online.js"></script>
 <script src="plugins/taste.js"></script>
+<script src="plugins/playlist-import.js"></script>
 <script src="plugins/command-palette.js"></script>
 <script src="plugins/equalizer.js"></script>
 <script src="plugins/sleep-timer.js"></script>

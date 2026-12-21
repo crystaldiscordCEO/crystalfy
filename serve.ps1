@@ -3,7 +3,7 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $types = @{ ".html" = "text/html; charset=utf-8"; ".js" = "text/javascript; charset=utf-8"; ".css" = "text/css; charset=utf-8"; ".png" = "image/png"; ".svg" = "image/svg+xml"; ".json" = "application/json"; ".md" = "text/plain; charset=utf-8" }
 Add-Type -AssemblyName System.Net.Http
 $client = New-Object System.Net.Http.HttpClient
-$proxyHosts = @("api.soundcloud.com", "secure.soundcloud.com")
+$proxyHosts = @("api.soundcloud.com", "secure.soundcloud.com", "accounts.spotify.com", "api.spotify.com")
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://127.0.0.1:$Port/")
 try { $listener.Start() } catch { exit 0 }

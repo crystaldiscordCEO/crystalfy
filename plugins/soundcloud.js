@@ -20,16 +20,7 @@ Crystal.plugin({
     const card = api.ui.element('<div class="yt-card sc-card" hidden></div>');
     api.ui.css(".sc-card { height: 166px; }");
 
-    const viaProxy = async (url, opts) => {
-      const r = await fetch("/proxy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, method: opts.method || "GET", headers: opts.headers || {}, body: opts.body || "" }) });
-      if (r.status === 404) throw new Error("запусти плеер через Crystalfy.bat");
-      return r;
-    };
-
-    const scFetch = async (url, opts = {}) => {
-      try { return await fetch(url, opts); }
-      catch { if (location.protocol.startsWith("http")) return viaProxy(url, opts); throw new Error("SoundCloud не отвечает. Запусти плеер через Crystalfy.bat"); }
-    };
+    const scFetch = (url, opts = {}) => api.lib.netFetch(url, opts);
 
     const getToken = async () => {
       if (token && token.exp > Date.now() + 60000) return token.value;
@@ -48,25 +39,53 @@ Crystal.plugin({
       return token.value;
     };
 
+    const mapTrack = x => ({
+      id: "sc_" + x.id,
+      title: x.title,
+      artist: x.user?.username || "SoundCloud",
+      album: x.genre || "SoundCloud",
+      genre: x.genre || "",
+      art: (x.artwork_url || x.user?.avatar_url || "").replace("-large", "-t500x500"),
+      duration: (x.duration || 0) / 1000,
+      engine: "soundcloud",
+      ref: String(x.id),
+      link: x.permalink_url || "",
+      source: "soundcloud",
+      provider: "soundcloud"
+    });
+
+    const authGet = async url => {
+      const t = await getToken();
+      const r = await scFetch(url, { headers: { Authorization: "OAuth " + t, Accept: "application/json; charset=utf-8" } });
+      if (r.status === 401) { token = null; api.storage.set("token", null); throw new Error("ключ устарел, попробуй еще раз"); }
+      if (r.status === 404) throw new Error("не найдено или плейлист закрыт");
+      if (!r.ok) throw new Error(`ошибка ${r.status}`);
+      return r.json();
+    };
+
+    Crystal.services = Crystal.services || {};
+    Crystal.services.soundcloud = {
+      async playlist(url) {
+        const p = await authGet(`https://api.soundcloud.com/resolve?url=${encodeURIComponent(url)}`);
+        if (p.kind !== "playlist" && p.kind !== "system-playlist") throw new Error("это не плейлист");
+        let tracks = (p.tracks || []).filter(x => x.title);
+        const missing = (p.tracks || []).filter(x => !x.title).map(x => x.id);
+        for (let i = 0; i < missing.length; i += 50) {
+          const more = await authGet(`https://api.soundcloud.com/tracks?ids=${missing.slice(i, i + 50).join(",")}`).catch(() => []);
+          tracks = tracks.concat(more.collection || more);
+        }
+        return { name: p.title, art: (p.artwork_url || tracks[0]?.artwork_url || "").replace("-large", "-t500x500"), tracks: tracks.map(mapTrack) };
+      }
+    };
+    api.onDispose(() => { delete Crystal.services.soundcloud; });
+
     const searchSC = async (q, limit = 20) => {
       const t = await getToken();
       const r = await scFetch(`https://api.soundcloud.com/tracks?q=${encodeURIComponent(q)}&limit=${limit}&access=playable&linked_partitioning=true`, { headers: { Authorization: "OAuth " + t, Accept: "application/json; charset=utf-8" } });
       if (r.status === 401) { token = null; api.storage.set("token", null); throw new Error("ключ устарел, попробуй еще раз"); }
       if (!r.ok) throw new Error(`ошибка ${r.status}`);
       const j = await r.json();
-      return (j.collection || j || []).map(x => ({
-        id: "sc_" + x.id,
-        title: x.title,
-        artist: x.user?.username || "SoundCloud",
-        album: x.genre || "SoundCloud",
-        genre: x.genre || "",
-        art: (x.artwork_url || x.user?.avatar_url || "").replace("-large", "-t500x500"),
-        duration: (x.duration || 0) / 1000,
-        engine: "soundcloud",
-        ref: String(x.id),
-        link: x.permalink_url || "",
-        source: "soundcloud"
-      }));
+      return (j.collection || j || []).map(mapTrack);
     };
 
     api.addSearchProvider({ id: "soundcloud", name: "SoundCloud", short: "SoundCloud", color: "#ff5500", priority: 0, search: q => searchSC(q) });
