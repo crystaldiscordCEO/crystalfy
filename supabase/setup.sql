@@ -9,6 +9,10 @@ create unique index if not exists profiles_nickname_key on public.profiles (lowe
 
 alter table public.profiles enable row level security;
 
+revoke all on table public.profiles from anon, authenticated;
+grant select on table public.profiles to authenticated;
+grant update (nickname, avatar_url, updated_at) on table public.profiles to authenticated;
+
 drop policy if exists "profiles read" on public.profiles;
 create policy "profiles read" on public.profiles
   for select to authenticated using (true);
