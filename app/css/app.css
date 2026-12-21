@@ -444,9 +444,12 @@ body.mono .imp-ico { background: var(--text) !important; color: var(--bg); }
 
 .titlebar { position: fixed; inset: 0 0 auto 0; height: 34px; display: flex; align-items: stretch; z-index: 900; }
 .titlebar[hidden] { display: none; }
-.update-btn { position: relative; align-self: center; height: 24px; padding: 0 14px; margin-right: 8px; border-radius: 999px; overflow: hidden; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 700; animation: update-in .6s var(--spring); transition: transform .3s var(--spring), box-shadow .3s; }
-.update-btn[hidden] { display: none; }
-.update-btn:hover { transform: scale(1.05); box-shadow: 0 0 18px -2px color-mix(in srgb, var(--text) 60%, transparent); }
+.update-btn { position: relative; align-self: center; height: 24px; padding: 0 14px; margin-right: 8px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--muted); font-size: 12px; font-weight: 700; transition: transform .3s var(--spring), box-shadow .3s, background .3s, color .3s; }
+.update-btn:hover { color: var(--text); }
+.update-btn.fresh, .update-btn.busy { background: var(--text); color: var(--bg); }
+.update-btn.fresh { animation: update-in .6s var(--spring); }
+.update-btn:hover { transform: scale(1.05); }
+.update-btn.fresh:hover { box-shadow: 0 0 18px -2px color-mix(in srgb, var(--text) 60%, transparent); }
 .update-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .update-btn span { position: relative; font-variant-numeric: tabular-nums; }
 .update-btn i { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 22%, transparent); transform: scaleX(var(--part, 0)); transform-origin: left; transition: transform .2s linear; }

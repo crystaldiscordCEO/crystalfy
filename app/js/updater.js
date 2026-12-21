@@ -6,60 +6,74 @@
   const btn = document.getElementById("updateBtn");
   const label = btn.querySelector("span");
   const badge = document.getElementById("appVersion");
-  const PERIOD = 3 * 60 * 60 * 1000;
+  const PERIOD = 15 * 60 * 1000;
+  const FOCUS_GAP = 60 * 1000;
+  let version = "";
+  let offer = null;
   let last = 0;
   let busy = false;
+  let checking = null;
 
   const paint = (text, part = 0) => {
     label.textContent = text;
     btn.style.setProperty("--part", part);
   };
 
-  const check = async manual => {
-    if (busy) return;
+  const check = () => checking ||= call("update_check").then(found => {
     last = Date.now();
-    try {
-      const offer = await call("update_check");
-      btn.hidden = !offer;
-      if (offer) {
-        paint("Обновить");
-        btn.title = `Crystalfy ${offer.version}${offer.notes ? "\n" + offer.notes : ""}`;
-      }
-      if (manual) ui.toast(offer ? `Вышла версия ${offer.version}, нажми «Обновить» наверху` : "У тебя последняя версия");
-    } catch (e) {
-      console.warn("update", e);
-      if (manual) ui.toast("Не получилось проверить обновления, посмотри на интернет");
-    }
-  };
+    offer = found;
+    btn.classList.toggle("fresh", !!offer);
+    if (!busy) paint(offer ? `Обновить до ${offer.version}` : "Обновить");
+    btn.title = offer ? `Crystalfy ${offer.version}${offer.notes ? "\n" + offer.notes : ""}` : "Проверить, есть ли новая версия";
+    return offer;
+  }).finally(() => { checking = null; });
 
-  btn.addEventListener("click", async () => {
+  const quiet = () => { if (!busy) check().catch(e => { console.warn("update", e); setTimeout(quiet, 60 * 1000); }); };
+  const onFocus = () => { if (Date.now() - last > FOCUS_GAP) quiet(); };
+
+  const update = async () => {
     if (busy) return;
     busy = true;
     btn.classList.add("busy");
+    paint("Проверяю");
+    try {
+      if (!await check()) {
+        ui.toast(`У тебя последняя версия${version ? " " + version : ""}`);
+        return;
+      }
+      await install();
+    } catch (e) {
+      console.warn("update", e);
+      ui.toast(`Не получилось обновить: ${e?.message || e}`);
+    } finally {
+      busy = false;
+      btn.classList.remove("busy");
+      paint(offer ? `Обновить до ${offer.version}` : "Обновить");
+    }
+  };
+
+  const install = async () => {
     paint("Скачиваю 0%");
     const off = await tauri.event.listen("update-progress", e => {
       paint(e.payload < 1 ? `Скачиваю ${Math.floor(e.payload * 100)}%` : "Перезапускаю", e.payload);
     });
-    try {
-      await call("update_install");
-    } catch (e) {
-      console.warn("update", e);
-      ui.toast(`Не получилось обновить: ${e}`);
-      paint("Обновить");
-      btn.classList.remove("busy");
-      busy = false;
-    }
-    off();
-  });
+    try { await call("update_install"); } finally { off(); }
+  };
 
-  tauri.app.getVersion().then(version => {
+  btn.addEventListener("click", update);
+
+  tauri.app.getVersion().then(now => {
+    version = now;
     badge.textContent = "v" + version;
     const before = store.get("appVersion", "");
     if (before && before !== version) ui.toast(`Crystalfy обновлен до ${version}`);
     store.set("appVersion", version);
   });
 
-  ui.addCommand({ title: "Проверить обновления", hint: "Crystalfy", run: () => check(true) });
-  setTimeout(check, 4000);
-  setInterval(() => { if (Date.now() - last > PERIOD) check(); }, 10 * 60 * 1000);
+  ui.addCommand({ title: "Проверить обновления", hint: "Crystalfy", run: update });
+  addEventListener("focus", onFocus);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) onFocus(); });
+  tauri.event.listen("tauri://focus", onFocus);
+  setTimeout(quiet, 1500);
+  setInterval(quiet, PERIOD);
 })();
