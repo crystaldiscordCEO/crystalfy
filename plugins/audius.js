@@ -35,6 +35,8 @@ Crystal.plugin({
           title: t.title,
           artist: t.user?.name || "Audius",
           album: t.genre || "Audius",
+          genre: t.genre || "",
+          mood: t.mood || "",
           art: t.artwork?.["480x480"] || t.artwork?.["150x150"] || "",
           duration: t.duration || 0,
           src: `${h}/v1/tracks/${t.id}/stream?app_name=Crystalfy`,

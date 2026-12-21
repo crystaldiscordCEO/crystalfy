@@ -324,6 +324,40 @@ body.mono .src-badge { color: var(--text); background: var(--surface-2); }
 .lyrics.plain p { opacity: .85; color: var(--text); cursor: default; transform: none; font-size: 18px; margin-bottom: 10px; }
 .fs-lyrics.plain p { opacity: .9; filter: none; font-size: 28px; }
 .fs-lyrics.plain { padding: 10vh 0; }
-body.mono .cover[style*="url("], body.mono .np-cover[style*="url("], body.mono .fs-cover[style*="url("], body.mono .hero-bg[style*="url("] { filter: none; }
-body.mono .fs-bg[style*="url("] { filter: blur(90px) saturate(1.3); }
-.cover[style*="url("]::after, .cover[style*="url("]::before { display: none; }
+body.mono .cover[style*="url"], body.mono .np-cover[style*="url"], body.mono .fs-cover[style*="url"], body.mono .hero-bg[style*="url"] { filter: none; }
+body.mono .fs-bg[style*="url"] { filter: blur(90px) saturate(1.3); }
+.cover[style*="url"]::after, .cover[style*="url"]::before { display: none; }
+
+@property --lp { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.lyrics p.active { --lp: 0%; color: transparent; background: linear-gradient(90deg, var(--text) calc(var(--lp) - 4%), color-mix(in srgb, var(--text) 40%, transparent) calc(var(--lp) + 4%)); -webkit-background-clip: text; background-clip: text; text-shadow: none; transition: --lp .26s linear, transform .6s var(--spring), opacity .5s var(--ease); }
+.fs-lyrics p.active { background-image: linear-gradient(90deg, #fff calc(var(--lp) - 4%), #ffffff66 calc(var(--lp) + 4%)); }
+.lyrics.plain p.active { color: var(--text); background: none; }
+body.eco .lyrics p.active { color: var(--text); background: none; }
+.lyr-bar { display: flex; align-items: center; gap: 6px; margin: -4px 0 14px; position: sticky; top: -18px; padding: 8px 0; z-index: 2; background: linear-gradient(var(--glass) 70%, transparent); }
+.lyr-bar .chip { padding: 5px 10px; font-size: 12px; }
+.lyr-off { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; }
+.lyr-src { color: var(--muted); font-size: 11px; margin-top: 18px; opacity: .7; }
+
+.rec-row { margin-top: 26px; }
+.rec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.rec-head h3 { margin: 0; }
+.rec-head small { color: var(--muted); }
+.rec-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: 168px; gap: 14px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.rec-scroll .card { scroll-snap-align: start; }
+.rec-skel { height: 220px; border-radius: 18px; background: linear-gradient(90deg, var(--surface), var(--surface-2), var(--surface)); background-size: 200% 100%; animation: skel 1.4s linear infinite; }
+@keyframes skel { to { background-position: -200% 0; } }
+
+.onb { width: min(760px, 94vw); padding: 28px; max-height: 86vh; overflow-y: auto; }
+.onb h2 { font-size: 30px; letter-spacing: -1px; }
+.onb .sub { margin: 6px 0 18px; }
+.genre-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.genre { position: relative; height: 84px; border-radius: 16px; padding: 12px 14px; text-align: left; font-weight: 800; font-size: 16px; color: #fff; overflow: hidden; border: 2px solid transparent; transition: transform .3s var(--spring), border-color .2s, filter .3s; filter: grayscale(.85) brightness(.8); }
+.genre span { position: absolute; right: 10px; bottom: 4px; font-size: 32px; transform: rotate(12deg); }
+.genre:hover { transform: translateY(-2px); filter: grayscale(.3); }
+.genre.on { border-color: var(--text); filter: none; transform: scale(1.02); }
+.genre.on::after { content: "✓"; position: absolute; top: 8px; right: 12px; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; font-size: 13px; }
+.artist-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.artist-chips .chip.on { background: var(--text); color: var(--bg); }
+.onb-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; gap: 12px; }
+.taste-bars { display: flex; flex-direction: column; gap: 8px; max-width: 640px; }
+.taste-bars .stat { padding: 12px 14px; }

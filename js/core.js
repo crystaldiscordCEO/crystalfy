@@ -130,6 +130,7 @@ const graph = {
 };
 
 const registry = {
+  lyricsFinder: null,
   upgraders: [],
   search: new Map(),
   pages: new Map(),
@@ -166,13 +167,13 @@ function coverFor(key) {
 function makeTrack(data) {
   const id = data.id || "t" + Math.random().toString(36).slice(2, 10);
   const cover = coverFor((data.album || "") + data.artist);
-  if (data.art) cover.css = `url("${String(data.art).replace(/["\\\n]/g, "")}") center/cover no-repeat, ${cover.css}`;
+  if (data.art) cover.css = `url('${String(data.art).replace(/['"\\\s<>()]/g, c => "%" + c.charCodeAt(0).toString(16).padStart(2, "0"))}') center/cover no-repeat, ${cover.css}`;
   return { peaks: null, lyrics: [], src: null, duration: 0, album: "", ...data, id, cover };
 }
 
 const byId = id => state.tracks.find(t => t.id === id) || remote.get(id) || null;
 
-const SAVE_FIELDS = ["id", "title", "artist", "album", "art", "duration", "src", "engine", "ref", "source", "link", "preview"];
+const SAVE_FIELDS = ["id", "title", "artist", "album", "art", "duration", "src", "engine", "ref", "source", "link", "preview", "genre", "provider"];
 function saveRemoteLibrary() {
   store.set("saved", state.tracks.filter(t => t.remote).map(t => Object.fromEntries(SAVE_FIELDS.map(k => [k, t[k]]))));
 }
@@ -412,6 +413,7 @@ async function load(autoplay) {
   if (!t) return;
   const token = ++loadToken;
   state.lyricIndex = -1;
+  applySavedLyrics(t);
   updateNowPlaying();
   if (!t.src && !t.engine) $("#npArtist").textContent = "Готовлю трек...";
   if (t.preview && registry.upgraders.length) {
@@ -450,7 +452,7 @@ async function load(autoplay) {
   drawWave();
   events.emit("trackchange", t);
   if (autoplay) await play();
-  render();
+  if (state.view === "home") refreshRows(); else render();
 }
 
 async function play() {
@@ -592,15 +594,25 @@ const startViz = () => { if (!vizRaf) vizRaf = requestAnimationFrame(vizLoop); }
 function syncLyrics(force) {
   const t = current();
   if (!t || !t.lyrics.length || t.lyricsPlain) return;
-  const time = media.currentTime + 0.15;
+  const time = media.currentTime + 0.15 + (t.lyricsOffset || 0);
   let idx = -1;
   for (let i = 0; i < t.lyrics.length; i++) if (t.lyrics[i].t <= time) idx = i;
+  const boxes = [$("#panelBody .lyrics"), $("#fsLyrics")].filter(Boolean);
+  if (idx >= 0) {
+    const start = t.lyrics[idx].t;
+    const end = t.lyrics[idx + 1]?.t ?? start + 4;
+    const lp = Math.max(0, Math.min(100, ((time - start) / Math.max(0.3, end - start)) * 100));
+    boxes.forEach(box => box.querySelectorAll("p.active").forEach(p => p.style.setProperty("--lp", lp.toFixed(1) + "%")));
+  }
   if (idx === state.lyricIndex && !force) return;
   state.lyricIndex = idx;
-  [$("#panelBody .lyrics"), $("#fsLyrics")].forEach(box => {
-    if (!box) return;
+  boxes.forEach(box => {
     const lines = $$("p", box);
-    lines.forEach((p, i) => { p.classList.toggle("active", i === idx); p.classList.toggle("past", i < idx); });
+    lines.forEach((p, i) => {
+      p.classList.toggle("active", i === idx);
+      p.classList.toggle("past", i < idx);
+      if (i !== idx) p.style.removeProperty("--lp");
+    });
     const el = lines[idx];
     if (el && box.offsetParent !== null) {
       const scroller = box.id === "fsLyrics" ? box : $("#panelBody");
@@ -609,6 +621,61 @@ function syncLyrics(force) {
       scroller.scrollTo({ top: scroller.scrollTop + er.top - sr.top - scroller.clientHeight / 2 + er.height / 2, behavior: state.eco ? "auto" : "smooth" });
     }
   });
+}
+
+function shiftLyrics(delta) {
+  const t = current();
+  if (!t) return;
+  t.lyricsOffset = delta === 0 ? 0 : Math.round(((t.lyricsOffset || 0) + delta) * 10) / 10;
+  const offs = store.get("lyricsOffsets", {});
+  offs[trackKey(t)] = t.lyricsOffset;
+  store.set("lyricsOffsets", offs);
+  const b = $("#lyrOffset");
+  if (b) b.textContent = offsetLabel(t);
+  syncLyrics(true);
+}
+
+const offsetLabel = t => (t.lyricsOffset ? (t.lyricsOffset > 0 ? "+" : "") + t.lyricsOffset.toFixed(1) + "с" : "0.0с");
+
+function pasteLyrics() {
+  const t = current();
+  if (!t) return;
+  const modal = document.createElement("div");
+  modal.className = "modal";
+  modal.innerHTML = `<div class="modal-card glass" style="padding:22px;display:flex;flex-direction:column;gap:12px">
+    <h2>Свой текст</h2><div class="hint">Вставь обычный текст или LRC с таймкодами вида [01:23.45]. Сохранится для этого трека</div>
+    <textarea class="field" rows="12" style="resize:vertical;font:inherit">${esc(t.lyrics.map(l => l.text).join("\n"))}</textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-x>Отмена</button><button class="btn" data-ok>Сохранить</button></div></div>`;
+  document.body.appendChild(modal);
+  const close = () => modal.remove();
+  modal.addEventListener("click", e => {
+    if (e.target === modal || e.target.closest("[data-x]")) close();
+    if (e.target.closest("[data-ok]")) {
+      const text = modal.querySelector("textarea").value;
+      const synced = parseLrc(text);
+      t.lyrics = synced.length ? synced : text.split(/\r?\n/).map(x => x.trim()).filter(Boolean).map(x => ({ t: 0, text: x }));
+      t.lyricsPlain = !synced.length;
+      t.lyricsSource = "твой текст";
+      const own = store.get("ownLyrics", {});
+      own[trackKey(t)] = text;
+      store.set("ownLyrics", own);
+      close();
+      Crystal.ui.refreshLyrics();
+      toast("Текст сохранен");
+    }
+  });
+}
+
+function applySavedLyrics(t) {
+  const off = store.get("lyricsOffsets", {})[trackKey(t)];
+  if (off) t.lyricsOffset = off;
+  const own = store.get("ownLyrics", {})[trackKey(t)];
+  if (own && !t.lyrics.length) {
+    const synced = parseLrc(own);
+    t.lyrics = synced.length ? synced : own.split(/\r?\n/).map(x => x.trim()).filter(Boolean).map(x => ({ t: 0, text: x }));
+    t.lyricsPlain = !synced.length;
+    t.lyricsSource = "твой текст";
+  }
 }
 
 function lyricsLines(t) {
@@ -626,9 +693,17 @@ function coreTabs() {
     title: "Текст",
     render(el) {
       const t = current();
-      if (!t) el.innerHTML = '<div class="empty">Включи трек, и здесь появится текст</div>';
-      else if (!t.lyrics.length) el.innerHTML = '<div class="empty"><b>Текста пока нет</b><br>Перетащи в окно .lrc файл с тем же именем, что и у трека</div>';
-      else el.innerHTML = `<div class="lyrics ${t.lyricsPlain ? "plain" : ""}">${lyricsLines(t)}</div>`;
+      if (!t) { el.innerHTML = '<div class="empty">Включи трек, и здесь появится текст</div>'; return; }
+      const bar = `<div class="lyr-bar">
+        ${t.lyrics.length && !t.lyricsPlain ? `<button class="chip" data-lyr="-0.5" title="Текст раньше">−0.5с</button><span class="lyr-off" id="lyrOffset">${offsetLabel(t)}</span><button class="chip" data-lyr="0.5" title="Текст позже">+0.5с</button>` : ""}
+        <span style="flex:1"></span>
+        ${registry.lyricsFinder ? '<button class="chip" data-lyr="find" title="Искать текст заново">↻</button>' : ""}
+        <button class="chip" data-lyr="paste" title="Вставить свой текст">✎</button></div>`;
+      let body;
+      if (t.lyricsStatus === "loading" && !t.lyrics.length) body = '<div class="empty">Ищу текст песни...</div>';
+      else if (!t.lyrics.length) body = '<div class="empty"><b>Текст не нашелся</b><br>Нажми ✎ и вставь свой, или перетащи в окно .lrc файл</div>';
+      else body = `<div class="lyrics ${t.lyricsPlain ? "plain" : ""}">${lyricsLines(t)}</div>${t.lyricsSource ? `<div class="lyr-src">Текст: ${esc(t.lyricsSource)}${t.lyricsPlain ? " · без синхронизации" : ""}</div>` : ""}`;
+      el.innerHTML = bar + body;
     }
   });
   registry.tabs.set("queue", {
@@ -688,7 +763,9 @@ const coreViews = {
         <div class="cover" style="background:${pick.cover.css}"></div>
         <div><small>${current() ? "Сейчас играет" : "Трек дня"}</small><h2>${esc(pick.title)}</h2><p>${esc(pick.artist)} · ${esc(pick.album)}</p>
         <button class="btn" data-play-id="${pick.id}">${PLAY_SVG}Слушать</button> <button class="btn ghost" data-view-go="plugins">Плагины</button></div></div>
-      <div class="quick">${playlists().map(p => `<button class="quick-item" data-pl="${p.id}"><div class="cover" style="background:${p.color}"></div>${esc(p.name)}</button>`).join("")}</div>
+      <div id="homeExtra"></div>
+      <h3>Твои плейлисты</h3>
+      <div class="quick" style="margin-top:0">${playlists().map(p => `<button class="quick-item" data-pl="${p.id}"><div class="cover" style="background:${p.color}"></div>${esc(p.name)}</button>`).join("")}</div>
       <h3>Альбомы для тебя</h3>
       <div class="cards">${albums.map(a => `<button class="card" data-album="${esc(a.album)}"><div class="cover" style="background:${a.cover.css}"></div><b>${esc(a.album)}</b><span>${esc(a.artist)}</span><span class="fab">${PLAY_SVG}</span></button>`).join("")}</div>
       <h3>Все треки</h3>${trackTable(currentList)}`;
@@ -824,6 +901,7 @@ function render() {
     if (page) { view.innerHTML = ""; page.render(view); }
     else { state.view = "home"; coreViews.home(view); }
   } else (coreViews[state.view] || coreViews.home)(view);
+  if (state.view === "home" && $("#homeExtra")) events.emit("home", $("#homeExtra"));
   renderPanel();
   events.emit("render", state.view);
 }
@@ -940,6 +1018,21 @@ function updateStats() {
   $("#stats").innerHTML = m ? `<b>●</b> ${(m.usedJSHeapSize / 1048576).toFixed(1)} МБ · ${n} треков` : `${n} треков`;
 }
 
+function refreshRows() {
+  const cur = current();
+  $$("table.tracks[data-list]").forEach(table => {
+    const list = lists[table.dataset.list] || [];
+    $$("tr.row", table).forEach(row => {
+      const t = list[+row.dataset.i];
+      const on = !!cur && !!t && t.id === cur.id;
+      row.classList.toggle("playing", on);
+      row.firstElementChild.innerHTML = on && !media.paused ? '<span class="eq-ico"><i></i><i></i><i></i></span>' : +row.dataset.i + 1;
+    });
+  });
+  renderPanel();
+  syncLyrics(true);
+}
+
 function onSeeked() { drawWave(); syncLyrics(true); }
 
 const mediaHandlers = {
@@ -950,8 +1043,8 @@ const mediaHandlers = {
     const t = current();
     if (t && (!t.duration || t.preview)) { t.duration = media.duration; render(); }
   },
-  play() { setPlayIcon(); startViz(); render(); events.emit("play"); },
-  pause() { setPlayIcon(); render(); events.emit("pause"); },
+  play() { setPlayIcon(); startViz(); refreshRows(); events.emit("play"); },
+  pause() { setPlayIcon(); refreshRows(); events.emit("pause"); },
   ended() { events.emit("ended", current()); next(true); }
 };
 
@@ -990,6 +1083,14 @@ function bindCore() {
     }
     const q = t.closest("[data-qi]");
     if (q) { state.index = +q.dataset.qi; load(true); return; }
+    const ly = t.closest("[data-lyr]");
+    if (ly) {
+      const v = ly.dataset.lyr;
+      if (v === "paste") pasteLyrics();
+      else if (v === "find") registry.lyricsFinder?.(current(), true);
+      else shiftLyrics(+v);
+      return;
+    }
     const lp = t.closest(".lyrics p[data-t]");
     if (lp) { if (current()?.lyricsPlain) return; seek(+lp.dataset.t); if (media.paused) play(); return; }
     const tab = t.closest(".tab");
@@ -1139,7 +1240,7 @@ window.Crystal = {
     dispatch: dispatchMedia
   },
   player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
-  ui: { refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen, addCommand, $, $$, esc, fmt },
+  ui: { pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen, addCommand, $, $$, esc, fmt },
   lib: { makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, tracksFor, playlists, trackKey, coverFor, addFiles, accentFor },
   THEMES,
   _boot() {

@@ -59,6 +59,7 @@ Crystal.plugin({
         title: x.title,
         artist: x.user?.username || "SoundCloud",
         album: x.genre || "SoundCloud",
+        genre: x.genre || "",
         art: (x.artwork_url || x.user?.avatar_url || "").replace("-large", "-t500x500"),
         duration: (x.duration || 0) / 1000,
         engine: "soundcloud",

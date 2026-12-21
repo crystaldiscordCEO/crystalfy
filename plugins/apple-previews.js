@@ -32,6 +32,7 @@ Crystal.plugin({
           title: t.trackName,
           artist: t.artistName,
           album: t.collectionName || "",
+          genre: t.primaryGenreName || "",
           art: (t.artworkUrl100 || "").replace("100x100bb", "600x600bb"),
           duration: 30,
           preview: true,
