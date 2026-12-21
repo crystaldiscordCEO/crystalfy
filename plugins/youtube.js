@@ -1,0 +1,171 @@
+Crystal.plugin({
+  id: "youtube",
+  name: "YouTube",
+  icon: "▶️",
+  description: "Полные треки почти любых артистов. Ищет через YouTube Data API, а играет через официальный плеер YouTube, который по правилам должен оставаться видимым. Нужен бесплатный ключ от Google",
+  inspired: "YouTube IFrame API",
+  tags: ["Поиск"],
+  defaultEnabled: true,
+  start(api) {
+    const { esc } = api.ui;
+    let player = null;
+    let ready = null;
+    let paused = true;
+    let volume = api.audio.volume;
+    let timer = 0;
+    let pending = null;
+
+    const card = api.ui.element('<div class="yt-card" hidden><div id="ytMount"></div></div>');
+
+    const decode = s => { const t = document.createElement("textarea"); t.innerHTML = s; return t.value; };
+
+    const iso = d => {
+      const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d || "") || [];
+      return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+    };
+
+    const split = (title, channel) => {
+      const clean = title.replace(/\s*[([](official|music|lyric|audio|video|hd|4k|клип|премьера)[^)\]]*[)\]]/gi, "").trim();
+      const m = clean.split(/\s+[-–]\s+/);
+      if (m.length > 1) return { artist: m[0].trim(), title: m.slice(1).join(" - ").trim() };
+      return { artist: channel.replace(/\s*-\s*Topic$/i, "").replace(/VEVO$/i, "").trim(), title: clean };
+    };
+
+    api.addSearchProvider({
+      id: "youtube",
+      name: "YouTube",
+      short: "YouTube",
+      color: "#ff3b30",
+      priority: 1,
+      async search(q) {
+        const key = api.storage.get("key", "");
+        if (!key) throw new Error("вставь бесплатный API ключ в настройках плагина YouTube");
+        const base = "https://www.googleapis.com/youtube/v3";
+        const r = await fetch(`${base}/search?part=snippet&type=video&videoEmbeddable=true&videoCategoryId=10&maxResults=15&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`);
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error?.message || `ошибка ${r.status}`);
+        const items = j.items || [];
+        const ids = items.map(i => i.id.videoId).join(",");
+        const durations = {};
+        if (ids) {
+          const d = await fetch(`${base}/videos?part=contentDetails&id=${ids}&key=${encodeURIComponent(key)}`).then(x => x.json()).catch(() => ({}));
+          (d.items || []).forEach(v => { durations[v.id] = iso(v.contentDetails?.duration); });
+        }
+        return items.map(i => {
+          const sn = i.snippet;
+          const names = split(decode(sn.title), decode(sn.channelTitle));
+          return {
+            id: "yt_" + i.id.videoId,
+            title: names.title,
+            artist: names.artist,
+            album: "YouTube",
+            art: sn.thumbnails?.high?.url || sn.thumbnails?.medium?.url || "",
+            duration: durations[i.id.videoId] || 0,
+            engine: "youtube",
+            ref: i.id.videoId,
+            link: "https://www.youtube.com/watch?v=" + i.id.videoId,
+            source: "youtube"
+          };
+        }).filter(t => !t.duration || t.duration < 1200);
+      }
+    });
+
+    const loadApi = () => {
+      if (ready) return ready;
+      ready = new Promise((resolve, reject) => {
+        if (location.protocol === "file:") {
+          api.ui.toast("YouTube не играет из файла. Запусти плеер через Crystalfy.bat");
+        }
+        const done = () => {
+          player = new YT.Player("ytMount", {
+            width: "356",
+            height: "200",
+            playerVars: { playsinline: 1, rel: 0, modestbranding: 1, ...(location.protocol.startsWith("http") ? { origin: location.origin } : {}) },
+            events: {
+              onReady: () => { player.setVolume(Math.round(volume * 100)); resolve(); },
+              onStateChange: onState,
+              onError: onError
+            }
+          });
+        };
+        if (window.YT?.Player) { done(); return; }
+        const prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => { prev?.(); done(); };
+        const s = document.createElement("script");
+        s.src = "https://www.youtube.com/iframe_api";
+        s.onerror = () => { ready = null; reject(new Error("YouTube недоступен")); };
+        document.head.appendChild(s);
+      });
+      return ready;
+    };
+
+    const tick = () => emit("timeupdate");
+    const onState = e => {
+      if (e.data === 1) {
+        paused = false;
+        clearInterval(timer);
+        timer = setInterval(tick, 250);
+        emit("loadedmetadata");
+        emit("play");
+        pending?.();
+        pending = null;
+      } else if (e.data === 2) {
+        paused = true;
+        clearInterval(timer);
+        emit("pause");
+      } else if (e.data === 0) {
+        paused = true;
+        clearInterval(timer);
+        emit("ended");
+      }
+    };
+
+    const onError = e => {
+      const msg = { 2: "неверная ссылка", 5: "ошибка плеера", 100: "видео удалено", 101: "автор запретил встраивание", 150: "автор запретил встраивание", 153: "нужен запуск через Crystalfy.bat" }[e.data] || "ошибка " + e.data;
+      api.ui.toast(`YouTube: ${msg}`);
+      paused = true;
+      clearInterval(timer);
+      if (e.data !== 153) emit("ended");
+    };
+
+    const engine = {
+      get currentTime() { return player?.getCurrentTime?.() || 0; },
+      set currentTime(v) { player?.seekTo?.(v, true); },
+      get duration() { return player?.getDuration?.() || 0; },
+      get paused() { return paused; },
+      get volume() { return volume; },
+      set volume(v) { volume = v; player?.setVolume?.(Math.round(v * 100)); },
+      async load(t) {
+        card.hidden = false;
+        await loadApi();
+        paused = true;
+        player.cueVideoById(t.ref);
+      },
+      play() {
+        if (!player) return Promise.resolve();
+        player.playVideo();
+        return new Promise(r => { pending = r; setTimeout(r, 3000); });
+      },
+      pause() { player?.pauseVideo?.(); },
+      stop() {
+        clearInterval(timer);
+        paused = true;
+        player?.stopVideo?.();
+        card.hidden = true;
+      }
+    };
+
+    const emit = api.addEngine("youtube", engine);
+    api.onDispose(() => { clearInterval(timer); player?.destroy?.(); });
+
+    this.settings = el => {
+      const key = api.storage.get("key", "");
+      el.innerHTML = `<div class="key-field"><input class="field" type="password" placeholder="YouTube Data API ключ" value="${esc(key)}"><button class="btn ghost">Сохранить</button></div>
+        <div class="hint">Как получить ключ за 2 минуты: зайди в <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud Console</a>, включи YouTube Data API v3, затем Credentials, Create credentials, API key. Бесплатно хватает примерно на 100 поисков в день. Ключ хранится только у тебя на компьютере.</div>`;
+      el.querySelector("button").onclick = () => {
+        api.storage.set("key", el.querySelector("input").value.trim());
+        api.ui.toast("Ключ сохранен");
+      };
+    };
+  }
+});

@@ -311,3 +311,16 @@ body.mono .tag.custom, body.mono .nav-item em { color: var(--text); }
 body.mono .stat.on b, body.mono .stats b { color: var(--text); }
 body.mono .stat .bar i { background: linear-gradient(90deg, var(--muted), var(--text)); }
 body.mono .brand small { color: var(--muted); }
+
+.src-badge { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; margin-right: 8px; color: var(--b); background: color-mix(in srgb, var(--b) 16%, transparent); vertical-align: 1px; }
+body.mono .src-badge { color: var(--text); background: var(--surface-2); }
+.yt-card { position: fixed; right: 24px; bottom: 120px; width: 356px; height: 200px; border-radius: 16px; overflow: hidden; z-index: 40; box-shadow: 0 24px 60px -16px #000; border: 1px solid var(--line); background: #000; animation: rise .4s var(--spring); }
+.yt-card iframe { width: 100%; height: 100%; display: block; border: 0; }
+.yt-card[hidden] { display: none; }
+.key-field { display: flex; gap: 8px; }
+.key-field .field { flex: 1; font-family: var(--mono); font-size: 12px; }
+.hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.hint a { color: var(--text); }
+.lyrics.plain p { opacity: .85; color: var(--text); cursor: default; transform: none; font-size: 18px; margin-bottom: 10px; }
+.fs-lyrics.plain p { opacity: .9; filter: none; font-size: 28px; }
+.fs-lyrics.plain { padding: 10vh 0; }

@@ -81,9 +81,5 @@ Crystal.plugin({
     document.addEventListener("keydown", onKey, true);
     api.onDispose(() => { document.removeEventListener("keydown", onKey, true); close(); });
 
-    const search = $("#search");
-    const onFocus = e => { if (e.isTrusted && !search.value) { search.blur(); open(); } };
-    search.addEventListener("focus", onFocus);
-    api.onDispose(() => search.removeEventListener("focus", onFocus));
   }
 });

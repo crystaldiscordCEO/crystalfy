@@ -11,7 +11,7 @@
   let installing = null;
   let filter = { q: "", tag: "Все" };
 
-  const TAGS = ["Все", "Звук", "Интерфейс", "Удобство", "Веселье", "Свои"];
+  const TAGS = ["Все", "Поиск", "Звук", "Интерфейс", "Удобство", "Веселье", "Свои"];
 
   function isEnabled(p) {
     if (enabled && p.id in enabled) return enabled[p.id];
@@ -36,6 +36,15 @@
       },
       on(name, fn) { return keep(events.on(name, fn)); },
       onDispose(fn) { keep(fn); },
+      addSearchProvider(provider) {
+        registry.search.set(provider.id, provider);
+        keep(() => { registry.search.delete(provider.id); });
+      },
+      addEngine(name, engine) {
+        const off = Crystal.engines.register(name, engine);
+        keep(off);
+        return (event) => Crystal.engines.dispatch(engine, event);
+      },
       interval(fn, ms) { const id = setInterval(fn, ms); keep(() => clearInterval(id)); return id; },
       timeout(fn, ms) { const id = setTimeout(fn, ms); keep(() => clearTimeout(id)); return id; },
       audioGraph: {
@@ -47,6 +56,7 @@
       },
       ui: {
         toast: ui.toast,
+        refreshLyrics: ui.refreshLyrics,
         popover: ui.popover,
         navigate: ui.navigate,
         render: ui.render,
