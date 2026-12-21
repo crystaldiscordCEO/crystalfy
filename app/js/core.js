@@ -954,9 +954,11 @@ function renderOnline() {
   const items = mergeResults(picked);
   const others = provider && !items.length ? mergeResults("all") : [];
   const slow = wanted.some(([, r]) => r.slow);
+  const extra = provider?.extra?.(online.q) || "";
   const status = loading ? "Ищу..." : slow ? "Площадка отвечает слишком долго. Попробуй еще раз или проверь интернет" : provider?.empty || "Ничего не нашлось";
   box.innerHTML = `<h3>${provider ? esc(provider.name) : "На всех площадках"}</h3>
     ${errors.length ? `<div class="sub" style="font-size:13px">${errors.join("<br>")}</div>` : ""}
+    ${extra}
     ${items.length ? trackTable(items, "online") : `<div class="empty">${esc(status)}</div>`}
     ${others.length ? `<h3>На других площадках</h3>${trackTable(others, "online")}` : ""}`;
 }
@@ -1349,7 +1351,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "0.7.3",
+  version: "0.7.4",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },

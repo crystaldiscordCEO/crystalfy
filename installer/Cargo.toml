@@ -1,6 +1,6 @@
 [package]
 name = "crystalfy-setup"
-version = "0.7.3"
+version = "0.7.4"
 description = "Crystalfy installer"
 edition = "2021"
 

@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod discord;
+mod site;
 mod update;
 
 use std::{
@@ -162,7 +163,7 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             show_main(app);
         }))
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_window_state::Builder::default().with_denylist(&[site::LABEL]).build())
         .plugin(tauri_plugin_opener::init())
         .manage(client)
         .manage(discord::Discord::spawn())
@@ -173,6 +174,9 @@ fn main() {
             Ok(())
         })
         .on_window_event(|win, event| {
+            if win.label() != "main" {
+                return;
+            }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 if win.state::<CloseToTray>().0.load(Ordering::Relaxed) {
                     api.prevent_close();
@@ -185,6 +189,9 @@ fn main() {
             discord_update,
             set_close_to_tray,
             set_tray_tooltip,
+            site::site_open,
+            site::site_url,
+            site::site_close,
             update::update_check,
             update::update_install
         ])
