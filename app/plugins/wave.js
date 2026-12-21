@@ -210,6 +210,7 @@ Crystal.plugin({
     const ctx = canvas.getContext("2d");
 
     const paint = () => {
+      kick();
       if (banBtn) banBtn.hidden = !active;
       const playing = active && !api.audio.paused;
       card.classList.toggle("live", playing);
@@ -237,9 +238,13 @@ Crystal.plugin({
     let lastFrame = 0;
     let energy = 0.25;
     const draw = now => {
-      raf = requestAnimationFrame(draw);
-      if (now - lastFrame < 33 || document.hidden || !card.isConnected) return;
-      lastFrame = now;
+      raf = 0;
+      if (document.hidden || !card.isConnected) return;
+      const idle = !(active && !api.audio.paused) && !loading && Math.abs(energy - 0.25) < 0.01;
+      if (!idle || !lastFrame) raf = requestAnimationFrame(draw);
+      const beat = Math.floor(now / 33.4);
+      if (beat === lastFrame) return;
+      lastFrame = beat;
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       const dpr = Math.min(devicePixelRatio, 2);
@@ -268,8 +273,13 @@ Crystal.plugin({
       }
       ctx.globalAlpha = 1;
     };
-    raf = requestAnimationFrame(draw);
-    api.onDispose(() => cancelAnimationFrame(raf));
+    function kick() { if (!raf) raf = requestAnimationFrame(draw); }
+    kick();
+    document.addEventListener("visibilitychange", kick);
+    api.onDispose(() => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", kick);
+    });
 
     api.on("home", el => {
       card.hidden = false;

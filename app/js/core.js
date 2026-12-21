@@ -649,8 +649,9 @@ function vizLoop(ts) {
   vizRaf = 0;
   if (media.paused || media.engine || document.hidden || !state.viz || state.eco || !graph.analyser) { clearViz(); return; }
   vizRaf = requestAnimationFrame(vizLoop);
-  if (ts - vizLast < 33) return;
-  vizLast = ts;
+  const beat = Math.floor(ts / 33.4);
+  if (beat === vizLast) return;
+  vizLast = beat;
   const c = $("#viz");
   const g = c.getContext("2d");
   vizData ||= new Uint8Array(graph.analyser.frequencyBinCount);
@@ -978,7 +979,7 @@ function render() {
   $$(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === state.view));
   $$(".nav-item[data-page]").forEach(b => b.classList.toggle("active", state.view === "page" && b.dataset.page === state.param));
   $("#playlists").innerHTML = playlists().map(p => `<button class="pl-item ${state.view === "playlist" && state.param === p.id ? "active" : ""}" data-pl="${p.id}">${plCover(p)}<span>${esc(p.name)}<small>${p.source ? esc(p.source) + " · " : "Плейлист · "}${p.n}</small></span></button>`).join("");
-  const pages = [...registry.pages];
+  const pages = [...registry.pages].filter(([, p]) => !p.hidden);
   $("#pluginPagesTitle").hidden = !pages.length;
   $("#pluginPages").innerHTML = pages.map(([id, p]) => `<button class="nav-item ${state.view === "page" && state.param === id ? "active" : ""}" data-page="${id}">${p.icon || ""}<span>${esc(p.title)}</span></button>`).join("");
   if (state.view === "page") {

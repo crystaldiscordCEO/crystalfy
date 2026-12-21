@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["src-tauri", "installer"]
+members = ["src-tauri", "installer", "bootstrap"]
 
 [profile.release]
 codegen-units = 1

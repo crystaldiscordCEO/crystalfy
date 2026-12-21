@@ -113,8 +113,9 @@ mod imp {
     pub fn delete_after_exit(dir: &Path) {
         let me = std::env::current_exe().unwrap_or_default();
         let mut script = format!(
-            "ping 127.0.0.1 -n 3 >nul & del /f /q \"{}\" & rmdir \"{}\"",
+            "ping 127.0.0.1 -n 3 >nul & del /f /q \"{}\" & del /f /q \"{}\" & rmdir \"{}\"",
             me.display(),
+            dir.join("WebView2Loader.dll").display(),
             dir.display()
         );
         if let Some(data) = dirs::data_local_dir() {

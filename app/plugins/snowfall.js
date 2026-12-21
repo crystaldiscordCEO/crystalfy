@@ -2,10 +2,10 @@ Crystal.plugin({
   id: "snowfall",
   name: "Новогодний снег",
   icon: "❄️",
-  description: "Легкий снегопад поверх интерфейса. Сам включается в декабре и январе, 30 кадров в секунду и пауза в свернутом окне",
+  description: "Снегопад поверх интерфейса. Перерисовывает весь экран 30 раз в секунду, поэтому заметно грузит видеокарту и по умолчанию выключен",
   inspired: "Новогодний режим CrystalDiscord",
   tags: ["Веселье"],
-  defaultEnabled: [11, 0].includes(new Date().getMonth()),
+  defaultEnabled: false,
   start(api) {
     const c = api.ui.element('<canvas style="position:fixed;inset:0;pointer-events:none;z-index:45"></canvas>');
     const g = c.getContext("2d");

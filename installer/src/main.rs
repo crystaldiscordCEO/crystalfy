@@ -15,8 +15,10 @@ use tauri::{AppHandle, Emitter};
 use tauri_plugin_dialog::DialogExt;
 
 const PAYLOAD: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/payload.bin"));
+const LOADER: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/loader.bin"));
 const PAYLOAD_SIZE: &str = env!("CRYSTALFY_PAYLOAD_SIZE");
 const APP_EXE: &str = "Crystalfy.exe";
+const LOADER_DLL: &str = "WebView2Loader.dll";
 const UNINSTALL_EXE: &str = "Uninstall Crystalfy.exe";
 const MIN_INSTALL_TIME: Duration = Duration::from_millis(2600);
 
@@ -36,8 +38,12 @@ struct Progress {
     label: &'static str,
 }
 
+fn flag(name: &str) -> bool {
+    std::env::args().any(|a| a == name)
+}
+
 fn uninstall_mode() -> bool {
-    std::env::args().any(|a| a == "--uninstall")
+    flag("--uninstall")
 }
 
 fn default_dir() -> PathBuf {
@@ -49,8 +55,10 @@ fn default_dir() -> PathBuf {
     })
 }
 
-fn report(app: &AppHandle, pct: f64, label: &'static str) {
-    let _ = app.emit("progress", Progress { pct, label });
+fn report(app: Option<&AppHandle>, pct: f64, label: &'static str) {
+    if let Some(app) = app {
+        let _ = app.emit("progress", Progress { pct, label });
+    }
 }
 
 #[tauri::command]
@@ -77,7 +85,7 @@ async fn pick_dir(app: AppHandle, current: String) -> Option<String> {
     Some(path.display().to_string())
 }
 
-fn write_payload(app: &AppHandle, target: &Path, started: Instant) -> Result<(), String> {
+fn write_payload(app: Option<&AppHandle>, target: &Path, started: Instant) -> Result<(), String> {
     let bytes = miniz_oxide::inflate::decompress_to_vec(PAYLOAD).map_err(|e| format!("{e:?}"))?;
     if bytes.is_empty() {
         return Err("Установщик собран без приложения".into());
@@ -115,7 +123,7 @@ fn write_payload(app: &AppHandle, target: &Path, started: Instant) -> Result<(),
     }
 }
 
-fn run_install(app: &AppHandle, dir: &Path, desktop: bool, start_menu: bool) -> Result<(), String> {
+fn run_install(app: Option<&AppHandle>, dir: &Path, desktop: bool, start_menu: bool) -> Result<(), String> {
     let started = Instant::now();
     report(app, 2.0, "Готовим место");
     system::close_running(APP_EXE);
@@ -125,9 +133,13 @@ fn run_install(app: &AppHandle, dir: &Path, desktop: bool, start_menu: bool) -> 
 
     let exe = dir.join(APP_EXE);
     write_payload(app, &exe, started)?;
+    let loader = miniz_oxide::inflate::decompress_to_vec(LOADER).map_err(|e| format!("{e:?}"))?;
+    let me = std::env::current_exe().map_err(|e| e.to_string())?;
+    if !loader.is_empty() && me.parent() != Some(dir) {
+        fs::write(dir.join(LOADER_DLL), &loader).map_err(|e| e.to_string())?;
+    }
 
     report(app, 84.0, "Создаём ярлыки");
-    let me = std::env::current_exe().map_err(|e| e.to_string())?;
     let uninstaller = dir.join(UNINSTALL_EXE);
     if me != uninstaller {
         fs::copy(&me, &uninstaller).map_err(|e| e.to_string())?;
@@ -145,12 +157,12 @@ fn run_install(app: &AppHandle, dir: &Path, desktop: bool, start_menu: bool) -> 
 
 #[tauri::command]
 async fn install(app: AppHandle, dir: String, desktop: bool, start_menu: bool) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || run_install(&app, Path::new(&dir), desktop, start_menu))
+    tauri::async_runtime::spawn_blocking(move || run_install(Some(&app), Path::new(&dir), desktop, start_menu))
         .await
         .map_err(|e| e.to_string())?
 }
 
-fn run_uninstall(app: &AppHandle, wipe_data: bool) -> Result<(), String> {
+fn run_uninstall(app: Option<&AppHandle>, wipe_data: bool) -> Result<(), String> {
     let started = Instant::now();
     let dir = system::installed_location()
         .or_else(|| std::env::current_exe().ok()?.parent().map(Path::to_path_buf))
@@ -178,7 +190,7 @@ fn run_uninstall(app: &AppHandle, wipe_data: bool) -> Result<(), String> {
 
 #[tauri::command]
 async fn uninstall(app: AppHandle, wipe_data: bool) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || run_uninstall(&app, wipe_data))
+    tauri::async_runtime::spawn_blocking(move || run_uninstall(Some(&app), wipe_data))
         .await
         .map_err(|e| e.to_string())?
 }
@@ -200,7 +212,21 @@ fn finish(app: AppHandle) {
     app.exit(0);
 }
 
+fn run_silent() -> Result<(), String> {
+    if uninstall_mode() {
+        run_uninstall(None, flag("--wipe"))?;
+        if let Some(dir) = std::env::current_exe().ok().as_deref().and_then(Path::parent) {
+            system::delete_after_exit(dir);
+        }
+        return Ok(());
+    }
+    run_install(None, &default_dir(), true, true)
+}
+
 fn main() {
+    if flag("--silent") {
+        std::process::exit(if run_silent().is_ok() { 0 } else { 1 });
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![info, pick_dir, install, uninstall, launch, finish])
