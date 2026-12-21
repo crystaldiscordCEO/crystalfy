@@ -1,7 +1,7 @@
 {
-  "version": "0.7.2",
-  "notes": "Поиск больше не зависает, демо-треки удалены",
-  "size": 4432384,
-  "sha256": "c1b431e82799ba1ec5360f972be337b0b64de2e04ebd765d1a544b394733561e",
-  "signature": "be4315dc8b388161d858caf783390e2abe26272558188a3bdd131b73f0227de421c3ff90362a49ba7f5c5d3d80d9adbda3db7539276a68f157ce5ed4ceb1fc0a"
+  "version": "0.7.3",
+  "notes": "Кнопка «Обновить» всегда наверху",
+  "size": 4432896,
+  "sha256": "b38bcd5a772f97a3c8f7eeff275d6c7bdc366a80124d54e0bd92485c5f18a577",
+  "signature": "1e83e87ad064b0be28a3ec0d329fc54a29289d476a68b8496b5c7ba109d518bbccdca3004be28173250a66d00a8b0d7262899123cc3aa2eb3523d927c029190b"
 }
