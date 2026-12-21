@@ -1,7 +1,7 @@
 {
-  "version": "0.7.1",
-  "notes": "Обновления теперь приходят прямо из репозитория",
-  "size": 4433408,
-  "sha256": "bd2f98298f5acdf13af4e1648952700870d327e7e2106af1922f34ee55da9d4f",
-  "signature": "77b3423bc1eeb886a421ace7b69731de1a1acc8cf1ffb0669cab45ed262ebcf755c275a3525eff708fea7f517bcf5e4c154b8bda4678cb9c29f7a520595ebf0d"
+  "version": "0.7.2",
+  "notes": "Поиск больше не зависает, демо-треки удалены",
+  "size": 4432384,
+  "sha256": "c1b431e82799ba1ec5360f972be337b0b64de2e04ebd765d1a544b394733561e",
+  "signature": "be4315dc8b388161d858caf783390e2abe26272558188a3bdd131b73f0227de421c3ff90362a49ba7f5c5d3d80d9adbda3db7539276a68f157ce5ed4ceb1fc0a"
 }
