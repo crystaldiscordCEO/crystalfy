@@ -124,7 +124,7 @@ Crystal.plugin({
       widget.bind(E.PAUSE, () => { paused = true; emit("pause"); });
       widget.bind(E.FINISH, () => { paused = true; emit("ended"); });
       widget.bind(E.PLAY_PROGRESS, e => { cur = e.currentPosition / 1000; emit("timeupdate"); });
-      widget.bind(E.ERROR, () => { api.ui.toast("SoundCloud не смог открыть этот трек"); emit("ended"); });
+      widget.bind(E.ERROR, () => emit("error"));
     };
 
     const engine = {

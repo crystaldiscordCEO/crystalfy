@@ -129,10 +129,10 @@ Crystal.plugin({
 
     const onError = e => {
       const msg = { 2: "неверная ссылка", 5: "ошибка плеера", 100: "видео удалено", 101: "автор запретил встраивание", 150: "автор запретил встраивание", 153: "нужен запуск как приложение" }[e.data] || "ошибка " + e.data;
-      api.ui.toast(`YouTube: ${msg}`);
       paused = true;
       clearInterval(timer);
-      if (e.data !== 153) emit("ended");
+      if (e.data === 153) api.ui.toast(`YouTube: ${msg}`);
+      else emit("error");
     };
 
     const engine = {

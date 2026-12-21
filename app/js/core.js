@@ -174,7 +174,8 @@ function makeTrack(data) {
 const PROXY_HOSTS = ["api.soundcloud.com", "secure.soundcloud.com", "accounts.spotify.com", "api.spotify.com"];
 const native = window.__TAURI__?.core;
 async function nativeFetch(url, opts) {
-  const r = await native.invoke("net_fetch", { req: { url, method: opts.method || "GET", headers: opts.headers || {}, body: opts.body || "" } });
+  const headers = Object.fromEntries(new Headers(opts.headers || {}));
+  const r = await native.invoke("net_fetch", { req: { url, method: opts.method || "GET", headers, body: opts.body ? String(opts.body) : "" } });
   return new Response(r.status === 204 ? null : r.body, { status: r.status, headers: { "Content-Type": r.contentType || "text/plain" } });
 }
 async function netFetch(url, opts = {}) {
@@ -451,6 +452,13 @@ async function playList(list, i = 0) {
   await load(true);
 }
 
+function dequeue(ids) {
+  const drop = new Set(ids);
+  const head = state.queue.slice(0, state.index + 1);
+  state.queue = head.concat(state.queue.slice(state.index + 1).filter(id => !drop.has(id)));
+  if (state.tab === "queue") renderPanel();
+}
+
 function enqueue(list) {
   list.forEach(t => { if (!state.tracks.includes(t)) remote.set(t.id, t); });
   state.queue.push(...list.map(t => t.id).filter(id => !state.queue.includes(id)));
@@ -502,7 +510,12 @@ async function load(autoplay) {
     audio.load();
     media.engine = engine;
     engine.volume = audio.volume;
-    try { await engine.load(t); } catch (e) { console.error(e); toast("Не получилось загрузить трек из этого источника"); return; }
+    try { await engine.load(t); } catch (e) {
+      console.error(e);
+      toast("Не получилось загрузить трек из этого источника, включаю следующий");
+      if (state.queue.length > 1) setTimeout(() => { if (token === loadToken) next(true); }, 1500);
+      return;
+    }
     if (token !== loadToken) return;
   } else {
     media.engine = null;
@@ -1128,7 +1141,21 @@ const mediaHandlers = {
   },
   play() { setPlayIcon(); startViz(); refreshRows(); events.emit("play"); },
   pause() { setPlayIcon(); refreshRows(); events.emit("pause"); },
-  ended() { events.emit("ended", current()); next(true); }
+  ended() { events.emit("ended", current()); next(true); },
+  error() {
+    const t = current();
+    if (!t) return;
+    if (!media.engine && audio.crossOrigin && !graph.ctx && /^https?:/.test(t.src || "") && !t.corsRetry) {
+      t.corsRetry = true;
+      audio.removeAttribute("crossorigin");
+      audio.src = t.src;
+      play();
+      return;
+    }
+    toast(`Не получилось включить «${t.title}», включаю следующий`);
+    const token = loadToken;
+    if (state.queue.length > 1) setTimeout(() => { if (token === loadToken) next(true); }, 1500);
+  }
 };
 
 function dispatchMedia(engine, name) {
@@ -1332,7 +1359,7 @@ window.Crystal = {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },
     dispatch: dispatchMedia
   },
-  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, enqueue, queue: queueInfo, isLiked: t => state.liked.has(trackKey(t)), load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
+  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, enqueue, dequeue, queue: queueInfo, isLiked: t => state.liked.has(trackKey(t)), load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
   icons: ICONS,
   ui: { confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen, addCommand, $, $$, esc, fmt },
   lib: { netFetch, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, tracksFor, playlists, trackKey, coverFor, addFiles, accentFor },

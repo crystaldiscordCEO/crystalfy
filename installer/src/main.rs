@@ -65,7 +65,7 @@ fn info() -> SetupInfo {
 }
 
 #[tauri::command]
-fn pick_dir(app: AppHandle, current: String) -> Option<String> {
+async fn pick_dir(app: AppHandle, current: String) -> Option<String> {
     let start = PathBuf::from(&current);
     let picked = app
         .dialog()
@@ -99,7 +99,20 @@ fn write_payload(app: &AppHandle, target: &Path, started: Instant) -> Result<(),
     }
     file.sync_all().map_err(|e| e.to_string())?;
     drop(file);
-    fs::rename(&tmp, target).map_err(|e| e.to_string())
+    let mut attempt = 0;
+    loop {
+        match fs::rename(&tmp, target) {
+            Ok(()) => return Ok(()),
+            Err(_) if attempt < 15 => {
+                attempt += 1;
+                thread::sleep(Duration::from_millis(200));
+            }
+            Err(e) => {
+                let _ = fs::remove_file(&tmp);
+                return Err(format!("Не получилось заменить Crystalfy.exe, закрой плеер и попробуй ещё раз ({e})"));
+            }
+        }
+    }
 }
 
 fn run_install(app: &AppHandle, dir: &Path, desktop: bool, start_menu: bool) -> Result<(), String> {

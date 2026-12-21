@@ -2,11 +2,20 @@
 
 mod discord;
 
-use std::collections::HashMap;
+use std::{
+    collections::HashMap,
+    sync::atomic::{AtomicBool, Ordering},
+};
 
 use reqwest::header::CONTENT_TYPE;
 use serde::{Deserialize, Serialize};
-use tauri::Manager;
+use tauri::{
+    menu::{Menu, MenuItem, PredefinedMenuItem},
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    AppHandle, Emitter, Manager, WindowEvent,
+};
+
+struct CloseToTray(AtomicBool);
 
 const ALLOWED_HOSTS: [&str; 4] = [
     "api.soundcloud.com",
@@ -66,6 +75,73 @@ fn discord_update(discord: tauri::State<'_, discord::Discord>, presence: Option<
     discord.send(presence);
 }
 
+#[tauri::command]
+fn set_close_to_tray(flag: tauri::State<'_, CloseToTray>, on: bool) {
+    flag.0.store(on, Ordering::Relaxed);
+}
+
+#[tauri::command]
+fn set_tray_tooltip(app: AppHandle, text: String) {
+    if let Some(tray) = app.tray_by_id("main") {
+        let text: String = text.chars().take(120).collect();
+        let _ = tray.set_tooltip(Some(text));
+    }
+}
+
+fn show_main(app: &AppHandle) {
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.show();
+        let _ = win.unminimize();
+        let _ = win.set_focus();
+    }
+}
+
+fn build_tray(app: &AppHandle) -> tauri::Result<()> {
+    let show = MenuItem::with_id(app, "show", "Открыть Crystalfy", true, None::<&str>)?;
+    let prev = MenuItem::with_id(app, "prev", "Предыдущий трек", true, None::<&str>)?;
+    let toggle = MenuItem::with_id(app, "toggle", "Пауза или играть", true, None::<&str>)?;
+    let next = MenuItem::with_id(app, "next", "Следующий трек", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Выйти", true, None::<&str>)?;
+    let menu = Menu::with_items(
+        app,
+        &[
+            &show,
+            &PredefinedMenuItem::separator(app)?,
+            &prev,
+            &toggle,
+            &next,
+            &PredefinedMenuItem::separator(app)?,
+            &quit,
+        ],
+    )?;
+    let mut tray = TrayIconBuilder::with_id("main")
+        .tooltip("Crystalfy")
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| match event.id.as_ref() {
+            "show" => show_main(app),
+            "quit" => app.exit(0),
+            action => {
+                let _ = app.emit("tray", action);
+            }
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                show_main(tray.app_handle());
+            }
+        });
+    if let Some(icon) = app.default_window_icon() {
+        tray = tray.icon(icon.clone());
+    }
+    tray.build(app)?;
+    Ok(())
+}
+
 fn main() {
     let client = reqwest::Client::builder()
         .user_agent(concat!("Crystalfy/", env!("CARGO_PKG_VERSION")))
@@ -74,17 +150,26 @@ fn main() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            if let Some(win) = app.get_webview_window("main") {
-                let _ = win.unminimize();
-                let _ = win.show();
-                let _ = win.set_focus();
-            }
+            show_main(app);
         }))
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
         .manage(client)
         .manage(discord::Discord::spawn())
-        .invoke_handler(tauri::generate_handler![net_fetch, discord_update])
+        .manage(CloseToTray(AtomicBool::new(true)))
+        .setup(|app| {
+            build_tray(app.handle())?;
+            Ok(())
+        })
+        .on_window_event(|win, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                if win.state::<CloseToTray>().0.load(Ordering::Relaxed) {
+                    api.prevent_close();
+                    let _ = win.hide();
+                }
+            }
+        })
+        .invoke_handler(tauri::generate_handler![net_fetch, discord_update, set_close_to_tray, set_tray_tooltip])
         .run(tauri::generate_context!())
         .expect("failed to start Crystalfy");
 }

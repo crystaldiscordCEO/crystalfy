@@ -128,9 +128,10 @@ Crystal.plugin({
       return [...pick(A(known), 2), ...pick(A(fresh), 2), ...pick(Q(queries), 1)];
     };
 
-    const candidates = async () => {
+    const candidates = async (relaxed = false) => {
       const on = sources();
-      const jobs = seeds().flatMap(seed => on.map(src => {
+      const list = relaxed ? [...seeds(), ...pick(seeds(), 2)] : seeds();
+      const jobs = list.flatMap(seed => on.map(src => {
         if (src === "deezer") return deezer(seed, seed.related || mood() === "discover");
         if (src === "lastfm") return lastfm(seed);
         return catalog(src, seed);
@@ -144,11 +145,13 @@ Crystal.plugin({
         const t = api.lib.makeTrack(raw);
         const k = keyOf(t);
         const a = (t.artist || "").toLowerCase();
-        if (seen.has(k) || played.has(k) || banned.has(k)) continue;
+        if (seen.has(k) || banned.has(k) || (!relaxed && played.has(k))) continue;
+        if (relaxed && played.has(k) && Math.random() < 0.5) continue;
         if ((perArtist[a] = (perArtist[a] || 0) + 1) > 2) continue;
         seen.add(k);
         out.push(t);
       }
+      if (!out.length && !relaxed) return candidates(true);
       return out.slice(0, 10);
     };
 
@@ -165,6 +168,8 @@ Crystal.plugin({
     const refill = async () => {
       if (filling || upcoming().length > 3) return filling;
       filling = candidates().then(list => {
+        const queued = new Set(api.player.queue().ids);
+        list = list.filter(t => !queued.has(t.id));
         list.forEach(t => waveIds.add(t.id));
         api.player.enqueue(list);
         paint();
@@ -295,7 +300,12 @@ Crystal.plugin({
       const m = el.closest("[data-wave-mood]");
       if (m) {
         api.storage.set("mood", m.dataset.waveMood);
-        if (active) { const ids = upcoming().map(t => t.id); ids.forEach(id => waveIds.delete(id)); refill(); }
+        if (active) {
+          const ids = upcoming().map(t => t.id);
+          ids.forEach(id => waveIds.delete(id));
+          api.player.dequeue(ids);
+          refill();
+        }
         paint();
         return;
       }
@@ -316,6 +326,7 @@ Crystal.plugin({
         banned.add(keyOf(t));
         api.storage.set("banned", [...banned].slice(-500));
         waveIds.delete(t.id);
+        api.player.dequeue([t.id]);
         taste()?.bump(t, -4);
         api.ui.toast("Больше не предложу этот трек");
         refill().then(paint);
