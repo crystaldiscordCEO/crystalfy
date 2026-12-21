@@ -171,12 +171,13 @@ function makeTrack(data) {
   return { peaks: null, lyrics: [], src: null, duration: 0, album: "", ...data, id, cover };
 }
 
-const PROXY_HOSTS = ["api.soundcloud.com", "secure.soundcloud.com", "accounts.spotify.com", "api.spotify.com"];
+const PROXY_HOSTS = ["api.soundcloud.com", "secure.soundcloud.com", "soundcloud.com", "on.soundcloud.com", "open.spotify.com", "spotify.link", "music.apple.com"];
 const native = window.__TAURI__?.core;
 async function nativeFetch(url, opts) {
   const headers = Object.fromEntries(new Headers(opts.headers || {}));
   const r = await native.invoke("net_fetch", { req: { url, method: opts.method || "GET", headers, body: opts.body ? String(opts.body) : "" } });
-  return new Response(r.status === 204 ? null : r.body, { status: r.status, headers: { "Content-Type": r.contentType || "text/plain" } });
+  const res = new Response(r.status === 204 ? null : r.body, { status: r.status, headers: { "Content-Type": r.contentType || "text/plain" } });
+  return Object.assign(res, { finalUrl: r.url || url });
 }
 async function netFetch(url, opts = {}) {
   const proxied = PROXY_HOSTS.includes(new URL(url).host);
@@ -874,7 +875,7 @@ const coreViews = {
     const mins = Math.round(p.dur / 60);
     const pr = registry.playlists.get(p.id);
     view.innerHTML = `<div class="pl-hero"><div class="hero-bg" style="background:${p.coverCss}"></div>${plCover(p, "big")}
-      <div><small>${esc(p.source ? "Плейлист · из " + p.source : "Плейлист")}</small><h2>${esc(p.name)}</h2>
+      <div><small>${esc(p.source ? "Плейлист · из " + p.source : "Плейлист")}</small><h2 class="${p.name.length > 32 ? "long" : ""}">${esc(p.name)}</h2>
       <p>${p.n} ${p.n % 10 === 1 && p.n % 100 !== 11 ? "трек" : [2, 3, 4].includes(p.n % 10) && ![12, 13, 14].includes(p.n % 100) ? "трека" : "треков"}${mins ? ` · ${mins >= 60 ? Math.floor(mins / 60) + " ч " + (mins % 60) + " мин" : mins + " мин"}` : ""}</p>
       <div class="pl-actions">${p.n ? `<button class="btn" data-play-list="1">${PLAY_SVG}Слушать</button><button class="btn ghost" data-play-shuffle>${ICONS.shuffle}Перемешать</button>` : ""}${pr?.onDelete ? `<button class="icon" data-pl-delete="${esc(p.id)}" title="Удалить плейлист">${ICONS.trash}</button>` : ""}</div></div></div>
       ${trackTable(currentList)}`;
@@ -1004,7 +1005,7 @@ function navigate(viewName, param = null) {
   state.view = viewName;
   state.param = param;
   if (same || state.eco || !document.startViewTransition) { render(); return; }
-  document.startViewTransition(() => { render(); $("#view").scrollTop = 0; });
+  document.startViewTransition(() => { render(); $("#view").scrollTop = 0; }).ready.catch(() => {});
 }
 
 function toast(text, icon = "") {
@@ -1361,7 +1362,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "0.3.0",
+  version: "0.6.0",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },

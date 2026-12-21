@@ -54,28 +54,45 @@ Crystal.plugin({
       provider: "soundcloud"
     });
 
-    const authGet = async url => {
-      const t = await getToken();
-      const r = await scFetch(url, { headers: { Authorization: "OAuth " + t, Accept: "application/json; charset=utf-8" } });
-      if (r.status === 401) { token = null; api.storage.set("token", null); throw new Error("ключ устарел, попробуй еще раз"); }
-      if (r.status === 404) throw new Error("не найдено или плейлист закрыт");
-      if (!r.ok) throw new Error(`ошибка ${r.status}`);
-      return r.json();
+    const collect = async (url, total, onProgress) => {
+      await loadScript();
+      const frame = document.createElement("iframe");
+      frame.style.cssText = "position:fixed;left:0;top:0;width:300px;height:150px;opacity:0;pointer-events:none;z-index:-1";
+      frame.src = `https://w.soundcloud.com/player/?auto_play=false&url=${encodeURIComponent(url)}`;
+      document.body.appendChild(frame);
+      try {
+        const w = SC.Widget(frame);
+        const wait = ms => new Promise(r => setTimeout(r, ms));
+        const ready = await Promise.race([new Promise(r => w.bind(SC.Widget.Events.READY, () => r(true))), wait(20000)]);
+        if (!ready) throw new Error("SoundCloud не отвечает, попробуй еще раз");
+        const read = () => Promise.race([new Promise(r => w.getSounds(r)), wait(5000).then(() => [])]);
+        let best = [];
+        let quiet = Date.now();
+        while (Date.now() - quiet < 5000 && best.length < 5000) {
+          const list = (await read()).filter(x => x?.title);
+          if (list.length > best.length) {
+            best = list;
+            quiet = Date.now();
+            onProgress(best.length);
+          }
+          if (total && best.length >= total) break;
+          await wait(500);
+        }
+        return best.map(x => {
+          const t = mapTrack(x);
+          if (x.full_duration) t.duration = x.full_duration / 1000;
+          if (x.policy === "SNIP") t.preview = true;
+          if (x.policy === "BLOCK") Object.assign(t, { engine: undefined, ref: undefined, needsMatch: true });
+          return t;
+        });
+      } finally {
+        frame.remove();
+      }
     };
 
     Crystal.services = Crystal.services || {};
     Crystal.services.soundcloud = {
-      async playlist(url) {
-        const p = await authGet(`https://api.soundcloud.com/resolve?url=${encodeURIComponent(url)}`);
-        if (p.kind !== "playlist" && p.kind !== "system-playlist") throw new Error("это не плейлист");
-        let tracks = (p.tracks || []).filter(x => x.title);
-        const missing = (p.tracks || []).filter(x => !x.title).map(x => x.id);
-        for (let i = 0; i < missing.length; i += 50) {
-          const more = await authGet(`https://api.soundcloud.com/tracks?ids=${missing.slice(i, i + 50).join(",")}`).catch(() => []);
-          tracks = tracks.concat(more.collection || more);
-        }
-        return { name: p.title, art: (p.artwork_url || tracks[0]?.artwork_url || "").replace("-large", "-t500x500"), tracks: tracks.map(mapTrack) };
-      }
+      collect
     };
     api.onDispose(() => { delete Crystal.services.soundcloud; });
 

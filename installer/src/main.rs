@@ -94,7 +94,7 @@ fn write_payload(app: Option<&AppHandle>, target: &Path, started: Instant) -> Re
     let mut file = fs::File::create(&tmp).map_err(|e| e.to_string())?;
     let chunks = 120;
     let chunk = bytes.len().div_ceil(chunks);
-    let budget = MIN_INSTALL_TIME.mul_f64(0.7);
+    let budget = if app.is_some() { MIN_INSTALL_TIME.mul_f64(0.7) } else { Duration::ZERO };
     for (i, part) in bytes.chunks(chunk).enumerate() {
         file.write_all(part).map_err(|e| e.to_string())?;
         let done = (i + 1) as f64 / chunks as f64;
@@ -123,8 +123,9 @@ fn write_payload(app: Option<&AppHandle>, target: &Path, started: Instant) -> Re
     }
 }
 
-fn run_install(app: Option<&AppHandle>, dir: &Path, desktop: bool, start_menu: bool) -> Result<(), String> {
+fn run_install(app: Option<&AppHandle>, dir: &Path, shortcuts: Option<(bool, bool)>) -> Result<(), String> {
     let started = Instant::now();
+    let min_time = if app.is_some() { MIN_INSTALL_TIME } else { Duration::ZERO };
     report(app, 2.0, "Готовим место");
     system::close_running(APP_EXE);
     fs::create_dir_all(dir).map_err(|e| format!("Нет доступа к папке: {e}"))?;
@@ -144,12 +145,14 @@ fn run_install(app: Option<&AppHandle>, dir: &Path, desktop: bool, start_menu: b
     if me != uninstaller {
         fs::copy(&me, &uninstaller).map_err(|e| e.to_string())?;
     }
-    system::shortcuts(&exe, desktop, start_menu)?;
+    if let Some((desktop, start_menu)) = shortcuts {
+        system::shortcuts(&exe, desktop, start_menu)?;
+    }
     thread::sleep(Duration::from_millis(300));
 
     report(app, 94.0, "Регистрируем в Windows");
     system::register(dir, &exe, &uninstaller, env!("CARGO_PKG_VERSION"))?;
-    let left = MIN_INSTALL_TIME.saturating_sub(started.elapsed());
+    let left = min_time.saturating_sub(started.elapsed());
     thread::sleep(left);
     report(app, 100.0, "Готово");
     Ok(())
@@ -157,7 +160,7 @@ fn run_install(app: Option<&AppHandle>, dir: &Path, desktop: bool, start_menu: b
 
 #[tauri::command]
 async fn install(app: AppHandle, dir: String, desktop: bool, start_menu: bool) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || run_install(Some(&app), Path::new(&dir), desktop, start_menu))
+    tauri::async_runtime::spawn_blocking(move || run_install(Some(&app), Path::new(&dir), Some((desktop, start_menu))))
         .await
         .map_err(|e| e.to_string())?
 }
@@ -220,7 +223,13 @@ fn run_silent() -> Result<(), String> {
         }
         return Ok(());
     }
-    run_install(None, &default_dir(), true, true)
+    let dir = default_dir();
+    if !flag("--relaunch") {
+        return run_install(None, &dir, Some((true, true)));
+    }
+    let result = run_install(None, &dir, None);
+    let started = system::spawn_detached(&dir.join(APP_EXE));
+    result.and(started)
 }
 
 fn main() {

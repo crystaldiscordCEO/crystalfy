@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod discord;
+mod update;
 
 use std::{
     collections::HashMap,
@@ -17,11 +18,14 @@ use tauri::{
 
 struct CloseToTray(AtomicBool);
 
-const ALLOWED_HOSTS: [&str; 4] = [
+const ALLOWED_HOSTS: [&str; 7] = [
     "api.soundcloud.com",
     "secure.soundcloud.com",
-    "accounts.spotify.com",
-    "api.spotify.com",
+    "soundcloud.com",
+    "on.soundcloud.com",
+    "open.spotify.com",
+    "spotify.link",
+    "music.apple.com",
 ];
 
 #[derive(Deserialize)]
@@ -36,6 +40,7 @@ struct NetRequest {
 #[serde(rename_all = "camelCase")]
 struct NetResponse {
     status: u16,
+    url: String,
     content_type: String,
     body: String,
 }
@@ -60,6 +65,7 @@ async fn net_fetch(
     }
     let res = builder.send().await.map_err(|e| e.to_string())?;
     let status = res.status().as_u16();
+    let url = res.url().to_string();
     let content_type = res
         .headers()
         .get(CONTENT_TYPE)
@@ -67,7 +73,7 @@ async fn net_fetch(
         .unwrap_or_default()
         .to_string();
     let body = res.text().await.map_err(|e| e.to_string())?;
-    Ok(NetResponse { status, content_type, body })
+    Ok(NetResponse { status, url, content_type, body })
 }
 
 #[tauri::command]
@@ -156,6 +162,7 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .manage(client)
         .manage(discord::Discord::spawn())
+        .manage(update::Pending::default())
         .manage(CloseToTray(AtomicBool::new(true)))
         .setup(|app| {
             build_tray(app.handle())?;
@@ -169,7 +176,14 @@ fn main() {
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![net_fetch, discord_update, set_close_to_tray, set_tray_tooltip])
+        .invoke_handler(tauri::generate_handler![
+            net_fetch,
+            discord_update,
+            set_close_to_tray,
+            set_tray_tooltip,
+            update::update_check,
+            update::update_install
+        ])
         .run(tauri::generate_context!())
         .expect("failed to start Crystalfy");
 }

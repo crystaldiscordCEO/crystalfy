@@ -2,7 +2,7 @@ Crystal.plugin({
   id: "playlist-import",
   name: "Перенос плейлистов",
   icon: "📥",
-  description: "Переносит плейлисты из Spotify, SoundCloud и Apple Music. Треки из Spotify и Apple при запуске сами находятся в полной версии на SoundCloud или YouTube",
+  description: "Переносит плейлисты, альбомы и лайки из Spotify, SoundCloud и Apple Music просто по ссылке, без ключей и входа в аккаунт",
   inspired: "Soundiiz и TuneMyMusic",
   tags: ["Поиск", "Удобство"],
   defaultEnabled: true,
@@ -51,14 +51,27 @@ Crystal.plugin({
     saved.forEach(register);
     api.on("matched", t => { if (t.importId) persist(); });
 
-    const create = (name, source, tracks, art = "") => {
+    const create = (name, source, tracks, art = "", extra = {}) => {
       if (!tracks.length) throw new Error("В плейлисте не нашлось треков");
-      const p = { id: "pl_" + Date.now().toString(36), name: name || "Плейлист", source, art, tracks: tracks.map(t => ({ needsMatch: !t.engine && !t.src, ...t, source: t.source || source })) };
-      saved.push(p);
-      api.storage.set("playlists", saved);
+      const old = saved.find(p => (extra.from && p.from === extra.from) || p.id === extra.replaceId);
+      if (old && extra.total > tracks.length && old.tracks.length > tracks.length) {
+        const fresh = new Set(tracks.map(t => t.link));
+        tracks = [...tracks, ...old.tracks.filter(t => !fresh.has(t.link))];
+      }
+      const p = {
+        id: old?.id || "pl_" + Date.now().toString(36),
+        name: name || old?.name || "Плейлист",
+        source,
+        art: art || old?.art || tracks.find(t => t.art)?.art || "",
+        from: extra.from || old?.from || "",
+        total: extra.total || tracks.length,
+        tracks: tracks.map(t => ({ needsMatch: !t.engine && !t.src, ...t, source: t.source || source }))
+      };
+      saved = old ? saved.map(x => x === old ? p : x) : [...saved, p];
+      try { api.storage.set("playlists", saved); } catch { api.ui.toast("Не хватает места, плейлист пропадет после перезапуска"); }
       register(p);
-      api.ui.toast(`Перенесено: «${p.name}», ${p.tracks.length} треков`);
-      api.ui.navigate("playlist", p.id);
+      api.ui.toast(`${old ? "Обновлено" : "Перенесено"}: «${p.name}», треков: ${p.tracks.length}`);
+      if (p.total <= p.tracks.length) api.ui.navigate("playlist", p.id);
       return p;
     };
 
@@ -155,113 +168,316 @@ Crystal.plugin({
 
     api.on("playlist-file", f => importFile(f).catch(e => api.ui.toast(e.message)));
 
-    let spToken = null;
-    const spGet = async url => {
-      if (!spToken || spToken.exp < Date.now()) {
-        const id = api.storage.get("spId", "");
-        const secret = api.storage.get("spSecret", "");
-        if (!id || !secret) throw new Error("Вставь Client ID и Client Secret от Spotify ниже");
-        const r = await api.lib.netFetch("https://accounts.spotify.com/api/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Authorization: "Basic " + btoa(id + ":" + secret) }, body: "grant_type=client_credentials" });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok || !j.access_token) throw new Error("Spotify не принял ключи, проверь их");
-        spToken = { value: j.access_token, exp: Date.now() + (j.expires_in - 60) * 1000 };
-      }
-      const r = await api.lib.netFetch(url, { headers: { Authorization: "Bearer " + spToken.value } });
-      if (r.status === 404) throw new Error("Spotify не отдает этот плейлист. Свои подборки вроде Daily Mix и чартов он закрыл для сторонних приложений. Сохрани их как свой плейлист или выгрузи CSV через exportify.app");
-      if (!r.ok) throw new Error(`Spotify: ошибка ${r.status}`);
-      return r.json();
+    const pause = ms => new Promise(r => setTimeout(r, ms));
+
+    const pool = async (items, size, work) => {
+      const out = new Array(items.length);
+      let at = 0;
+      await Promise.all(Array.from({ length: Math.min(size, items.length) }, async () => {
+        while (at < items.length) {
+          const i = at++;
+          out[i] = await work(items[i], i).catch(() => null);
+        }
+      }));
+      return out;
     };
 
-    const spMap = (tr, albumOverride) => ({
-      title: tr.name,
-      artist: (tr.artists || []).map(a => a.name).slice(0, 2).join(", "),
-      album: albumOverride?.name || tr.album?.name || "",
-      art: (albumOverride?.images || tr.album?.images || [])[0]?.url || "",
-      duration: (tr.duration_ms || 0) / 1000,
-      link: tr.external_urls?.spotify || ""
-    });
+    const getPage = async url => {
+      for (let attempt = 0; ; attempt++) {
+        const r = await api.lib.netFetch(url);
+        if ((r.status === 429 || r.status >= 500) && attempt < 3) {
+          await pause(1500 * 2 ** attempt);
+          continue;
+        }
+        return { ok: r.ok, status: r.status, url: r.finalUrl || url, html: await r.text() };
+      }
+    };
 
-    const importSpotify = async url => {
-      const m = /(playlist|album)[/:]([A-Za-z0-9]{10,})/.exec(url);
-      if (!m) throw new Error("Это не ссылка на плейлист или альбом Spotify");
-      const [, kind, id] = m;
-      if (kind === "album") {
-        const a = await spGet(`https://api.spotify.com/v1/albums/${id}`);
-        return create(a.name, "spotify", (a.tracks?.items || []).map(t => spMap(t, a)), a.images?.[0]?.url);
+    const pageDoc = html => new DOMParser().parseFromString(html, "text/html");
+
+    const cleanArtists = text => text.replace(/\u00a0/g, " ").split(/\s*,\s*/).filter(Boolean).slice(0, 2).join(", ");
+
+    const biggest = list => [...(list || [])].sort((a, b) => (b.maxWidth || b.width || 0) - (a.maxWidth || a.width || 0))[0]?.url || "";
+
+    const spotifyEntity = async (kind, id) => {
+      const { html } = await getPage(`https://open.spotify.com/embed/${kind}/${id}`);
+      const raw = pageDoc(html).getElementById("__NEXT_DATA__")?.textContent;
+      return raw ? JSON.parse(raw).props?.pageProps?.state?.data?.entity || null : null;
+    };
+
+    const spotifyTrack = async id => {
+      const e = await spotifyEntity("track", id);
+      if (!e?.title) return null;
+      return {
+        title: e.title,
+        artist: (e.artists || []).map(a => a.name).slice(0, 2).join(", ") || "Неизвестный артист",
+        album: "",
+        art: biggest(e.visualIdentity?.image),
+        duration: (e.duration || 0) / 1000,
+        link: `https://open.spotify.com/track/${id}`
+      };
+    };
+
+    const spotifyTracks = async ids => {
+      let done = 0;
+      const list = await pool(ids, 6, async id => {
+        const t = await spotifyTrack(id);
+        done++;
+        status(`Spotify: ${done} из ${ids.length}`, done / ids.length);
+        return t;
+      });
+      return list;
+    };
+
+    const spotifyTotal = async (kind, id) => {
+      const { html } = await getPage(`https://open.spotify.com/${kind}/${id}`);
+      return +pageDoc(html).querySelector('meta[name="music:song_count"]')?.content || 0;
+    };
+
+    const importSpotify = async (kind, id) => {
+      status("Читаю плейлист Spotify");
+      const [e, known] = await Promise.all([spotifyEntity(kind, id), kind === "playlist" ? spotifyTotal(kind, id).catch(() => 0) : 0]);
+      if (!e?.trackList?.length) throw new Error("Spotify не показывает этот плейлист: он закрыт или удален. Открой его в Spotify, нажми Ctrl+A, Ctrl+C и вставь список сюда");
+      const art = biggest(e.coverArt?.sources) || biggest(e.visualIdentity?.image);
+      const tracks = e.trackList.filter(t => t.title).map(t => ({
+        title: t.title,
+        artist: cleanArtists(t.subtitle || "") || "Неизвестный артист",
+        album: kind === "album" ? e.name : "",
+        art: kind === "album" ? art : "",
+        duration: (t.duration || 0) / 1000,
+        link: `https://open.spotify.com/track/${t.uri.split(":").pop()}`
+      }));
+      if (kind === "playlist") {
+        const full = await spotifyTracks(tracks.map(t => t.link.split("/").pop()));
+        full.forEach((t, i) => { if (t?.art) tracks[i].art = t.art; });
       }
-      const meta = await spGet(`https://api.spotify.com/v1/playlists/${id}?fields=name,images`);
-      let next = `https://api.spotify.com/v1/playlists/${id}/tracks?limit=100&fields=next,items(track(name,duration_ms,artists(name),album(name,images),external_urls))`;
-      const tracks = [];
-      while (next && tracks.length < 2000) {
-        const page = await spGet(next);
-        (page.items || []).forEach(i => { if (i.track?.name) tracks.push(spMap(i.track)); });
-        next = page.next;
-        status(`Загружено треков: ${tracks.length}`);
-      }
-      return create(meta.name, "spotify", tracks, meta.images?.[0]?.url);
+      return create(e.name || e.title, "spotify", tracks, art, { from: `spotify:${kind}:${id}`, total: Math.max(known, tracks.length) });
+    };
+
+    const importSpotifyLinks = async ids => {
+      const list = (await spotifyTracks(ids)).filter(Boolean);
+      if (!list.length) throw new Error("Spotify не ответил, попробуй еще раз через минуту");
+      const links = new Set(list.map(t => t.link));
+      const partial = saved.find(p => p.source === "spotify" && p.total > p.tracks.length && p.tracks.filter(t => links.has(t.link)).length > p.tracks.length * 0.8);
+      const missed = ids.length - list.length;
+      const p = create(partial?.name || "Любимое из Spotify", "spotify", list, partial?.art, partial ? { replaceId: partial.id, from: partial.from } : {});
+      if (missed) api.ui.toast(`Не прочитались треков: ${missed}`);
+      return p;
+    };
+
+    const importApple = async url => {
+      status("Читаю страницу Apple Music");
+      const page = await getPage(url);
+      const raw = pageDoc(page.html).getElementById("serialized-server-data")?.textContent;
+      const sections = raw ? JSON.parse(raw).data?.[0]?.data?.sections || [] : [];
+      const head = sections.find(s => s.itemKind === "containerDetailHeaderLockup")?.items?.[0] || {};
+      const image = art => (art?.dictionary?.url || "").replace("{w}x{h}bb.{f}", "600x600bb.jpg").replace("{w}x{h}{c}.{f}", "600x600bb.jpg").replace("{w}", "600").replace("{h}", "600").replace("{f}", "jpg");
+      const cover = image(head.artwork);
+      const owner = (head.subtitleLinks || []).map(l => l.title).filter(Boolean).slice(0, 2).join(", ");
+      const isAlbum = /\/album\//.test(url);
+      const tracks = sections.filter(s => s.itemKind === "trackLockup").flatMap(s => s.items || []).filter(t => t.title).map(t => ({
+        title: t.title,
+        artist: t.artistName || (t.subtitleLinks || []).map(l => l.title).join(", ") || owner || "Неизвестный артист",
+        album: isAlbum ? head.title || "" : t.tertiaryLinks?.[0]?.title || "",
+        art: image(t.artwork) || (isAlbum ? cover : ""),
+        duration: (t.duration || 0) / 1000,
+        link: t.contentDescriptor?.url || ""
+      }));
+      if (!tracks.length) throw new Error("Apple Music не показывает этот плейлист. Открой к нему доступ: «Поделиться», затем «Скопировать ссылку»");
+      return create(head.title, "apple", tracks, cover, { from: page.url.split("?")[0], total: Math.max(head.trackCount || 0, tracks.length) });
     };
 
     const importSoundCloud = async url => {
       const sc = Crystal.services?.soundcloud;
-      if (!sc) throw new Error("Включи плагин SoundCloud и вставь в него ключи");
-      const p = await sc.playlist(url);
-      return create(p.name, "soundcloud", p.tracks, p.art);
+      if (!sc) throw new Error("Включи плагин SoundCloud, без него треки не заиграют");
+      if (/\/you\//.test(url)) throw new Error("Эту страницу видишь только ты. Открой в SoundCloud свой профиль и скопируй его адрес, лайки заберу по нему");
+      status("Читаю SoundCloud");
+      const page = await getPage(url);
+      const raw = /__sc_hydration\s*=\s*(\[.*?\]);<\/script>/s.exec(page.html)?.[1];
+      const data = Object.fromEntries((raw ? JSON.parse(raw) : []).map(h => [h.hydratable, h.data]));
+      const real = page.url.split("?")[0].replace(/\/$/, "");
+      const parts = new URL(real).pathname.split("/").filter(Boolean);
+      const list = data.playlist || data.systemPlaylist;
+      let target = real;
+      let name = list?.title || data.sound?.title;
+      let art = list?.artwork_url || "";
+      let total = list?.track_count || 0;
+      if (data.user && (parts.length === 1 || parts[1] === "likes")) {
+        target = `https://api.soundcloud.com/users/${data.user.id}/favorites`;
+        name = `Лайки ${data.user.username}`;
+        art = data.user.avatar_url || "";
+      } else if (data.user && parts[1] === "tracks") {
+        target = `https://api.soundcloud.com/users/${data.user.id}/tracks`;
+        name = data.user.username;
+        art = data.user.avatar_url || "";
+      } else if (!list && !data.sound) {
+        throw new Error("SoundCloud не показывает этот плейлист: он закрыт или удален");
+      }
+      const tracks = await sc.collect(target, total, n => status(total ? `SoundCloud: ${n} из ${total}` : `SoundCloud: нашел треков ${n}`, total ? n / total : 0));
+      if (!tracks.length) throw new Error(target.includes("/favorites") ? "В этом профиле нет открытых лайков" : "SoundCloud не отдал треки из этого плейлиста");
+      return create(name, "soundcloud", tracks, art.replace("-large", "-t500x500"), { from: real, total: Math.max(total, tracks.length) });
+    };
+
+    const LINK = /https?:\/\/[^\s<>"]+/g;
+
+    const serviceOf = text => {
+      if (/spotify\.(com|link)|spotify:(playlist|album|track):/i.test(text)) return "spotify";
+      if (/soundcloud\.com/i.test(text)) return "soundcloud";
+      if (/music\.apple\.com/i.test(text)) return "apple";
+      return text.trim() ? "text" : "";
+    };
+
+    const importAny = async (input, name = "") => {
+      let text = input.trim();
+      if (!text) throw new Error("Вставь ссылку на плейлист");
+      const service = serviceOf(text);
+      const first = (text.match(LINK) || [])[0] || (/^[\w.]*(spotify|soundcloud|apple)\.com\//i.test(text) ? "https://" + text.split(/\s/)[0] : "");
+      if (service === "spotify") {
+        if (/spotify\.link/i.test(first)) {
+          const page = await getPage(first);
+          text = page.url + " " + (/https:\/\/open\.spotify\.com\/(?:playlist|album)\/[A-Za-z0-9]+/.exec(page.html)?.[0] || "");
+        }
+        const list = /(playlist|album)[/:]([A-Za-z0-9]{16,})/.exec(text);
+        if (list) return importSpotify(list[1], list[2]);
+        const ids = [...new Set([...text.matchAll(/track[/:]([A-Za-z0-9]{16,})/g)].map(m => m[1]))];
+        if (ids.length) return importSpotifyLinks(ids);
+        if (/collection/.test(text)) throw new Error("Любимое видно только тебе. Открой его в Spotify на компьютере, нажми Ctrl+A, Ctrl+C и вставь сюда");
+        throw new Error("Нужна ссылка на плейлист или альбом Spotify");
+      }
+      if (service === "soundcloud") {
+        const link = first.replace("//m.soundcloud.com", "//soundcloud.com").replace("//www.soundcloud.com", "//soundcloud.com");
+        return importSoundCloud(link);
+      }
+      if (service === "apple") {
+        if (/\/library\//.test(first)) throw new Error("Это личная медиатека. Нажми у плейлиста «Поделиться», затем «Скопировать ссылку»");
+        if (!/\/(playlist|album)\//.test(first)) throw new Error("Нужна ссылка на плейлист или альбом Apple Music");
+        return importApple(first);
+      }
+      if (first) throw new Error("Понимаю ссылки Spotify, SoundCloud и Apple Music");
+      return create(name || "Мой плейлист", "text", fromText(text));
     };
 
     let status = () => {};
+    let note = null;
+    let draft = "";
+    let busy = false;
 
-    const card = (id, title, body) => `<div class="imp-card"><div class="imp-head"><span class="imp-ico" style="background:${SRC[id].color}">${SRC[id].icon}</span><b>${title}</b></div>${body}</div>`;
+    const run = async (text, name) => {
+      if (busy) return;
+      busy = true;
+      note = null;
+      status("Открываю ссылку");
+      try {
+        const p = await importAny(text, name);
+        draft = "";
+        if (p.total > p.tracks.length) {
+          note = `«${p.name}» уже в плейлистах слева, но там ${p.tracks.length} треков из ${p.total}: больше ${SRC[p.source]?.name || "сервис"} по ссылке не показывает.`;
+          if (p.source === "spotify") note += " Чтобы добрать остальное, открой плейлист в Spotify на компьютере, нажми Ctrl+A, Ctrl+C и вставь сюда. Плейлист дополнится сам.";
+          if (p.source === "apple") note += " Остальное можно забрать файлом: в приложении Apple Music на компьютере выбери Файл, Медиатека, Экспортировать плейлист.";
+          api.ui.navigate("page", "import");
+        }
+      } catch (e) {
+        note = e.message;
+        api.ui.toast(e.message);
+      }
+      busy = false;
+      status(note || "");
+    };
+
+    const how = (id, text) => `<div class="imp-how"><span class="imp-ico" style="background:${SRC[id].color}">${SRC[id].icon}</span><div><b>${SRC[id].name}</b><p>${text}</p></div></div>`;
+
+    api.ui.css(`
+      .imp-box { position: relative; padding: 22px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; margin-bottom: 26px; }
+      .imp-line { display: flex; gap: 12px; align-items: flex-start; }
+      .imp-line textarea { flex: 1; min-height: 52px; max-height: 220px; resize: none; padding: 15px 16px; font: inherit; font-size: 15px; line-height: 22px; border-radius: 16px; }
+      .imp-line .btn { height: 52px; padding: 0 24px; border-radius: 16px; }
+      .imp-line .imp-ico { width: 52px; height: 52px; border-radius: 16px; flex: none; transition: background .25s; }
+      .imp-line .imp-ico svg { width: 26px; height: 26px; }
+      .imp-line .imp-ico.idle { background: var(--surface-2) !important; color: var(--muted) !important; }
+      .imp-bar { height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+      .imp-bar i { display: block; height: 100%; width: 100%; transform-origin: left; background: var(--text); transition: transform .3s; }
+      .imp-bar.wait i { transform: none !important; animation: imp-wait 1.2s infinite ease-in-out; }
+      @keyframes imp-wait { from { translate: -100% 0; } to { translate: 100% 0; } }
+      .imp-note { line-height: 1.5; font-size: 14px; }
+      .imp-title { margin: 0 0 18px; }
+      .imp-hows { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 22px; }
+      .imp-how { display: flex; gap: 14px; }
+      .imp-how .imp-ico { flex: none; }
+      .imp-how p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+      .imp-file { background: none; border: 0; padding: 0; font: inherit; color: var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    `);
 
     api.ui.addPage({
       id: "import",
       title: "Перенос плейлистов",
       icon: '<svg viewBox="0 0 24 24"><path d="M11 4h2v9l3.5-3.5 1.4 1.4L12 16.8l-5.9-5.9 1.4-1.4L11 13zM5 18h14v2H5z"/></svg>',
       render(view) {
-        view.innerHTML = `<h1>Перенос плейлистов</h1><div class="sub">Забери свою музыку из других сервисов. Можно просто перетащить файл в окно</div>
-          <div class="imp-status" id="impStatus" hidden></div>
-          <div class="imp-grid">
-            ${card("spotify", "Spotify", `<div class="key-field"><input class="field" data-url="spotify" placeholder="Ссылка на плейлист или альбом"><button class="btn" data-go="spotify">Перенести</button></div>
-              <details><summary>Ключи Spotify ${api.storage.get("spId", "") ? "✓" : "(нужны для ссылок)"}</summary>
-                <div class="key-field"><input class="field" data-key="spId" placeholder="Client ID" value="${esc(api.storage.get("spId", ""))}"></div>
-                <div class="key-field"><input class="field" type="password" data-key="spSecret" placeholder="Client Secret" value="${esc(api.storage.get("spSecret", ""))}"><button class="btn ghost" data-savekeys>Сохранить</button></div>
-                <div class="hint">Бесплатно: <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, Create app, в Redirect URI впиши http://127.0.0.1:5178/, отметь Web API и скопируй Client ID и Client Secret.</div></details>
-              <div class="hint">Без ключей: выгрузи плейлист в CSV на <a href="https://exportify.app" target="_blank" rel="noopener">exportify.app</a> и загрузи файл.</div>
-              <button class="btn ghost" data-file>Загрузить CSV</button>`)}
-            ${card("soundcloud", "SoundCloud", `<div class="key-field"><input class="field" data-url="soundcloud" placeholder="Ссылка на плейлист или альбом SoundCloud"><button class="btn" data-go="soundcloud">Перенести</button></div>
-              <div class="hint">Использует ключи из плагина SoundCloud. Треки сразу играют целиком.</div>`)}
-            ${card("apple", "Apple Music", `<div class="hint">Apple не дает читать плейлисты по ссылке без платного аккаунта разработчика, поэтому через экспорт:<br>1. Открой приложение Apple Music или iTunes на компьютере.<br>2. Выбери плейлист, затем Файл → Медиатека → Экспортировать плейлист.<br>3. Сохрани как .txt или .xml и загрузи сюда.</div>
-              <button class="btn ghost" data-file>Загрузить .txt или .xml</button>`)}
-            ${card("text", "Любой сервис списком", `<textarea class="field" rows="5" data-text placeholder="Артист - Название&#10;PHARAOH - Дико, например&#10;Daft Punk - Get Lucky" style="width:100%;resize:vertical;font:inherit"></textarea>
-              <div class="key-field"><input class="field" data-name placeholder="Название плейлиста"><button class="btn" data-go="text">Создать</button></div>`)}
+        view.innerHTML = `<h1>Перенос плейлистов</h1><div class="sub">Вставь ссылку, остальное сделаю сам. Входить в аккаунт не нужно</div>
+          <div class="imp-box">
+            <div class="imp-line">
+              <span class="imp-ico idle"></span>
+              <textarea class="field" rows="1" spellcheck="false" aria-label="Ссылка на плейлист" placeholder="Ссылка на плейлист, альбом или профиль"></textarea>
+              <button class="btn" data-go>Перенести</button>
+            </div>
+            <input class="field" data-name placeholder="Название плейлиста" hidden>
+            <div class="imp-bar" hidden><i></i></div>
+            <div class="imp-note" role="status" hidden></div>
+          </div>
+          <h2 class="imp-title">Где взять ссылку и как забрать лайки</h2>
+          <div class="imp-hows">
+            ${how("spotify", "Плейлист: «Поделиться», затем «Копировать ссылку». Любимые треки: открой их в Spotify на компьютере, нажми Ctrl+A, Ctrl+C и вставь сюда.")}
+            ${how("soundcloud", "Плейлист: скопируй его адрес. Лайки: вставь ссылку на свой профиль, заберу все открытые лайки. Играть будут сразу целиком.")}
+            ${how("apple", "Плейлист: «Поделиться», затем «Скопировать ссылку». Любимые песни: добавь их в обычный плейлист и поделись им.")}
+            ${how("text", 'Можно вставить и простой список строками «Артист - Название» или <button class="imp-file" data-file>загрузить файл</button> .csv, .txt, .xml.')}
           </div>
           <input type="file" id="impFile" accept=".csv,.txt,.xml" hidden>`;
-        const st = view.querySelector("#impStatus");
-        status = msg => { st.hidden = !msg; st.textContent = msg; };
-        view.querySelectorAll("[data-file]").forEach(b => { b.onclick = () => view.querySelector("#impFile").click(); });
-        view.querySelector("#impFile").onchange = e => { const f = e.target.files[0]; if (f) importFile(f).catch(err => { status(""); api.ui.toast(err.message); }); };
-        view.querySelector("[data-savekeys]").onclick = () => {
-          view.querySelectorAll("[data-key]").forEach(i => api.storage.set(i.dataset.key, i.value.trim()));
-          spToken = null;
-          api.ui.toast("Ключи Spotify сохранены");
+        const area = view.querySelector("textarea");
+        const ico = view.querySelector(".imp-line .imp-ico");
+        const go = view.querySelector("[data-go]");
+        const title = view.querySelector("[data-name]");
+        const bar = view.querySelector(".imp-bar");
+        const text = view.querySelector(".imp-note");
+        const sync = () => {
+          draft = area.value;
+          const id = serviceOf(draft);
+          const src = SRC[id] || SRC.text;
+          ico.classList.toggle("idle", !id);
+          ico.style.background = src.color;
+          ico.innerHTML = src.icon;
+          title.hidden = id !== "text" || !draft.includes("\n");
+          area.style.height = "auto";
+          area.style.height = Math.min(220, area.scrollHeight + 2) + "px";
         };
-        view.querySelectorAll("[data-go]").forEach(b => {
-          b.onclick = async () => {
-            const kind = b.dataset.go;
-            b.disabled = true;
-            status("Переношу...");
-            try {
-              if (kind === "spotify") await importSpotify(view.querySelector('[data-url="spotify"]').value.trim());
-              else if (kind === "soundcloud") await importSoundCloud(view.querySelector('[data-url="soundcloud"]').value.trim());
-              else create(view.querySelector("[data-name]").value.trim() || "Мой плейлист", "text", fromText(view.querySelector("[data-text]").value));
-            } catch (e) {
-              status("");
-              api.ui.toast(e.message);
-            }
-            b.disabled = false;
-          };
-        });
+        status = (msg, part = 0) => {
+          go.disabled = busy;
+          text.hidden = !msg;
+          text.textContent = msg;
+          bar.hidden = !busy;
+          bar.classList.toggle("wait", !part);
+          bar.firstElementChild.style.transform = `scaleX(${Math.min(1, part)})`;
+        };
+        area.value = draft;
+        sync();
+        status(note || "");
+        area.oninput = sync;
+        area.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go.click(); } };
+        go.onclick = () => run(area.value, title.value.trim());
+        area.focus();
+        view.querySelector("[data-file]").onclick = () => view.querySelector("#impFile").click();
+        view.querySelector("#impFile").onchange = e => { const f = e.target.files[0]; if (f) importFile(f).catch(err => api.ui.toast(err.message)); };
       }
     });
+
+    const onPaste = e => {
+      if (busy || e.target.closest?.("input, textarea, [contenteditable]")) return;
+      const text = e.clipboardData?.getData("text/plain") || "";
+      if (!["spotify", "soundcloud", "apple"].includes(serviceOf(text))) return;
+      draft = text;
+      api.ui.navigate("page", "import");
+      run(text);
+    };
+    document.addEventListener("paste", onPaste);
+    api.onDispose(() => document.removeEventListener("paste", onPaste));
 
     api.ui.addCommand({ title: "Перенести плейлист", hint: "Spotify, SoundCloud, Apple", run: () => api.ui.navigate("page", "import") });
   }
