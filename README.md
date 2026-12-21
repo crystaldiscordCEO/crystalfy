@@ -6,11 +6,11 @@
 
 Crystalfy теперь настоящее приложение для Windows на **Tauri 2**: бэкенд на Rust, интерфейс рисует системный WebView2, который уже стоит в Windows 10 и 11. Браузер больше не нужен.
 
-1. Запусти `Crystalfy-Setup.exe`. Windows SmartScreen может предупредить о неизвестном издателе, потому что у программы нет платной цифровой подписи.
+1. Скачай [Crystalfy-Setup.exe](https://github.com/crystaldiscordCEO/crystalfy/raw/updates/Crystalfy-Setup.exe) и запусти. Windows SmartScreen может предупредить о неизвестном издателе, потому что у программы нет платной цифровой подписи.
 2. Установщик ставит плеер в `%LOCALAPPDATA%\Programs\Crystalfy` без прав администратора, создает ярлыки и появляется в «Установленных приложениях», откуда его можно удалить.
 3. Для установки без окон есть ключ `--silent`.
 
-Собрать на Linux: `./build-windows.sh` (нужны Rust с целью `x86_64-pc-windows-gnu` и `mingw-w64`), готовый файл появится в `dist/`. Файл обновления подписывает `CRYSTALFY_KEY=путь/update-key.pem ./release.sh "Что нового"`: он кладет рядом `latest.json`. Оба файла прикрепляются к релизу `vX.Y.Z`, и у всех в плеере появляется кнопка «Обновить».
+Собрать на Linux: `./build-windows.sh` (нужны Rust с целью `x86_64-pc-windows-gnu` и `mingw-w64`), готовый файл появится в `dist/`. Файл обновления подписывает `CRYSTALFY_KEY=путь/update-key.pem ./release.sh "Что нового"`: он кладет рядом `latest.json`. Потом `./publish.sh` отправляет оба файла в ветку `updates`, и у всех в плеере появляется кнопка «Обновить».
 
 Запуска через браузер больше нет, `Crystalfy.bat` удален.
 

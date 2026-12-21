@@ -5,7 +5,7 @@ use reqwest::Client;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
-pub const RELEASES: &str = "https://github.com/crystaldiscordCEO/crystalfy/releases";
+pub const FEED: &str = "https://raw.githubusercontent.com/crystaldiscordCEO/crystalfy/updates";
 pub const SETUP: &str = "Crystalfy-Setup.exe";
 
 const PUBLIC_KEY: &[u8; 32] = include_bytes!("../update.pub");
@@ -58,9 +58,9 @@ fn is_newer(candidate: &str, current: &str) -> bool {
     }
 }
 
-pub async fn check(client: &Client, releases: &str, current: &str) -> Result<Option<Release>, String> {
+pub async fn check(client: &Client, feed: &str, current: &str) -> Result<Option<Release>, String> {
     let res = client
-        .get(format!("{releases}/latest/download/latest.json"))
+        .get(format!("{feed}/latest.json"))
         .send()
         .await
         .map_err(|e| e.to_string())?;
@@ -85,12 +85,12 @@ pub async fn check(client: &Client, releases: &str, current: &str) -> Result<Opt
 
 pub async fn download(
     client: &Client,
-    releases: &str,
+    feed: &str,
     release: &Release,
     to: &Path,
     mut progress: impl FnMut(f64),
 ) -> Result<(), String> {
-    let url = format!("{releases}/download/v{}/{SETUP}", release.version);
+    let url = format!("{feed}/{}/{SETUP}", release.version);
     let mut res = client
         .get(url)
         .send()
