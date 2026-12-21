@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod discord;
+
 use std::collections::HashMap;
 
 use reqwest::header::CONTENT_TYPE;
@@ -59,6 +61,11 @@ async fn net_fetch(
     Ok(NetResponse { status, content_type, body })
 }
 
+#[tauri::command]
+fn discord_update(discord: tauri::State<'_, discord::Discord>, presence: Option<discord::Presence>) {
+    discord.send(presence);
+}
+
 fn main() {
     let client = reqwest::Client::builder()
         .user_agent(concat!("Crystalfy/", env!("CARGO_PKG_VERSION")))
@@ -74,8 +81,10 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_opener::init())
         .manage(client)
-        .invoke_handler(tauri::generate_handler![net_fetch])
+        .manage(discord::Discord::spawn())
+        .invoke_handler(tauri::generate_handler![net_fetch, discord_update])
         .run(tauri::generate_context!())
         .expect("failed to start Crystalfy");
 }

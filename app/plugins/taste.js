@@ -148,6 +148,10 @@ Crystal.plugin({
 
     api.on("home", renderHome);
 
+    Crystal.services = Crystal.services || {};
+    Crystal.services.taste = { profile: () => profile, genres: GENRES, byId, top, genreOf, bump };
+    api.onDispose(() => { delete Crystal.services.taste; });
+
     const onClick = e => {
       const p = e.target.closest("[data-rec-play]");
       if (p) {

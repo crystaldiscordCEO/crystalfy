@@ -15,6 +15,17 @@
   const sync = async () => document.body.classList.toggle("maximized", await win.isMaximized());
   win.onResized(sync);
   sync();
+  const openUrl = url => tauri.opener?.openUrl(url);
+  window.open = url => {
+    if (/^https?:\/\//.test(String(url))) openUrl(String(url));
+    return null;
+  };
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]");
+    if (!a || !/^https?:\/\//.test(a.href) || a.closest(".yt-card")) return;
+    e.preventDefault();
+    openUrl(a.href);
+  });
   document.addEventListener("contextmenu", e => {
     if (!e.target.closest("input, textarea, [contenteditable]")) e.preventDefault();
   });

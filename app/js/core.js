@@ -451,6 +451,14 @@ async function playList(list, i = 0) {
   await load(true);
 }
 
+function enqueue(list) {
+  list.forEach(t => { if (!state.tracks.includes(t)) remote.set(t.id, t); });
+  state.queue.push(...list.map(t => t.id).filter(id => !state.queue.includes(id)));
+  if (state.tab === "queue") renderPanel();
+}
+
+const queueInfo = () => ({ ids: [...state.queue], index: state.index });
+
 let loadToken = 0;
 async function load(autoplay) {
   const t = current();
@@ -1324,7 +1332,7 @@ window.Crystal = {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },
     dispatch: dispatchMedia
   },
-  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
+  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, enqueue, queue: queueInfo, isLiked: t => state.liked.has(trackKey(t)), load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
   icons: ICONS,
   ui: { confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen, addCommand, $, $$, esc, fmt },
   lib: { netFetch, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, tracksFor, playlists, trackKey, coverFor, addFiles, accentFor },
