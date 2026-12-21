@@ -2,7 +2,7 @@ Crystal.plugin({
   id: "apple-previews",
   name: "Apple Music: каталог и превью",
   icon: "🍎",
-  description: "Ищет по всему каталогу Apple Music с настоящими обложками и дает послушать 30 секунд. Полный трек открывается в Apple Music. Ключ не нужен",
+  description: "Ищет по всему каталогу Apple Music с настоящими обложками. Если включены YouTube или SoundCloud, при запуске плеер сам находит полную версию, иначе играет 30 секунд. Ключ не нужен",
   inspired: "iTunes Search API",
   tags: ["Поиск"],
   defaultEnabled: true,
@@ -23,7 +23,7 @@ Crystal.plugin({
       name: "Apple Music",
       short: "Apple",
       color: "#fa2d48",
-      priority: 3,
+      priority: 9,
       async search(q) {
         const country = api.storage.get("country", "US");
         const d = await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=15&country=${country}`);

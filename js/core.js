@@ -130,6 +130,7 @@ const graph = {
 };
 
 const registry = {
+  upgraders: [],
   search: new Map(),
   pages: new Map(),
   tabs: new Map(),
@@ -412,7 +413,20 @@ async function load(autoplay) {
   const token = ++loadToken;
   state.lyricIndex = -1;
   updateNowPlaying();
-  if (!t.src) $("#npArtist").textContent = "Готовлю трек...";
+  if (!t.src && !t.engine) $("#npArtist").textContent = "Готовлю трек...";
+  if (t.preview && registry.upgraders.length) {
+    $("#npArtist").textContent = "Ищу полную версию...";
+    for (const up of [...registry.upgraders].sort((a, b) => a.order - b.order)) {
+      const found = await up.find(t).catch(() => null);
+      if (token !== loadToken) return;
+      if (found) {
+        Object.assign(t, found, { preview: false, upgradedFrom: t.provider, provider: found.provider || up.id });
+        if (t.remote) saveRemoteLibrary();
+        toast(`Нашел полную версию: ${registry.search.get(t.provider)?.name || up.id}`);
+        break;
+      }
+    }
+  }
   await prepare(t);
   if (token !== loadToken) return;
   $("#npArtist").textContent = t.artist;
@@ -748,22 +762,28 @@ function runOnlineSearch(q) {
 }
 
 function mergeResults() {
-  const pools = [...online.results.entries()].filter(([id]) => online.filter === "all" || online.filter === id);
-  const out = [];
+  const pools = [...online.results.entries()]
+    .filter(([id]) => online.filter === "all" || online.filter === id)
+    .sort((a, b) => (registry.search.get(a[0])?.priority || 0) - (registry.search.get(b[0])?.priority || 0));
+  const strip = s => s.toLowerCase().replace(/\s*[([](official|music|lyric|audio|video|hd|4k|клип)[^)\]]*[)\]]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const full = [];
+  const previews = [];
   const seen = new Set();
   const max = Math.max(0, ...pools.map(([, r]) => r.items.length));
   for (let i = 0; i < max; i++) {
-    pools.sort((a, b) => (registry.search.get(a[0])?.priority || 0) - (registry.search.get(b[0])?.priority || 0));
     for (const [, r] of pools) {
       const t = r.items[i];
       if (!t) continue;
-      const k = (t.artist + "|" + t.title).toLowerCase().replace(/\s*[([](official|music|lyric|audio|video|hd|4k)[^)\]]*[)\]]/g, "").trim();
-      if (online.filter === "all" && seen.has(k)) continue;
-      seen.add(k);
-      out.push(t);
+      (t.preview ? previews : full).push(t);
     }
   }
-  return out;
+  return [...full, ...previews].filter(t => {
+    if (online.filter !== "all") return true;
+    const k = strip(t.artist) + "|" + strip(t.title);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
 }
 
 function renderOnline() {

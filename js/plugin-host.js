@@ -40,6 +40,11 @@
         registry.search.set(provider.id, provider);
         keep(() => { registry.search.delete(provider.id); });
       },
+      addUpgrader(up) {
+        const u = { order: 0, ...up };
+        registry.upgraders.push(u);
+        keep(() => { registry.upgraders = registry.upgraders.filter(x => x !== u); });
+      },
       addEngine(name, engine) {
         const off = Crystal.engines.register(name, engine);
         keep(off);

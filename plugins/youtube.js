@@ -31,17 +31,11 @@ Crystal.plugin({
       return { artist: channel.replace(/\s*-\s*Topic$/i, "").replace(/VEVO$/i, "").trim(), title: clean };
     };
 
-    api.addSearchProvider({
-      id: "youtube",
-      name: "YouTube",
-      short: "YouTube",
-      color: "#ff3b30",
-      priority: 1,
-      async search(q) {
+    const searchYouTube = async (q, limit = 15) => {
         const key = api.storage.get("key", "");
         if (!key) throw new Error("вставь бесплатный API ключ в настройках плагина YouTube");
         const base = "https://www.googleapis.com/youtube/v3";
-        const r = await fetch(`${base}/search?part=snippet&type=video&videoEmbeddable=true&videoCategoryId=10&maxResults=15&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`);
+        const r = await fetch(`${base}/search?part=snippet&type=video&videoEmbeddable=true&videoCategoryId=10&maxResults=${limit}&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`);
         const j = await r.json();
         if (!r.ok) throw new Error(j.error?.message || `ошибка ${r.status}`);
         const items = j.items || [];
@@ -67,6 +61,19 @@ Crystal.plugin({
             source: "youtube"
           };
         }).filter(t => !t.duration || t.duration < 1200);
+    };
+
+    api.addSearchProvider({ id: "youtube", name: "YouTube", short: "YouTube", color: "#ff3b30", priority: 1, search: q => searchYouTube(q) });
+
+    api.addUpgrader({
+      id: "youtube",
+      order: 2,
+      async find(t) {
+        if (!api.storage.get("key", "")) return null;
+        const list = await searchYouTube(`${t.artist} ${t.title}`, 5);
+        const hit = list.find(x => x.duration > 60) || list[0];
+        if (!hit) return null;
+        return { engine: "youtube", ref: hit.ref, link: hit.link, duration: hit.duration, src: null, provider: "youtube" };
       }
     });
 

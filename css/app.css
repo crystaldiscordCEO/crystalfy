@@ -324,3 +324,6 @@ body.mono .src-badge { color: var(--text); background: var(--surface-2); }
 .lyrics.plain p { opacity: .85; color: var(--text); cursor: default; transform: none; font-size: 18px; margin-bottom: 10px; }
 .fs-lyrics.plain p { opacity: .9; filter: none; font-size: 28px; }
 .fs-lyrics.plain { padding: 10vh 0; }
+body.mono .cover[style*="url("], body.mono .np-cover[style*="url("], body.mono .fs-cover[style*="url("], body.mono .hero-bg[style*="url("] { filter: none; }
+body.mono .fs-bg[style*="url("] { filter: blur(90px) saturate(1.3); }
+.cover[style*="url("]::after, .cover[style*="url("]::before { display: none; }
