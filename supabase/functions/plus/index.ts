@@ -35,7 +35,9 @@ const OWNER_HELP = `${HELP}
 /stats сколько подписок и звезд
 /codes 30 5 пять кодов на 30 дней, после цифр можно дописать заметку
 /refund номер_платежа вернуть звезды
+/badge ник значок дать человеку особый значок в профиль
 Чтобы ответить человеку, ответь на его сообщение.`;
+const HONORS: Record<string, string> = { "создатель": "owner", "команда": "team", "тестировщик": "tester", "баги": "bugs", "друг": "friend", "музыкант": "artist" };
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "apikey, authorization, content-type, x-client-info",
@@ -203,6 +205,13 @@ const manage = async (command: string, rest: string): Promise<string> => {
     const codes: string[] = await database("rpc/plus_make_codes", { amount: +amount, span: +days, people: 1, about: about.slice(0, 200) });
     return `Коды на ${days} дн., каждый на один аккаунт:\n\n${codes.map(codeText).join("\n")}`;
   }
+  if (command === "/badge") {
+    const [, nick, minus, word = ""] = /^(.+)\s+(-?)(\S+)$/s.exec(rest) ?? [];
+    const title = word.toLowerCase();
+    if (!Object.hasOwn(HONORS, title)) return `Напиши так: /badge ник значок. Чтобы забрать, поставь перед значком минус. Значки: ${Object.keys(HONORS).join(", ")}.`;
+    const name = await database("rpc/honor_give", { nick: nick.trim(), what: HONORS[title], give: !minus });
+    return name ? `Значок «${title[0].toUpperCase()}${title.slice(1)}» ${minus ? "убран" : "теперь есть"} у ${name}.` : "Такого ника нет.";
+  }
   const [payment] = rest ? await database(`plus_payments?charge=eq.${encodeURIComponent(rest)}&refunded_at=is.null&select=payer`) : [];
   if (!payment) return "Такого платежа нет или звезды уже вернули.";
   await giveBack(+payment.payer, rest);
@@ -218,7 +227,7 @@ const answer = async (message: Message) => {
   if (["/start", "/help", "/support", "/paysupport"].includes(command)) return say(chat, mine ? OWNER_HELP : HELP);
   if (command === "/terms") return say(chat, `Условия Crystalfy Plus: ${TERMS}`);
   if (command === "/id") return say(chat, `Твой номер в Telegram: ${message.from?.id}`);
-  if (mine && ["/stats", "/codes", "/refund"].includes(command)) {
+  if (mine && ["/stats", "/codes", "/refund", "/badge"].includes(command)) {
     return say(chat, await manage(command, text.slice(word.length).trim()).catch(() => "Не получилось, сервер или Telegram не ответили. Попробуй еще раз."));
   }
   if (command || !text) return say(chat, mine ? OWNER_HELP : HELP);

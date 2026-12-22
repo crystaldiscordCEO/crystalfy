@@ -231,6 +231,22 @@ Deno.test("the owner sees the income and makes codes", async () => {
   assert.equal(it.codes.length, 1);
 });
 
+Deno.test("the owner gives and takes back special badges", async () => {
+  const { it, tell } = await opened();
+  await tell(message(OWNER, "/badge ночной кай тестировщик"));
+  await tell(message(OWNER, "/badge Ночной Кай -Тестировщик"));
+  assert.deepEqual(it.honors, [{ nick: "ночной кай", what: "tester", give: true }, { nick: "Ночной Кай", what: "tester", give: false }]);
+  assert.match(it.said(OWNER)[0], /Значок «Тестировщик» теперь есть у Ночной Кай/);
+  assert.match(it.said(OWNER)[1], /Значок «Тестировщик» убран у Ночной Кай/);
+  await tell(message(OWNER, "/badge никто друг"));
+  assert.match(it.said(OWNER)[2], /Такого ника нет/);
+  for (const bad of ["/badge", "/badge кай", "/badge кай король"]) await tell(message(OWNER, bad));
+  assert.equal(it.honors.length, 3);
+  for (const text of it.said(OWNER).slice(3)) assert.match(text, /Напиши так: \/badge ник значок/);
+  await tell(message(500, "/badge ночной кай создатель"));
+  assert.equal(it.honors.length, 3);
+});
+
 Deno.test("the owner gives money back by the receipt", async () => {
   const { it, tell } = await opened();
   it.payments.set("charge-1", "500");

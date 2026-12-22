@@ -16,6 +16,7 @@ export const world = (options: { bot?: boolean | string; owner?: boolean } = {})
     paid: [] as Json[],
     refunded: [] as string[],
     codes: [] as Json[],
+    honors: [] as Json[],
     people: new Set([ASD]),
     payments: new Map<string, string>(),
     until: "2027-01-21T12:00:00+00:00" as string | null,
@@ -49,6 +50,7 @@ export const world = (options: { bot?: boolean | string; owner?: boolean } = {})
     if (url.pathname.endsWith("/plus_paid")) { it.paid.push(body); return json(it.people.has(body.who) ? it.until : null); }
     if (url.pathname.endsWith("/plus_refunded")) { it.refunded.push(body.receipt); return new Response(null, { status: 204 }); }
     if (url.pathname.endsWith("/plus_make_codes")) { it.codes.push(body); return json(Array.from({ length: body.amount }, (_, n) => `AAAABBBBCCC${n + 2}`)); }
+    if (url.pathname.endsWith("/honor_give")) { it.honors.push(body); return json(body.nick.toLowerCase() === "ночной кай" ? "Ночной Кай" : null); }
     if (url.pathname.endsWith("/plus_report")) return json({ active: 7, trials: 4, paying: 3, stars_month: 950, stars_all: 1800 });
     throw new Error("unexpected " + url.pathname);
   };
