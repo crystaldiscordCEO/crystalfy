@@ -1,3 +1,8 @@
+Miyagi|hajime-records,hajimerecords|мияги
+Andy Panda|hajime-records,hajimerecords|энди панда
+Кишлак|kishlak,kishlakmusic|kishlak
+FRIENDLY THUG 52 NGG|friendlythug,friendlythug52ngg|friendly thug,френдли таг
+SALUKI|saluki-music|салуки
 United Nations|united-nations-eng|организация объединенных наций,організація об’єднаних націй
 William Shakespeare|evie-jeffreys|вільям шекспір,уильям шекспир
 Michael Jackson|mjimmortal|майкл джексон
@@ -857,7 +862,7 @@ Iveta Mukuchyan|ivetamukuchyan|ивета мукучян,івета мукучя
 MØ|momomoyouth
 Caleb McLaughlin|calebmclaughlin|калеб маклафлин,калеб маклафлін
 Joe Keery|djokyri|джо кири,джо кірі
-Playboi Carti|678carti
+Playboi Carti|playboicarti
 Enhypens|enhypen-music
 Oliver Tree|olivertree|оливер три,олівер трі
 Eric Saade|eric-saade|ерік сааде,эрик сааде

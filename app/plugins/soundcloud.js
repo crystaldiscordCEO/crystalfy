@@ -156,14 +156,15 @@ Crystal.plugin({
     const guessProfiles = async artist => {
       const name = latin(artist);
       const joined = name.replace(/ /g, "");
-      const slugs = [...new Set([joined, name.replace(/ /g, "-"), joined + "music", joined + "official"])].filter(x => /^[a-z0-9-]{3,40}$/.test(x));
+      const dashed = name.replace(/ /g, "-");
+      const slugs = [...new Set([joined, dashed, joined + "music", dashed + "-music", joined + "official", dashed + "-official"])].filter(x => /^[a-z0-9-]{3,40}$/.test(x));
       const hits = await Promise.all(slugs.map(async slug => {
         const url = `https://soundcloud.com/${slug}`;
         const r = await api.lib.netFetch(`https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(url)}`).catch(() => null);
         const j = r?.ok ? await r.json().catch(() => null) : null;
         return j && latin(j.title) === name ? url : null;
       }));
-      return hits.filter(Boolean).slice(0, 2);
+      return hits.filter(Boolean).slice(0, 3);
     };
 
     const profilesOf = async artist => {
@@ -194,7 +195,7 @@ Crystal.plugin({
       if (!entry) {
         if (catalogs.size > 40) catalogs.delete(catalogs.keys().next().value);
         entry = { watch: new Set() };
-        entry.job = collect(url, { quiet: 2500, max: 14000, onProgress: (n, list) => entry.watch.forEach(fn => fn(list)) }).finally(() => entry.watch.clear());
+        entry.job = collect(url, { quiet: 2500, max: 24000, onProgress: (n, list) => entry.watch.forEach(fn => fn(list)) }).finally(() => entry.watch.clear());
         entry.job.then(list => { if (!list.length) catalogs.delete(url); }, () => catalogs.delete(url));
         catalogs.set(url, entry);
       }
@@ -203,13 +204,8 @@ Crystal.plugin({
     };
 
     const sameSong = (list, title, artist, seconds) => {
-      const want = norm(title.replace(/[([](feat|ft|prod|with)\b[^)\]]*[)\]]/gi, ""));
-      if (!want) return null;
-      const who = norm(artist);
-      return list.find(x => {
-        const have = norm(x.title.replace(/[([](feat|ft|prod|with)\b[^)\]]*[)\]]/gi, "")).replace(who + " ", "");
-        return x.engine && !x.preview && have === want && (!seconds || Math.abs(x.duration - seconds) < 12);
-      }) || null;
+      const want = api.lib.songNames(title, artist);
+      return list.find(x => x.engine && !x.preview && (!seconds || Math.abs(x.duration - seconds) < 12) && api.lib.songNames(x.title, artist).some(n => want.includes(n))) || null;
     };
 
     const namedIn = async words => {
@@ -222,7 +218,31 @@ Crystal.plugin({
           if (urls) out.push({ urls, rest: words.filter((_, n) => n < i || n >= i + size) });
         }
       }
+      if (!out.length) {
+        const aliases = Object.entries(api.lib.aliases).map(([name, full]) => [name, map.get(norm(full))]).filter(x => x[1]);
+        for (let i = 0; i < words.length && !out.length; i++) {
+          const start = words.slice(i).join(" ");
+          if (start.length < 3) break;
+          const seen = new Set();
+          for (const [name, urls] of [...aliases, ...map]) {
+            if (!name.startsWith(start) || seen.has(urls[0])) continue;
+            seen.add(urls[0]);
+            out.push({ urls, rest: words.slice(0, i) });
+            if (out.length === 3) break;
+          }
+        }
+      }
       return out.slice(0, 3);
+    };
+
+    const slugOf = title => latin(title.replace(/\s*[([].*$/, "")).replace(/ /g, "-");
+    const guessTrack = async (track, page) => {
+      const link = `${page}/${slugOf(track.title)}`;
+      const r = await api.lib.netFetch(`https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(link)}`);
+      const j = r.ok ? await r.json() : null;
+      const ref = j?.html?.match(/tracks(?:%2F|\/)(\d+)/)?.[1];
+      if (!ref) return null;
+      return { id: "sc_" + ref, title: track.title, artist: track.artist, album: "SoundCloud", art: j.thumbnail_url || track.art, duration: track.full || track.duration, engine: "soundcloud", ref, link, source: "soundcloud", provider: "soundcloud", plays: 0 };
     };
 
     let picks = api.storage.get("picks", []);
@@ -267,7 +287,7 @@ Crystal.plugin({
       }).then(list => add(list, rest, titles)).catch(e => console.warn("soundcloud", e.message))));
       const named = await namedIn(words);
       const direct = Promise.all(named.map(x => pull(x.urls, x.rest, [])));
-      await Promise.race([direct, new Promise(r => setTimeout(r, 3500))]);
+      await Promise.race([direct, new Promise(r => setTimeout(r, 1500))]);
       if (found.size || api.lib.aliasOf(q)) await direct;
       if (!found.size && named.length && api.lib.aliasOf(q)) {
         await pull(named[0].urls, [], []);
@@ -281,7 +301,14 @@ Crystal.plugin({
         const pullArtist = (artist, urls) => {
           const who = norm(artist).split(" ");
           const titles = catalog.filter(t => norm(t.artist).startsWith(norm(artist))).map(t => norm(t.title));
-          return pull(urls.slice(0, 2), words.filter(w => !who.includes(w)), titles);
+          const rest = words.filter(w => !who.includes(w));
+          catalog.filter(t => norm(t.artist).startsWith(norm(artist))).slice(0, 2).forEach(async t => {
+            const hit = await guessTrack(t, urls[0]).catch(() => null);
+            if (!hit || found.has(hit.id)) return;
+            const list = add([hit], rest, titles);
+            if (list.length) onPart(list);
+          });
+          return pull(urls.slice(0, 2), rest, titles);
         };
         const near = known.filter(x => x.urls?.length).slice(0, 4);
         const far = known.filter(x => !x.urls).slice(0, 4);
@@ -289,6 +316,10 @@ Crystal.plugin({
           ...near.map(x => pullArtist(x.artist, x.urls)),
           ...far.map(async x => pullArtist(x.artist, await profilesOf(x.artist).catch(() => [])))
         ]);
+      }
+      if (!found.size && named.length) {
+        await pull(named[0].urls, [], []);
+        return ranked().map(t => ({ ...t, loose: true }));
       }
       return ranked();
     };
@@ -315,35 +346,83 @@ Crystal.plugin({
       return m && !RESERVED.includes(m[1]) && !SECTIONS.includes(m[2]) ? `https://soundcloud.com/${m[1]}/${m[2]}` : null;
     };
 
-    let watching = 0;
-    const openSite = async q => {
-      const url = `https://soundcloud.com/search/sounds?q=${encodeURIComponent(q)}`;
-      if (!native) { window.open(url, "_blank", "noopener"); return; }
-      clearInterval(watching);
-      try {
-        await native.invoke("site_open", { url, title: "SoundCloud: нажми на название трека, и он включится в Crystalfy" });
-      } catch (e) {
-        console.warn("soundcloud", e);
-        api.ui.toast(`Не получилось открыть SoundCloud: ${e}`);
+    const HINT = "Нажми на название трека, и он включится в Crystalfy";
+    let whole = api.storage.get("whole", false);
+    let site = null;
+
+    const searchPage = q => `https://soundcloud.com/search/sounds?q=${encodeURIComponent(q)}`;
+    const areaOf = el => {
+      const r = el.getBoundingClientRect();
+      const box = $view().getBoundingClientRect();
+      const y = Math.max(r.top, box.top);
+      return { x: Math.round(r.left), y: Math.round(y), width: Math.round(r.width), height: Math.round(Math.min(r.bottom, box.bottom) - y) };
+    };
+    const $view = () => document.querySelector("#view");
+    const uncovered = (el, a) => [[.5, .5], [.04, .08], [.96, .08], [.04, .92], [.96, .92]].every(([x, y]) => el.contains(document.elementFromPoint(a.x + a.width * x, a.y + a.height * y)));
+
+    const closeSite = () => {
+      site = null;
+      native?.invoke("site_close").catch(() => {});
+    };
+
+    const tick = async () => {
+      const el = document.querySelector("[data-sc-dock]");
+      const q = document.querySelector("#search")?.value.trim();
+      const area = el && areaOf(el);
+      const shown = !!el && !document.hidden && area.height > 80 && uncovered(el, area);
+      if (!site) {
+        if (!shown || !q) return;
+        site = { q, area: JSON.stringify(area), shown: true, typed: Date.now(), left: 0 };
+        await native.invoke("site_open", { url: searchPage(q), title: "SoundCloud", area });
         return;
       }
-      let asking = false;
-      const id = watching = setInterval(async () => {
-        if (asking) return;
-        asking = true;
-        const now = await native.invoke("site_url").catch(() => null);
-        asking = false;
-        if (id !== watching) return;
-        const page = trackPage(now);
-        if (now && !page) return;
-        clearInterval(id);
-        watching = 0;
-        if (page) pickFrom(page);
-      }, 400);
+      if (!shown) {
+        site.left ||= Date.now();
+        if (site.shown) { site.shown = false; await native.invoke("site_place", { area: null }); }
+        else if (Date.now() - site.left > 60000) closeSite();
+        return;
+      }
+      site.left = 0;
+      if (!site.shown || site.area !== JSON.stringify(area)) {
+        Object.assign(site, { shown: true, area: JSON.stringify(area) });
+        await native.invoke("site_place", { area });
+      }
+      if (q && q !== site.want) Object.assign(site, { want: q, typed: Date.now() });
+      if (q && q !== site.q && Date.now() - site.typed > 350) {
+        site.q = q;
+        await native.invoke("site_open", { url: searchPage(q), title: "SoundCloud", area });
+        return;
+      }
+      const now = await native.invoke("site_url");
+      if (!now) { site = null; return; }
+      const page = trackPage(now);
+      if (page && page !== site.page) {
+        site.page = page;
+        await native.invoke("site_open", { url: searchPage(site.q), title: "SoundCloud", area });
+        pickFrom(page);
+      } else if (!page) site.page = null;
+    };
+
+    let ticking = false;
+    const clock = native && setInterval(async () => {
+      if (ticking || !site && !document.querySelector("[data-sc-dock]")) return;
+      ticking = true;
+      try { await tick(); } catch (e) {
+        console.warn("soundcloud", e);
+        setWhole(false);
+        api.ui.toast(`Не получилось открыть SoundCloud: ${e.message || e}`);
+      }
+      ticking = false;
+    }, 120);
+
+    const setWhole = on => {
+      whole = on;
+      api.storage.set("whole", on);
+      if (!on) closeSite();
+      Crystal.ui.searchAgain();
     };
 
     const pickFrom = async page => {
-      await native.invoke("site_close").catch(() => {});
       api.ui.toast("Включаю трек из SoundCloud");
       try {
         const [sound] = await collect(page, { until: list => list.length > 0 });
@@ -351,19 +430,27 @@ Crystal.plugin({
         const track = api.lib.makeTrack({ ...sound, link: page });
         remember({ ...sound, link: page }, page);
         await api.player.playList([track], 0);
-        Crystal.ui.searchAgain();
       } catch (e) {
         api.ui.toast(`Не получилось включить: ${e.message}`);
       }
     };
 
-    const onSite = e => { const b = e.target.closest("[data-sc-site]"); if (b) openSite(b.dataset.scSite); };
+    const onSite = e => {
+      const b = e.target.closest("[data-sc-site]");
+      if (b && native) setWhole(true);
+      else if (b) window.open(searchPage(b.dataset.scSite), "_blank", "noopener");
+      else if (e.target.closest("[data-sc-back]")) setWhole(false);
+    };
     document.addEventListener("click", onSite);
     api.onDispose(() => {
       document.removeEventListener("click", onSite);
-      clearInterval(watching);
-      native?.invoke("site_close").catch(() => {});
+      clearInterval(clock);
+      closeSite();
     });
+    const wholeView = () => `<div data-whole><div class="sc-head"><b>Весь SoundCloud</b><span>${HINT}</span><button class="chip" data-sc-back>Вернуть список</button></div><div class="sc-dock" data-sc-dock><i class="pl-spin"></i></div></div>`;
+    api.ui.css(`.sc-head { display: flex; align-items: center; gap: 12px; margin: 14px 0 10px; }
+      .sc-head span { flex: 1; color: var(--muted); font-size: 13px; }
+      .sc-dock { display: grid; place-items: center; height: max(320px, calc(100vh - 390px)); border-radius: 14px; background: var(--surface); }`);
     api.ui.css(`.sc-site { display: grid; grid-template-columns: 40px 1fr 20px; gap: 14px; align-items: center; width: 100%; padding: 14px 18px; margin: 4px 0 14px; text-align: left; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); transition: transform .3s var(--spring), background .3s; }
       .sc-site:hover { background: var(--surface-2); transform: translateY(-1px); }
       .sc-site:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
@@ -379,7 +466,8 @@ Crystal.plugin({
       short: "SoundCloud",
       color: "#ff5500",
       icon: CLOUD,
-      extra: q => hasKeys() ? "" : `<button class="sc-site" data-sc-site="${esc(q)}">${CLOUD}<span><b>Искать «${esc(q)}» на всем SoundCloud</b><small>Откроется сайт со всеми треками. Нажми на название, и трек включится здесь</small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7-1.4-1.4L13.2 12 7.6 6.4z"/></svg></button>`,
+      extra: q => hasKeys() ? "" : `<button class="sc-site" data-sc-site="${esc(q)}">${CLOUD}<span><b>Искать «${esc(q)}» на всем SoundCloud</b><small>Поиск самого SoundCloud откроется прямо здесь и будет искать, пока ты печатаешь</small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7-1.4-1.4L13.2 12 7.6 6.4z"/></svg></button>`,
+      whole: () => whole && native && !hasKeys() ? wholeView() : "",
       priority: 0,
       trust: 2,
       pause: 400,
@@ -407,15 +495,12 @@ Crystal.plugin({
       async find(t) {
         if (hasKeys() || !t.artist || t.source === "soundcloud") return null;
         const seconds = t.full || (t.duration > 31 ? t.duration : 0);
-        const look = async () => {
-          const urls = await profilesOf(t.artist.split(/,\s|\s&\s|\sfeat/i)[0]);
-          const hit = await new Promise(done => {
-            const check = list => { const x = sameSong(list, t.title, t.artist, seconds); if (x) done(x); };
-            Promise.allSettled(urls.map(url => catalogOf(url, check).then(check))).then(() => done(null));
-          });
-          return hit && { engine: "soundcloud", ref: hit.ref, link: hit.link, duration: hit.duration, src: null, provider: "soundcloud" };
-        };
-        return Promise.race([look(), new Promise(r => setTimeout(() => r(null), 10000))]);
+        const urls = await profilesOf(t.artist.split(/,\s|\s&\s|\sfeat/i)[0]);
+        const hit = await new Promise(done => {
+          const check = list => { const x = sameSong(list, t.title, t.artist, seconds); if (x) done(x); };
+          Promise.allSettled(urls.map(url => catalogOf(url, check).then(check))).then(() => done(null));
+        });
+        return hit && { engine: "soundcloud", ref: hit.ref, link: hit.link, duration: hit.duration, src: null, provider: "soundcloud" };
       }
     });
 

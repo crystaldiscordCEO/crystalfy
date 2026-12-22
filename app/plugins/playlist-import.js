@@ -23,7 +23,7 @@ Crystal.plugin({
     const persist = () => {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => {
-        saved = saved.map(p => ({ ...p, tracks: (objects.get(p.id) || []).map(t => ({ id: t.id, title: t.title, artist: t.artist, album: t.album, art: t.art, duration: t.duration, link: t.link, needsMatch: t.needsMatch, preview: t.preview, engine: t.engine, ref: t.ref, src: t.src, provider: t.provider, source: t.source })) }));
+        saved = saved.map(p => ({ ...p, tracks: (objects.get(p.id) || []).map(api.lib.packTrack) }));
         if (!api.storage.set("playlists", saved)) api.ui.toast("Не хватает места для плейлистов");
       }, 800);
     };
@@ -82,9 +82,9 @@ Crystal.plugin({
       const old = saved.find(p => (extra.from && p.from === extra.from) || p.id === extra.replaceId);
       if (old && extra.total > tracks.length && old.tracks.length > tracks.length) {
         const fresh = new Set(tracks.map(t => t.link));
-        tracks = [...tracks, ...old.tracks.filter(t => !fresh.has(t.link))];
+        tracks = [...tracks, ...old.tracks.filter(t => !fresh.has(t.home || t.link))];
       }
-      const songKey = t => t.link || api.lib.trackKey(t);
+      const songKey = t => t.home || t.link || api.lib.trackKey(t);
       const before = new Map((old?.tracks || []).map((t, i) => [songKey(t), t.id || `im_${old.id}_${i}`]));
       const stamp = Date.now().toString(36);
       let count = 0;
@@ -294,7 +294,7 @@ Crystal.plugin({
       const list = (await spotifyTracks(ids)).filter(Boolean);
       if (!list.length) throw new Error("Spotify не ответил, попробуй еще раз через минуту");
       const links = new Set(list.map(t => t.link));
-      const partial = saved.find(p => p.source === "spotify" && p.total > p.tracks.length && p.tracks.filter(t => links.has(t.link)).length > p.tracks.length * 0.8);
+      const partial = saved.find(p => p.source === "spotify" && p.total > p.tracks.length && p.tracks.filter(t => links.has(t.home || t.link)).length > p.tracks.length * 0.8);
       const missed = ids.length - list.length;
       const p = create(partial?.name || "Любимое из Spotify", "spotify", list, partial?.art, partial ? { replaceId: partial.id, from: partial.from } : {});
       if (missed) api.ui.toast(`Не прочитались треков: ${missed}`);

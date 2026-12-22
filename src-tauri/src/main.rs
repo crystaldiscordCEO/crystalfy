@@ -20,7 +20,7 @@ use tauri::{
 
 struct CloseToTray(AtomicBool);
 
-const ALLOWED_HOSTS: [&str; 9] = [
+const ALLOWED_HOSTS: [&str; 10] = [
     "api.soundcloud.com",
     "secure.soundcloud.com",
     "soundcloud.com",
@@ -30,6 +30,7 @@ const ALLOWED_HOSTS: [&str; 9] = [
     "music.apple.com",
     "api.music.yandex.net",
     "musicbrainz.org",
+    "www.youtube.com",
 ];
 
 #[derive(Deserialize)]
@@ -174,6 +175,7 @@ fn main() {
         .manage(client)
         .manage(discord::Discord::spawn())
         .manage(update::Pending::default())
+        .manage(site::Dock::default())
         .manage(CloseToTray(AtomicBool::new(true)))
         .setup(|app| {
             build_tray(app.handle())?;
@@ -182,6 +184,9 @@ fn main() {
         .on_window_event(|win, event| {
             if win.label() != "main" {
                 return;
+            }
+            if matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. }) {
+                site::follow(win.app_handle());
             }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 if win.state::<CloseToTray>().0.load(Ordering::Relaxed) {
@@ -199,6 +204,7 @@ fn main() {
             site::site_open,
             site::site_url,
             site::site_close,
+            site::site_place,
             update::update_check,
             update::update_install
         ])

@@ -51,6 +51,7 @@ Crystal.plugin({
         paused,
         art: web(t.art),
         link: flag("showLink") ? web(t.link) : null,
+        join: flag("showJoin") ? web(window.CRYSTALFY_CONFIG?.siteUrl) : null,
         startMs: paused || !dur ? null : start,
         endMs: paused || !dur ? null : start + Math.round(dur) * 1000
       };
@@ -92,6 +93,7 @@ Crystal.plugin({
       el.innerHTML = `<div class="hint" data-state role="status">${native ? "" : "Статус работает только в установленном приложении Crystalfy, в браузере Discord его не видит."}</div>
         ${toggle("enabled", "Показывать, что я слушаю")}
         ${toggle("showLyrics", "Строка текста прямо сейчас")}
+        ${toggle("showJoin", "Кнопка «Присоединиться» на сайт Crystal")}
         ${toggle("showLink", "Кнопка «Открыть трек» для друзей")}
         <div class="key-field"><input class="field" data-k="appId" inputmode="numeric" placeholder="Свой Application ID, если хочешь другое имя" value="${esc(ownId())}"><button class="btn ghost">Сохранить</button></div>
         <div class="hint">${window.CRYSTALFY_CONFIG?.discordAppId ? "Поле можно не трогать, статус работает и без него." : 'Нужен один раз: открой <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">discord.com/developers/applications</a>, нажми New Application, назови Crystalfy и вставь Application ID сюда.'}</div>`;

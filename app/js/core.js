@@ -151,7 +151,7 @@ function makeTrack(data) {
   return { lyrics: [], src: null, duration: 0, album: "", ...data, id, cover };
 }
 
-const PROXY_HOSTS = ["api.soundcloud.com", "secure.soundcloud.com", "soundcloud.com", "on.soundcloud.com", "open.spotify.com", "spotify.link", "music.apple.com", "api.music.yandex.net", "musicbrainz.org"];
+const PROXY_HOSTS = ["api.soundcloud.com", "secure.soundcloud.com", "soundcloud.com", "on.soundcloud.com", "open.spotify.com", "spotify.link", "music.apple.com", "api.music.yandex.net", "musicbrainz.org", "www.youtube.com"];
 const native = window.__TAURI__?.core;
 async function nativeFetch(url, opts) {
   const headers = Object.fromEntries(new Headers(opts.headers || {}));
@@ -178,7 +178,7 @@ async function netFetch(url, opts = {}) {
 
 const byId = id => state.tracks.find(t => t.id === id) || remote.get(id) || null;
 
-const SAVE_FIELDS = ["id", "title", "artist", "album", "art", "duration", "src", "engine", "ref", "source", "link", "preview", "genre", "provider", "needsMatch"];
+const SAVE_FIELDS = ["id", "title", "artist", "album", "art", "duration", "src", "engine", "ref", "source", "link", "preview", "genre", "provider", "needsMatch", "full", "home", "tried", "badRefs", "matchedBy", "upgradedFrom"];
 const packTrack = t => Object.fromEntries(SAVE_FIELDS.map(k => [k, t[k]]));
 function saveRemoteLibrary() {
   store.set("saved", state.tracks.filter(t => t.remote).map(packTrack));
@@ -310,6 +310,148 @@ function enqueue(list) {
 
 const queueInfo = () => ({ ids: [...state.queue], index: state.index });
 
+const FALLBACK = 8;
+const MATCH_LIMIT = 25000;
+const MATCH_PATIENCE = 8000;
+const RETRY_AFTER = 3 * 24 * 60 * 60 * 1000;
+const matching = new Map();
+
+const matchers = (t, costly) => registry.upgraders
+  .filter(u => u.order < FALLBACK && (!u.costly || costly && u.ready()))
+  .sort((a, b) => a.order - b.order);
+
+const worthMatching = (t, costly = false) => {
+  if (!t.preview && !t.needsMatch) return false;
+  const list = matchers(t, costly);
+  const fresh = t.tried && Date.now() - t.tried.at < RETRY_AFTER;
+  return list.length > 0 && !(fresh && list.every(u => t.tried.by.includes(u.id)));
+};
+
+async function findFull(t, costly) {
+  const list = matchers(t, costly);
+  const free = list.filter(u => !u.costly);
+  const hits = new Map();
+  const tried = [];
+  const look = async u => {
+    try {
+      const found = await u.find(t);
+      tried.push(u.id);
+      return found && !found.preview && !t.badRefs?.includes(found.ref) ? { ...found, matchedBy: u.id } : null;
+    } catch (e) {
+      console.warn(`[match ${u.id}]`, e.message);
+      return null;
+    }
+  };
+  const began = Date.now();
+  const jobs = free.map(u => look(u).then(hit => { hits.set(u.id, hit); return hit; }));
+  for (const [i, job] of jobs.entries()) {
+    let poll = 0;
+    const late = new Promise(done => {
+      poll = setInterval(() => {
+        const spare = free.slice(i + 1).some(u => hits.get(u.id));
+        if (Date.now() - began > (spare ? MATCH_PATIENCE : MATCH_LIMIT)) done(null);
+      }, 200);
+    });
+    const hit = await Promise.race([job, late]);
+    clearInterval(poll);
+    if (hit) return { hit, tried };
+  }
+  for (const u of list.filter(u => u.costly)) {
+    const hit = await look(u);
+    if (hit) return { hit, tried };
+  }
+  return { hit: null, tried };
+}
+
+function applyMatch(t, found) {
+  const art = t.art;
+  if (found.preview && t.duration > 31) t.full ||= t.duration;
+  t.home ||= t.link || "";
+  Object.assign(t, { preview: false, needsMatch: false }, found, { upgradedFrom: t.provider || t.source, provider: found.provider });
+  if (t.art !== art) t.cover = makeTrack({ ...t }).cover;
+  if (t.remote) saveRemoteLibrary();
+  events.emit("matched", t);
+}
+
+async function findPreview(t) {
+  for (const u of registry.upgraders.filter(u => u.order >= FALLBACK).sort((a, b) => a.order - b.order)) {
+    const found = await u.find(t).catch(() => null);
+    if (found) return applyMatch(t, found);
+  }
+}
+
+function matchTrack(t, costly = false) {
+  const key = `${t.id}|${costly}`;
+  if (matching.has(key)) return matching.get(key);
+  const job = findFull(t, costly).then(({ hit, tried }) => {
+    if (hit) applyMatch(t, hit);
+    else {
+      t.tried = { at: Date.now(), by: [...new Set([...(t.tried?.by || []), ...tried])] };
+      if (t.remote) saveRemoteLibrary();
+      events.emit("matched", t);
+    }
+    refreshBadges(t);
+    return !!hit;
+  }).finally(() => matching.delete(key));
+  matching.set(key, job);
+  return job;
+}
+
+function retryElsewhere(t) {
+  if (!t.matchedBy || !t.ref) return false;
+  media.engine?.stop();
+  t.badRefs = [...(t.badRefs || []), t.ref].slice(-12);
+  Object.assign(t, { engine: null, ref: null, src: null, needsMatch: true, preview: false, tried: null, matchedBy: null, link: t.home || t.link, provider: t.upgradedFrom });
+  if (t.remote) saveRemoteLibrary();
+  events.emit("matched", t);
+  load(true);
+  return true;
+}
+
+let sweeping = null;
+async function sweep(id) {
+  if (sweeping) { sweeping.next = id; return; }
+  const run = sweeping = { id, next: null };
+  const skip = new Set();
+  const worker = async () => {
+    while (registry.playlists.has(run.id) || run.id === "liked") {
+      const t = tracksFor(run.id).find(x => !skip.has(x.id) && worthMatching(x));
+      if (!t) break;
+      skip.add(t.id);
+      await matchTrack(t);
+      paintFull();
+      if (run.next && run.next !== run.id) { Object.assign(run, { id: run.next, next: null }); skip.clear(); }
+    }
+  };
+  paintFull();
+  await Promise.all([worker(), worker()]);
+  sweeping = null;
+  paintFull();
+}
+
+function paintFull() {
+  const el = $("#plFull");
+  if (!el || state.view !== "playlist") return;
+  const all = tracksFor(state.param);
+  const short = all.filter(t => t.preview || t.needsMatch).length;
+  const busy = sweeping?.id === state.param;
+  el.hidden = !short && !busy;
+  const key = registry.upgraders.some(u => u.costly && u.ready());
+  el.innerHTML = `<span>${busy ? '<i class="pl-spin"></i>' : ""}Целиком играют ${all.length - short} из ${all.length}${busy ? ", ищу остальные" : ""}</span>${!busy && short && !key ? '<button class="chip" data-view-go="plugins" data-focus-plugin="youtube">Добрать остальные через YouTube</button>' : ""}`;
+}
+
+function refreshBadges(t) {
+  $$("table.tracks[data-list]").forEach(table => {
+    const list = lists[table.dataset.list] || [];
+    $$("tr.row", table).forEach(row => {
+      const x = list[+row.dataset.i];
+      if (x?.id !== t.id) return;
+      $(".t-album", row).innerHTML = badge(x) + esc(x.album);
+      row.lastElementChild.textContent = fmt(x.duration);
+    });
+  });
+}
+
 let loadToken = 0;
 async function load(autoplay) {
   const t = current();
@@ -318,31 +460,24 @@ async function load(autoplay) {
   state.lyricIndex = -1;
   applySavedLyrics(t);
   updateNowPlaying();
-  if (!t.src && !t.engine) $("#npArtist").textContent = "Готовлю трек...";
-  if ((t.preview || t.needsMatch) && registry.upgraders.length) {
-    $("#npArtist").textContent = "Ищу полную версию...";
-    for (const up of [...registry.upgraders].sort((a, b) => a.order - b.order)) {
-      const found = await up.find(t).catch(() => null);
+  if (t.preview || t.needsMatch) {
+    media.pause();
+    if (worthMatching(t, true)) {
+      $("#npArtist").textContent = "Ищу полную версию...";
+      await matchTrack(t, true);
       if (token !== loadToken) return;
-      if (found) {
-        const wasPreview = t.preview || t.needsMatch;
-        const oldArt = t.art;
-        Object.assign(t, { preview: false, needsMatch: false }, found, { upgradedFrom: t.provider || t.source, provider: found.provider || up.id });
-        if (t.art !== oldArt) t.cover = makeTrack({ ...t }).cover;
-        if (t.remote) saveRemoteLibrary();
-        events.emit("matched", t);
-        if (wasPreview && !t.preview) toast(`Нашел полную версию: ${registry.search.get(t.provider)?.name || up.id}`);
-        break;
-      }
     }
+    if (t.preview || t.needsMatch) await findPreview(t);
+    if (token !== loadToken) return;
   }
   if (t.needsMatch) {
     $("#npArtist").textContent = t.artist;
-    toast(`Не нашел «${t.title}». Вставь ключи SoundCloud или YouTube в плагинах`);
+    toast(`Не нашел «${t.title}» ни на одной площадке, включаю следующий`);
     if (state.queue.length > 1) setTimeout(() => { if (token === loadToken) next(true); }, 1200);
     return;
   }
   if (token !== loadToken) return;
+  updateNowPlaying();
   $("#npArtist").textContent = t.artist;
   const engine = t.engine ? engines.get(t.engine) : null;
   if (media.engine && media.engine !== engine) media.engine.stop();
@@ -354,6 +489,7 @@ async function load(autoplay) {
     engine.volume = audio.volume;
     try { await engine.load(t); } catch (e) {
       console.error(e);
+      if (token !== loadToken || retryElsewhere(t)) return;
       toast("Не получилось загрузить трек из этого источника, включаю следующий");
       if (state.queue.length > 1) setTimeout(() => { if (token === loadToken) next(true); }, 1500);
       return;
@@ -369,6 +505,8 @@ async function load(autoplay) {
   events.emit("trackchange", t);
   if (autoplay) await play();
   if (state.view === "home") refreshRows(); else render();
+  const ahead = byId(state.queue[state.index + 1]);
+  if (token === loadToken && ahead && worthMatching(ahead, true)) matchTrack(ahead, true);
 }
 
 async function play() {
@@ -741,8 +879,10 @@ const coreViews = {
     view.innerHTML = `<div class="pl-hero"><div class="hero-bg" style="background:${esc(p.coverCss)}"></div>${pr?.edit ? `<button class="pl-change" data-pl-edit="${esc(p.id)}" title="Изменить название и аватарку">${plCover(p, "big")}<span>${ICONS.edit}Изменить</span></button>` : plCover(p, "big")}
       <div><small>${esc(p.source ? "Плейлист · из " + p.source : "Плейлист")}</small><h2 class="${p.name.length > 32 ? "long" : ""}">${esc(p.name)}</h2>
       <p>${p.n} ${p.n % 10 === 1 && p.n % 100 !== 11 ? "трек" : [2, 3, 4].includes(p.n % 10) && ![12, 13, 14].includes(p.n % 100) ? "трека" : "треков"}${mins ? ` · ${mins >= 60 ? Math.floor(mins / 60) + " ч " + (mins % 60) + " мин" : mins + " мин"}` : ""}</p>
-      <div class="pl-actions">${p.n ? `<button class="btn" data-play-list="1">${PLAY_SVG}Слушать</button><button class="btn ghost" data-play-shuffle>${ICONS.shuffle}Перемешать</button>` : ""}${pr?.edit ? `<button class="btn ghost" data-pl-edit="${esc(p.id)}">${ICONS.edit}Изменить</button>` : ""}${pr?.onDelete ? `<button class="icon" data-pl-delete="${esc(p.id)}" title="Удалить плейлист">${ICONS.trash}</button>` : ""}</div></div></div>
+      <div class="pl-actions">${p.n ? `<button class="btn" data-play-list="1">${PLAY_SVG}Слушать</button><button class="btn ghost" data-play-shuffle>${ICONS.shuffle}Перемешать</button>` : ""}${pr?.edit ? `<button class="btn ghost" data-pl-edit="${esc(p.id)}">${ICONS.edit}Изменить</button>` : ""}${pr?.onDelete ? `<button class="icon" data-pl-delete="${esc(p.id)}" title="Удалить плейлист">${ICONS.trash}</button>` : ""}</div><div class="pl-full" id="plFull" role="status" hidden></div></div></div>
       ${trackTable(currentList)}`;
+    paintFull();
+    if (currentList.some(t => worthMatching(t))) sweep(p.id);
   },
   album(view) {
     currentList = state.tracks.filter(t => t.album === state.param);
@@ -911,11 +1051,21 @@ function runOnlineSearch(q) {
     online.token++;
     if (q) { searchSources(); searchVersions(); }
     renderOnline();
-  }, 450);
+  }, 280);
 }
 
 const plain = s => s.toLowerCase().replace(/ё/g, "е").replace(/(?<=\p{L})!(?=\p{L})/gu, "i").replace(/\$/g, "s").replace(/\s*[([](official|music|lyric|audio|video|hd|4k|клип)[^)\]]*[)\]]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const songKey = t => plain(t.artist) + "|" + plain(t.title);
+
+const songNames = (title, artist) => {
+  const bare = title.replace(/\s*[([](feat|ft|prod|with|при уч|from|remaster|\d{4} remaster)[^)\]]*[)\]]/gi, "").replace(/\s+-\s+(\d{4}\s+)?(remaster(ed)?|single version|radio edit|album version|from\b).*$/i, "").replace(/\s+(feat|ft|prod)\.?\s.*$/i, "");
+  const names = [plain(bare)];
+  const parts = bare.split(/\s+[-–—]\s+/);
+  const who = artist.split(/,\s|\s&\s|\sfeat/i).map(plain).filter(Boolean);
+  if (parts.length > 1 && who.some(w => ` ${plain(parts[0])} `.includes(` ${w} `))) names.push(plain(parts.slice(1).join(" - ")));
+  who.forEach(w => { if (names[0].startsWith(w + " ")) names.push(names[0].slice(w.length + 1)); });
+  return [...new Set(names)].filter(Boolean);
+};
 
 const VERSION = /remix|rmx|ремикс|slowed|sped|speed ?up|nightcore|reverb|\bedit\b|\bmix\b|bootleg|mashup|мэшап|cover|кавер|\blive\b|acoustic|акустик|instrumental|минус|phonk|фонк|bass|\bversion\b|версия|flip|vip/i;
 const VARIANTS = ["", "remix", "slowed", "sped up"];
@@ -981,6 +1131,11 @@ function renderOnline() {
     return;
   }
   if (!online.q || !registry.search.size) { box.innerHTML = ""; return; }
+  const whole = provider?.whole?.(online.q);
+  if (whole) {
+    if (!box.querySelector("[data-whole]")) box.innerHTML = whole;
+    return;
+  }
   const wanted = [...online.results].filter(([id]) => picked === "all" || picked === id);
   const errors = wanted.filter(([, r]) => r.status === "error").map(([id, r]) => `${esc(registry.search.get(id)?.name)}: ${esc(r.error)}`);
   const loading = wanted.some(([, r]) => r.status === "loading");
@@ -1167,6 +1322,7 @@ const mediaHandlers = {
       play();
       return;
     }
+    if (retryElsewhere(t)) return;
     toast(`Не получилось включить «${t.title}», включаю следующий`);
     const token = loadToken;
     if (state.queue.length > 1) setTimeout(() => { if (token === loadToken) next(true); }, 1500);
@@ -1184,7 +1340,11 @@ function bindCore() {
     const nav = t.closest("[data-view]");
     if (nav) { navigate(nav.dataset.view); if (nav.dataset.view === "search") $("#search").focus(); return; }
     const go = t.closest("[data-view-go]");
-    if (go) { navigate(go.dataset.viewGo); return; }
+    if (go) {
+      navigate(go.dataset.viewGo);
+      if (go.dataset.focusPlugin) setTimeout(() => $(`[data-settings="${go.dataset.focusPlugin}"]`)?.closest("article, .plugin-card, .plugin")?.scrollIntoView({ block: "center" }), 450);
+      return;
+    }
     const pg = t.closest("[data-page]");
     if (pg) { navigate("page", pg.dataset.page); return; }
     const pl = t.closest("[data-pl]");
@@ -1377,7 +1537,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "0.8.2",
+  version: "0.8.3",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },
@@ -1386,7 +1546,7 @@ window.Crystal = {
   player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, enqueue, dequeue, queue: queueInfo, isLiked, load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
   icons: ICONS,
   ui: { searchAgain, confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen: () => Crystal.card.open(), paintSource, sourceName, addCommand, $, $$, esc, fmt },
-  lib: { netFetch, searchIn, aliasOf, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, tracksFor, playlists, trackKey, sameTrack, packTrack, songOf, findVersions, coverFor, artCss, addFiles, accentFor },
+  lib: { netFetch, searchIn, aliasOf, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, tracksFor, playlists, trackKey, sameTrack, packTrack, songOf, songNames, matchTrack, findVersions, aliases: ALIASES, coverFor, artCss, addFiles, accentFor },
   THEMES,
   _boot() {
     restoreRemoteLibrary();

@@ -24,6 +24,7 @@ pub struct Presence {
     pub paused: bool,
     pub art: Option<String>,
     pub link: Option<String>,
+    pub join: Option<String>,
     pub start_ms: Option<i64>,
     pub end_ms: Option<i64>,
 }
@@ -80,6 +81,12 @@ fn captions(p: &Presence) -> (String, String) {
     }
 }
 
+fn buttons(p: &Presence) -> Vec<(String, &str)> {
+    let join = is_web(&p.join).map(|url| ("Присоединиться".to_string(), url));
+    let open = is_web(&p.link).map(|url| (format!("Открыть в {}", p.source), url));
+    join.into_iter().chain(open).collect()
+}
+
 fn apply(client: &mut DiscordIpcClient, p: &Presence) -> bool {
     let details = fit(&p.title);
     let (state, large_text) = captions(p);
@@ -103,8 +110,9 @@ fn apply(client: &mut DiscordIpcClient, p: &Presence) -> bool {
     if let (Some(start), Some(end)) = (p.start_ms, p.end_ms) {
         activity = activity.timestamps(Timestamps::new().start(start).end(end));
     }
-    if let Some(link) = is_web(&p.link) {
-        activity = activity.buttons(vec![Button::new(format!("Открыть в {}", p.source), link)]);
+    let buttons = buttons(p);
+    if !buttons.is_empty() {
+        activity = activity.buttons(buttons.into_iter().map(|(text, url)| Button::new(text, url)).collect());
     }
     client.set_activity(activity).is_ok()
 }
@@ -168,6 +176,7 @@ mod tests {
             paused,
             art: None,
             link: None,
+            join: None,
             start_ms: None,
             end_ms: None,
         }
@@ -178,6 +187,18 @@ mod tests {
         assert_eq!(captions(&sample(Some("строка"), false)), ("♪ строка".into(), "Артист · через SoundCloud".into()));
         assert_eq!(captions(&sample(Some("  "), false)), ("Артист".into(), "через SoundCloud".into()));
         assert_eq!(captions(&sample(None, true)), ("Артист".into(), "пауза".into()));
+    }
+
+    #[test]
+    fn puts_join_button_first() {
+        let mut p = sample(None, false);
+        assert!(buttons(&p).is_empty());
+        p.link = Some("https://soundcloud.com/a/b".into());
+        p.join = Some("https://example.com/".into());
+        let list = buttons(&p);
+        assert_eq!(list[0], ("Присоединиться".into(), "https://example.com/"));
+        assert_eq!(list[1], ("Открыть в SoundCloud".into(), "https://soundcloud.com/a/b"));
+        assert!(list.iter().all(|(text, _)| text.len() <= 32));
     }
 
     #[test]

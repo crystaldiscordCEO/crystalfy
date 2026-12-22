@@ -641,3 +641,9 @@ body.mono .pl-photo:not(.has) i:not([style*="url"]) { filter: grayscale(1); }
 .pl-noart[hidden] { display: none; }
 .pl-buttons { display: flex; gap: 8px; justify-content: flex-end; margin-top: auto; }
 @media (max-width: 620px) { .pl-edit { grid-template-columns: 1fr; } }
+
+.pl-full { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; font-size: 13px; color: var(--muted); }
+.pl-full[hidden] { display: none; }
+.pl-full span { display: inline-flex; align-items: center; gap: 8px; }
+.pl-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--text); animation: pl-spin .9s linear infinite; }
+@keyframes pl-spin { to { transform: rotate(1turn); } }
