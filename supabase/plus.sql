@@ -68,6 +68,9 @@ revoke all on table public.plus, public.plus_codes, public.plus_code_uses, publi
 grant select on table public.plus to authenticated;
 grant select, insert, update on table public.looks to authenticated;
 grant select, delete on table public.clouds to authenticated;
+grant select (person) on table public.plus_owner to service_role;
+grant select (charge, payer, refunded_at) on table public.plus_payments to service_role;
+grant select (id) on table public.profiles to service_role;
 
 create or replace function public.plus_holds(who uuid)
 returns boolean

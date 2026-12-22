@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { base } from "./base.ts";
+import { base, closed } from "./base.ts";
 
 type Base = Awaited<ReturnType<typeof base>>;
 
@@ -46,4 +46,22 @@ test("only the server knows the owner and only the project makes doors", async d
     await denied(ask("select public.plus_door()"));
   }
   await denied(db.server("select public.plus_door()"));
+});
+
+Deno.test("the bot may read every column it asks for in a project where tables start closed", async () => {
+  const code = Deno.readTextFileSync(new URL("../functions/plus/index.ts", import.meta.url));
+  const asked = [...code.matchAll(/database\(["`](\w+)\?([^"`]+)/g)].flatMap(([, table, query]) =>
+    query.split("&").map(part => part.split("=")).flatMap(([name, value]) => name === "select" ? value.split(",") : [name]).map(column => [table, column]));
+  assert.ok(asked.length >= 5);
+  const db = await closed("setup.sql", "plus.sql");
+  try {
+    const shut = [];
+    for (const [table, column] of asked) {
+      const [{ may }] = await db.root("select has_column_privilege('service_role', 'public.' || $1, $2, 'select') as may", [table, column]);
+      if (!may) shut.push(`${table}.${column}`);
+    }
+    assert.deepEqual(shut, []);
+  } finally {
+    await db.close();
+  }
 });

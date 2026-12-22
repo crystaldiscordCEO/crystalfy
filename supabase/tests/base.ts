@@ -17,16 +17,19 @@ create function storage.foldername(name text) returns text[] language sql immuta
 grant usage on schema public, auth, storage to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 grant all on storage.objects to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 `;
 
+const ROLES = "anon, authenticated, service_role";
+const OPEN = `alter default privileges in schema public grant all on tables to ${ROLES};`;
+const CLOSED = `alter default privileges in schema public grant truncate, references, trigger on tables to ${ROLES};`;
+
 export type Row = Record<string, unknown>;
 
-export const base = async (...files: string[]) => {
+const make = async (tables: string, files: string[]) => {
   const db = new PGlite();
-  await db.exec(SUPABASE);
+  await db.exec(SUPABASE + tables);
   for (const file of files) {
     await db.exec(read(file));
     await db.exec(read(file));
@@ -55,3 +58,6 @@ export const base = async (...files: string[]) => {
     close: () => db.close()
   };
 };
+
+export const base = (...files: string[]) => make(OPEN, files);
+export const closed = (...files: string[]) => make(CLOSED, files);
