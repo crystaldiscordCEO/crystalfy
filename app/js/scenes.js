@@ -236,23 +236,21 @@ vec3 scene(vec2 p) {
   };
 
   const START = 40;
-  let sheet = null;
-  const pictures = new Map();
-  const still = (name, colors, width = 320, height = 180) => {
-    const key = [name, colors, width, height].join();
-    if (pictures.has(key)) return pictures.get(key);
-    let url = "";
+  const still = (name, colors, width, height) => {
+    const picture = document.createElement("canvas");
+    picture.width = width;
+    picture.height = height;
     try {
-      sheet ||= prepare(document.createElement("canvas"));
-      if (sheet) {
-        sheet.canvas.width = width;
-        sheet.canvas.height = height;
-        draw(sheet, name, colors, START);
-        url = sheet.canvas.toDataURL("image/webp", .82);
-      }
-    } catch (e) { console.error(e); }
-    pictures.set(key, url);
-    return url;
+      const sheet = document.createElement("canvas");
+      sheet.width = width;
+      sheet.height = height;
+      const gl = prepare(sheet);
+      if (!gl) return null;
+      draw(gl, name, colors, START);
+      picture.getContext("2d").drawImage(sheet, 0, 0);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    } catch (e) { console.error(e); return null; }
+    return picture;
   };
 
   const play = (canvas, name, colors, { density = .5, limit = 960, awake = () => true, sound = true } = {}) => {

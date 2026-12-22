@@ -852,3 +852,34 @@ select.field option { background: var(--bg); color: var(--text); }
 .plus-rules span { padding: 6px 12px; border-radius: 999px; background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 600; }
 .plus-rules span:nth-child(2) { margin-left: 22px; }
 .plus-rules span:nth-child(3) { margin-left: 8px; }
+
+.stat-head { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+.recap-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0; }
+.recap-bar .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.recap-looks { display: flex; gap: 6px; }
+.recap-looks button { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; border: 2px solid transparent; padding: 2px; transition: border-color .2s, transform .3s var(--spring); }
+.recap-looks button:hover { transform: scale(1.1); }
+.recap-looks button.active { border-color: var(--text); }
+.recap-looks img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.recap-row { display: grid; grid-auto-flow: column; grid-auto-columns: 262px; gap: 16px; overflow-x: auto; padding: 6px 2px 18px; scroll-snap-type: x proximity; }
+.recap-row .empty { grid-column: 1; width: 480px; }
+.recap-card { scroll-snap-align: start; animation: rise .5s var(--ease) both; }
+.recap-card:nth-child(2) { animation-delay: .06s; }
+.recap-card:nth-child(3) { animation-delay: .12s; }
+.recap-card:nth-child(4) { animation-delay: .18s; }
+.recap-card:nth-child(5) { animation-delay: .24s; }
+.recap-face { position: relative; aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.recap-face canvas { width: 100%; height: 100%; display: block; }
+.recap-lock { position: absolute; inset: 0; display: none; place-content: center; justify-items: center; gap: 12px; color: #fff; font-weight: 700; background: #0006; }
+.recap-lock svg { width: 30px; height: 30px; }
+.locked .recap-lock { display: grid; }
+.locked canvas { filter: blur(16px); transform: scale(1.1); }
+.locked .recap-tools { visibility: hidden; }
+.recap-tools { display: flex; gap: 8px; margin-top: 10px; }
+.recap-tools .btn { flex: 1; justify-content: center; padding: 10px 8px; font-size: 13px; }
+.plus-cards { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.plus-cards i { width: 66px; height: 104px; border-radius: 12px; background: linear-gradient(160deg, #4a4a4a, #0c0c0c 60%, #2d2d2d); border: 1px solid #ffffff2e; color: #fff; font-style: normal; font-size: 9px; display: grid; align-content: center; justify-items: center; margin: 0 -12px; }
+.plus-cards i:nth-child(1) { transform: rotate(-9deg); }
+.plus-cards i:nth-child(2) { transform: scale(1.14); z-index: 1; }
+.plus-cards i:nth-child(3) { transform: rotate(9deg); }
+.plus-cards b { padding: 0; font-size: 17px; }
