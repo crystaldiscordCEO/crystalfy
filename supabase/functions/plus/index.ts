@@ -1,0 +1,263 @@
+type Plan = "month" | "year";
+type Person = { id: number; first_name?: string; username?: string; is_bot?: boolean };
+type Payment = { total_amount: number; invoice_payload: string; telegram_payment_charge_id: string; is_recurring?: boolean; is_first_recurring?: boolean };
+type Message = {
+  chat: { id: number; type: string };
+  from?: Person;
+  text?: string;
+  reply_to_message?: { from?: Person; text?: string };
+  successful_payment?: Payment;
+  refunded_payment?: Payment;
+};
+type Update = { message?: Message; pre_checkout_query?: { id: string; invoice_payload: string } };
+type Report = { active: number; trials: number; paying: number; stars_month: number; stars_all: number };
+
+const PLANS: Record<Plan, { stars: number; title: string; description: string; renews: boolean }> = {
+  month: { stars: 100, title: "Crystalfy Plus на месяц", description: "Живые темы, облако для плейлистов, умные плейлисты, итоги месяца и оформление профиля. Продлевается каждые 30 дней, отключить можно в Telegram в любой момент.", renews: true },
+  year: { stars: 750, title: "Crystalfy Plus на год", description: "Живые темы, облако для плейлистов, умные плейлисты, итоги месяца и оформление профиля. Один платеж на 365 дней, сам не продлевается.", renews: false }
+};
+const PERIOD = 2_592_000;
+const STAR = 0.013;
+const PER_MINUTE = 10;
+const SUPPORT = "https://t.me/crystaldiscrod";
+const TERMS = "https://crystaldiscordceo.github.io/crystaldiscord/plus-terms.html";
+const HELP = `Это касса Crystalfy Plus. Подписку оформляют в самом плеере, на странице Plus.
+
+Вопрос по оплате: просто напиши его сюда.
+Передумал: напиши в течение 14 дней после первой оплаты, и мы вернем звезды.
+Отключить продление: Telegram, Настройки, Мои звезды, подписка Crystalfy Plus.
+
+Условия: /terms
+Telegram и его поддержка с этими оплатами не помогают, помогаем мы.`;
+const OWNER_HELP = `${HELP}
+
+Команды владельца:
+/stats сколько подписок и звезд
+/codes 30 5 пять кодов на 30 дней, после цифр можно дописать заметку
+/refund номер_платежа вернуть звезды
+Чтобы ответить человеку, ответь на его сообщение.`;
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "apikey, authorization, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "86400"
+};
+
+class Refusal extends Error {
+  constructor(readonly status: number, readonly reason: string) {
+    super(reason);
+  }
+}
+
+const env = (name: string) => (Deno.env.get(name) ?? "").trim();
+const keysOf = (name: string): string[] => Object.values(JSON.parse(env(name) || "{}"));
+const reply = (status: number, body: unknown) => Response.json(body, { status, headers: CORS });
+const owner = () => Number(env("TELEGRAM_OWNER_ID")) || 0;
+
+const database = async (path: string, body?: unknown) => {
+  const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/${path}`, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { apikey: keysOf("SUPABASE_SECRET_KEYS")[0], "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(8000)
+  });
+  if (!r.ok) {
+    console.error("database", path.split("?")[0], r.status);
+    throw new Refusal(502, "down");
+  }
+  return r.status === 204 ? null : await r.json();
+};
+
+const telegram = async (method: string, body: Record<string, unknown> = {}) => {
+  const r = await fetch(`https://api.telegram.org/bot${env("TELEGRAM_BOT_TOKEN")}/${method}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(8000)
+  }).catch(() => null);
+  const got = await r?.json().catch(() => null);
+  if (got?.ok) return got.result;
+  console.error("telegram", method, r?.status ?? "no answer");
+  throw new Refusal(502, "down");
+};
+
+const say = (chat: number, text: string) => telegram("sendMessage", { chat_id: chat, text: text.slice(0, 4000), link_preview_options: { is_disabled: true } }).catch(() => null);
+
+const secret = async () => {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env("TELEGRAM_BOT_TOKEN")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mark = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("crystalfy-plus-webhook"));
+  return [...new Uint8Array(mark)].map(b => b.toString(16).padStart(2, "0")).join("");
+};
+
+const same = (a: string, b: string) => {
+  let wrong = a.length ^ b.length;
+  for (let i = 0; i < b.length; i++) wrong |= (a.charCodeAt(i) || 0) ^ b.charCodeAt(i);
+  return !wrong;
+};
+
+let bot: Promise<string> | null = null;
+const connect = () => bot ??= (async () => {
+  const hook = { url: `${env("SUPABASE_URL")}/functions/v1/plus`, secret_token: await secret(), allowed_updates: ["message", "pre_checkout_query"] };
+  const [me] = await Promise.all([telegram("getMe"), telegram("setWebhook", hook)]);
+  return me.username as string;
+})().catch(e => {
+  bot = null;
+  throw e;
+});
+
+const offer = async () => {
+  const name = env("TELEGRAM_BOT_TOKEN") ? await connect().catch(() => null) : null;
+  return { open: !!name, month: PLANS.month.stars, year: PLANS.year.stars, bot: name };
+};
+
+const accountOf = async (req: Request): Promise<string> => {
+  const session = req.headers.get("Authorization") ?? "";
+  const r = session ? await fetch(`${env("SUPABASE_URL")}/auth/v1/user`, { headers: { apikey: keysOf("SUPABASE_PUBLISHABLE_KEYS")[0], Authorization: session }, signal: AbortSignal.timeout(8000) }) : null;
+  const id = r?.ok ? (await r.json()).id : null;
+  if (!id) throw new Refusal(401, "signin");
+  return id;
+};
+
+const visits = new Map<string, { until: number; count: number }>();
+const admit = (who: string) => {
+  const seen = visits.get(who);
+  if (seen && seen.until > Date.now()) {
+    if (++seen.count > PER_MINUTE) throw new Refusal(429, "busy");
+    return;
+  }
+  if (visits.size > 5000) visits.clear();
+  visits.set(who, { until: Date.now() + 60_000, count: 1 });
+};
+
+const buy = async (req: Request, kind: Plan) => {
+  if (!env("TELEGRAM_BOT_TOKEN")) throw new Refusal(503, "closed");
+  const who = await accountOf(req);
+  admit(who);
+  await connect();
+  const plan = PLANS[kind];
+  const url = await telegram("createInvoiceLink", {
+    title: plan.title,
+    description: plan.description,
+    payload: `${kind}:${who}`,
+    provider_token: "",
+    currency: "XTR",
+    prices: [{ label: "Crystalfy Plus", amount: plan.stars }],
+    ...(plan.renews ? { subscription_period: PERIOD } : {})
+  });
+  return { url };
+};
+
+const orderOf = (payload: string) => {
+  const [, kind, who] = /^(month|year):([0-9a-f-]{36})$/.exec(payload) ?? [];
+  return who ? { kind: kind as Plan, who } : null;
+};
+
+const checkout = async (query: NonNullable<Update["pre_checkout_query"]>) => {
+  const order = orderOf(query.invoice_payload);
+  const refusal = !order
+    ? "Этот счет устарел. Открой страницу Plus в плеере и нажми оплату еще раз"
+    : await database(`profiles?id=eq.${order.who}&select=id`).then(rows => rows.length ? "" : "Аккаунт Crystalfy не найден. Войди в него в плеере и нажми оплату еще раз", () => "Сервер не отвечает. Попробуй через пару минут, звезды не списаны");
+  await telegram("answerPreCheckoutQuery", { pre_checkout_query_id: query.id, ok: !refusal, ...(refusal ? { error_message: refusal } : {}) }).catch(() => null);
+};
+
+const dayOf = (time: string) => new Date(time).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Kyiv" });
+
+const giveBack = async (person: number, receipt: string) => {
+  await telegram("refundStarPayment", { user_id: person, telegram_payment_charge_id: receipt });
+  await database("rpc/plus_refunded", { receipt });
+};
+
+const paid = async (message: Message, payment: Payment) => {
+  const person = message.from?.id ?? message.chat.id;
+  const receipt = payment.telegram_payment_charge_id;
+  const order = orderOf(payment.invoice_payload);
+  if (!order) {
+    console.error("payment without an order", receipt);
+    return;
+  }
+  const until = await database("rpc/plus_paid", { receipt, who: order.who, payer_id: String(person), kind: order.kind, price: payment.total_amount });
+  if (!until) {
+    if (payment.is_recurring) await telegram("editUserStarSubscription", { user_id: person, telegram_payment_charge_id: receipt, is_canceled: true }).catch(() => null);
+    await giveBack(person, receipt).catch(() => null);
+    await say(message.chat.id, "Этого аккаунта Crystalfy больше нет, поэтому я вернул звезды и отключил продление.");
+    return;
+  }
+  const again = payment.is_recurring && !payment.is_first_recurring;
+  await say(message.chat.id, again ? `Crystalfy Plus продлен до ${dayOf(until)}.` : `Спасибо! Crystalfy Plus включен до ${dayOf(until)}. Вернись в плеер, он увидит подписку сам.`);
+  if (owner()) await say(owner(), `${again ? "Продление" : "Новая оплата"}: ${payment.total_amount} звезд, ${order.kind === "year" ? "год" : "месяц"}\nНомер платежа: ${receipt}`);
+};
+
+const codeText = (code: string) => code.replace(/(.{4})(?=.)/g, "$1-");
+
+const manage = async (command: string, rest: string): Promise<string> => {
+  if (command === "/stats") {
+    const r: Report = await database("rpc/plus_report", {});
+    return `Plus сейчас у ${r.active}: платят ${r.paying}, пробуют бесплатно ${r.trials}.\nЗвезд за 30 дней: ${r.stars_month}, это около ${(r.stars_month * STAR).toFixed(2)} $.\nЗвезд за все время: ${r.stars_all}.`;
+  }
+  if (command === "/codes") {
+    const [, days, amount, about = ""] = /^(\d{1,4})\s+(\d{1,3})(?:\s+(.+))?$/s.exec(rest) ?? [];
+    if (!(+days >= 1 && +days <= 3660 && +amount >= 1 && +amount <= 100)) return "Напиши так: /codes 30 5. Первая цифра дни, вторая сколько кодов, до 100 за раз.";
+    const codes: string[] = await database("rpc/plus_make_codes", { amount: +amount, span: +days, people: 1, about: about.slice(0, 200) });
+    return `Коды на ${days} дн., каждый на один аккаунт:\n\n${codes.map(codeText).join("\n")}`;
+  }
+  const [payment] = rest ? await database(`plus_payments?charge=eq.${encodeURIComponent(rest)}&refunded_at=is.null&select=payer`) : [];
+  if (!payment) return "Такого платежа нет или звезды уже вернули.";
+  await giveBack(+payment.payer, rest);
+  return "Звезды вернул, дни из подписки убрал.";
+};
+
+const answer = async (message: Message) => {
+  const chat = message.chat.id;
+  const text = (message.text ?? "").trim();
+  const mine = !!owner() && message.from?.id === owner();
+  const [word = "", ...words] = text.split(/\s+/);
+  const command = word.startsWith("/") ? word.split("@")[0].toLowerCase() : "";
+  if (["/start", "/help", "/support", "/paysupport"].includes(command)) return say(chat, mine ? OWNER_HELP : HELP);
+  if (command === "/terms") return say(chat, `Условия Crystalfy Plus: ${TERMS}`);
+  if (command === "/id") return say(chat, `Твой номер в Telegram: ${message.from?.id}`);
+  if (mine && ["/stats", "/codes", "/refund"].includes(command)) {
+    return say(chat, await manage(command, text.slice(word.length).trim()).catch(() => "Не получилось, сервер или Telegram не ответили. Попробуй еще раз."));
+  }
+  if (command || !text) return say(chat, mine ? OWNER_HELP : HELP);
+  if (mine) {
+    const to = message.reply_to_message?.from?.is_bot && /^#(\d+) /.exec(message.reply_to_message.text ?? "")?.[1];
+    if (!to) return say(chat, OWNER_HELP);
+    const sent = await say(+to, `Ответ Crystalfy:\n${text}`);
+    return say(chat, sent ? "Ответ отправлен." : "Не дошло: человек мог закрыть чат с ботом.");
+  }
+  if (!owner()) return say(chat, `Напиши сюда, ответим: ${SUPPORT}`);
+  const name = [message.from?.first_name, message.from?.username && `(@${message.from.username})`].filter(Boolean).join(" ");
+  const sent = await say(owner(), `#${chat} ${name}\n${text.slice(0, 3500)}`);
+  return say(chat, sent ? "Передал, ответ придет сюда." : `Не получилось передать. Напиши сюда: ${SUPPORT}`);
+};
+
+const receive = async (update: Update | null) => {
+  if (update?.pre_checkout_query) return await checkout(update.pre_checkout_query);
+  const message = update?.message;
+  if (!message || message.chat.type !== "private") return;
+  if (message.successful_payment) return await paid(message, message.successful_payment);
+  if (message.refunded_payment) return await database("rpc/plus_refunded", { receipt: message.refunded_payment.telegram_payment_charge_id });
+  await answer(message);
+};
+
+Deno.serve(async req => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  try {
+    if (req.method !== "POST") throw new Refusal(405, "method");
+    const mark = req.headers.get("x-telegram-bot-api-secret-token");
+    if (mark !== null) {
+      if (!env("TELEGRAM_BOT_TOKEN") || !same(mark, await secret())) throw new Refusal(401, "app");
+      await receive(await req.json().catch(() => null));
+      return reply(200, { ok: true });
+    }
+    if (!keysOf("SUPABASE_PUBLISHABLE_KEYS").includes(req.headers.get("apikey") ?? "")) throw new Refusal(401, "app");
+    const body = await req.json().catch(() => null);
+    if (body?.act === "offer") return reply(200, await offer());
+    if (body?.act === "buy" && Object.hasOwn(PLANS, body.plan ?? "")) return reply(200, await buy(req, body.plan));
+    throw new Refusal(400, "question");
+  } catch (e) {
+    if (e instanceof Refusal) return reply(e.status, { error: e.reason });
+    console.error("plus", e instanceof Error ? e.name : "error");
+    return reply(502, { error: "down" });
+  }
+});
