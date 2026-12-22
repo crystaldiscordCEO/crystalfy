@@ -61,7 +61,7 @@ const state = {
 const audio = new Audio();
 audio.preload = "metadata";
 const { MOST, gain, level } = CRYSTALFY_LOUDNESS;
-if (store.get("volume", null) === null) store.set("volume", store.get("appVersion", "") ? 0.8 : gain(1));
+store.set("volume", CRYSTALFY_LOUDNESS.first(store.get("volume", null), store.get("appVersion", "")));
 audio.volume = store.get("volume");
 
 const engines = new Map();
@@ -2189,7 +2189,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "1.1.3",
+  version: "1.1.4",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) {
