@@ -6,6 +6,7 @@
   const body = document.body;
   const btn = document.getElementById("panelBtn");
   const fold = document.getElementById("panelFold");
+  const edge = document.getElementById("panelEdge");
   const narrow = matchMedia("(max-width: 1180px)");
   const quiet = matchMedia("(prefers-reduced-motion: reduce)");
   let wide = store.get("panel", true);
@@ -31,8 +32,10 @@
     const open = isOpen();
     body.classList.toggle("panel-shut", !open);
     btn.classList.toggle("on", open);
-    btn.setAttribute("aria-expanded", open);
-    btn.title = open ? "Свернуть правую панель (P)" : "Показать текст и очередь (P)";
+    for (const b of [btn, edge]) {
+      b.setAttribute("aria-expanded", open);
+      b.title = open ? "Свернуть правую панель (P)" : "Показать текст и очередь (P)";
+    }
     ui.openPanel();
     events.emit("panel", open);
   };
@@ -51,6 +54,7 @@
   };
 
   btn.addEventListener("click", toggle);
+  edge.addEventListener("click", toggle);
   fold.addEventListener("click", () => set(false));
   narrow.addEventListener("change", () => { over = false; paint(); });
   events.on("restored", keys => { if (keys.has("panel")) { wide = store.get("panel", true); paint(); } });
