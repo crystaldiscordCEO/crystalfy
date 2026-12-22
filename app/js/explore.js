@@ -41,7 +41,7 @@ Crystal.explore = (() => {
   const card = x => {
     const key = `${x.type}:${x.id}`;
     cards.set(key, x);
-    return `<button class="card ${x.type === "artist" ? "round" : ""}" data-open="${esc(key)}"><div class="cover" style="background:${esc(lib.artCss(x.art))} no-repeat, var(--surface-2)"></div><b>${esc(x.title)}</b><span>${esc(x.sub)}</span><span class="fab" title="Слушать">${PLAY}</span></button>`;
+    return `<button class="card ${x.type === "artist" ? "round" : ""}" data-open="${esc(key)}"><div class="cover" style="background:${esc(lib.artCss(x.art, "tile"))} no-repeat, var(--surface-2)"></div><b>${esc(x.title)}</b><span>${esc(x.sub)}</span><span class="fab" title="Слушать">${PLAY}</span></button>`;
   };
 
   const shelf = (title, list, all) => list.length ? `<div class="rec-row"><div class="rec-head"><h3>${title}</h3>${all ? `<button class="chip" data-kind="${all}">Показать все</button>` : ""}</div><div class="rec-scroll">${list.map(card).join("")}</div></div>` : "";
@@ -55,10 +55,10 @@ Crystal.explore = (() => {
     const artist = bestArtist(q);
     if (artist) {
       cards.set(`artist:${artist.id}`, artist);
-      return `<button class="best round" data-open="artist:${esc(artist.id)}"><canvas class="hero-bg" data-soft="${esc(lib.artCss(artist.art))}"></canvas><div class="cover" style="background:${esc(lib.artCss(artist.art))} no-repeat, var(--surface-2)"></div><b>${esc(artist.title)}</b><span>${esc(artist.sub)}</span><span class="fab" title="Слушать">${PLAY}</span></button>`;
+      return `<button class="best round" data-open="artist:${esc(artist.id)}"><canvas class="hero-bg" data-soft="${esc(lib.artCss(artist.art))}"></canvas><div class="cover" style="background:${esc(lib.artCss(artist.art, "tile"))} no-repeat, var(--surface-2)"></div><b>${esc(artist.title)}</b><span>${esc(artist.sub)}</span><span class="fab" title="Слушать">${PLAY}</span></button>`;
     }
     const t = items[0];
-    return `<button class="best" data-best><canvas class="hero-bg" data-soft="${esc(t.cover.css)}"></canvas><div class="cover" style="background:${esc(t.cover.css)}"></div><b>${esc(t.title)}</b><span>${esc(t.artist)}${t.lyric ? " · нашел по словам песни" : ""}</span><span class="fab" title="Слушать">${PLAY}</span></button>`;
+    return `<button class="best" data-best><canvas class="hero-bg" data-soft="${esc(t.cover.css)}"></canvas><div class="cover" style="background:${esc(t.cover.tile)}"></div><b>${esc(t.title)}</b><span>${esc(t.artist)}${t.lyric ? " · нашел по словам песни" : ""}</span><span class="fab" title="Слушать">${PLAY}</span></button>`;
   };
 
   const songs = n => plural(n, "трек", "трека", "треков");

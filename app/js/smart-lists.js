@@ -184,7 +184,7 @@ Crystal.smart = (() => {
       forget();
       const tracks = pick(list);
       modal.querySelector("[data-found]").innerHTML = tracks.length
-        ? `<span class="smart-covers">${tracks.slice(0, 5).map(t => `<i style="background:${esc(t.cover.css)}"></i>`).join("")}</span><b>${many(tracks.length)}</b><span>${esc(tracks.slice(0, 3).map(t => t.title).join(", "))}</span>`
+        ? `<span class="smart-covers">${tracks.slice(0, 5).map(t => `<i style="background:${esc(t.cover.row)}"></i>`).join("")}</span><b>${many(tracks.length)}</b><span>${esc(tracks.slice(0, 3).map(t => t.title).join(", "))}</span>`
         : `<b>Пока ничего не подходит</b><span>${list.rules.length ? "Поменяй условия или послушай что-нибудь" : "Добавь условие"}</span>`;
       modal.querySelector(".pl-photo i").style.background = list.art ? lib.artCss(list.art) : tracks[0]?.cover.css || lib.coverFor(list.id).css;
       modal.querySelector(".pl-photo").classList.toggle("has", !!list.art);

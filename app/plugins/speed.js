@@ -9,8 +9,10 @@ Crystal.plugin({
   start(api) {
     const audio = api.audio;
     let mode = api.storage.get("mode", { rate: 1, pitch: true, reverb: false, label: "1x" });
-    let wet = null;
-    let dry = null;
+    const FADE = 1000;
+    let path = null;
+    let echo = null;
+    let leaving = 0;
 
     const impulse = (ctx, seconds = 2.8, decay = 3) => {
       const len = ctx.sampleRate * seconds;
@@ -22,14 +24,33 @@ Crystal.plugin({
       return buf;
     };
 
+    const setEcho = on => {
+      if (!path) return;
+      clearTimeout(leaving);
+      const { ctx, input, dry, output } = path;
+      if (on && !echo) {
+        const room = ctx.createConvolver();
+        const wet = ctx.createGain();
+        room.buffer = impulse(ctx);
+        wet.gain.value = 0;
+        input.connect(room).connect(wet).connect(output);
+        echo = { room, wet };
+      }
+      echo?.wet.gain.setTargetAtTime(on ? 0.45 : 0, ctx.currentTime, 0.1);
+      dry.gain.setTargetAtTime(on ? 0.8 : 1, ctx.currentTime, 0.1);
+      if (on || !echo) return;
+      leaving = api.timeout(() => {
+        input.disconnect(echo.room);
+        echo.room.disconnect();
+        echo.wet.disconnect();
+        echo = null;
+      }, FADE);
+    };
+
     const applyFx = () => {
       audio.playbackRate = mode.rate;
       audio.preservesPitch = mode.pitch;
-      if (wet) {
-        const t = wet.context.currentTime;
-        wet.gain.setTargetAtTime(mode.reverb ? 0.45 : 0, t, 0.1);
-        dry.gain.setTargetAtTime(mode.reverb ? 0.8 : 1, t, 0.1);
-      }
+      setEcho(mode.reverb);
       btn.classList.toggle("on", mode.rate !== 1 || mode.reverb);
       btn.querySelector("b").textContent = mode.label;
       api.storage.set("mode", mode);
@@ -55,13 +76,9 @@ Crystal.plugin({
     api.audioGraph.ready(ctx => {
       const input = ctx.createGain();
       const output = ctx.createGain();
-      const conv = ctx.createConvolver();
-      dry = ctx.createGain();
-      wet = ctx.createGain();
-      conv.buffer = impulse(ctx);
+      const dry = ctx.createGain();
       input.connect(dry).connect(output);
-      input.connect(conv).connect(wet).connect(output);
-      wet.gain.value = 0;
+      path = { ctx, input, dry, output };
       api.audioGraph.addFilter(input, output, 20);
       applyFx();
     });

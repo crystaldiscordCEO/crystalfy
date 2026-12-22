@@ -419,7 +419,11 @@ Crystal.plugin({
       },
       play() { widget?.play(); return Promise.resolve(); },
       pause() { widget?.pause(); },
-      stop() { paused = true; widget?.pause(); }
+      stop() { paused = true; widget?.pause(); },
+      rest() {
+        iframe?.remove();
+        iframe = widget = null;
+      }
     };
 
     const emit = api.addEngine("soundcloud", engine);

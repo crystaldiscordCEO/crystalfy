@@ -145,7 +145,8 @@ function coverFor(key) {
   return { hue: a, hue2: b, css: `linear-gradient(${ang}deg, hsl(${a} 80% 60%), hsl(${b} 75% 32%))` };
 }
 
-const artCss = art => `url('${String(art).replace(/['"\\\s<>()]/g, c => "%" + c.charCodeAt(0).toString(16).padStart(2, "0"))}') center/${/i\.ytimg\.com\/vi\/.*\/hqdefault/.test(art) ? "auto 134%" : "cover"}`;
+const artUrl = (art, size) => `url('${String(size ? CRYSTALFY_ART(String(art), size) : art).replace(/['"\\\s<>()]/g, c => "%" + c.charCodeAt(0).toString(16).padStart(2, "0"))}')`;
+const artCss = (art, size) => `${artUrl(art, size)} center/${/i\.ytimg\.com\/vi\/.*\/hqdefault/.test(art) ? "auto 134%" : "cover"}`;
 
 function softPaint(canvas, css) {
   if (canvas.softCss === css) return;
@@ -168,13 +169,15 @@ function softPaint(canvas, css) {
     g.imageSmoothingQuality = "high";
     g.drawImage(tiny, 0, 0, 64, 64);
   };
-  img.src = art;
+  img.src = CRYSTALFY_ART(art, "row");
 }
 
 function makeTrack(data) {
   const id = data.id || "t" + Math.random().toString(36).slice(2, 10);
   const cover = coverFor((data.album || "") + data.artist);
-  if (data.art) cover.css = `${artCss(data.art)} no-repeat, ${cover.css}`;
+  const plain = cover.css;
+  const paint = size => (data.art ? `${artCss(data.art, size)} no-repeat, ${plain}` : plain);
+  Object.assign(cover, { css: paint(), tile: paint("tile"), row: paint("row") });
   return { lyrics: [], src: null, duration: 0, album: "", ...data, id, cover };
 }
 
@@ -290,10 +293,10 @@ const ICONS = {
 };
 
 function playlistCover(p, tracks) {
-  if (p.art) return artCss(p.art);
+  if (p.art) return artCss(p.art, "tile");
   const arts = tracks.filter(t => t.art).slice(0, 4);
-  if (!p.icon && arts.length >= 4) return arts.map((t, i) => t.cover.css.split(/ center\/(?:cover|auto)/)[0] + ` ${["left top", "right top", "left bottom", "right bottom"][i]}/50% 50% no-repeat`).join(", ");
-  if (!p.icon && arts.length) return arts[0].cover.css;
+  if (!p.icon && arts.length >= 4) return arts.map((t, i) => `${artUrl(t.art, "row")} ${["left top", "right top", "left bottom", "right bottom"][i]}/50% 50% no-repeat`).join(", ");
+  if (!p.icon && arts.length) return arts[0].cover.tile;
   return p.color;
 }
 
@@ -334,6 +337,21 @@ const admit = list => {
 function matchAhead() {
   const ahead = byId(state.queue[state.index + 1]);
   if (ahead && worthMatching(ahead, true)) matchTrack(ahead, true);
+}
+
+const IDLE = 180000;
+const idle = new Map();
+const wanted = engine => media.engine === engine || !state.via && state.queue.slice(state.index + 1, state.index + 4).some(id => engines.get(byId(id)?.engine) === engine);
+
+function restLater(engine) {
+  clearTimeout(idle.get(engine));
+  idle.set(engine, setTimeout(() => { wanted(engine) ? restLater(engine) : engine.rest(); }, IDLE));
+}
+
+function watchIdle(engine) {
+  const { load, stop } = engine;
+  engine.load = t => { clearTimeout(idle.get(engine)); return load.call(engine, t); };
+  engine.stop = () => { stop.call(engine); restLater(engine); };
 }
 
 function grow(job) {
@@ -1178,7 +1196,7 @@ const shown = { tab: "", id: "", rows: QUEUE_ROWS };
 
 const queueItems = (from, to) => state.queue.slice(from, to).map((id, n) => {
   const t = byId(id);
-  return t ? `<div class="q-item ${from + n === state.index ? "now" : ""}" data-qi="${from + n}"><div class="cover" style="background:${t.cover.css}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div>` : "";
+  return t ? `<div class="q-item ${from + n === state.index ? "now" : ""}" data-qi="${from + n}"><div class="cover" style="background:${t.cover.row}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div>` : "";
 }).join("");
 
 function countMore(el) {
@@ -1247,7 +1265,7 @@ function tableRows(list, from, to) {
     const i = from + n;
     const playing = cur && cur.id === t.id;
     return `<tr class="row ${playing ? "playing" : ""}" data-i="${i}"><td>${rowPlay(t, i, playing)}</td>
-        <td><div class="t-main"><div class="cover" style="background:${t.cover.css}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div></td>
+        <td><div class="t-main"><div class="cover" style="background:${t.cover.row}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div></td>
         <td class="t-album">${badge(t)}${esc(albumOf(t))}</td>
         <td class="like-cell"><button class="row-like ${isLiked(t) ? "on" : ""}" data-like-row="${i}" title="Нравится">${isLiked(t) ? ICONS.heart : ICONS.heartLine}</button><button class="row-like" data-add-row="${i}" title="В плейлист">${ICONS.plus}</button></td><td>${lengthOf(t)}</td></tr>`;
   }).join("");
@@ -1284,15 +1302,31 @@ let currentList = [];
 let currentFrom = null;
 const setList = (list, source = null) => { currentList = list; currentFrom = source; };
 
+const ALBUMS = 12;
+const MORE_ALBUMS = 60;
+const SITES = ["SoundCloud", "YouTube", "Audius"];
+let albums = [];
+function albumsOf(tracks) {
+  const found = new Map();
+  for (const t of tracks.toReversed()) {
+    if (!t.album) continue;
+    if (!found.has(t.album)) found.set(t.album, { t, songs: 0, real: t.album !== t.genre && !SITES.includes(t.album) });
+    found.get(t.album).songs++;
+  }
+  return [...found.values()].sort((a, b) => b.real - a.real || b.songs - a.songs).map(x => x.t);
+}
+const albumCards = (from, to) => albums.slice(from, to).map(a => `<button class="card" data-album="${esc(a.album)}"><div class="cover" style="background:${a.cover.tile}"></div><b>${esc(a.album)}</b><span>${esc(a.artist)}</span><span class="fab">${PLAY_SVG}</span></button>`).join("");
+const albumsLeft = from => `Показать еще ${Math.min(MORE_ALBUMS, albums.length - from)} из ${albums.length - from}`;
+
 const coreViews = {
   home(view) {
     const hour = new Date().getHours();
     const hi = hour < 6 ? "Доброй ночи" : hour < 12 ? "Доброе утро" : hour < 18 ? "Добрый день" : "Добрый вечер";
-    const albums = [...new Map(state.tracks.filter(t => t.album).map(t => [t.album, t])).values()];
+    albums = albumsOf(state.tracks);
     const pick = current() || state.tracks[hash(new Date().toDateString()) % state.tracks.length];
     currentList = tracksFor("all");
     const hero = pick ? `<div class="hero"><canvas class="hero-bg" data-soft="${esc(pick.cover.css)}"></canvas>
-        <div class="cover" style="background:${pick.cover.css}"></div>
+        <div class="cover" style="background:${pick.cover.tile}"></div>
         <div><small>${current() ? "Сейчас играет" : "Трек дня"}</small><h2>${esc(pick.title)}</h2><p>${esc([pick.artist, pick.album].filter(Boolean).join(" · "))}</p>
         <button class="btn" data-play-id="${pick.id}">${PLAY_SVG}Слушать</button> <button class="btn ghost" data-view-go="plugins">Плагины</button></div></div>` : "";
     view.innerHTML = `<h1>${hi}</h1><div class="sub">${currentList.length ? "Подборка на сегодня собрана из твоей медиатеки" : "Найди трек в поиске сверху или включи волну. Лайкнутое появится здесь"}</div>
@@ -1301,7 +1335,7 @@ const coreViews = {
       <h3>Твои плейлисты</h3>
       <div class="quick" style="margin-top:0">${playlists().map(p => `<button class="quick-item" data-pl="${p.id}">${plCover(p)}${esc(p.name)}</button>`).join("")}</div>
       ${albums.length ? `<h3>Альбомы для тебя</h3>
-      <div class="cards">${albums.map(a => `<button class="card" data-album="${esc(a.album)}"><div class="cover" style="background:${a.cover.css}"></div><b>${esc(a.album)}</b><span>${esc(a.artist)}</span><span class="fab">${PLAY_SVG}</span></button>`).join("")}</div>` : ""}
+      <div class="cards">${albumCards(0, ALBUMS)}</div>${albums.length > ALBUMS ? `<button class="btn ghost more-albums" data-albums-more="${ALBUMS}">${albumsLeft(ALBUMS)}</button>` : ""}` : ""}
       ${currentList.length ? `<h3>Все треки</h3>${trackTable(currentList)}` : ""}`;
   },
   search(view) {
@@ -1324,7 +1358,7 @@ const coreViews = {
     const pr = registry.playlists.get(p.id);
     view.innerHTML = `<div class="pl-hero"><canvas class="hero-bg" data-soft="${esc(p.coverCss)}"></canvas>${pr?.edit ? `<button class="pl-change" data-pl-edit="${esc(p.id)}" title="Изменить название и аватарку">${plCover(p, "big")}<span>${ICONS.edit}Изменить</span></button>` : plCover(p, "big")}
       <div><small>${esc(p.source ? "Плейлист · из " + p.source : p.kind || "Плейлист")}</small><h2 class="${p.name.length > 32 ? "long" : ""}">${esc(p.name)}</h2>
-      <p>${p.n} ${p.n % 10 === 1 && p.n % 100 !== 11 ? "трек" : [2, 3, 4].includes(p.n % 10) && ![12, 13, 14].includes(p.n % 100) ? "трека" : "треков"}${mins ? ` · ${mins >= 60 ? Math.floor(mins / 60) + " ч " + (mins % 60) + " мин" : mins + " мин"}` : ""}</p>
+      <p>${countSongs(p.n)}${mins ? ` · ${mins >= 60 ? Math.floor(mins / 60) + " ч " + (mins % 60) + " мин" : mins + " мин"}` : ""}</p>
       <div class="pl-actions">${p.n ? `<button class="btn" data-play-list="1">${PLAY_SVG}Слушать</button><button class="btn ghost" data-play-shuffle>${ICONS.shuffle}Перемешать</button>` : ""}${pr?.edit ? `<button class="btn ghost" data-pl-edit="${esc(p.id)}">${ICONS.edit}Изменить</button>` : ""}${pr?.onDelete ? `<button class="icon" data-pl-delete="${esc(p.id)}" title="Удалить плейлист">${ICONS.trash}</button>` : ""}</div><div class="pl-full" id="plFull" role="status" hidden></div></div></div>
       ${trackTable(currentList)}`;
     paintFull();
@@ -1857,10 +1891,11 @@ function toggleLike(track) {
   render();
 }
 
+const countSongs = n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "трек" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "трека" : "треков"}`;
+
 function updateStats() {
-  const m = performance.memory;
-  const n = state.tracks.length;
-  $("#stats").innerHTML = m ? `<b>●</b> ${(m.usedJSHeapSize / 1048576).toFixed(1)} МБ · ${n} треков` : `${n} треков`;
+  const text = countSongs(state.tracks.length);
+  if ($("#stats").textContent !== text) $("#stats").textContent = text;
 }
 
 function refreshRows() {
@@ -1953,6 +1988,16 @@ function bindCore() {
     if (pe) {
       if (registry.playlists.get(pe.dataset.plEdit)?.smart) Crystal.smart.editor(pe.dataset.plEdit);
       else Crystal.myPlaylists.editor({ id: pe.dataset.plEdit });
+      return;
+    }
+    const more = t.closest("[data-albums-more]");
+    if (more) {
+      const from = +more.dataset.albumsMore;
+      const to = from + MORE_ALBUMS;
+      more.previousElementSibling.insertAdjacentHTML("beforeend", albumCards(from, to));
+      more.dataset.albumsMore = to;
+      more.textContent = albumsLeft(to);
+      if (to >= albums.length) more.remove();
       return;
     }
     const album = t.closest("[data-album]");
@@ -2128,10 +2173,19 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "1.1.0",
+  version: "1.1.1",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
-    register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },
+    register(name, engine) {
+      if (engine.rest) watchIdle(engine);
+      engines.set(name, engine);
+      return () => {
+        if (media.engine === engine) { engine.stop(); media.engine = null; }
+        clearTimeout(idle.get(engine));
+        idle.delete(engine);
+        engines.delete(name);
+      };
+    },
     dispatch: dispatchMedia
   },
   player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playing, passTo, park, playList, enqueue, dequeue, reorder, arrange, setShuffle, restore, queue: queueInfo, isLiked, load, setFeeder: fn => { feeder = fn; return () => { if (feeder === fn) feeder = null; }; }, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },

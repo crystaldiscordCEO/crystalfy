@@ -190,7 +190,7 @@ Crystal.plugin({
           return;
         }
         lists.set(String(i), tracks);
-        box.innerHTML = tracks.map((t, j) => `<button class="card" data-rec-play="${i}:${j}"><div class="cover" style="background:${t.cover.css}"></div><b>${esc(t.title)}</b><span>${esc(t.artist)}</span><span class="fab">${PLAY}</span></button>`).join("");
+        box.innerHTML = tracks.map((t, j) => `<button class="card" data-rec-play="${i}:${j}"><div class="cover" style="background:${t.cover.tile}"></div><b>${esc(t.title)}</b><span>${esc(t.artist)}</span><span class="fab">${PLAY}</span></button>`).join("");
       });
     };
 

@@ -44,7 +44,7 @@ Crystal.plugin({
     const draw = () => {
       const list = $(".palette-list", modal);
       list.innerHTML = items.map((it, i) => `<button class="palette-item ${i === sel ? "sel" : ""}" data-pi="${i}">
-        ${it.kind === "track" ? `<div class="cover" style="background:${it.t.cover.css}"></div>` : '<div class="pi-ico">›</div>'}
+        ${it.kind === "track" ? `<div class="cover" style="background:${it.t.cover.row}"></div>` : '<div class="pi-ico">›</div>'}
         <span><b>${esc(it.title)}</b><small>${esc(it.kind === "track" ? "Трек · " + it.hint : it.hint || "Команда")}</small></span></button>`).join("") || '<div class="empty">Ничего не найдено</div>';
       list.querySelector(".sel")?.scrollIntoView({ block: "nearest" });
     };

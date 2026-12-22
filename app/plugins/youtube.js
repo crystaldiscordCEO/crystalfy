@@ -559,6 +559,11 @@ Crystal.plugin({
         active = null;
         player?.stopVideo?.();
         hide();
+      },
+      rest() {
+        player?.destroy();
+        player = ready = null;
+        card.querySelector(".yt-box").innerHTML = '<div id="ytMount"></div>';
       }
     };
 
