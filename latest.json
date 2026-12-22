@@ -1,7 +1,7 @@
 {
-  "version": "0.9.5",
-  "notes": "Поиск показывает сотни треков сразу со всех площадок, добавлены вкладка ремиксов и счетчики",
-  "size": 5222912,
-  "sha256": "5b8b80824e4a5d7964309e6b01769d96291bbde5dc5e1bbab71aa2b1e86ae72b",
-  "signature": "12d4df175d70b4e199296c634bd1e2d8e8e815e9a68120538203021f6bc5aa21aa26bff17b95fa92709abf575e87e4afb6d54619d6e66aac4d8ff1d755ce1b02"
+  "version": "0.9.6",
+  "notes": "Убран поиск по Apple Music, перенос плейлистов по ссылке остался",
+  "size": 5220352,
+  "sha256": "61c71e11c24ad1ec3ede27a32fc1c3c81f3b73bcd34c632879c9f55b8095f2dd",
+  "signature": "52db930421c6cd0bdf38abebd7edf5deeee1dfe8b1f5b0519d659a17c5f74981a53af5426a07c3b6afe12750b2e6d5bc75500949c83b99091ea67fe212a6d107"
 }
