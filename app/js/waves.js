@@ -3,11 +3,11 @@
 (() => {
   const LINES = 7;
 
-  function paint(canvas, { time, energy, color, height = 0.32, spread = 0, thick = 1 }) {
+  function paint(canvas, { time, energy, color, height = 0.32, spread = 0, thick = 1, fade = false }) {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, w > 900 ? 1.25 : 2);
     const cw = Math.round(w * dpr);
     const ch = Math.round(h * dpr);
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
@@ -15,6 +15,12 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.strokeStyle = color;
+    if (fade) {
+      const line = ctx.createLinearGradient(0, 0, w, 0);
+      line.addColorStop(0.4, color);
+      line.addColorStop(0.62, `color-mix(in srgb, ${color} 33%, transparent)`);
+      ctx.strokeStyle = line;
+    }
     for (let i = 0; i < LINES; i++) {
       const k = i / (LINES - 1);
       const shift = (k - 0.5) * spread * h;

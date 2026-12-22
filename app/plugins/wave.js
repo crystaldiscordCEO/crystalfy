@@ -241,19 +241,21 @@ Crystal.plugin({
     let raf = 0;
     let lastFrame = 0;
     let energy = 0.25;
+    let color = "#ffffff";
+    const readColor = () => { color = getComputedStyle(card).getPropertyValue("--wave").trim() || "#ffffff"; };
+    api.on("accent", () => { readColor(); kick(); });
     const draw = now => {
       raf = 0;
       if (document.hidden || !card.isConnected) return;
       const idle = !(active && !api.audio.paused) && !loading && Math.abs(energy - 0.25) < 0.01;
       if (!idle || !lastFrame) raf = requestAnimationFrame(draw);
-      const beat = Math.floor(now / 33.4);
-      if (beat === lastFrame) return;
-      lastFrame = beat;
+      const passed = Math.min(100, now - lastFrame);
+      lastFrame = now;
       const target = active && !api.audio.paused ? 1 : loading ? 0.6 : 0.25;
-      energy += (target - energy) * 0.05;
-      Crystal.waves.paint(canvas, { time: now / 1000, energy, color: getComputedStyle(card).getPropertyValue("--wave").trim() || "#ffffff" });
+      energy += (target - energy) * (1 - Math.exp(-passed / 650));
+      Crystal.waves.paint(canvas, { time: now / 1000, energy, color });
     };
-    function kick() { if (!raf) raf = requestAnimationFrame(draw); }
+    function kick() { if (card.isConnected) readColor(); if (!raf) raf = requestAnimationFrame(draw); }
     kick();
     document.addEventListener("visibilitychange", kick);
     api.onDispose(() => {

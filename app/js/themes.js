@@ -38,6 +38,22 @@
     return out;
   };
 
+  const PLAIN = { glass: 82, image: "", blur: 0, dim: 0, css: "" };
+  const catalog = (window.CRYSTALFY_THEMES || []).map(t => ({ ...PLAIN, ...t }));
+  const catalogCss = document.createElement("style");
+  catalogCss.textContent = catalog.map(cssFor).join("\n");
+  document.head.insertBefore(catalogCss, styleEl);
+  THEMES.push(...catalog.map(t => ({ id: t.id, name: t.name, note: t.note, catalog: true, c: [t.bg, t.panel, t.accent, t.glow1] })));
+  let find = "";
+
+  const paintCatalog = box => {
+    const q = find.trim().toLowerCase();
+    const list = catalog.filter(t => `${t.name} ${t.note} ${t.from}`.toLowerCase().includes(q));
+    box.innerHTML = list.map(t => `<button class="theme-card ${t.id === Crystal.state.theme ? "active" : ""}" data-theme="${t.id}" title="${esc(t.from)}" style="background:${t.panel};color:${t.text}">
+      <div class="mock" style="background:linear-gradient(135deg, ${t.glow1}, ${t.bg} 70%)"><i style="background:${t.panel}"></i><i style="background:linear-gradient(135deg, ${t.accent}, ${t.glow1})"></i></div>
+      <b>${esc(t.name)}</b><small>${esc(t.note)}</small></button>`).join("") || '<div class="empty">Такой темы нет</div>';
+  };
+
   const sync = () => {
     for (let i = THEMES.length - 1; i >= 0; i--) if (THEMES[i].custom) THEMES.splice(i, 1);
     customs.forEach(t => THEMES.push({ id: t.id, name: t.name, note: "Своя тема", custom: true, mono: !!t.mono, c: [t.bg, t.panel, t.accent, t.glow1] }));
@@ -175,7 +191,12 @@
       </div>`).join("")}
       <button class="theme-card new-theme" data-new-theme><span>+</span><b>Создать тему</b><small>Цвета, фон, свой CSS</small></button>
       <button class="theme-card new-theme" data-import-theme><span>⤓</span><b>Установить тему</b><small>Файл .crystaltheme.json</small></button>
-    </div><input type="file" id="themeFile" accept=".json" hidden>`;
+    </div><input type="file" id="themeFile" accept=".json" hidden>
+    <h3>Из Spicetify</h3><div class="sub" style="font-size:13px">${catalog.length} тем. Цвета взяты из открытых тем Spicetify и Catppuccin с лицензией MIT, оформление под Crystalfy наше</div>
+    <div class="toolbar"><input class="field" id="themeSearch" placeholder="Найти тему..." value="${esc(find)}"></div>
+    <div class="theme-grid" id="themeCatalog"></div>`;
+    paintCatalog(box.querySelector("#themeCatalog"));
+    box.querySelector("#themeSearch").oninput = e => { find = e.target.value; paintCatalog(box.querySelector("#themeCatalog")); };
     box.querySelector("#themeFile").onchange = e => { if (e.target.files[0]) importTheme(e.target.files[0]); };
   });
 

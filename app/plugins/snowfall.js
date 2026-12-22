@@ -2,7 +2,7 @@ Crystal.plugin({
   id: "snowfall",
   name: "Новогодний снег",
   icon: "❄️",
-  description: "Снегопад поверх интерфейса. Перерисовывает весь экран 30 раз в секунду, поэтому заметно грузит видеокарту и по умолчанию выключен",
+  description: "Снегопад поверх интерфейса. Перерисовывает весь экран каждый кадр, поэтому заметно грузит видеокарту и по умолчанию выключен",
   inspired: "Новогодний режим CrystalDiscord",
   tags: ["Веселье"],
   defaultEnabled: false,
@@ -22,15 +22,15 @@ Crystal.plugin({
 
     const loop = ts => {
       raf = requestAnimationFrame(loop);
-      if (ts - last < 33) return;
+      const step = Math.min(3, (ts - (last || ts)) / 33);
       last = ts;
       g.clearRect(0, 0, c.width, c.height);
       g.fillStyle = "rgba(255,255,255,.75)";
       g.beginPath();
       for (const f of flakes) {
-        f.d += 0.01;
-        f.y += f.s;
-        f.x += Math.sin(f.d) * 0.4;
+        f.d += 0.01 * step;
+        f.y += f.s * step;
+        f.x += Math.sin(f.d) * 0.4 * step;
         if (f.y > c.height + 5) { f.y = -5; f.x = Math.random() * c.width; }
         g.moveTo(f.x, f.y);
         g.arc(f.x, f.y, f.r, 0, Math.PI * 2);
@@ -41,6 +41,7 @@ Crystal.plugin({
     const sync = () => {
       cancelAnimationFrame(raf);
       raf = 0;
+      last = 0;
       if (!document.hidden && !api.state.eco) raf = requestAnimationFrame(loop);
       else g.clearRect(0, 0, c.width, c.height);
     };

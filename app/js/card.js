@@ -11,7 +11,8 @@
   let versions = { key: "", items: [], loading: false };
   let token = 0;
   let raf = 0;
-  let beat = 0;
+  let last = 0;
+  let color = "#ffffff";
   let energy = 0.25;
   let back = null;
 
@@ -23,13 +24,10 @@
     const target = audio.paused ? 0.22 : 0.85;
     const still = audio.paused && Math.abs(energy - target) < 0.01;
     if (!still && !state.eco) raf = requestAnimationFrame(draw);
-    const step = Math.floor(now / 33.4);
-    if (step === beat && !still) return;
-    beat = step;
-    energy = state.eco ? target : energy + (target - energy) * 0.05;
-    const t = player.current();
-    const color = t && !lib.isMono() ? `hsl(${t.cover.hue} 90% 76%)` : "#ffffff";
-    Crystal.waves.paint(canvas, { time: now / 1000, energy, color, height: 0.44, spread: 0.2, thick: 1.6 });
+    const passed = Math.min(100, now - last);
+    last = now;
+    energy = state.eco ? target : energy + (target - energy) * (1 - Math.exp(-passed / 650));
+    Crystal.waves.paint(canvas, { time: now / 1000, energy, color, height: 0.44, spread: 0.2, thick: 1.6, fade: true });
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
 
@@ -81,13 +79,16 @@
     paintTime();
   };
 
-  const paintTime = () => {
+  let second = "";
+  const paintTime = (time = audio.currentTime) => {
     if (!isOpen()) return;
     const dur = audio.duration || player.current()?.duration || 0;
-    const p = dur ? Math.min(1, audio.currentTime / dur) : 0;
-    $("#fsProgress").style.width = p * 100 + "%";
-    $("#fsCur").textContent = fmt(audio.currentTime);
-    $("#fsDur").textContent = fmt(dur);
+    const p = dur ? Math.min(1, time / dur) : 0;
+    $("#fsProgress").style.width = (p * 100).toFixed(3) + "%";
+    const text = `${fmt(time)}|${fmt(dur)}`;
+    if (text === second) return;
+    second = text;
+    [$("#fsCur").textContent, $("#fsDur").textContent] = text.split("|");
     $("#fsSeek").setAttribute("aria-valuenow", Math.round(p * 100));
   };
 
@@ -181,7 +182,10 @@
     findVersions();
     kick();
   });
-  events.on("time", paintTime);
+  const paintColor = () => { const t = player.current(); color = t && !lib.isMono() ? `hsl(${t.cover.hue} 90% 76%)` : "#ffffff"; };
+  events.on("accent", paintColor);
+  events.on("frame", time => { if (isOpen()) paintTime(time); });
+  events.on("time", () => { if (state.eco || audio.paused) paintTime(); });
   events.on("play", kick);
   events.on("pause", kick);
   events.on("like", paintInfo);

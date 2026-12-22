@@ -144,6 +144,30 @@ function coverFor(key) {
 
 const artCss = art => `url('${String(art).replace(/['"\\\s<>()]/g, c => "%" + c.charCodeAt(0).toString(16).padStart(2, "0"))}') center/cover`;
 
+function softPaint(canvas, css) {
+  if (canvas.softCss === css) return;
+  canvas.softCss = css;
+  const art = css.match(/url\(['"]?([^'")]+)/)?.[1];
+  canvas.width = canvas.height = 1;
+  canvas.classList.toggle("photo", !!art);
+  canvas.style.background = art ? css.slice(css.indexOf("no-repeat,") + 10) : css;
+  if (!art) return;
+  const img = new Image();
+  img.onload = () => {
+    if (canvas.softCss !== css) return;
+    const tiny = document.createElement("canvas");
+    tiny.width = tiny.height = 7;
+    const t = tiny.getContext("2d");
+    t.imageSmoothingQuality = "high";
+    t.drawImage(img, 0, 0, 7, 7);
+    canvas.width = canvas.height = 64;
+    const g = canvas.getContext("2d");
+    g.imageSmoothingQuality = "high";
+    g.drawImage(tiny, 0, 0, 64, 64);
+  };
+  img.src = art;
+}
+
 function makeTrack(data) {
   const id = data.id || "t" + Math.random().toString(36).slice(2, 10);
   const cover = coverFor((data.album || "") + data.artist);
@@ -292,6 +316,7 @@ async function playList(list, i = 0) {
     i = 0;
   }
   state.index = i;
+  if (state.shuffle) events.emit("shuffled");
   await load(true);
 }
 
@@ -305,6 +330,22 @@ function dequeue(ids) {
 function enqueue(list) {
   list.forEach(t => { if (!state.tracks.includes(t)) remote.set(t.id, t); });
   state.queue.push(...list.map(t => t.id).filter(id => !state.queue.includes(id)));
+  if (state.tab === "queue") renderPanel();
+}
+
+function reorder(ids) {
+  const rest = state.queue.slice(state.index + 1);
+  if (ids.length !== rest.length || !ids.every(id => rest.includes(id))) return;
+  state.queue = [...state.queue.slice(0, state.index + 1), ...ids];
+  if (state.tab === "queue") renderPanel();
+}
+
+function restore(list, i) {
+  list.forEach(t => { if (!state.tracks.includes(t)) remote.set(t.id, t); });
+  state.queue = list.map(t => t.id);
+  state.index = i;
+  parked = true;
+  updateNowPlaying();
   if (state.tab === "queue") renderPanel();
 }
 
@@ -457,6 +498,7 @@ async function load(autoplay) {
   const t = current();
   if (!t) return;
   const token = ++loadToken;
+  parked = false;
   state.lyricIndex = -1;
   applySavedLyrics(t);
   updateNowPlaying();
@@ -509,7 +551,10 @@ async function load(autoplay) {
   if (token === loadToken && ahead && worthMatching(ahead, true)) matchTrack(ahead, true);
 }
 
+let parked = false;
+
 async function play() {
+  if (parked) { parked = false; return load(true); }
   if (!media.src) {
     const all = tracksFor("all");
     if (all.length) return playList(all, 0);
@@ -562,15 +607,19 @@ function accentFor(t) {
   return `hsl(${t.cover.hue} 85% ${light ? 48 : 68}%)`;
 }
 
+const isPale = hex => parseInt(hex.slice(3, 5), 16) > 150;
+const isThemed = () => !!THEMES.find(t => t.id === state.theme)?.catalog;
 const isMono = () => !!THEMES.find(t => t.id === state.theme)?.mono;
 
 function applyAccent() {
   const t = current();
   const root = document.documentElement.style;
   document.body.classList.toggle("mono", isMono());
-  if (state.dynAccent && t && !isMono()) root.setProperty("--accent", accentFor(t));
+  if (state.dynAccent && t && !isMono() && !isThemed()) root.setProperty("--accent", accentFor(t));
   else root.setProperty("--accent", getComputedStyle(document.body).getPropertyValue("--accent-base").trim());
-  events.emit("accent", getComputedStyle(document.documentElement).getPropertyValue("--accent").trim());
+  readColors();
+  drawWave();
+  events.emit("accent", colors.accent);
 }
 
 const SOURCE_NAMES = { soundcloud: "SoundCloud", youtube: "YouTube", audius: "Audius", apple: "Apple Music", deezer: "Deezer", spotify: "Spotify", yandex: "Яндекс Музыка", lastfm: "Last.fm" };
@@ -592,7 +641,8 @@ function updateNowPlaying() {
   if (!t) return;
   $("#npTitle").textContent = t.title;
   $("#npArtist").textContent = t.artist;
-  ["#npCover", "#fsCover", "#fsBg"].forEach(s => { $(s).style.background = t.cover.css; });
+  ["#npCover", "#fsCover"].forEach(s => { $(s).style.background = t.cover.css; });
+  softPaint($("#fsBg"), t.cover.css);
   $("#fsTitle").textContent = t.title;
   $("#fsArtist").textContent = t.artist;
   $("#likeBtn").classList.toggle("on", isLiked(t));
@@ -612,50 +662,100 @@ function setPlayIcon() {
   $$(".fs-play-ico").forEach(el => { el.innerHTML = path; });
 }
 
-function drawWave() {
+const clock = { at: 0, time: 0, shown: 0 };
+function exactTime() {
+  const time = media.currentTime || 0;
+  const now = performance.now();
+  if (time !== clock.time || media.paused) Object.assign(clock, { time, at: now });
+  const guess = media.paused ? time : time + Math.min(0.6, (now - clock.at) / 1000) * (audio.playbackRate || 1);
+  const drift = guess - clock.shown;
+  clock.shown = drift < -0.4 || drift > 0.4 ? guess : Math.max(clock.shown, guess);
+  return clock.shown;
+}
+
+const colors = {};
+function readColors() {
+  const root = getComputedStyle(document.documentElement);
+  colors.accent = root.getPropertyValue("--accent").trim();
+  colors.idle = getComputedStyle(document.body).getPropertyValue("--surface-2").trim();
+}
+
+let waveKey = "";
+function drawWave(force = true) {
   const c = $("#wave");
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.round(c.clientWidth * dpr);
-  const h = Math.round(c.clientHeight * dpr);
+  if (force || !drawWave.w) Object.assign(drawWave, { w: Math.round(c.clientWidth * dpr), h: Math.round(c.clientHeight * dpr) });
+  const { w, h } = drawWave;
   if (!w || !h) return;
+  if (force || !colors.accent) readColors();
+  const dur = media.duration || current()?.duration || 0;
+  const edge = Math.round((dur ? Math.min(1, exactTime() / dur) : 0) * w * 4) / 4;
+  const key = `${edge}|${w}|${h}|${colors.accent}|${colors.idle}`;
+  if (!force && key === waveKey) return;
+  waveKey = key;
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   const g = c.getContext("2d");
   g.clearRect(0, 0, w, h);
-  const t = current();
-  const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
-  const idle = getComputedStyle(document.body).getPropertyValue("--surface-2").trim();
-  const dur = media.duration || t?.duration || 0;
-  const p = dur ? media.currentTime / dur : 0;
   const bw = 2.5 * dpr;
-  const gap = 2 * dpr;
-  const count = Math.floor(w / (bw + gap));
-  const r = bw / 2;
-  for (let i = 0; i < count; i++) {
-    const bh = Math.max(3 * dpr, h * 0.092);
-    g.fillStyle = i / count < p ? accent : idle;
-    const x = i * (bw + gap);
-    const y = (h - bh) / 2;
-    if (g.roundRect) { g.beginPath(); g.roundRect(x, y, bw, bh, r); g.fill(); }
-    else g.fillRect(x, y, bw, bh);
-  }
+  const step = bw + 2 * dpr;
+  const bh = Math.max(3 * dpr, h * 0.092);
+  const y = (h - bh) / 2;
+  const count = Math.floor(w / step);
+  const bars = (from, to, color, clipFrom, clipTo) => {
+    g.save();
+    g.beginPath();
+    g.rect(clipFrom, 0, clipTo - clipFrom, h);
+    g.clip();
+    g.fillStyle = color;
+    g.beginPath();
+    for (let i = Math.max(0, from); i < Math.min(count, to); i++) g.roundRect(i * step, y, bw, bh, bw / 2);
+    g.fill();
+    g.restore();
+  };
+  bars(0, Math.ceil(edge / step), colors.accent, 0, edge);
+  bars(Math.floor(edge / step), count, colors.idle, edge, w);
 }
 
+let liveRaf = 0;
+const pace = { last: 0, slow: 0, total: 0 };
+function watchPace(now) {
+  const gap = now - pace.last;
+  pace.last = now;
+  if (gap > 250) return;
+  pace.total++;
+  if (gap > 26) pace.slow++;
+  if (pace.total < 180) return;
+  if (pace.slow > 90 && !document.body.classList.contains("lite")) {
+    document.body.classList.add("lite");
+    events.emit("lite");
+  }
+  pace.total = pace.slow = 0;
+}
+
+function live(now) {
+  liveRaf = 0;
+  if (media.paused || document.hidden || state.eco) return;
+  liveRaf = requestAnimationFrame(live);
+  watchPace(now);
+  drawWave(false);
+  syncLyrics();
+  events.emit("frame", clock.shown);
+}
+const startLive = () => { if (!liveRaf) liveRaf = requestAnimationFrame(live); };
+
 let vizRaf = 0;
-let vizLast = 0;
 let vizData = null;
-function vizLoop(ts) {
+function vizLoop() {
   vizRaf = 0;
   if (media.paused || media.engine || document.hidden || !state.viz || state.eco || !graph.analyser) { clearViz(); return; }
   vizRaf = requestAnimationFrame(vizLoop);
-  const beat = Math.floor(ts / 33.4);
-  if (beat === vizLast) return;
-  vizLast = beat;
   const c = $("#viz");
   const g = c.getContext("2d");
   vizData ||= new Uint8Array(graph.analyser.frequencyBinCount);
   graph.analyser.getByteFrequencyData(vizData);
   g.clearRect(0, 0, c.width, c.height);
-  g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+  if (!colors.accent) readColors();
+  g.fillStyle = colors.accent;
   const bars = 12;
   const bw = c.width / bars;
   for (let i = 0; i < bars; i++) {
@@ -666,20 +766,27 @@ function vizLoop(ts) {
 function clearViz() { const c = $("#viz"); c.getContext("2d").clearRect(0, 0, c.width, c.height); }
 const startViz = () => { if (!vizRaf) vizRaf = requestAnimationFrame(vizLoop); };
 
+const lineShare = (t, idx, time) => {
+  const start = t.lyrics[idx].t;
+  const end = t.lyrics[idx + 1]?.t ?? start + 4;
+  return Math.max(0, Math.min(100, ((time - start) / Math.max(0.3, end - start)) * 100)).toFixed(1) + "%";
+};
+
 function syncLyrics(force) {
   const t = current();
   if (!t || !t.lyrics.length || t.lyricsPlain) return;
-  const time = media.currentTime + 0.15 + (t.lyricsOffset || 0);
+  const time = exactTime() + 0.15 + (t.lyricsOffset || 0);
   let idx = -1;
   for (let i = 0; i < t.lyrics.length; i++) if (t.lyrics[i].t <= time) idx = i;
+  if (idx === state.lyricIndex && !force) {
+    if (idx >= 0) $$(".lyrics p.active, #fsLyrics p.active").forEach(p => p.style.setProperty("--lp", lineShare(t, idx, time)));
+    return;
+  }
   const boxes = [$("#panelBody .lyrics"), $("#fsLyrics")].filter(Boolean);
   if (idx >= 0) {
-    const start = t.lyrics[idx].t;
-    const end = t.lyrics[idx + 1]?.t ?? start + 4;
-    const lp = Math.max(0, Math.min(100, ((time - start) / Math.max(0.3, end - start)) * 100));
-    boxes.forEach(box => box.querySelectorAll("p.active").forEach(p => p.style.setProperty("--lp", lp.toFixed(1) + "%")));
+    const share = lineShare(t, idx, time);
+    boxes.forEach(box => box.querySelectorAll("p")[idx]?.style.setProperty("--lp", share));
   }
-  if (idx === state.lyricIndex && !force) return;
   state.lyricIndex = idx;
   events.emit("lyric", idx < 0 ? "" : t.lyrics[idx].text);
   boxes.forEach(box => {
@@ -845,7 +952,7 @@ const coreViews = {
     const albums = [...new Map(state.tracks.filter(t => t.album).map(t => [t.album, t])).values()];
     const pick = current() || state.tracks[hash(new Date().toDateString()) % state.tracks.length];
     currentList = tracksFor("all");
-    const hero = pick ? `<div class="hero"><div class="hero-bg" style="background:${pick.cover.css}"></div>
+    const hero = pick ? `<div class="hero"><canvas class="hero-bg" data-soft="${esc(pick.cover.css)}"></canvas>
         <div class="cover" style="background:${pick.cover.css}"></div>
         <div><small>${current() ? "Сейчас играет" : "Трек дня"}</small><h2>${esc(pick.title)}</h2><p>${esc([pick.artist, pick.album].filter(Boolean).join(" · "))}</p>
         <button class="btn" data-play-id="${pick.id}">${PLAY_SVG}Слушать</button> <button class="btn ghost" data-view-go="plugins">Плагины</button></div></div>` : "";
@@ -876,7 +983,7 @@ const coreViews = {
     currentList = tracksFor(p.id);
     const mins = Math.round(p.dur / 60);
     const pr = registry.playlists.get(p.id);
-    view.innerHTML = `<div class="pl-hero"><div class="hero-bg" style="background:${esc(p.coverCss)}"></div>${pr?.edit ? `<button class="pl-change" data-pl-edit="${esc(p.id)}" title="Изменить название и аватарку">${plCover(p, "big")}<span>${ICONS.edit}Изменить</span></button>` : plCover(p, "big")}
+    view.innerHTML = `<div class="pl-hero"><canvas class="hero-bg" data-soft="${esc(p.coverCss)}"></canvas>${pr?.edit ? `<button class="pl-change" data-pl-edit="${esc(p.id)}" title="Изменить название и аватарку">${plCover(p, "big")}<span>${ICONS.edit}Изменить</span></button>` : plCover(p, "big")}
       <div><small>${esc(p.source ? "Плейлист · из " + p.source : "Плейлист")}</small><h2 class="${p.name.length > 32 ? "long" : ""}">${esc(p.name)}</h2>
       <p>${p.n} ${p.n % 10 === 1 && p.n % 100 !== 11 ? "трек" : [2, 3, 4].includes(p.n % 10) && ![12, 13, 14].includes(p.n % 100) ? "трека" : "треков"}${mins ? ` · ${mins >= 60 ? Math.floor(mins / 60) + " ч " + (mins % 60) + " мин" : mins + " мин"}` : ""}</p>
       <div class="pl-actions">${p.n ? `<button class="btn" data-play-list="1">${PLAY_SVG}Слушать</button><button class="btn ghost" data-play-shuffle>${ICONS.shuffle}Перемешать</button>` : ""}${pr?.edit ? `<button class="btn ghost" data-pl-edit="${esc(p.id)}">${ICONS.edit}Изменить</button>` : ""}${pr?.onDelete ? `<button class="icon" data-pl-delete="${esc(p.id)}" title="Удалить плейлист">${ICONS.trash}</button>` : ""}</div><div class="pl-full" id="plFull" role="status" hidden></div></div></div>
@@ -887,7 +994,7 @@ const coreViews = {
   album(view) {
     currentList = state.tracks.filter(t => t.album === state.param);
     const a = currentList[0];
-    view.innerHTML = `<div class="hero"><div class="hero-bg" style="background:${a.cover.css}"></div><div class="cover" style="background:${a.cover.css}"></div>
+    view.innerHTML = `<div class="hero"><canvas class="hero-bg" data-soft="${esc(a.cover.css)}"></canvas><div class="cover" style="background:${a.cover.css}"></div>
       <div><small>Альбом</small><h2>${esc(a.album)}</h2><p>${esc(a.artist)} · ${currentList.length} трек.</p><button class="btn" data-play-list="1">${PLAY_SVG}Слушать</button></div></div>
       <h3>Треки</h3>${trackTable(currentList)}`;
   },
@@ -896,12 +1003,12 @@ const coreViews = {
   },
   themes(view) {
     view.innerHTML = `<h1>Оформление</h1><div class="sub">Темы применяются мгновенно и сохраняются</div>
-      <div class="theme-grid">${THEMES.filter(t => !t.custom).map(t => `<button class="theme-card ${t.id === state.theme ? "active" : ""}" data-theme="${t.id}" style="background:${t.c[1]};color:${t.id === "light" ? "#111" : "#fff"}">
+      <div class="theme-grid">${THEMES.filter(t => !t.custom && !t.catalog).map(t => `<button class="theme-card ${t.id === state.theme ? "active" : ""}" data-theme="${t.id}" style="background:${t.c[1]};color:${isPale(t.c[1]) ? "#111" : "#fff"}">
         <div class="mock" style="background:${t.c[0]}"><i style="background:${t.c[1]}"></i><i style="background:linear-gradient(135deg, ${t.c[2]}, ${t.c[3]})"></i></div><b>${t.name}</b><small>${t.note}</small></button>`).join("")}</div>
       <div id="customThemes"></div>
       <h3>Настройки</h3>
       <div class="settings-list">
-        ${settingRow("dynAccent", "Акцент из обложки", "Цвет интерфейса подстраивается под трек. В черно-белых темах не действует")}
+        ${settingRow("dynAccent", "Акцент из обложки", "Цвет интерфейса подстраивается под трек. В черно-белых темах и темах из Spicetify не действует")}
         ${settingRow("viz", "Визуализатор", "Маленький спектр рядом с громкостью")}
         ${settingRow("eco", "Эко-режим", "Выключает анимации, размытие и визуализатор. Для слабых ПК")}
       </div>`;
@@ -1176,6 +1283,7 @@ function render() {
   if (state.view === "home" && $("#homeExtra")) events.emit("home", $("#homeExtra"));
   renderPanel();
   events.emit("render", state.view);
+  $$("canvas[data-soft]", view).forEach(c => softPaint(c, c.dataset.soft));
 }
 
 function navigate(viewName, param = null) {
@@ -1302,14 +1410,14 @@ function refreshRows() {
 function onSeeked() { drawWave(); syncLyrics(true); }
 
 const mediaHandlers = {
-  timeupdate() { $("#curTime").textContent = fmt(media.currentTime); drawWave(); syncLyrics(); events.emit("time", media.currentTime); },
+  timeupdate() { $("#curTime").textContent = fmt(media.currentTime); if (!liveRaf) { drawWave(false); syncLyrics(); } events.emit("time", media.currentTime); },
   seeked: onSeeked,
   loadedmetadata() {
     $("#durTime").textContent = fmt(media.duration);
     const t = current();
     if (t && (!t.duration || t.preview)) { t.duration = media.duration; render(); }
   },
-  play() { setPlayIcon(); startViz(); refreshRows(); events.emit("play"); },
+  play() { setPlayIcon(); startViz(); startLive(); refreshRows(); events.emit("play"); },
   pause() { setPlayIcon(); refreshRows(); events.emit("pause"); },
   ended() { events.emit("ended", current()); next(true); },
   error() {
@@ -1422,6 +1530,7 @@ function bindCore() {
       const cur = state.queue.splice(state.index, 1)[0];
       shuffleArr(state.queue).unshift(cur);
       state.index = 0;
+      events.emit("shuffled");
       renderPanel();
     }
     toast(state.shuffle ? "Перемешивание включено" : "Перемешивание выключено");
@@ -1507,7 +1616,7 @@ function bindCore() {
     else if (e.code === "Escape") { openPop ? closePopover() : Crystal.card.close(); }
   });
 
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { drawWave(); startViz(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { drawWave(); startViz(); startLive(); } });
   let rt = 0;
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawWave, 120); });
 
@@ -1537,16 +1646,16 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "0.8.3",
+  version: "0.9.0",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },
     dispatch: dispatchMedia
   },
-  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, enqueue, dequeue, queue: queueInfo, isLiked, load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
+  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, enqueue, dequeue, reorder, restore, queue: queueInfo, isLiked, load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
   icons: ICONS,
   ui: { searchAgain, confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen: () => Crystal.card.open(), paintSource, sourceName, addCommand, $, $$, esc, fmt },
-  lib: { netFetch, searchIn, aliasOf, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, tracksFor, playlists, trackKey, sameTrack, packTrack, songOf, songNames, matchTrack, findVersions, aliases: ALIASES, coverFor, artCss, addFiles, accentFor },
+  lib: { netFetch, searchIn, aliasOf, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, isThemed, tracksFor, playlists, trackKey, sameTrack, packTrack, songOf, songNames, matchTrack, findVersions, aliases: ALIASES, coverFor, artCss, addFiles, accentFor },
   THEMES,
   _boot() {
     restoreRemoteLibrary();

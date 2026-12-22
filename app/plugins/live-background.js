@@ -2,7 +2,7 @@ Crystal.plugin({
   id: "live-background",
   name: "Живой фон",
   icon: "🌈",
-  description: "Фон окна медленно переливается цветами обложки, а когда музыка на паузе, замирает. Двигается 10 раз в секунду вместо 60 и только пока играет музыка, поэтому почти не нагружает видеокарту",
+  description: "Фон окна медленно переливается цветами обложки, а когда музыка на паузе, замирает. Движется на видеокарте и только пока играет музыка, поэтому не тормозит интерфейс",
   inspired: "Apple Music и Beautiful Lyrics",
   tags: ["Интерфейс"],
   defaultEnabled: true,
@@ -26,38 +26,40 @@ Crystal.plugin({
       const h2 = t ? t.cover.hue2 : 220;
       const sat = api.lib.isMono() ? 0 : 80;
       const blobs = el.children;
+      if (api.lib.isThemed()) {
+        [["--glow-1", 60], ["--glow-2", 60], ["--accent-base", 14]].forEach(([name, share], i) => {
+          blobs[i].style.background = `radial-gradient(closest-side, color-mix(in srgb, var(${name}) ${share}%, transparent), transparent)`;
+        });
+        return;
+      }
       blobs[0].style.background = `radial-gradient(closest-side, hsl(${h1} ${sat}% 45% / .55), transparent)`;
       blobs[1].style.background = `radial-gradient(closest-side, hsl(${h2} ${sat}% 40% / .5), transparent)`;
       blobs[2].style.background = `radial-gradient(closest-side, hsl(${(h1 + 60) % 360} ${sat}% 50% / .25), transparent)`;
     };
     const MOTION = [[26, 8, 6, 0], [32, -7, 8, 2], [40, 6, -9, 4]];
-    let clock = 0;
-    let raf = 0;
-    let beat = 0;
-    const step = ts => {
-      raf = requestAnimationFrame(step);
-      const now = Math.floor(ts / 100);
-      if (now === beat) return;
-      beat = now;
-      clock += 0.1;
-      [...el.children].forEach((b, i) => {
-        const [period, dx, dy, phase] = MOTION[i];
-        const a = (clock / period) * Math.PI * 2 + phase;
-        b.style.transform = `translate(${(Math.sin(a) * dx).toFixed(2)}vw, ${(Math.cos(a * 0.8) * dy).toFixed(2)}vh) scale(${(1 + Math.sin(a * 0.6) * 0.1).toFixed(3)})`;
+    const STEPS = 24;
+    const moves = [...el.children].map((b, i) => {
+      const [period, dx, dy, phase] = MOTION[i];
+      const frames = Array.from({ length: STEPS + 1 }, (_, n) => {
+        const a = (n / STEPS) * Math.PI * 2 + phase;
+        return { transform: `translate3d(${(Math.sin(a) * dx).toFixed(2)}vw, ${(Math.cos(a) * dy).toFixed(2)}vh, 0) scale(${(1 + Math.sin(a * 2) * 0.08).toFixed(3)})` };
       });
-    };
+      const move = b.animate(frames, { duration: period * 1000, iterations: Infinity });
+      move.pause();
+      return move;
+    });
     const sync = () => {
-      const run = !api.audio.paused && !document.hidden && !api.state.eco;
-      if (run && !raf) raf = requestAnimationFrame(step);
-      if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+      const run = !api.audio.paused && !document.hidden && !api.state.eco && !document.body.classList.contains("lite");
+      moves.forEach(m => run ? m.play() : m.pause());
     };
-    api.onDispose(() => cancelAnimationFrame(raf));
+    api.onDispose(() => moves.forEach(m => m.cancel()));
 
     paint();
     api.on("trackchange", paint);
     api.on("theme", paint);
     api.on("play", sync);
     api.on("pause", sync);
+    api.on("lite", sync);
     const vis = () => sync();
     document.addEventListener("visibilitychange", vis);
     api.onDispose(() => document.removeEventListener("visibilitychange", vis));
