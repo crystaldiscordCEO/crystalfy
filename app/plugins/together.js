@@ -84,12 +84,18 @@ Crystal.plugin({
       return { id: user.id, email: user.email, nickname: data.nickname, avatar: data.avatar_url };
     };
 
+    const tell = () => {
+      Crystal.account = me ? { id: me.id, client } : null;
+      Crystal.events.emit("account", Crystal.account);
+    };
+
     const enter = async user => {
       const profile = await fetchProfile(user);
       if (disposed) return;
       me = profile;
       openInbox();
       paintAll();
+      tell();
     };
 
     const openInbox = () => {
@@ -120,6 +126,7 @@ Crystal.plugin({
       await client.auth.signOut();
       me = null;
       paintAll();
+      tell();
     };
 
     const submitAuth = async form => {
@@ -588,6 +595,7 @@ Crystal.plugin({
 
     api.onDispose(() => {
       disposed = true;
+      Crystal.account = null;
       leave();
       if (inbox) client.removeChannel(inbox);
       client?.auth.stopAutoRefresh();
