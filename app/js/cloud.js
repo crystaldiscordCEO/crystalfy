@@ -71,6 +71,11 @@ Crystal.cloud = (() => {
     return fresh ? disk("readwrite", s => s.put({ n, content }, id)).catch(e => console.warn("cloud", e?.message)) : null;
   };
 
+  const forget = id => {
+    held = null;
+    return disk("readwrite", s => s.delete(id)).catch(e => console.warn("cloud", e?.message));
+  };
+
   const read = () => {
     events.emit("flush");
     const out = {};
@@ -129,6 +134,12 @@ Crystal.cloud = (() => {
       const head = await newest(me);
       const theirs = head === null ? null : head === known?.n ? known : await load(me, head);
       if (!ready() || Crystal.account !== me) return;
+      if (head === null && known) {
+        await forget(me.id);
+        toast("Облако выключено: копии удалили на другом компьютере");
+        turnOn(false);
+        return;
+      }
       const base = head === null ? null : known?.data || null;
       const mine = read();
       const next = merge(base, mine, theirs?.data, { copy: !base && !!store.get("cloud.owner", null) });
@@ -233,6 +244,20 @@ Crystal.cloud = (() => {
     if (Crystal.account) write("cloud.asked", Crystal.account.id);
     wake();
   };
+  const erase = async () => {
+    const me = Crystal.account;
+    turnOn(false);
+    await running;
+    try {
+      check(await me.client.from("clouds").delete().eq("id", me.id));
+      await forget(me.id);
+      toast("Копии из облака удалены, медиатека осталась на этом компьютере");
+    } catch (e) {
+      console.warn("cloud", e.message);
+      toast("Не получилось удалить копии, проверь интернет");
+    }
+    loadCopies();
+  };
   const join = () => { write("cloud.owner", Crystal.account.id); wake(); };
 
   const loadCopies = async () => {
@@ -299,7 +324,7 @@ Crystal.cloud = (() => {
   const paintCopies = () => {
     const list = page()?.querySelector("[data-copies]");
     if (!list) return;
-    list.innerHTML = !copies?.length ? "" : `<h3>Копии по дням</h3><p class="hint">Вернутся удаленные песни и плейлисты, новое останется на месте</p>${copies.map(c => `<div class="cloud-copy"><b>${esc(new Date(c.made_at).toLocaleString("ru", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }))}</b><span>${esc(c.device || "Компьютер")}</span><button class="chip" data-copy-back="${Number(c.n)}">Вернуть</button></div>`).join("")}`;
+    list.innerHTML = !copies?.length ? "" : `<h3>Копии по дням</h3><p class="hint">Вернутся удаленные песни и плейлисты, новое останется на месте</p>${copies.map(c => `<div class="cloud-copy"><b>${esc(new Date(c.made_at).toLocaleString("ru", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }))}</b><span>${esc(c.device || "Компьютер")}</span><button class="chip" data-copy-back="${Number(c.n)}">Вернуть</button></div>`).join("")}<button class="cloud-erase" data-cloud-erase>Удалить все копии и выключить облако</button>`;
   };
 
   const view = root => {
@@ -324,6 +349,8 @@ Crystal.cloud = (() => {
     if (!e.target.closest(".cloud-page")) return;
     const back = e.target.closest("[data-copy-back]");
     if (back) { if (ui.confirmInline(back, "Нажми еще раз, чтобы вернуть эту копию")) restore(+back.dataset.copyBack); return; }
+    const wipe = e.target.closest("[data-cloud-erase]");
+    if (wipe) { if (ui.confirmInline(wipe)) erase(); return; }
     if (e.target.closest("[data-file-save]")) saveFile();
     else if (e.target.closest("[data-cloud-now]")) sync();
     else if (e.target.closest("[data-cloud-join]")) join();

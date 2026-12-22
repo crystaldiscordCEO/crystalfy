@@ -70,6 +70,7 @@ api.audioGraph.ready(ctx => {
 ## Остальное
 
 - `api.storage.get(key, default)` и `api.storage.set(key, value)` сохраняют данные плагина
+- `api.storage.watch(key, fn)` сообщает, что эти данные пришли из облака или из копии
 - `api.interval(fn, ms)` и `api.timeout(fn, ms)` таймеры, которые сами очищаются
 - `api.onDispose(fn)` выполнится при выключении плагина
 - `settings(el, api)` в описании плагина рисует настройки в его карточке

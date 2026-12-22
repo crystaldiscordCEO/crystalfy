@@ -478,7 +478,7 @@ Crystal.plugin({
         <label class="ava-edit" title="Сменить аватарку">${avatar(me, 112, true)}<em>Сменить</em><input type="file" accept="image/*" hidden data-avatar></label>
         <div><div class="key-field"><input class="field" data-nick maxlength="24" value="${esc(me.nickname)}"><button class="btn" data-save-nick>Сохранить</button></div>
         <div class="hint">${esc(me.email)}. Друзья находят тебя по нику, почту никто не видит.</div>
-        <div class="soc-row"><button class="btn ghost" data-go-room>Слушать вместе</button><button class="btn ghost" data-logout>Выйти</button></div></div></div>${lookCard()}`;
+        <div class="soc-row"><button class="btn ghost" data-go-room>Слушать вместе</button><button class="btn ghost" data-go-cloud>Облако и копии</button><button class="btn ghost" data-logout>Выйти</button></div></div></div>${lookCard()}`;
     };
 
     const lookCard = () => {
@@ -565,6 +565,7 @@ Crystal.plugin({
       const mode = e.target.closest("[data-auth]");
       if (mode) { authMode = mode.dataset.auth; paintAccount(); }
       else if (e.target.closest("[data-save-nick]")) saveNick(accountRoot.querySelector("[data-nick]").value);
+      else if (e.target.closest("[data-go-cloud]")) api.ui.navigate("page", "cloud");
       else if (e.target.closest("[data-logout]")) signOut();
       else if (e.target.closest("[data-go-room]")) api.ui.navigate("page", "together");
       else if (e.target.closest("[data-look-plus]")) Crystal.plus.need("profile");

@@ -151,6 +151,6 @@ Crystal.plus.addFeature({
   id: "discord",
   title: "Своя кнопка в Discord",
   text: "Твой текст и твоя ссылка в статусе: канал, сервер или страница вместо «Присоединиться».",
-  picture: () => '<span class="plus-status"><img src="assets/scenes/chrome.webp" alt=""><span><i></i><i></i><i></i></span><em>Мой канал</em></span>',
+  picture: () => '<span class="plus-discord"><img src="assets/scenes/chrome.webp" alt=""><span><i></i><i></i><i></i></span><em>Мой канал</em></span>',
   open: () => Crystal.plugins.open("discord")
 });

@@ -1558,11 +1558,11 @@ function popover(anchor, items, title) {
 }
 function closePopover() { openPop?.remove(); openPop = null; }
 
-function confirmInline(btn) {
+function confirmInline(btn, text = "Нажми еще раз, чтобы удалить") {
   if (btn.dataset.armed) return true;
   btn.dataset.armed = "1";
   btn.classList.add("armed");
-  toast("Нажми еще раз, чтобы удалить");
+  toast(text);
   setTimeout(() => { delete btn.dataset.armed; btn.classList.remove("armed"); }, 3000);
   return false;
 }
@@ -1909,7 +1909,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "0.9.8",
+  version: "0.9.9",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },

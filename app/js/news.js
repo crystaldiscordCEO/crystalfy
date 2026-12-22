@@ -1,0 +1,40 @@
+"use strict";
+
+Crystal.news = (() => {
+  const { ui, plus } = Crystal;
+  const { esc } = ui;
+  const NEWS = {
+    "0.9.9": [
+      ["themes", "Живые темы", "Фон движется в такт музыке: хром, сияние, дождь на стекле", true],
+      ["page:cloud", "Облако", "Лайки, плейлисты и темы на всех твоих компьютерах", true],
+      ["page:recap", "Итоги месяца", "Картинки с твоими минутами и артистами для сторис"],
+      ["page:account", "Заметный профиль", "Цветной ник, рамка и GIF вместо фото", true],
+      ["page:cloud", "Копия в файл", "Вся медиатека одним файлом, бесплатно"]
+    ]
+  };
+
+  const show = version => {
+    const list = NEWS[version];
+    if (!list) return false;
+    const box = document.createElement("div");
+    box.className = "news glass";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "Что нового");
+    box.innerHTML = `<div class="news-top"><div><small>Crystalfy ${esc(version)}</small><b>Что нового</b></div><button class="icon" data-news-close title="Закрыть"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button></div>
+      ${list.map(([to, title, text, paid]) => `<button class="news-line" data-news="${to}"><b>${title}${paid ? plus.tag : ""}</b><span>${text}</span></button>`).join("")}
+      ${plus.active() ? "" : '<button class="btn" data-news="page:plus">Попробовать Plus бесплатно</button>'}`;
+    const close = () => { box.remove(); document.removeEventListener("keydown", onKey, true); };
+    const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
+    box.onclick = e => {
+      const line = e.target.closest("[data-news]");
+      if (!line && !e.target.closest("[data-news-close]")) return;
+      close();
+      if (line) ui.navigate(...line.dataset.news.split(":"));
+    };
+    document.addEventListener("keydown", onKey, true);
+    document.body.appendChild(box);
+    return true;
+  };
+
+  return { show };
+})();
