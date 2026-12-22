@@ -1,7 +1,7 @@
 {
-  "version": "0.8.1",
-  "notes": "Статус в Discord показывает песню, обложку, строку текста и площадку",
+  "version": "0.8.2",
+  "notes": "Статус в Discord работает без настройки",
   "size": 4457984,
-  "sha256": "a61cf174b55482f04187b48e65f0593e0510ec0a4a55adc1bc0cc8bf4275ef3e",
-  "signature": "190e9d71d93f6d95e7d6a413be9680541fdd71caa77375ae0b93c03c15c11555694bdf4307ad07408c58afda73763c9b35bfe73b765db5480c9765d65c7c7808"
+  "sha256": "9eef29f8d2296e54711cefcc5aabcd4993a19855124d052243e3d339ed43da25",
+  "signature": "de36925b7e80905930cba0af6faebd7b7963a7b42bed52330f2b6ecb01b4f5592beedc176ba780371558cbdc45386b48a998901d84820b5174ca19c01d9aab02"
 }
