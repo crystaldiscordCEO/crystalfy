@@ -1088,7 +1088,7 @@ const coreViews = {
     const q = state.query.trim().toLowerCase();
     currentList = q ? state.tracks.filter(t => (t.title + " " + t.artist + " " + t.album).toLowerCase().includes(q)) : [];
     const sources = [...registry.search.values()];
-    view.innerHTML = `<h1>Поиск</h1><div class="sub">${q ? `По запросу «${esc(state.query)}»` : sources.length ? "Впиши артиста или песню и выбери, где искать" : "Включи плагины поиска, чтобы искать треки в интернете"}</div>
+    view.innerHTML = `<h1>Поиск</h1><div class="sub">${q ? `По запросу «${esc(state.query)}»` : sources.length ? "Впиши артиста, название или слова из песни и выбери, где искать" : "Включи плагины поиска, чтобы искать треки в интернете"}</div>
       ${currentList.length ? `<h3>В медиатеке</h3>${trackTable(currentList, "local")}` : ""}
       <div id="onlineResults"></div>`;
     renderOnline();
@@ -1351,7 +1351,9 @@ function runOnlineSearch(q) {
   }, 280);
 }
 
-const plain = s => s.toLowerCase().replace(/ё/g, "е").replace(/(?<=\p{L})!(?=\p{L})/gu, "i").replace(/\$/g, "s").replace(/\s*[([](official|music|lyric|audio|video|hd|4k|клип)[^)\]]*[)\]]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const TWINS = { a: "а", c: "с", e: "е", o: "о", p: "р", x: "х", y: "у", k: "к", m: "м", t: "т", b: "в", h: "н", i: "і" };
+const untwin = s => s.replace(/[\p{L}\p{N}]*[а-яіїєґ][\p{L}\p{N}]*/gu, w => /[a-z]/.test(w) ? w.replace(/[aceopxykmtbhi]/g, c => TWINS[c]) : w);
+const plain = s => untwin(s.toLowerCase()).replace(/ё/g, "е").replace(/(?<=\p{L})!(?=\p{L})/gu, "i").replace(/\$/g, "s").replace(/\s*[([](official|music|lyric|audio|video|hd|4k|клип)[^)\]]*[)\]]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const songKey = t => plain(t.artist) + "|" + plain(t.title);
 
 const songNames = (title, artist) => {
@@ -1410,8 +1412,8 @@ function mergeResults(picked) {
     return r.items.map((t, i) => {
       const { artist, title, key, altered: version } = textOf(t);
       const text = ` ${artist} ${title} `;
-      const hit = words.filter(w => text.includes(" " + w)).length / (words.length || 1);
-      const rest = title.replace(artist + " ", "").split(" ").filter(w => !words.includes(w)).length;
+      const hit = t.lyric ? 1 : words.filter(w => text.includes(" " + w)).length / (words.length || 1);
+      const rest = t.lyric ? 0 : title.replace(artist + " ", "").split(" ").filter(w => !words.includes(w)).length;
       const own = ` ${words.join(" ")} `.includes(` ${artist} `) ? 2 : 0;
       const near = artist.split(" ").some(w => words.includes(w)) ? 1.2 : 0;
       const altered = plainQuery && version ? 1.2 : 0;
@@ -1460,7 +1462,7 @@ function renderOnline() {
   const versions = provider || !online.extras ? [] : [...items.filter(t => VERSION.test(t.title)), ...fresh(online.versions)];
   online.total = provider ? items.length : Crystal.explore.total(items, versions);
   const slow = wanted.some(([, r]) => r.slow);
-  const note = provider?.note?.() || (provider && !loading && items.length && items.every(t => t.loose) ? "Точного совпадения нет, вот другие песни этого артиста" : "");
+  const note = provider?.note?.(items) || (provider && !loading && items.length && items.every(t => t.loose) ? "Точного совпадения нет, вот другие песни этого артиста" : "");
   const outside = !loading && items.length < 4 && provider?.outside?.(online.q);
   const status = slow ? "Площадка отвечает долго. Песни появятся здесь, как только придут" : provider?.empty || "Ничего не нашлось";
   const problems = errors.length && (provider || !items.length) ? `<div class="sub" style="font-size:13px">${errors.join("<br>")}</div>` : "";
@@ -1872,7 +1874,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "0.9.7",
+  version: "0.9.8",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },
@@ -1881,7 +1883,7 @@ window.Crystal = {
   player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, enqueue, dequeue, reorder, restore, queue: queueInfo, isLiked, load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
   icons: ICONS,
   ui: { trackTable, setList, searchAgain, confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen: () => Crystal.card.open(), paintSource, sourceName, addCommand, $, $$, esc, fmt },
-  lib: { netFetch, searchIn, aliasOf, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, isThemed, tracksFor, playlists, trackKey, sameTrack, packTrack, songOf, songNames, matchTrack, findVersions, aliases: ALIASES, coverFor, artCss, addFiles, accentFor },
+  lib: { netFetch, searchIn, aliasOf, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, isThemed, tracksFor, playlists, trackKey, sameTrack, packTrack, songOf, songNames, untwin, matchTrack, findVersions, aliases: ALIASES, coverFor, artCss, addFiles, accentFor },
   THEMES,
   _boot() {
     restoreRemoteLibrary();

@@ -43,6 +43,7 @@ Crystal.plugin({
       genre: x.genre || "",
       tags: x.tag_list || "",
       plays: x.playback_count || 0,
+      rank: Math.round(Math.log10((x.playback_count || 0) + 1) / 7.5 * 1e6),
       art: (x.artwork_url || x.user?.avatar_url || "").replace("-large", "-t500x500"),
       duration: (x.duration || 0) / 1000,
       engine: "soundcloud",
@@ -262,11 +263,29 @@ Crystal.plugin({
       if (nextPages.size > 50) nextPages.delete(nextPages.keys().next().value);
       nextPages.set(q, next);
     };
-    const search = async (q, onPart) => {
+    const bare = title => norm(title.replace(/[([][^)\]]*[)\]]/g, " "));
+    const exactFirst = (q, list) => {
+      const whole = norm(q);
+      if (list.slice(0, 5).some(t => norm(t.artist) === whole)) return list;
+      const from = whole.includes(" ") ? 0 : 3;
+      const exact = new Set(list.slice(from).filter(t => [bare(t.title), bare(t.title.split(/\s+[-–—]\s+/).at(-1)), `${norm(t.artist)} ${bare(t.title)}`].includes(whole)));
+      const rest = list.filter(t => !exact.has(t));
+      return [...rest.slice(0, from), ...exact, ...rest.slice(from)];
+    };
+    const search = async (q, onPart = () => {}) => {
       const found = LINK.test(q.trim()) ? null : await askServer({ q: q.trim().slice(0, 200) });
       if (!found?.list.length) return searchArtists(q, onPart);
       keepNext(q, found.next);
-      return found.list;
+      const list = exactFirst(q, found.list);
+      const words = [...new Set(norm(q).split(" "))];
+      const share = t => { const text = ` ${norm(t.artist)} ${norm(t.title)} `; return words.filter(w => text.includes(" " + w)).length / words.length; };
+      if (list.some(t => share(t) === 1)) return list;
+      if (words.length > 3) list.slice(0, 10).forEach(t => { t.lyric = share(t) < .5; });
+      if (words.length > 4 && list.length > 3) return list;
+      onPart(list);
+      const named = (await searchArtists(q).catch(() => [])).filter(t => share(t) === 1);
+      const have = new Set(named.map(t => t.id));
+      return [...named, ...list.filter(t => !have.has(t.id))];
     };
     const nextPage = async (q, n) => {
       if (LINK.test(q.trim())) return null;
@@ -295,6 +314,7 @@ Crystal.plugin({
       slow: () => true,
       suggest,
       search,
+      note: items => items[0]?.lyric ? "Нашел по словам песни: они есть в описании трека" : "",
       pages: q => nextPages.has(q) ? 2 : 4,
       page: nextPage
     });

@@ -58,7 +58,7 @@ Crystal.explore = (() => {
       return `<button class="best round" data-open="artist:${esc(artist.id)}"><canvas class="hero-bg" data-soft="${esc(lib.artCss(artist.art))}"></canvas><div class="cover" style="background:${esc(lib.artCss(artist.art))} no-repeat, var(--surface-2)"></div><b>${esc(artist.title)}</b><span>${esc(artist.sub)}</span><span class="fab" title="Слушать">${PLAY}</span></button>`;
     }
     const t = items[0];
-    return `<button class="best" data-best><canvas class="hero-bg" data-soft="${esc(t.cover.css)}"></canvas><div class="cover" style="background:${esc(t.cover.css)}"></div><b>${esc(t.title)}</b><span>${esc(t.artist)}</span><span class="fab" title="Слушать">${PLAY}</span></button>`;
+    return `<button class="best" data-best><canvas class="hero-bg" data-soft="${esc(t.cover.css)}"></canvas><div class="cover" style="background:${esc(t.cover.css)}"></div><b>${esc(t.title)}</b><span>${esc(t.artist)}${t.lyric ? " · нашел по словам песни" : ""}</span><span class="fab" title="Слушать">${PLAY}</span></button>`;
   };
 
   const songs = n => plural(n, "трек", "трека", "треков");

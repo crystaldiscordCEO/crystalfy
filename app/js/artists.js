@@ -1,11 +1,11 @@
 "use strict";
 
 Crystal.artists = (() => {
-  const { netFetch, aliasOf, aliases, searchIn } = Crystal.lib;
+  const { netFetch, aliasOf, aliases, searchIn, untwin } = Crystal.lib;
   const FEW = 12;
   const COMMON = ["mix", "микс", "remix", "ремикс", "music", "музыка", "песни", "треки", "song", "songs", "playlist", "плейлист", "для", "the"];
   const MONTH = 30 * 24 * 60 * 60 * 1000;
-  const norm = s => (s || "").toLowerCase().replace(/ё/g, "е").replace(/(?<=\p{L})!(?=\p{L})/gu, "i").replace(/\$/g, "s").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const norm = s => untwin((s || "").toLowerCase()).replace(/ё/g, "е").replace(/(?<=\p{L})!(?=\p{L})/gu, "i").replace(/\$/g, "s").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const LATIN = { а: "a", б: "b", в: "v", г: "g", ґ: "g", д: "d", е: "e", є: "e", ж: "zh", з: "z", и: "i", і: "i", ї: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya" };
   const latin = s => norm(s).replace(/[а-яіїєґ]/g, c => LATIN[c] ?? c);
   const lead = artist => (artist || "").split(/,\s|\s&\s|\sfeat|\sx\s/i)[0].trim();
