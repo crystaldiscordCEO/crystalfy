@@ -10,7 +10,7 @@ Crystal.plugin({
     const { esc } = api.ui;
     const native = window.__TAURI__?.core;
     const ICONS = "https://raw.githubusercontent.com/crystaldiscordCEO/crystalfy/main/discord-assets/";
-    const WITH_ICON = ["soundcloud", "youtube", "audius", "apple", "deezer"];
+    const WITH_ICON = ["soundcloud", "youtube", "audius", "deezer"];
     const GAP = 4500;
     let timer = 0;
     let idle = 0;

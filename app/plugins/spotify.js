@@ -2,7 +2,7 @@ Crystal.plugin({
   id: "spotify",
   name: "Spotify: каталог",
   icon: "🟢",
-  description: "Песни, которые есть в Spotify, списком в самом плеере. Поиск Spotify закрыт для сторонних программ, поэтому релизы берутся из каталогов Deezer и Apple Music: туда артисты выкладывают то же самое. По ссылке на трек Spotify включается именно он",
+  description: "Песни, которые есть в Spotify, списком в самом плеере. Поиск Spotify закрыт для сторонних программ, поэтому релизы берутся из каталога Deezer: туда артисты выкладывают то же самое. По ссылке на трек Spotify включается именно он",
   inspired: "Spotify",
   tags: ["Поиск"],
   defaultEnabled: true,
@@ -18,18 +18,18 @@ Crystal.plugin({
       priority: 1.5,
       mixed: true,
       solo: true,
-      note: () => "Релизы, которые есть и в Spotify. Список собран из каталогов Deezer и Apple Music, потому что свой поиск Spotify другим программам не дает",
+      note: () => "Релизы, которые есть и в Spotify. Список собран из каталога Deezer, потому что свой поиск Spotify другим программам не дает",
       outside: q => `https://open.spotify.com/search/${encodeURIComponent(q)}/tracks`,
       more: t => t.source === "spotify" ? Crystal.services.spotify?.more(t) : Crystal.services.similar?.tracks(t.artist),
       pages: () => 3,
       page: (q, n) => LINK.test(q) ? null : Crystal.registry.search.get("deezer")?.page(q, n) || null,
-      async search(q, onPart) {
+      async search(q) {
         const id = q.match(LINK)?.[1];
         if (id) {
           const found = await Crystal.services.spotify?.track(id);
           return found ? [{ ...found, id: "sp_" + id, needsMatch: true, source: "spotify", provider: "spotify" }] : [];
         }
-        return Crystal.artists.releases(q, onPart);
+        return api.lib.searchIn("deezer", q);
       }
     });
   }

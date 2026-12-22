@@ -151,8 +151,7 @@ Crystal.artists = (() => {
       return loose();
     }
     if (!found.size && words.join("").length > 2) {
-      const lists = await Promise.allSettled(["deezer", "apple"].map(id => searchIn(id, q)));
-      const every = lists.flatMap(l => l.value || []);
+      const every = await searchIn("deezer", q).catch(() => []);
       const catalog = every.filter(t => words.every(w => has(t, w)));
       const topics = words.filter(w => !COMMON.includes(w));
       const names = [...new Set(every.map(t => lead(t.artist)))].filter(a => {
@@ -200,9 +199,8 @@ Crystal.artists = (() => {
   const wider = source => async (q, n) => {
     const words = norm(aliasOf(q)?.full || q).split(" ").filter(w => w && !COMMON.includes(w));
     if (!words.length) return [];
-    const lists = await Promise.allSettled(["deezer", "apple"].map(id => searchIn(id, q)));
     const count = new Map();
-    lists.flatMap(l => l.value || []).forEach(t => { const name = lead(t.artist); count.set(name, (count.get(name) || 0) + 1); });
+    (await searchIn("deezer", q).catch(() => [])).forEach(t => { const name = lead(t.artist); count.set(name, (count.get(name) || 0) + 1); });
     const names = [...count].sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 80);
     const pages = [...new Set((await Promise.all(names.map(source.known))).filter(urls => urls?.length).map(urls => urls[0]))].slice((n - 1) * NEAR, n * NEAR);
     if (!pages.length) return null;
@@ -213,24 +211,5 @@ Crystal.artists = (() => {
     });
   };
 
-  const releases = async (q, onPart = () => {}) => {
-    const ids = ["deezer", "apple"];
-    const lists = ids.map(() => []);
-    const merged = () => {
-      const seen = new Set();
-      const longest = Math.max(...lists.map(l => l.length));
-      return Array.from({ length: longest }, (_, i) => lists.map(l => l[i])).flat().filter(t => {
-        const key = t && `${norm(t.artist)}|${norm(t.title)}`;
-        return t && !seen.has(key) && seen.add(key);
-      });
-    };
-    const jobs = await Promise.allSettled(ids.map((id, n) => searchIn(id, q).then(list => {
-      lists[n] = list.map(t => ({ ...t, provider: id }));
-      onPart(merged());
-    })));
-    if (jobs.every(j => j.status === "rejected")) throw jobs[0].reason;
-    return merged();
-  };
-
-  return { releases, norm, latin, lead, links, directory, finder, wider };
+  return { norm, latin, lead, links, directory, finder, wider };
 })();

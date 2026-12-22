@@ -115,7 +115,7 @@ Crystal.plugin({
     };
 
     const genreTracks = async r => {
-      const open = providers().filter(p => p.id !== "apple");
+      const open = providers();
       const jobs = [
         ...r.artists.map(a => find(a, { keep: isBy(a) }).then(list => list.slice(0, 5))),
         ...(open.length ? [find(r.q, { from: open }).then(list => list.slice(0, 5))] : [])
@@ -135,7 +135,7 @@ Crystal.plugin({
     const loadRow = async (key, r) => {
       const stored = api.storage.get("rc." + key, null);
       let items;
-      if (stored && Date.now() - stored.at < LS_TTL) items = stored.items;
+      if (stored && Date.now() - stored.at < LS_TTL && !stored.items.some(t => t.source === "apple")) items = stored.items;
       else {
         items = r.artists ? await genreTracks(r) : await find(r.q, { keep: isBy(r.q) });
         const seen = new Set();

@@ -19,7 +19,7 @@ Crystal.plugin({
       trust: 2,
       mixed: true,
       solo: true,
-      note: () => closed ? "Яндекс Музыка не отвечает из твоей страны, поэтому здесь общий каталог релизов из Deezer и Apple Music" : "",
+      note: () => closed ? "Яндекс Музыка не отвечает из твоей страны, поэтому здесь общий каталог релизов из Deezer" : "",
       outside: q => `https://music.yandex.ru/search?text=${encodeURIComponent(q)}&type=tracks`,
       async more(t) {
         const near = t.source === "yandex" ? await Crystal.services.yandex?.similar(t.ref).catch(() => []) || [] : [];
@@ -30,7 +30,7 @@ Crystal.plugin({
         const list = closed ? await Crystal.registry.search.get("deezer")?.page(q, n) : await Crystal.services.yandex?.search(q, n);
         return list?.length ? list : null;
       },
-      async search(q, onPart) {
+      async search(q) {
         try {
           if (!Crystal.services.yandex) throw Object.assign(new Error("включи плагин «Перенос плейлистов»"), { closed: true });
           const list = await Crystal.services.yandex.search(q);
@@ -39,7 +39,7 @@ Crystal.plugin({
         } catch (e) {
           if (!e.closed) throw e;
           closed = true;
-          return Crystal.artists.releases(q, onPart);
+          return api.lib.searchIn("deezer", q);
         }
       }
     });

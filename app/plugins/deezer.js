@@ -126,9 +126,15 @@ Crystal.plugin({
       id: "deezer",
       order: 8,
       async find(t) {
-        if (!t.preview || !t.id.startsWith("dz_")) return null;
-        const d = await jsonp(`track/${t.id.slice(3)}`);
-        return d.preview ? { src: d.preview, preview: true, provider: "deezer" } : null;
+        if (t.preview && t.id.startsWith("dz_")) {
+          const d = await jsonp(`track/${t.id.slice(3)}`);
+          return d.preview ? { src: d.preview, preview: true, provider: "deezer" } : null;
+        }
+        if (!t.needsMatch) return null;
+        const { norm, lead } = Crystal.artists;
+        const names = api.lib.songNames(t.title, t.artist);
+        const hit = (await api.lib.searchIn("deezer", `${lead(t.artist)} ${t.title}`)).find(x => norm(lead(x.artist)) === norm(lead(t.artist)) && api.lib.songNames(x.title, x.artist).some(n => names.includes(n)));
+        return hit ? { src: hit.src, preview: true, needsMatch: false, duration: 30, full: hit.full, art: t.art || hit.art, link: t.link || hit.link, provider: "deezer" } : null;
       }
     });
   }
