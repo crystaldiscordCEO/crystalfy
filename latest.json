@@ -1,7 +1,7 @@
 {
-  "version": "0.9.9",
-  "notes": "Crystalfy Plus: живые темы, облако, умные плейлисты, итоги месяца",
-  "size": 5340160,
-  "sha256": "fa471da9f27425bc5d4988ddaa788f5aeaeaee53ca4a2d35657bc128db7f0e57",
-  "signature": "939b0814942fe990b6a8d1d054ef6d694ea08214dc734ed5ed1a56519daa4b7ace955863c9de37af2cdadf1c19cae6e65a6e9fb0ad0eea422f3fbc3d773ba006"
+  "version": "0.9.10",
+  "notes": "Аватарка с рамкой слева больше не сплющивается",
+  "size": 5340672,
+  "sha256": "e2fb85978bf4f05a338c40320da9ec322aecad42d98872dfafe456925fb90e69",
+  "signature": "99d77074d9b2ad2e895159bae03e6c88cbe2eae5949b1c92410e86c1633a8a9760da02f5ecf31f79be8626eeca8654de6158576b9323a278d98cc4ec3eaa2600"
 }
