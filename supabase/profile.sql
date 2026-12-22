@@ -19,6 +19,9 @@ create table if not exists public.honors (
 alter table public.honors enable row level security;
 revoke all on table public.honors from public, anon, authenticated;
 
+create index if not exists plus_payments_id_idx on public.plus_payments (id);
+create index if not exists plus_code_uses_id_idx on public.plus_code_uses (id);
+
 create or replace function public.plus_level(who uuid)
 returns text
 language sql stable security definer
