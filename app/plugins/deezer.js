@@ -97,6 +97,12 @@ Crystal.plugin({
     };
     api.onDispose(() => { delete Crystal.services.similar; delete Crystal.services.catalog; });
 
+    const PAGE = 100;
+    const songList = async (q, n) => {
+      const list = await rows(`search?q=${encodeURIComponent(q)}&limit=${PAGE}&index=${n * PAGE}`);
+      return list.length ? list.filter(t => t.preview).map(toTrack) : null;
+    };
+
     api.addSearchProvider({
       id: "deezer",
       name: "Deezer",
@@ -106,11 +112,13 @@ Crystal.plugin({
       priority: 5,
       trust: 2,
       more: t => similar.tracks(t.artist),
+      pages: () => 3,
+      page: (q, n) => songList(api.lib.aliasOf(q)?.full || q, n),
       async search(q) {
         const alias = api.lib.aliasOf(q);
-        const lists = await Promise.all([...new Set(alias ? [alias.full, alias.artist] : [q])].map(x => jsonp(`search?q=${encodeURIComponent(x)}&limit=25`)));
+        const lists = await Promise.all([...new Set(alias ? [alias.full, alias.artist] : [q])].map(x => songList(x, 0)));
         const seen = new Set();
-        return lists.flatMap(d => d.data || []).filter(t => t.preview && !seen.has(t.id) && seen.add(t.id)).slice(0, 25).map(toTrack);
+        return lists.flatMap(list => list || []).filter(t => !seen.has(t.id) && seen.add(t.id));
       }
     });
 

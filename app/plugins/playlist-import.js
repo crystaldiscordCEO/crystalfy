@@ -394,7 +394,7 @@ Crystal.plugin({
 
     const yandexItem = t => ({ ...yandexTrack(t), id: "ya_" + t.id, ref: String(t.id), genre: t.albums?.[0]?.genre || "", needsMatch: true, source: "yandex", provider: "yandex" });
     Crystal.services.yandex = {
-      search: async q => ((await yandexApi(`search?type=track&page=0&nocorrect=false&text=${encodeURIComponent(q)}`))?.tracks?.results || []).filter(t => t?.title).map(yandexItem),
+      search: async (q, n = 0) => ((await yandexApi(`search?type=track&page=${n}&nocorrect=false&text=${encodeURIComponent(q)}`))?.tracks?.results || []).filter(t => t?.title).map(yandexItem),
       similar: async id => ((await yandexApi(`tracks/${id}/similar`))?.similarTracks || []).filter(t => t?.title).map(yandexItem)
     };
     api.onDispose(() => { delete Crystal.services.yandex; });

@@ -34,6 +34,15 @@ Crystal.plugin({
       provider: "audius"
     });
 
+    const PAGE = 100;
+    const songs = async (q, n) => {
+      const h = await getHost();
+      const r = await fetch(`${h}/v1/tracks/search?query=${encodeURIComponent(q)}&app_name=Crystalfy&limit=${PAGE}&offset=${n * PAGE}`);
+      if (!r.ok) { host = null; throw new Error(`сервер ответил ${r.status}`); }
+      const data = (await r.json()).data || [];
+      return data.length ? data.filter(t => t.is_streamable !== false).map(t => toTrack(t, h)) : null;
+    };
+
     api.addSearchProvider({
       id: "audius",
       name: "Audius",
@@ -49,13 +58,13 @@ Crystal.plugin({
         const data = r.ok ? (await r.json()).data || [] : [];
         return data.filter(t => t.is_streamable !== false).sort(() => Math.random() - .5).slice(0, 24).map(t => toTrack(t, h));
       },
-      async search(q) {
-        const h = await getHost();
-        const r = await fetch(`${h}/v1/tracks/search?query=${encodeURIComponent(q)}&app_name=Crystalfy&limit=20`);
-        if (!r.ok) { host = null; throw new Error(`сервер ответил ${r.status}`); }
-        const data = (await r.json()).data || [];
-        return data.filter(t => t.is_streamable !== false).map(t => toTrack(t, h));
-      }
+      pages: () => 3,
+      page: async (q, n) => {
+        const { norm } = Crystal.artists;
+        const words = norm(api.lib.aliasOf(q)?.full || q).split(" ");
+        return (await songs(q, n))?.filter(t => words.every(w => ` ${norm(t.title)} ${norm(t.artist)} ${norm(t.genre)}`.includes(" " + w)));
+      },
+      search: async q => await songs(q, 0) || []
     });
 
     const norm = s => (s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();

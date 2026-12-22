@@ -21,6 +21,8 @@ Crystal.plugin({
       note: () => "Релизы, которые есть и в Spotify. Список собран из каталогов Deezer и Apple Music, потому что свой поиск Spotify другим программам не дает",
       outside: q => `https://open.spotify.com/search/${encodeURIComponent(q)}/tracks`,
       more: t => t.source === "spotify" ? Crystal.services.spotify?.more(t) : Crystal.services.similar?.tracks(t.artist),
+      pages: () => 3,
+      page: (q, n) => LINK.test(q) ? null : Crystal.registry.search.get("deezer")?.page(q, n) || null,
       async search(q, onPart) {
         const id = q.match(LINK)?.[1];
         if (id) {

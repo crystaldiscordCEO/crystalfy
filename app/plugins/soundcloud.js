@@ -100,7 +100,7 @@ Crystal.plugin({
     };
     api.onDispose(() => { delete Crystal.services.soundcloud; });
 
-    const { norm, latin, lead, links, directory, finder } = Crystal.artists;
+    const { norm, latin, lead, links, directory, finder, wider } = Crystal.artists;
     const hasKeys = () => !!(api.storage.get("clientId", "") && api.storage.get("clientSecret", ""));
     const MONTH = 30 * 24 * 60 * 60 * 1000;
     const profiles = api.storage.get("profiles", {});
@@ -187,6 +187,7 @@ Crystal.plugin({
       catalog: catalogOf,
       guess: guessTrack
     });
+    const around = wider({ known: async artist => (await artistsMap()).get(norm(artist)) || null, catalog: catalogOf });
     const searchArtists = async (q, onPart = () => {}) => {
       const link = q.trim().match(LINK);
       if (!link) return find(q, onPart);
@@ -211,9 +212,9 @@ Crystal.plugin({
       return urls ? (await catalogOf(urls[0])).filter(t => t.engine && !t.preview).slice(0, 12) : [];
     };
 
-    const searchSC = async (q, limit = 20) => {
+    const searchSC = async (q, limit = 50, offset = 0) => {
       const t = await getToken();
-      const r = await scFetch(`https://api.soundcloud.com/tracks?q=${encodeURIComponent(q)}&limit=${limit}&access=playable&linked_partitioning=true`, { headers: { Authorization: "OAuth " + t, Accept: "application/json; charset=utf-8" } });
+      const r = await scFetch(`https://api.soundcloud.com/tracks?q=${encodeURIComponent(q)}&limit=${limit}&offset=${offset}&access=playable&linked_partitioning=true`, { headers: { Authorization: "OAuth " + t, Accept: "application/json; charset=utf-8" } });
       if (r.status === 401) { token = null; api.storage.set("token", null); throw new Error("ключ устарел, попробуй еще раз"); }
       if (!r.ok) throw new Error(`ошибка ${r.status}`);
       const j = await r.json();
@@ -237,7 +238,9 @@ Crystal.plugin({
       empty: "Не нашел такого в SoundCloud. Если у тебя есть ссылка на трек, вставь ее в поиск",
       slow: () => !hasKeys(),
       suggest: q => hasKeys() ? searchSC(q) : suggest(q),
-      search: (q, onPart) => hasKeys() ? searchSC(q) : searchArtists(q, onPart)
+      search: (q, onPart) => hasKeys() ? searchSC(q) : searchArtists(q, onPart),
+      pages: () => hasKeys() ? 5 : 4,
+      page: (q, n) => LINK.test(q.trim()) ? null : hasKeys() ? searchSC(q, 50, n * 50) : around(q, n)
     });
 
     api.addUpgrader({

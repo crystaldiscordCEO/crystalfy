@@ -49,12 +49,12 @@ Crystal.plugin({
 
     const search = async q => {
       const alias = api.lib.aliasOf(q);
-      if (!alias) return songs(q, 15);
+      if (!alias) return songs(q, 100);
       const queries = [...new Set([alias.full, alias.artist, q])];
-      const lists = await Promise.allSettled(queries.map(x => songs(x, 15)));
+      const lists = await Promise.allSettled(queries.map(x => songs(x, 100)));
       if (lists.every(l => l.status === "rejected")) throw lists[0].reason;
       const seen = new Set();
-      return lists.flatMap(l => l.value || []).filter(t => !seen.has(t.trackId) && seen.add(t.trackId)).slice(0, 20);
+      return lists.flatMap(l => l.value || []).filter(t => !seen.has(t.trackId) && seen.add(t.trackId));
     };
 
     const found = new Map();

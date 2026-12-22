@@ -288,6 +288,8 @@ Crystal.plugin({
       catalog: (id, onPart) => catalog(id, { onPart })
     });
 
+    const around = Crystal.artists.wider({ known: async artist => (await directoryMap()).get(Crystal.artists.norm(artist)) || null, catalog: id => channelVideos(id) });
+
     const VIDEO = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/)|youtu\.be\/)([\w-]{11})/;
     const oneVideo = async id => {
       const name = await nameOf(id);
@@ -324,7 +326,9 @@ Crystal.plugin({
           console.warn("youtube", e.message);
           return find(q, onPart);
         }
-      }
+      },
+      pages: () => 3,
+      page: (q, n) => VIDEO.test(q) ? null : around(q, n)
     });
 
     api.addUpgrader({

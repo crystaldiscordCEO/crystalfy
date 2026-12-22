@@ -1155,7 +1155,8 @@ const aliasOf = q => {
   return { artist: ALIASES[name], full: `${ALIASES[name]} ${rest}`.trim() };
 };
 
-const online = { q: "", results: new Map(), versions: [], filter: store.get("searchSource", "all"), timer: 0, token: 0, hidden: new Set(store.get("hiddenSources", [])), extras: store.get("searchExtras", true), shown: new Map() };
+const ROWS = 60;
+const online = { rows: ROWS, order: null, q: "", results: new Map(), versions: [], filter: store.get("searchSource", "all"), timer: 0, token: 0, hidden: new Set(store.get("hiddenSources", [])), extras: store.get("searchExtras", true), shown: new Map() };
 const searchMemo = new Map();
 
 function searchIn(id, q, onPart) {
@@ -1194,9 +1195,42 @@ function searchSource(id, wait = 0) {
   }, wait + SEARCH_LIMIT);
   new Promise(r => setTimeout(r, wait))
     .then(() => token === online.token ? searchIn(id, q, items => settle({ status: late ? "ok" : "loading", items: ready(items) })) : [])
-    .then(items => settle({ status: "ok", items: ready(items) }))
+    .then(items => {
+      settle({ status: "ok", items: ready(items) });
+      if (token === online.token) morePages(id, token);
+    })
     .catch(e => settle({ status: "error", items: [], error: e?.message || "Ошибка" }))
     .finally(() => clearTimeout(limit));
+}
+
+const PAGE_REST = 700;
+
+async function morePages(id, token) {
+  const p = registry.search.get(id);
+  if (!p?.page) return;
+  const { q } = online;
+  const last = p.pages();
+  for (let n = 1; n <= last; n++) {
+    await new Promise(r => setTimeout(r, PAGE_REST));
+    if (token !== online.token) return;
+    const list = await Promise.resolve().then(() => p.page(q, n)).catch(e => { console.warn(`[page ${id}]`, e.message); return null; });
+    if (token !== online.token || !list) return;
+    const now = online.results.get(id);
+    const have = new Set(now.items.map(t => t.id));
+    const fresh = list.filter(t => !have.has(t.id) && have.add(t.id)).map(t => makeTrack({ ...t, provider: p.mixed && t.provider || id }));
+    if (!fresh.length) continue;
+    online.results.set(id, { ...now, items: [...now.items, ...fresh] });
+    renderOnline();
+  }
+}
+
+function growList() {
+  if (state.view !== "search" || !online.q) return;
+  const view = $("#view");
+  if (view.scrollTop > 150 && !online.order) online.order = new Map(mergeResults("all").map((t, i) => [textOf(t).key, i]));
+  if (view.scrollTop + view.clientHeight < view.scrollHeight - 900 || online.rows >= online.total) return;
+  online.rows += ROWS;
+  renderOnline();
 }
 
 function searchSources() {
@@ -1223,6 +1257,9 @@ function warmUp() {
 
 function pickSource(id) {
   online.filter = id;
+  online.rows = ROWS;
+  online.order = null;
+  $("#view").scrollTop = 0;
   store.set("searchSource", id);
   if (online.q) searchSources();
   renderOnline();
@@ -1245,7 +1282,7 @@ function searchSettings(anchor) {
       label: p.name, active: !online.hidden.has(id), hint: online.hidden.has(id) ? "выключен" : "✓",
       run: () => { flip(online.hidden, id); store.set("hiddenSources", [...online.hidden]); again(); }
     })),
-    { label: "Ремиксы под результатами в «Везде»", active: online.extras, hint: online.extras ? "✓" : "выключены", run: () => { online.extras = !online.extras; store.set("searchExtras", online.extras); again(); } }
+    { label: "Вкладка «Ремиксы» в «Везде»", active: online.extras, hint: online.extras ? "✓" : "выключены", run: () => { online.extras = !online.extras; store.set("searchExtras", online.extras); again(); } }
   ], "Где искать");
 }
 
@@ -1303,6 +1340,8 @@ function runOnlineSearch(q) {
     online.token++;
     online.versions = [];
     online.shown.clear();
+    online.rows = ROWS;
+    online.order = null;
     Crystal.explore.reset();
     if (q) searchSources();
     renderOnline();
@@ -1352,6 +1391,13 @@ async function findVersions(query, { words, sources = ["deezer", "audius"], onPa
 
 const mergeKey = t => plain(Crystal.artists.lead(t.artist)) + "|" + (songNames(t.title, t.artist).at(-1) || plain(t.title));
 
+const texts = new WeakMap();
+const textOf = t => {
+  let known = texts.get(t);
+  if (!known) texts.set(t, known = { artist: plain(t.artist), title: plain(t.title), key: mergeKey(t), altered: VERSION.test(t.title) });
+  return known;
+};
+
 function mergeResults(picked) {
   if (picked !== "all") return [...online.results.get(picked)?.items || []].sort((a, b) => !!(a.preview || a.needsMatch) - !!(b.preview || b.needsMatch));
   const words = [...new Set(plain(aliasOf(online.q)?.full || online.q).split(" ").filter(Boolean))];
@@ -1359,13 +1405,14 @@ function mergeResults(picked) {
   const scored = [...online.results].flatMap(([id, r]) => {
     const p = registry.search.get(id);
     return r.items.map((t, i) => {
-      const text = ` ${plain(t.artist)} ${plain(t.title)} `;
+      const { artist, title, key, altered: version } = textOf(t);
+      const text = ` ${artist} ${title} `;
       const hit = words.filter(w => text.includes(" " + w)).length / (words.length || 1);
-      const rest = plain(t.title).replace(plain(t.artist) + " ", "").split(" ").filter(w => !words.includes(w)).length;
-      const own = ` ${words.join(" ")} `.includes(` ${plain(t.artist)} `) ? 2 : 0;
-      const near = plain(t.artist).split(" ").some(w => words.includes(w)) ? 1.2 : 0;
-      const altered = plainQuery && VERSION.test(t.title) ? 1.2 : 0;
-      return { t, key: mergeKey(t), score: hit * 4 + own + near - altered + (p?.trust || 0) + (t.preview ? 0 : 1) - (t.loose ? 1.5 : 0) - Math.min(rest, 5) * 0.25 - Math.min(i, 30) * 0.05 + Math.min((t.rank || 0) / 1e6, 1) * 1.5, seen: new Set([id]) };
+      const rest = title.replace(artist + " ", "").split(" ").filter(w => !words.includes(w)).length;
+      const own = ` ${words.join(" ")} `.includes(` ${artist} `) ? 2 : 0;
+      const near = artist.split(" ").some(w => words.includes(w)) ? 1.2 : 0;
+      const altered = plainQuery && version ? 1.2 : 0;
+      return { t, key, score: hit * 4 + own + near - altered + (p?.trust || 0) + (t.preview ? 0 : 1) - (t.loose ? 1.5 : 0) - Math.min(rest, 5) * 0.25 - Math.min(i, 30) * 0.05 + Math.min((t.rank || 0) / 1e6, 1) * 1.5, seen: new Set([id]) };
     });
   });
   const best = new Map();
@@ -1379,7 +1426,13 @@ function mergeResults(picked) {
     best.set(x.key, { ...lead, seen, score: Math.max(old.score, x.score) });
   });
   const total = x => x.score + Math.min(x.seen.size - 1, 2) * 0.6;
-  return [...best.values()].sort((a, b) => total(b) - total(a)).map(x => x.t);
+  const sorted = [...best.values()].sort((a, b) => total(b) - total(a));
+  if (online.order) {
+    const at = x => online.order.get(x.key) ?? Infinity;
+    sorted.sort((a, b) => at(a) === at(b) ? 0 : at(a) - at(b));
+    sorted.forEach(x => { if (!online.order.has(x.key)) online.order.set(x.key, online.order.size); });
+  }
+  return sorted.map(x => x.t);
 }
 
 function renderOnline() {
@@ -1401,15 +1454,16 @@ function renderOnline() {
   const items = mergeResults(picked);
   const shown = new Set(items.map(songKey));
   const fresh = list => list.filter(t => !shown.has(songKey(t)) && shown.add(songKey(t)));
-  const versions = provider || !online.extras ? [] : fresh(online.versions).slice(0, 30);
+  const versions = provider || !online.extras ? [] : [...items.filter(t => VERSION.test(t.title)), ...fresh(online.versions)];
+  online.total = provider ? items.length : Crystal.explore.total(items, versions);
   const slow = wanted.some(([, r]) => r.slow);
   const note = provider?.note?.() || (provider && !loading && items.length && items.every(t => t.loose) ? "Точного совпадения нет, вот другие песни этого артиста" : "");
   const outside = !loading && items.length < 4 && provider?.outside?.(online.q);
-  const status = slow ? "Площадка отвечает слишком долго. Попробуй еще раз или проверь интернет" : provider?.empty || "Ничего не нашлось";
-  const problems = errors.length ? `<div class="sub" style="font-size:13px">${errors.join("<br>")}</div>` : "";
-  box.innerHTML = !provider ? problems + Crystal.explore.everything({ q: online.q, items, loading, versions, status }) : `<h3>${esc(provider.name)}</h3>${problems}
+  const status = slow ? "Площадка отвечает долго. Песни появятся здесь, как только придут" : provider?.empty || "Ничего не нашлось";
+  const problems = errors.length && (provider || !items.length) ? `<div class="sub" style="font-size:13px">${errors.join("<br>")}</div>` : "";
+  box.innerHTML = !provider ? problems + Crystal.explore.everything({ q: online.q, items, loading, versions, status, rows: online.rows }) : `<div class="rec-head"><h3>${esc(provider.name)}</h3>${items.length ? `<small>${Crystal.explore.plural(items.length, "трек", "трека", "треков")}</small>` : ""}</div>${problems}
     ${note ? `<div class="src-note">${esc(note)}</div>` : ""}
-    ${items.length ? trackTable(items, "online") : loading ? `<div class="skel-list" role="status" aria-label="Ищу">${"<i></i>".repeat(7)}</div>` : `<div class="empty">${esc(status)}</div>`}
+    ${items.length ? trackTable(items, "online", { to: online.rows }) : loading ? `<div class="skel-list" role="status" aria-label="Ищу">${"<i></i>".repeat(7)}</div>` : `<div class="empty">${esc(status)}</div>`}
     ${outside ? `<a class="chip src-out" href="${esc(outside)}" target="_blank" rel="noopener">Открыть этот поиск на сайте ${esc(provider.name)} ↗</a>` : ""}`;
   $$("canvas[data-soft]", box).forEach(c => softPaint(c, c.dataset.soft));
   let late = 0;
@@ -1763,6 +1817,7 @@ function bindCore() {
     runOnlineSearch(state.query);
   };
   $("#search").onfocus = () => { if (state.view !== "search") navigate("search"); };
+  $("#view").addEventListener("scroll", growList, { passive: true });
   $("#sources").onmousedown = e => e.preventDefault();
   addEventListener("resize", () => { if (state.view === "search") renderSources(); });
   $("#search").onkeydown = e => { if (e.key === "Enter") { Crystal.explore.remember(state.query); searchMemo.clear(); online.q = null; runOnlineSearch(state.query); } };
@@ -1814,7 +1869,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "0.9.4",
+  version: "0.9.5",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },

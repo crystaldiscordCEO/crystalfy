@@ -681,6 +681,7 @@ body.eco tr.row.fresh, body.eco .swap, body.eco .play.beat::after, body.eco .lik
 .skel-list i:nth-child(n + 6) { opacity: .3; }
 body.eco .skel-list i { animation: none; }
 .kinds { margin: 2px 0 6px; }
+.kinds em { margin-left: 6px; font-style: normal; font-size: 11px; opacity: .55; font-variant-numeric: tabular-nums; }
 .top-grid { display: grid; grid-template-columns: minmax(190px, 34%) minmax(0, 1fr); gap: 22px; }
 .top-grid > div { display: flex; flex-direction: column; min-width: 0; }
 .top-tracks thead, .top-tracks .t-album { display: none; }

@@ -106,7 +106,7 @@ Crystal.artists = (() => {
     const has = (t, w) => ` ${norm(t.title)} ${norm(t.artist)}`.includes(" " + w);
     const mine = (source.saved?.() || []).filter(t => words.length && words.every(w => has(t, w)));
     const ranked = () => {
-      const list = [...found.values()].sort((a, b) => a.rank - b.rank || b.track.plays - a.track.plays).slice(0, 60).map(x => x.track);
+      const list = [...found.values()].sort((a, b) => a.rank - b.rank || b.track.plays - a.track.plays).slice(0, 500).map(x => x.track);
       return [...mine, ...list.filter(t => !mine.some(s => s.id === t.id))];
     };
     if (mine.length) onPart(mine);
@@ -196,6 +196,23 @@ Crystal.artists = (() => {
     return ranked();
   };
 
+  const NEAR = 3;
+  const wider = source => async (q, n) => {
+    const words = norm(aliasOf(q)?.full || q).split(" ").filter(w => w && !COMMON.includes(w));
+    if (!words.length) return [];
+    const lists = await Promise.allSettled(["deezer", "apple"].map(id => searchIn(id, q)));
+    const count = new Map();
+    lists.flatMap(l => l.value || []).forEach(t => { const name = lead(t.artist); count.set(name, (count.get(name) || 0) + 1); });
+    const names = [...count].sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 80);
+    const pages = [...new Set((await Promise.all(names.map(source.known))).filter(urls => urls?.length).map(urls => urls[0]))].slice((n - 1) * NEAR, n * NEAR);
+    if (!pages.length) return null;
+    const songs = (await Promise.all(pages.map(url => source.catalog(url).catch(() => [])))).flat();
+    return songs.filter(t => {
+      const text = ` ${norm(t.title)} ${norm(t.artist)} ${norm(t.genre)} ${norm(t.tags)}`;
+      return t.engine && !t.preview && words.every(w => text.includes(" " + w));
+    });
+  };
+
   const releases = async (q, onPart = () => {}) => {
     const ids = ["deezer", "apple"];
     const lists = ids.map(() => []);
@@ -215,5 +232,5 @@ Crystal.artists = (() => {
     return merged();
   };
 
-  return { releases, norm, latin, lead, links, directory, finder };
+  return { releases, norm, latin, lead, links, directory, finder, wider };
 })();

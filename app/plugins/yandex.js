@@ -25,6 +25,11 @@ Crystal.plugin({
         const near = t.source === "yandex" ? await Crystal.services.yandex?.similar(t.ref).catch(() => []) || [] : [];
         return near.length ? near : Crystal.services.similar?.tracks(t.artist);
       },
+      pages: () => 6,
+      page: async (q, n) => {
+        const list = closed ? await Crystal.registry.search.get("deezer")?.page(q, n) : await Crystal.services.yandex?.search(q, n);
+        return list?.length ? list : null;
+      },
       async search(q, onPart) {
         try {
           if (!Crystal.services.yandex) throw Object.assign(new Error("включи плагин «Перенос плейлистов»"), { closed: true });

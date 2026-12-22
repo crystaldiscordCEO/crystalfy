@@ -5,10 +5,9 @@ Crystal.explore = (() => {
   const { esc } = ui;
   const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
   const BACK = '<svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5L16 17l-5-5 5-5z"/></svg>';
-  const KINDS = [["all", "Все"], ["tracks", "Треки"], ["artists", "Артисты"], ["albums", "Альбомы"], ["playlists", "Плейлисты"]];
+  const KINDS = [["all", "Все"], ["tracks", "Треки"], ["artists", "Артисты"], ["albums", "Альбомы"], ["playlists", "Плейлисты"], ["versions", "Ремиксы"]];
   const NAMES = { artist: "Артист", album: "Альбом", playlist: "Плейлист" };
   const TOP = 4;
-  const SHORT = 14;
   const norm = s => Crystal.artists.norm(s);
   const catalog = () => Crystal.services?.catalog;
   const empty = () => ({ artists: [], albums: [], playlists: [] });
@@ -62,20 +61,27 @@ Crystal.explore = (() => {
     return `<button class="best" data-best><canvas class="hero-bg" data-soft="${esc(t.cover.css)}"></canvas><div class="cover" style="background:${esc(t.cover.css)}"></div><b>${esc(t.title)}</b><span>${esc(t.artist)}</span><span class="fab" title="Слушать">${PLAY}</span></button>`;
   };
 
-  const everything = ({ q, items, loading, versions, status }) => {
-    const bar = `<div class="chips kinds">${KINDS.map(([id, name]) => `<button class="chip ${id === kind ? "active" : ""}" data-kind="${id}">${name}</button>`).join("")}</div>`;
+  const songs = n => plural(n, "трек", "трека", "треков");
+  const total = (items, versions) => kind === "versions" ? versions.length : items.length;
+
+  const everything = ({ q, items, loading, versions, status, rows }) => {
+    if (kind === "versions" && !versions.length && !loading) kind = "all";
+    const count = id => id === "tracks" ? items.length : id === "versions" ? versions.length : found[id]?.length || 0;
+    const kinds = KINDS.filter(([id]) => id !== "versions" || versions.length);
+    const bar = `<div class="chips kinds">${kinds.map(([id, name]) => `<button class="chip ${id === kind ? "active" : ""}" data-kind="${id}">${name}${count(id) ? `<em>${count(id)}</em>` : ""}</button>`).join("")}</div>`;
     const wait = `<div class="skel-list" role="status" aria-label="Ищу">${"<i></i>".repeat(7)}</div>`;
     const none = loading ? wait : `<div class="empty">${esc(status)}</div>`;
-    if (kind === "tracks") return bar + (items.length ? ui.trackTable(items, "online") : none);
+    const list = (title, tracks, key, from = 0) => `<div class="rec-head more-tracks"><h3>${title}</h3><small>${songs(tracks.length)}${loading ? ", ищу еще" : ""}</small></div>${ui.trackTable(tracks, key, { from, to: from + rows })}`;
+    if (kind === "tracks") return bar + (items.length ? list("Треки", items, "online") : none);
+    if (kind === "versions") return bar + (versions.length ? list("Ремиксы и другие версии", versions, "versions") : none);
     if (kind !== "all") return bar + (found[kind].length ? `<div class="cards ${kind}">${found[kind].map(card).join("")}</div>` : none);
-    if (!items.length) return bar + (found.artists.length || found.albums.length ? "" : none) + shelf("Артисты", found.artists.slice(0, 8), "artists") + shelf("Альбомы", found.albums.slice(0, 10), "albums");
-    const rest = items.length > TOP;
+    const shelves = () => shelf("Артисты", found.artists.slice(0, 8), "artists") + shelf("Альбомы и синглы", found.albums.slice(0, 10), "albums") + shelf("Плейлисты", found.playlists.slice(0, 10), "playlists");
+    if (!items.length) {
+      const near = shelves();
+      return bar + (near && !loading ? "" : none) + near;
+    }
     return `${bar}<div class="top-grid"><div><h3>Лучший результат</h3>${best(q, items)}</div><div class="top-tracks"><h3>Треки</h3>${ui.trackTable(items, "online", { to: TOP })}</div></div>
-      ${shelf("Артисты", found.artists.slice(0, 8), "artists")}
-      ${rest ? `<div class="rec-head more-tracks"><h3>Еще треки</h3>${items.length > SHORT ? '<button class="chip" data-kind="tracks">Показать все</button>' : ""}</div>${ui.trackTable(items, "online", { from: TOP, to: SHORT })}` : ""}
-      ${shelf("Альбомы и синглы", found.albums.slice(0, 10), "albums")}
-      ${shelf("Плейлисты", found.playlists.slice(0, 10), "playlists")}
-      ${versions.length ? `<h3>Ремиксы и другие версии</h3>${ui.trackTable(versions, "versions")}` : ""}`;
+      ${items.length > TOP ? list("Все треки", items, "online", TOP) : ""}`;
   };
 
   const history = () => recent.length ? `<div class="rec-head"><h3>Ты искал</h3><button class="chip" data-recent-clear>Очистить</button></div><div class="chips recents">${recent.map(q => `<button class="chip" data-recent="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : "";
@@ -188,5 +194,5 @@ Crystal.explore = (() => {
     if (state.view === "search" && e.target.closest("#onlineResults tr.row")) remember(state.query);
   });
 
-  return { look, remember, everything, history, view, plural, reset: () => { kind = "all"; } };
+  return { look, remember, everything, total, history, view, plural, reset: () => { kind = "all"; } };
 })();
