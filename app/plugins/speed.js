@@ -60,7 +60,13 @@ Crystal.plugin({
       title: "Скорость",
       icon: '<b style="font-size:11px;font-weight:800;font-family:var(--mono);min-width:22px">1x</b>',
       onClick: b => {
-        const set = (rate, pitch, reverb, label, msg) => () => { mode = { rate, pitch, reverb, label }; applyFx(); if (msg) api.ui.toast(msg); };
+        const set = (rate, pitch, reverb, label, msg) => () => {
+          mode = { rate, pitch, reverb, label };
+          applyFx();
+          const name = label !== "1x" && api.player.outside();
+          if (name) api.ui.toast(`Скорость меняется только у песен из Audius, а эта играет в плеере ${name}`);
+          else if (msg) api.ui.toast(msg);
+        };
         const is = l => mode.label === l;
         api.ui.popover(b, [
           { label: "0.75x", active: is("0.75x"), run: set(0.75, true, false, "0.75x") },

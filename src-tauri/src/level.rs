@@ -15,7 +15,7 @@ const RATE: f32 = 48_000.0;
 const EDGES: [f32; 13] = [
     40.0, 90.0, 150.0, 250.0, 400.0, 650.0, 1000.0, 1600.0, 2500.0, 4000.0, 6300.0, 9500.0, 15000.0,
 ];
-const QUIET: f32 = 0.0004;
+const QUIET: f32 = 0.000_02;
 
 #[derive(Default)]
 pub struct Meter(Arc<AtomicU32>);
@@ -172,6 +172,7 @@ mod tests {
         let level = |volume| Gain::new().apply(bands(&tone(60.0, volume)))[0];
         assert!(level(0.8) > 240);
         assert!(level(0.02) > 240);
+        assert!(level(0.0001) > 240);
         assert_eq!(level(0.0), 0);
         assert!(HOP < SIZE);
     }

@@ -42,15 +42,18 @@ Crystal.pulse = (() => {
   const fromGraph = () => {
     const { analyser, ctx } = graph;
     if (media.engine || !analyser) return false;
-    if (spectrum?.length !== analyser.frequencyBinCount) spectrum = new Uint8Array(analyser.frequencyBinCount);
-    analyser.getByteFrequencyData(spectrum);
+    if (spectrum?.length !== analyser.frequencyBinCount) spectrum = new Float32Array(analyser.frequencyBinCount);
+    analyser.getFloatFrequencyData(spectrum);
     const width = ctx.sampleRate / analyser.fftSize;
+    const quietest = analyser.minDecibels + 20 * Math.log10(Math.max(media.volume, 1e-4));
+    const range = analyser.maxDecibels - analyser.minDecibels;
     let any = 0;
     for (let i = 0; i < COUNT; i++) {
       const from = Math.max(1, Math.round(EDGES[i] / width));
       const to = Math.max(from + 1, Math.round(EDGES[i + 1] / width));
-      let peak = 0;
-      for (let k = from; k < to; k++) peak = Math.max(peak, spectrum[k]);
+      let loudest = -Infinity;
+      for (let k = from; k < to; k++) loudest = Math.max(loudest, spectrum[k]);
+      const peak = Math.max(0, Math.min(255, (loudest - quietest) / range * 255));
       any += peak;
       tops[i] = Math.max(peak, tops[i] * .998, 40);
       bands[i] = (peak / tops[i]) ** 1.6;

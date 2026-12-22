@@ -396,7 +396,7 @@ Crystal.plugin({
       get duration() { return dur; },
       get paused() { return paused; },
       get volume() { return volume; },
-      set volume(v) { volume = v; widget?.setVolume(Math.round(v * 100)); },
+      set volume(v) { volume = v; widget?.setVolume(v * 100); },
       async load(t) {
         cur = 0;
         dur = t.duration || 0;
@@ -415,7 +415,7 @@ Crystal.plugin({
         } else {
           await new Promise(r => widget.load("https://api.soundcloud.com/tracks/" + t.ref, { auto_play: false, visual: true, show_comments: false, hide_related: true, callback: r }));
         }
-        widget.setVolume(Math.round(volume * 100));
+        widget.setVolume(volume * 100);
       },
       play() { widget?.play(); return Promise.resolve(); },
       pause() { widget?.pause(); },

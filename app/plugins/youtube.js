@@ -489,7 +489,7 @@ Crystal.plugin({
           videoId: active,
           playerVars: { playsinline: 1, rel: 0, modestbranding: 1, ...ORIGIN },
           events: {
-            onReady: () => { clearTimeout(timer); player.setVolume(Math.round(volume * 100)); resolve(); },
+            onReady: () => { clearTimeout(timer); player.setVolume(whole(volume)); resolve(); },
             onStateChange: onState,
             onError: onError
           }
@@ -499,6 +499,7 @@ Crystal.plugin({
       return ready;
     };
 
+    const whole = v => (v ? Math.max(1, Math.round(v * 100)) : 0);
     const tick = () => emit("timeupdate");
     const onState = e => {
       if (e.data === 1) {
@@ -536,7 +537,7 @@ Crystal.plugin({
       get duration() { return player?.getDuration?.() || 0; },
       get paused() { return paused; },
       get volume() { return volume; },
-      set volume(v) { volume = v; player?.setVolume?.(Math.round(v * 100)); },
+      set volume(v) { volume = v; player?.setVolume?.(whole(v)); },
       instead: t => (folded ? Promise.race([twinOf(t), new Promise(done => setTimeout(done, 1800))]) : null),
       refuse: t => twins.set(t.id, Promise.resolve(null)),
       async load(t) {

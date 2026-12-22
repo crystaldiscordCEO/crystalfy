@@ -2,7 +2,7 @@ Crystal.plugin({
   id: "equalizer",
   name: "Эквалайзер",
   icon: "🎚️",
-  description: "10-полосный эквалайзер с пресетами: басы, вокал, электроника, наушники. Работает в реальном времени и почти не грузит процессор",
+  description: "10-полосный эквалайзер с пресетами: басы, вокал, электроника, наушники. Действует на песни из Audius: плееры SoundCloud и YouTube менять звук не дают",
   inspired: "Equalizer для Spicetify",
   tags: ["Звук"],
   defaultEnabled: true,
@@ -56,14 +56,29 @@ Crystal.plugin({
       .eq-slot input { position: absolute; left: 50%; top: 50%; width: 130px; transform: translate(-50%, -50%) rotate(-90deg); }
       .eq-band input { background: var(--surface-2) !important; }
       .eq-band input::-webkit-slider-thumb { transform: scale(1); background: var(--accent); }
+      .eq .seg, .eq-bands { transition: opacity .3s var(--ease); }
+      .eq.deaf .seg, .eq.deaf .eq-bands { opacity: .4; }
+      .eq-note { padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-size: 13px; line-height: 1.45; }
+      .eq-note:empty { display: none; }
     `);
+
+    const explain = () => {
+      const name = api.player.outside();
+      $$(".eq").forEach(el => {
+        el.classList.toggle("deaf", !!name);
+        el.querySelector(".eq-note").textContent = name && `Эквалайзер на эту песню не действует: она играет в плеере ${name}, а он менять звук не дает. На песнях из Audius работает.`;
+      });
+    };
+    api.on("nowplaying", explain);
 
     const render = el => {
       const label = f => (f >= 1000 ? f / 1000 + "k" : f);
       el.innerHTML = `<div class="eq">
+        <p class="eq-note"></p>
         <div class="seg">${Object.keys(PRESETS).map(p => `<button data-preset="${p}" class="${p === preset ? "active" : ""}">${p}</button>`).join("")}</div>
         <div class="eq-bands">${FREQS.map((f, i) => `<div class="eq-band"><span>${gains[i] > 0 ? "+" : ""}${gains[i]}</span><div class="eq-slot"><input type="range" min="-12" max="12" step="1" value="${gains[i]}" data-band="${i}"></div><span>${label(f)}</span></div>`).join("")}</div>
       </div>`;
+      explain();
       el.onclick = e => {
         const b = e.target.closest("[data-preset]");
         if (!b) return;

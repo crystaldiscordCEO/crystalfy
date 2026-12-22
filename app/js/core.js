@@ -60,7 +60,9 @@ const state = {
 
 const audio = new Audio();
 audio.preload = "metadata";
-audio.volume = store.get("volume", 0.8);
+const { MOST, gain, level } = CRYSTALFY_LOUDNESS;
+if (store.get("volume", null) === null) store.set("volume", store.get("appVersion", "") ? 0.8 : gain(1));
+audio.volume = store.get("volume");
 
 const engines = new Map();
 const remote = new Map();
@@ -75,6 +77,8 @@ const media = {
   get src() { return this.engine ? "engine" : audio.getAttribute("src"); },
   get volume() { return audio.volume; },
   set volume(v) { audio.volume = v; engines.forEach(e => { e.volume = v; }); },
+  get level() { return level(audio.volume); },
+  set level(x) { this.volume = gain(x); },
   get playbackRate() { return audio.playbackRate; },
   set playbackRate(v) { audio.playbackRate = v; },
   get preservesPitch() { return audio.preservesPitch; },
@@ -617,6 +621,7 @@ function refreshBadges(t) {
 
 const wait = ms => new Promise(done => setTimeout(done, ms));
 const playing = () => (state.via ? { ...current(), ...state.via } : current());
+const outside = () => { const id = playing()?.engine; return id ? registry.search.get(id)?.name || id : ""; };
 
 let loadToken = 0;
 let goal = 0;
@@ -1842,8 +1847,20 @@ function setSetting(key, value) {
 
 function setVolumeUi() {
   const v = $("#volume");
-  v.value = media.volume;
-  v.style.setProperty("--p", media.volume * 100 + "%");
+  v.value = media.level;
+  v.style.setProperty("--p", +(media.level / MOST * 100).toFixed(2) + "%");
+  events.emit("volume", media.level);
+}
+
+function setLevel(to) {
+  media.level = Math.abs(to - 1) < 0.035 ? 1 : to;
+  store.set("volume", media.volume);
+  setVolumeUi();
+}
+
+function louder(up) {
+  const now = Math.round(media.level * 100) / 5;
+  setLevel((up ? Math.floor(now + 1) : Math.ceil(now - 1)) / 20);
 }
 
 function paintLike() {
@@ -2063,8 +2080,8 @@ function bindCore() {
   repeatUi();
   $("#likeBtn").onclick = () => toggleLike();
 
-  $("#volume").oninput = e => { media.volume = +e.target.value; setVolumeUi(); store.set("volume", media.volume); };
-  $("#volume").addEventListener("wheel", e => { e.preventDefault(); media.volume = Math.max(0, Math.min(1, media.volume - Math.sign(e.deltaY) * 0.05)); setVolumeUi(); store.set("volume", media.volume); }, { passive: false });
+  $("#volume").oninput = e => setLevel(+e.target.value);
+  $("#volume").addEventListener("wheel", e => { e.preventDefault(); louder(e.deltaY < 0); }, { passive: false });
 
   const wave = $("#waveWrap");
   const seekTo = e => {
@@ -2132,8 +2149,7 @@ function bindCore() {
     if (e.code === "Space") { e.preventDefault(); toggle(); }
     else if (e.code === "ArrowRight") e.shiftKey ? next(false) : seek(media.currentTime + 5);
     else if (e.code === "ArrowLeft") e.shiftKey ? prev() : seek(media.currentTime - 5);
-    else if (e.code === "ArrowUp") { e.preventDefault(); media.volume = Math.min(1, media.volume + 0.05); setVolumeUi(); }
-    else if (e.code === "ArrowDown") { e.preventDefault(); media.volume = Math.max(0, media.volume - 0.05); setVolumeUi(); }
+    else if (e.code === "ArrowUp" || e.code === "ArrowDown") { e.preventDefault(); louder(e.code === "ArrowUp"); }
     else if (e.code === "KeyF") Crystal.card.isOpen() ? Crystal.card.close() : Crystal.card.open();
     else if (e.code === "KeyL") toggleLike();
     else if (e.code === "KeyP") Crystal.panel.toggle();
@@ -2173,7 +2189,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "1.1.2",
+  version: "1.1.3",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) {
@@ -2188,7 +2204,7 @@ window.Crystal = {
     },
     dispatch: dispatchMedia
   },
-  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playing, passTo, park, playList, enqueue, dequeue, reorder, arrange, setShuffle, restore, queue: queueInfo, isLiked, load, setFeeder: fn => { feeder = fn; return () => { if (feeder === fn) feeder = null; }; }, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
+  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, louder, current, playing, outside, passTo, park, playList, enqueue, dequeue, reorder, arrange, setShuffle, restore, queue: queueInfo, isLiked, load, setFeeder: fn => { feeder = fn; return () => { if (feeder === fn) feeder = null; }; }, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
   icons: ICONS,
   ui: { trackTable, setList, searchAgain, confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, renderSide, navigate, toast, popover, closePopover, renderPanel, openPanel, syncLyrics, drawWave, setTheme, setSetting, openFullscreen: () => Crystal.card.open(), paintSource, sourceName, addCommand, $, $$, esc, fmt },
   lib: { netFetch, searchIn, aliasOf, makeTrack, reuse, parseLrc, byId, saveRemoteLibrary, isMono, isThemed, tracksFor, playlists, trackKey, sameTrack, packTrack, songOf, songNames, untwin, matchTrack, findVersions, aliases: ALIASES, coverFor, artCss, addFiles, accentFor },
