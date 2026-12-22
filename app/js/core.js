@@ -660,6 +660,7 @@ function applyAccent() {
   const t = current();
   const root = document.documentElement.style;
   document.body.classList.toggle("mono", isMono());
+  document.body.classList.toggle("pale", isPale(getComputedStyle(document.body).getPropertyValue("--bg").trim()));
   if (state.dynAccent && t && !isMono() && !isThemed()) root.setProperty("--accent", accentFor(t));
   else root.setProperty("--accent", getComputedStyle(document.body).getPropertyValue("--accent-base").trim());
   readColors();
