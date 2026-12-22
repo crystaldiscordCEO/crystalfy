@@ -1,7 +1,7 @@
 {
-  "version": "1.1.1",
-  "notes": "Памяти нужно меньше: в большой медиатеке до двух раз. Окна YouTube и SoundCloud, которые не нужны, закрываются сами",
-  "size": 5389824,
-  "sha256": "d877c339db28279a601c44fed2b732c1b594757cccf872dc2be84a330300a1f5",
-  "signature": "f656ed0c5a884bd115191d4e130d7413c4f2de072e16cf3ef9b44529b8b86db36cb5f4176aaee3971eac80e07a429e792549087d80b434f646afddfc80a22b0d"
+  "version": "1.1.2",
+  "notes": "Стрелка на краю правой панели: сворачивает ее и открывает обратно",
+  "size": 5390336,
+  "sha256": "0ccc3466abb4ce5864fbe3d7f01b4a1034e79e3541765b7f9cd86cfe182ee019",
+  "signature": "164792e59b14890acfdf90c1dca1c1420476e1a67f3df06855421273d07f219eab323785bbec9f0e3eb7df030105adddbed96671a423ea207bd82aedafb58107"
 }
