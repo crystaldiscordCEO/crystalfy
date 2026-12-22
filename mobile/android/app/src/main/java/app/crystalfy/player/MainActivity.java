@@ -1,6 +1,7 @@
 package app.crystalfy.player;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
@@ -281,6 +282,7 @@ public final class MainActivity extends Activity {
         picking = null;
     }
 
+    @SuppressLint("GestureBackNavigation")
     @Override
     public void onBackPressed() {
         emit("back", null);
