@@ -1,7 +1,7 @@
 {
-  "version": "0.9.0",
-  "notes": "Плавная анимация без ограничения кадров, 53 темы и 12 плагинов по мотивам Spicetify, страница Crystalfy на сайте",
-  "size": 4483584,
-  "sha256": "d82a238afe8b9fa30b54775cbb1877e89663b20a5ffbe35b54e9c9a1ce1873a7",
-  "signature": "5a87ed9ea3444d69e719439373a4c1c01655bd21fa34d567f7f476020337d30f236c6d63fceef44693d760195dab3044478310d9b02a75e625c8fb610c69b600"
+  "version": "0.9.1",
+  "notes": "Поиск SoundCloud, YouTube и Spotify прямо в плеере, выбранная площадка играет и дальше только свое, больше полных песен, живая полоса трека",
+  "size": 5232128,
+  "sha256": "c996ab7d08520fe8a75295fbd7f0df2347f71b5df40f271e22977b955671f694",
+  "signature": "3a099f060f964c6b0c2524a3db89bf50ab9fc67f67e7c7ab55a19cf2dc12f64c67ef3fd1521d118bf6a4919f2a5bb81844839c05b88ab47186a2e3edce4ec20a"
 }
