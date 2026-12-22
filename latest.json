@@ -1,7 +1,7 @@
 {
-  "version": "0.9.8",
-  "notes": "Поиск по всему SoundCloud: песни обычных юзеров, по названию и по словам из песни",
-  "size": 5220864,
-  "sha256": "4c5329968bc8af56cbbe65786e546408883bc40da136f8e52d53d617133522bb",
-  "signature": "9493ba9ae1354f3b05b6c60fd20ad7b275827e1b8bfb2a31248cdcf50ebd9241d9bb25e30c7063916e68b0bfeb42ff7f7bdc7feec1751f131bb2794bf0097704"
+  "version": "0.9.9",
+  "notes": "Crystalfy Plus: живые темы, облако, умные плейлисты, итоги месяца",
+  "size": 5340160,
+  "sha256": "fa471da9f27425bc5d4988ddaa788f5aeaeaee53ca4a2d35657bc128db7f0e57",
+  "signature": "939b0814942fe990b6a8d1d054ef6d694ea08214dc734ed5ed1a56519daa4b7ace955863c9de37af2cdadf1c19cae6e65a6e9fb0ad0eea422f3fbc3d773ba006"
 }
