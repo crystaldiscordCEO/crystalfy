@@ -304,6 +304,14 @@
   let booted = false;
 
   Crystal.plugin = register;
+  $("#pluginButtons").addEventListener("wheel", e => {
+    const strip = e.currentTarget;
+    if (strip.scrollWidth <= strip.clientWidth) return;
+    e.preventDefault();
+    e.stopPropagation();
+    strip.scrollLeft += e.deltaY || e.deltaX;
+  }, { passive: false });
+
   Crystal.plugins = {
     list: () => [...plugins.values()],
     isRunning: id => running.has(id),

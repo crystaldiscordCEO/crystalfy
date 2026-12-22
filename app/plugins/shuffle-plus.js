@@ -21,7 +21,8 @@ Crystal.plugin({
       });
       return placed.sort((a, b) => a.at - b.at).map(x => x.t);
     };
-    api.on("shuffled", () => {
+    api.on("shuffled", on => {
+      if (!on) return;
       const { ids, index } = api.player.queue();
       const rest = ids.slice(index + 1).map(id => api.lib.byId(id)).filter(Boolean);
       api.player.reorder(spread(rest).map(t => t.id));

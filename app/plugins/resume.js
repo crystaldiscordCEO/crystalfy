@@ -10,19 +10,19 @@ Crystal.plugin({
     let at = 0;
     let savedAt = 0;
     const save = () => {
-      const { ids, index } = api.player.queue();
+      const { ids, index, source, mix } = api.player.queue();
       const t = api.player.current();
       if (!t) return;
       const from = Math.max(0, index - 5);
       const queue = ids.slice(from, from + 60).map(id => api.lib.byId(id)).filter(Boolean).map(api.lib.packTrack);
-      api.storage.set("last", { queue, id: t.id, time: at || api.audio.currentTime });
+      api.storage.set("last", { queue, id: t.id, time: at || api.audio.currentTime, source, mix });
       savedAt = Date.now();
     };
     const last = api.storage.get("last", null);
     if (last?.queue?.length && !api.player.queue().ids.length) {
       const list = last.queue.map(x => api.lib.byId(x.id) || api.lib.makeTrack({ ...x }));
       const index = Math.max(0, list.findIndex(t => t.id === last.id));
-      api.player.restore(list, index);
+      api.player.restore(list, index, last);
       at = last.time > 5 ? last.time : 0;
     }
     api.on("trackchange", t => { if (!last || t.id !== last.id) at = 0; save(); });

@@ -31,9 +31,7 @@ Crystal.plugin({
 
     const sources = () => api.storage.get("sources", ["soundcloud", "audius", "deezer"]);
     const mood = () => api.storage.get("mood", "mix");
-    const played = new Set(api.storage.get("played", []));
-    const banned = new Set(api.storage.get("banned", []));
-    api.storage.watch("banned", next => { banned.clear(); next.forEach(k => banned.add(k)); });
+    const picks = Crystal.picks;
     const waveIds = new Set();
     let active = false;
     let loading = false;
@@ -146,19 +144,14 @@ Crystal.plugin({
         const t = api.lib.makeTrack(raw);
         const k = keyOf(t);
         const a = (t.artist || "").toLowerCase();
-        if (seen.has(k) || banned.has(k) || (!relaxed && played.has(k))) continue;
-        if (relaxed && played.has(k) && Math.random() < 0.5) continue;
+        if (seen.has(k) || picks.banned(t) || (!relaxed && picks.heard(t))) continue;
+        if (relaxed && picks.heard(t) && Math.random() < 0.5) continue;
         if ((perArtist[a] = (perArtist[a] || 0) + 1) > 2) continue;
         seen.add(k);
         out.push(t);
       }
       if (!out.length && !relaxed) return candidates(true);
       return out.slice(0, 10);
-    };
-
-    const remember = t => {
-      played.add(keyOf(t));
-      api.storage.set("played", [...played].slice(-400));
     };
 
     const upcoming = () => {
@@ -190,7 +183,7 @@ Crystal.plugin({
         waveIds.clear();
         list.forEach(t => waveIds.add(t.id));
         active = true;
-        await api.player.playList(list, 0);
+        await api.player.playList(list, 0, { mix: "off" });
       } finally {
         loading = false;
         paint();
@@ -259,8 +252,11 @@ Crystal.plugin({
     function kick() { if (card.isConnected) readColor(); if (!raf) raf = requestAnimationFrame(draw); }
     kick();
     document.addEventListener("visibilitychange", kick);
+    const sized = new ResizeObserver(kick);
+    sized.observe(canvas);
     api.onDispose(() => {
       cancelAnimationFrame(raf);
+      sized.disconnect();
       document.removeEventListener("visibilitychange", kick);
     });
 
@@ -275,7 +271,7 @@ Crystal.plugin({
       if (!t) return;
       if (waveIds.has(t.id)) {
         active = true;
-        remember(t);
+        picks.hear(t);
         refill();
       } else active = false;
       paint();
@@ -316,11 +312,9 @@ Crystal.plugin({
       if (ban) {
         const t = api.lib.byId(ban.dataset.waveBan);
         if (!t) return;
-        banned.add(keyOf(t));
-        api.storage.set("banned", [...banned].slice(-500));
+        picks.ban(t);
         waveIds.delete(t.id);
         api.player.dequeue([t.id]);
-        taste()?.bump(t, -4);
         api.ui.toast("Больше не предложу этот трек");
         refill().then(paint);
         paint();
@@ -330,7 +324,7 @@ Crystal.plugin({
       if (go) {
         const list = upcoming();
         const i = list.findIndex(t => t.id === go.dataset.waveGo);
-        if (i >= 0) api.player.playList(list, i);
+        if (i >= 0) api.player.playList(list, i, { mix: "off" });
       }
     };
     const onInput = e => {
@@ -350,9 +344,7 @@ Crystal.plugin({
       onClick: () => {
         const t = api.player.current();
         if (!t || !active) return;
-        banned.add(keyOf(t));
-        api.storage.set("banned", [...banned].slice(-500));
-        taste()?.bump(t, -4);
+        picks.ban(t);
         api.player.next();
       }
     });

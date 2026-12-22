@@ -42,7 +42,7 @@ const state = {
   tracks: [],
   queue: [],
   index: -1,
-  shuffle: false,
+  shuffle: store.get("shuffle", false),
   repeat: store.get("repeat", 0),
   liked: new Set(store.get("likedIds", [])),
   view: "home",
@@ -202,7 +202,11 @@ async function netFetch(url, opts = {}) {
   }
 }
 
-const byId = id => state.tracks.find(t => t.id === id) || remote.get(id) || null;
+const shelf = { list: null, size: 0, tracks: new Map() };
+const byId = id => {
+  if (shelf.list !== state.tracks || shelf.size !== state.tracks.length) Object.assign(shelf, { list: state.tracks, size: state.tracks.length, tracks: new Map(state.tracks.map(t => [t.id, t])) });
+  return shelf.tracks.get(id) || remote.get(id) || null;
+};
 
 const SAVE_FIELDS = ["id", "title", "artist", "album", "art", "duration", "src", "engine", "ref", "source", "link", "preview", "genre", "provider", "needsMatch", "full", "home", "tried", "badRefs", "matchedBy", "upgradedFrom"];
 const packTrack = t => Object.fromEntries(SAVE_FIELDS.map(k => [k, t[k]]));
@@ -315,80 +319,140 @@ function shuffleArr(a) {
 
 const QUEUE_LOW = 3;
 const EXTEND_WAIT = 12000;
-let origin = null;
+let origin = { source: null, mix: "in" };
 let extending = null;
-const originId = t => origin && (origin.source === "auto" ? t?.source : origin.source);
+let feeder = null;
+let straight = null;
+const originId = t => (origin.source === "auto" ? t?.source : origin.source);
+
+const admit = list => {
+  list.forEach(t => { if (!state.tracks.includes(t)) remote.set(t.id, t); });
+  return list.map(t => t.id);
+};
+
+function matchAhead() {
+  const ahead = byId(state.queue[state.index + 1]);
+  if (ahead && worthMatching(ahead, true)) matchTrack(ahead, true);
+}
+
+function grow(job) {
+  extending = job;
+  job.finally(() => { if (extending === job) extending = null; });
+  return job;
+}
 
 function extendQueue() {
+  if (extending) return extending;
+  const fed = feeder?.();
+  if (fed) return grow(fed);
   const t = current();
   const id = originId(t);
   const provider = registry.search.get(id);
-  if (!provider?.more || extending || state.queue.length - state.index - 1 > QUEUE_LOW) return extending;
+  if (fed === null || !provider?.more || state.queue.length - state.index - 1 > QUEUE_LOW) return null;
   const mine = origin;
-  const job = Promise.resolve().then(() => provider.more(t)).then(items => {
+  return grow(Promise.resolve().then(() => provider.more(t)).then(items => {
     if (origin !== mine) return;
     const names = new Set(state.queue.map(byId).filter(Boolean).map(songKey));
     const fresh = (items || []).map(x => makeTrack({ ...x, provider: x.provider || id })).filter(x => !(provider.pure && (x.preview || x.needsMatch)) && !names.has(songKey(x)) && names.add(songKey(x)));
     enqueue(fresh);
-    const ahead = byId(state.queue[state.index + 1]);
-    if (ahead && worthMatching(ahead, true)) matchTrack(ahead, true);
-  }).catch(e => console.warn(`[more ${id}]`, e.message)).finally(() => { if (extending === job) extending = null; });
-  extending = job;
-  return job;
+    matchAhead();
+  }).catch(e => console.warn(`[more ${id}]`, e.message)));
 }
 
-async function playList(list, i = 0, { source = null } = {}) {
+async function playList(list, i = 0, { source = null, mix = "in" } = {}) {
   if (!list.length) return;
   if (registry.search.get(source)?.pure) {
     const first = list[i];
     list = list.filter(t => t === first || !t.preview && !t.needsMatch);
     i = list.indexOf(first);
   }
-  origin = source ? { source } : null;
+  origin = { source, mix };
   extending = null;
-  list.forEach(t => { if (!state.tracks.includes(t)) remote.set(t.id, t); });
-  state.queue = list.map(t => t.id);
-  if (state.shuffle) {
-    const first = state.queue.splice(i, 1)[0];
-    shuffleArr(state.queue).unshift(first);
-    i = 0;
-  }
+  straight = null;
+  state.queue = admit(list);
+  if (state.shuffle) i = mingle(i);
   state.index = i;
-  if (state.shuffle) events.emit("shuffled");
+  events.emit("list");
+  if (state.shuffle) events.emit("shuffled", true);
   await load(true);
 }
 
-function dequeue(ids) {
-  const drop = new Set(ids);
-  const head = state.queue.slice(0, state.index + 1);
-  state.queue = head.concat(state.queue.slice(state.index + 1).filter(id => !drop.has(id)));
+function mingle(i) {
+  straight = [...state.queue];
+  const first = state.queue.splice(i, 1)[0];
+  shuffleArr(state.queue).unshift(first);
+  return 0;
+}
+
+function straighten() {
+  if (!straight) return;
+  const now = state.queue[state.index];
+  const own = new Set(straight);
+  const kept = new Set(state.queue);
+  const rest = state.queue.slice(state.index + 1).filter(id => !own.has(id));
+  const line = straight.filter(id => kept.has(id));
+  if (!own.has(now)) line.splice(line.indexOf(state.queue.slice(0, state.index).findLast(id => own.has(id))) + 1, 0, now);
+  state.queue = [...line, ...rest];
+  state.index = line.indexOf(now);
+  straight = null;
+}
+
+function setShuffle(on) {
+  if (on === state.shuffle) return;
+  state.shuffle = on;
+  store.set("shuffle", on);
+  $("#shuffleBtn").classList.toggle("on", on);
+  if (state.queue.length) {
+    if (on) state.index = mingle(state.index);
+    else straighten();
+  }
+  events.emit("shuffled", on);
   if (state.tab === "queue") renderPanel();
 }
 
-function enqueue(list) {
-  list.forEach(t => { if (!state.tracks.includes(t)) remote.set(t.id, t); });
-  state.queue.push(...list.map(t => t.id).filter(id => !state.queue.includes(id)));
-  if (state.tab === "queue") renderPanel();
+function flipShuffle() {
+  setShuffle(!state.shuffle);
+  toast(state.shuffle ? "Перемешивание включено" : "Перемешивание выключено, очередь снова по порядку");
 }
 
-function reorder(ids) {
-  const rest = state.queue.slice(state.index + 1);
-  if (ids.length !== rest.length || !ids.every(id => rest.includes(id))) return;
+function setAhead(ids) {
   state.queue = [...state.queue.slice(0, state.index + 1), ...ids];
   if (state.tab === "queue") renderPanel();
 }
 
-function restore(list, i) {
-  origin = null;
-  list.forEach(t => { if (!state.tracks.includes(t)) remote.set(t.id, t); });
-  state.queue = list.map(t => t.id);
+function dequeue(ids) {
+  const drop = new Set(ids);
+  setAhead(state.queue.slice(state.index + 1).filter(id => !drop.has(id)));
+}
+
+function enqueue(list) {
+  const known = new Set(state.queue);
+  setAhead([...state.queue.slice(state.index + 1), ...admit(list).filter(id => !known.has(id) && known.add(id))]);
+}
+
+function reorder(ids) {
+  const rest = state.queue.slice(state.index + 1);
+  const own = new Set(rest);
+  if (ids.length === rest.length && ids.every(id => own.has(id))) setAhead(ids);
+}
+
+function arrange(ids, fresh = []) {
+  admit(fresh);
+  setAhead(ids);
+  matchAhead();
+}
+
+function restore(list, i, { source = null, mix } = {}) {
+  origin = { source, mix: mix === "after" ? mix : "in" };
+  straight = null;
+  state.queue = admit(list);
   state.index = i;
   park();
   updateNowPlaying();
   if (state.tab === "queue") renderPanel();
 }
 
-const queueInfo = () => ({ ids: [...state.queue], index: state.index });
+const queueInfo = () => ({ ids: [...state.queue], index: state.index, ...origin });
 
 const FALLBACK = 8;
 const MATCH_LIMIT = 25000;
@@ -596,9 +660,9 @@ async function load(autoplay, at = 0) {
   events.emit("trackchange", t);
   if (autoplay) await play();
   if (state.view === "home") refreshRows(); else render();
-  if (token === loadToken) extendQueue();
-  const ahead = byId(state.queue[state.index + 1]);
-  if (token === loadToken && ahead && worthMatching(ahead, true)) matchTrack(ahead, true);
+  if (token !== loadToken) return;
+  extendQueue();
+  matchAhead();
 }
 
 function reachGoal() {
@@ -924,9 +988,10 @@ function live(now) {
 const startLive = () => { if (!liveRaf) liveRaf = requestAnimationFrame(live); };
 
 let vizRaf = 0;
+const slim = matchMedia("(max-width: 1180px)");
 function vizLoop(now) {
   vizRaf = 0;
-  if (media.paused || document.hidden || !state.viz || state.eco || !Crystal.pulse) { clearViz(); return; }
+  if (media.paused || document.hidden || !state.viz || state.eco || slim.matches || !Crystal.pulse) { clearViz(); return; }
   vizRaf = requestAnimationFrame(vizLoop);
   const sound = Crystal.pulse.read(now);
   if (!sound.real) { clearViz(); return; }
@@ -944,6 +1009,7 @@ function vizLoop(now) {
 }
 function clearViz() { const c = $("#viz"); c.getContext("2d").clearRect(0, 0, c.width, c.height); }
 const startViz = () => { if (!vizRaf) vizRaf = requestAnimationFrame(vizLoop); };
+slim.addEventListener("change", startViz);
 
 const lineShare = (t, idx, time) => {
   const start = t.lyrics[idx].t;
@@ -1076,21 +1142,47 @@ function coreTabs() {
   registry.tabs.set("queue", {
     title: "Очередь",
     render(el) {
-      const now = current();
-      const qItem = (t, i, isNow) => `<div class="q-item ${isNow ? "now" : ""}" data-qi="${i}"><div class="cover" style="background:${t.cover.css}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div>`;
-      const upcoming = state.queue.slice(state.index + 1).map(byId).filter(Boolean);
-      el.innerHTML = (now ? `<div class="q-label">Сейчас играет</div>${qItem(now, state.index, true)}` : '<div class="empty">Очередь пуста</div>') +
-        (upcoming.length ? '<div class="q-label" style="margin-top:20px">Далее</div>' + upcoming.map((t, i) => qItem(t, state.index + 1 + i, false)).join("") : "");
+      const first = state.index + 1;
+      el.innerHTML = (current() ? `<div class="q-label">Сейчас играет</div>${queueItems(state.index, first)}` : '<div class="empty">Очередь пуста</div>') +
+        (state.queue.length > first ? `<div class="q-label" style="margin-top:20px">Далее</div>${queueItems(first, first + shown.rows)}<div class="q-more"></div>` : "");
+      countMore(el);
+      events.emit("queue", el);
     }
   });
 }
 
-const shown = { tab: "", id: "" };
+const QUEUE_ROWS = 60;
+const shown = { tab: "", id: "", rows: QUEUE_ROWS };
+
+const queueItems = (from, to) => state.queue.slice(from, to).map((id, n) => {
+  const t = byId(id);
+  return t ? `<div class="q-item ${from + n === state.index ? "now" : ""}" data-qi="${from + n}"><div class="cover" style="background:${t.cover.css}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div>` : "";
+}).join("");
+
+function countMore(el) {
+  const more = $(".q-more", el);
+  const left = state.queue.length - state.index - 1 - shown.rows;
+  if (left > 0) more.textContent = `И еще ${left.toLocaleString("ru")}`;
+  else more?.remove();
+}
+
+function growQueue() {
+  const body = $("#panelBody");
+  const more = $(".q-more", body);
+  if (!more || body.scrollTop + body.clientHeight < body.scrollHeight - 900) return;
+  const from = state.index + 1 + shown.rows;
+  shown.rows += QUEUE_ROWS;
+  more.insertAdjacentHTML("beforebegin", queueItems(from, from + QUEUE_ROWS));
+  countMore(body);
+  events.emit("queue", body);
+}
+
 function renderPanel() {
   if (!registry.tabs.has(state.tab)) state.tab = "lyrics";
   const body = $("#panelBody");
-  const top = shown.tab === state.tab && shown.id === current()?.id ? body.scrollTop : 0;
-  Object.assign(shown, { tab: state.tab, id: current()?.id });
+  const same = shown.tab === state.tab && shown.id === current()?.id;
+  const top = same ? body.scrollTop : 0;
+  Object.assign(shown, { tab: state.tab, id: current()?.id, rows: same ? shown.rows : QUEUE_ROWS });
   body.innerHTML = "";
   if (!Crystal.panel.isOpen()) return;
   $("#tabs").innerHTML = [...registry.tabs].map(([id, t]) => `<button class="tab ${id === state.tab ? "active" : ""}" data-tab="${id}">${esc(t.title)}</button>`).join("");
@@ -1124,20 +1216,45 @@ function rowPlay(t, i, playing) {
 
 const listFrom = {};
 
-function trackTable(list, key = "main", { from = 0, to = list.length, source = null } = {}) {
-  lists[key] = list;
-  listFrom[key] = source;
-  if (!list.length) return '<div class="empty"><b>Здесь пока пусто</b><br>Найди трек в поиске, лайкни его или добавь плюсиком в плейлист</div>';
+const FIRST_ROWS = 60;
+const ROW_TALL = 60;
+
+function tableRows(list, from, to) {
   const cur = current();
-  return `<table class="tracks" data-list="${key}"><thead><tr><th>#</th><th>Название</th><th>Альбом</th><th></th><th style="text-align:right">Время</th></tr></thead><tbody>` +
-    list.slice(from, to).map((t, n) => {
-      const i = from + n;
-      const playing = cur && cur.id === t.id;
-      return `<tr class="row ${playing ? "playing" : ""}" data-i="${i}"><td>${rowPlay(t, i, playing)}</td>
+  return list.slice(from, to).map((t, n) => {
+    const i = from + n;
+    const playing = cur && cur.id === t.id;
+    return `<tr class="row ${playing ? "playing" : ""}" data-i="${i}"><td>${rowPlay(t, i, playing)}</td>
         <td><div class="t-main"><div class="cover" style="background:${t.cover.css}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div></td>
         <td class="t-album">${badge(t)}${esc(albumOf(t))}</td>
         <td class="like-cell"><button class="row-like ${isLiked(t) ? "on" : ""}" data-like-row="${i}" title="Нравится">${isLiked(t) ? ICONS.heart : ICONS.heartLine}</button><button class="row-like" data-add-row="${i}" title="В плейлист">${ICONS.plus}</button></td><td>${lengthOf(t)}</td></tr>`;
-    }).join("") + "</tbody></table>";
+  }).join("");
+}
+
+function trackTable(list, key = "main", { from = 0, to = 0, source = null } = {}) {
+  lists[key] = list;
+  listFrom[key] = source;
+  if (!list.length) return '<div class="empty"><b>Здесь пока пусто</b><br>Найди трек в поиске, лайкни его или добавь плюсиком в плейлист</div>';
+  const end = to || Math.min(list.length, from + FIRST_ROWS);
+  const left = to ? 0 : list.length - end;
+  return `<table class="tracks" data-list="${key}"><thead><tr><th>#</th><th>Название</th><th>Альбом</th><th></th><th style="text-align:right">Время</th></tr></thead><tbody>${tableRows(list, from, end)}</tbody></table>` +
+    (left ? `<div class="rows-rest" data-next="${end}" style="height:${left * ROW_TALL}px"></div>` : "");
+}
+
+function growRows() {
+  const view = $("#view");
+  $$(".rows-rest", view).forEach(rest => {
+    const near = view.getBoundingClientRect().bottom + 900 - rest.getBoundingClientRect().top;
+    if (near <= 0) return;
+    const table = rest.previousElementSibling;
+    const list = lists[table.dataset.list];
+    const from = +rest.dataset.next;
+    const to = Math.min(list.length, from + Math.max(FIRST_ROWS, Math.ceil(near / ROW_TALL)));
+    table.tBodies[0].insertAdjacentHTML("beforeend", tableRows(list, from, to));
+    rest.dataset.next = to;
+    rest.style.height = (list.length - to) * ROW_TALL + "px";
+    rest.classList.toggle("rows-rest", to < list.length);
+  });
 }
 
 const PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
@@ -1307,6 +1424,7 @@ async function morePages(id, token) {
 }
 
 function growList() {
+  growRows();
   if (state.view !== "search" || !online.q) return;
   const view = $("#view");
   if (view.scrollTop > 150 && !online.order) online.order = new Map(mergeResults("all").map((t, i) => [textOf(t).key, i]));
@@ -1590,14 +1708,19 @@ function render() {
   renderPanel();
   events.emit("render", state.view);
   $$("canvas[data-soft]", view).forEach(c => softPaint(c, c.dataset.soft));
+  growRows();
 }
 
 function navigate(viewName, param = null) {
   const same = state.view === viewName && state.param === param;
   state.view = viewName;
   state.param = param;
-  if (same || state.eco || !document.startViewTransition) { render(); return Promise.resolve(); }
-  const move = document.startViewTransition(() => { render(); $("#view").scrollTop = 0; });
+  const turn = () => {
+    if (!same) $("#view").scrollTop = 0;
+    render();
+  };
+  if (same || state.eco || !document.startViewTransition) { turn(); return Promise.resolve(); }
+  const move = document.startViewTransition(turn);
   move.ready.catch(() => {});
   return move.updateCallbackDone;
 }
@@ -1724,6 +1847,7 @@ function refreshRows() {
     $$("tr.row", table).forEach(row => {
       const t = list[+row.dataset.i];
       const on = !!cur && !!t && t.id === cur.id;
+      if (!on && !row.classList.contains("playing")) return;
       row.classList.toggle("playing", on);
       row.firstElementChild.innerHTML = t ? rowPlay(t, +row.dataset.i, on) : "";
     });
@@ -1786,7 +1910,7 @@ function bindCore() {
     if (pid) { const tr = state.tracks.find(x => x.id === pid.dataset.playId); if (current() === tr) toggle(); else playList([tr], 0); return; }
     const from = state.view === "explore" ? { source: currentFrom } : {};
     if (t.closest("[data-play-list]")) { playList(currentList, 0, from); return; }
-    if (t.closest("[data-play-shuffle]")) { if (!state.shuffle) $("#shuffleBtn").click(); playList(currentList, Math.floor(Math.random() * currentList.length), from); return; }
+    if (t.closest("[data-play-shuffle]")) { setShuffle(true); playList(currentList, Math.floor(Math.random() * currentList.length), from); return; }
     const pd = t.closest("[data-pl-delete]");
     if (pd) { const pr = registry.playlists.get(pd.dataset.plDelete); if (pr?.onDelete && confirmInline(pd)) { pr.onDelete(); navigate("home"); } return; }
     const lr = t.closest("[data-like-row]");
@@ -1820,7 +1944,8 @@ function bindCore() {
     const row = t.closest("tr.row");
     if (row) {
       const name = row.closest("table").dataset.list;
-      const from = { source: name === "online" && activeSource() !== "all" ? activeSource() : name === "online" || name === "versions" ? "auto" : listFrom[name] || null };
+      const found = name === "online" || name === "versions";
+      const from = found ? { source: name === "online" && activeSource() !== "all" ? activeSource() : "auto", mix: "after" } : { source: listFrom[name] || null };
       const list = lists[row.closest("table").dataset.list] || currentList;
       const tr = list[+row.dataset.i];
       const same = current()?.id === tr.id;
@@ -1857,18 +1982,8 @@ function bindCore() {
   $("#playBtn").onclick = toggle;
   $("#nextBtn").onclick = () => next(false);
   $("#prevBtn").onclick = prev;
-  $("#shuffleBtn").onclick = () => {
-    state.shuffle = !state.shuffle;
-    $("#shuffleBtn").classList.toggle("on", state.shuffle);
-    if (state.shuffle && state.queue.length) {
-      const cur = state.queue.splice(state.index, 1)[0];
-      shuffleArr(state.queue).unshift(cur);
-      state.index = 0;
-      events.emit("shuffled");
-      renderPanel();
-    }
-    toast(state.shuffle ? "Перемешивание включено" : "Перемешивание выключено");
-  };
+  $("#shuffleBtn").classList.toggle("on", state.shuffle);
+  $("#shuffleBtn").onclick = () => (Crystal.services?.mix ? Crystal.services.mix.turn() : flipShuffle());
   const repeatUi = () => {
     const b = $("#repeatBtn");
     b.classList.toggle("on", state.repeat > 0);
@@ -1932,6 +2047,7 @@ function bindCore() {
   };
   $("#search").onfocus = () => { if (state.view !== "search") navigate("search"); };
   $("#view").addEventListener("scroll", growList, { passive: true });
+  $("#panelBody").addEventListener("scroll", growQueue, { passive: true });
   $("#sources").onmousedown = e => e.preventDefault();
   const refit = () => { if (state.view === "search") renderSources(); };
   addEventListener("resize", refit);
@@ -1977,7 +2093,7 @@ function coreCommands() {
     { title: "Предыдущий трек", hint: "Shift ←", run: prev },
     { title: "Мне нравится", hint: "L", run: toggleLike },
     { title: "Карточка трека", hint: "F", run: () => Crystal.card.open() },
-    { title: "Перемешать очередь", run: () => $("#shuffleBtn").click() },
+    { title: "Перемешать очередь", run: flipShuffle },
     { title: "Открыть плагины", run: () => navigate("plugins") },
     { title: "Открыть оформление", run: () => navigate("themes") },
     { title: "Эко-режим вкл/выкл", run: () => { setSetting("eco", !state.eco); toast(state.eco ? "Эко-режим включен" : "Эко-режим выключен"); } },
@@ -1992,7 +2108,7 @@ window.Crystal = {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },
     dispatch: dispatchMedia
   },
-  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playing, passTo, park, playList, enqueue, dequeue, reorder, restore, queue: queueInfo, isLiked, load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
+  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playing, passTo, park, playList, enqueue, dequeue, reorder, arrange, setShuffle, restore, queue: queueInfo, isLiked, load, setFeeder: fn => { feeder = fn; return () => { if (feeder === fn) feeder = null; }; }, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
   icons: ICONS,
   ui: { trackTable, setList, searchAgain, confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, renderSide, navigate, toast, popover, closePopover, renderPanel, openPanel, syncLyrics, drawWave, setTheme, setSetting, openFullscreen: () => Crystal.card.open(), paintSource, sourceName, addCommand, $, $$, esc, fmt },
   lib: { netFetch, searchIn, aliasOf, makeTrack, reuse, parseLrc, byId, saveRemoteLibrary, isMono, isThemed, tracksFor, playlists, trackKey, sameTrack, packTrack, songOf, songNames, untwin, matchTrack, findVersions, aliases: ALIASES, coverFor, artCss, addFiles, accentFor },

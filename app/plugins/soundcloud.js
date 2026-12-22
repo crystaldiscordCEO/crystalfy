@@ -327,6 +327,12 @@ Crystal.plugin({
       return found.list.filter(x => ` ${norm(x.artist)} ${norm(x.title)} `.includes(` ${who} `)).sort((a, b) => (norm(b.artist) === who) - (norm(a.artist) === who));
     };
 
+    Crystal.services.soundcloud.like = async ref => {
+      const found = await askServer({ like: String(ref) });
+      if (!found) throw new Error("поиск не отвечает");
+      return found.list;
+    };
+
     Crystal.services.soundcloud.twin = async t => {
       const near = await copiesOf(t);
       const hit = sameSong(near, t.title, t.artist, t.duration) || sameSong(near, t.title, t.artist, t.duration, 45);

@@ -36,7 +36,15 @@ Crystal.plugin({
     });
 
     const artistId = async artist => (await jsonp(`search/artist?q=${encodeURIComponent(Crystal.artists.lead(artist))}&limit=1`)).data?.[0]?.id;
+    const radioOf = async id => ((await jsonp(`artist/${id}/radio`)).data || []).filter(t => t.preview).map(toTrack);
+    const FANS = 300;
     const similar = {
+      radio: async artist => {
+        const { norm } = Crystal.artists;
+        const found = (await jsonp(`search/artist?q=${encodeURIComponent(artist)}&limit=5`)).data || [];
+        const same = found.find(a => norm(a.name) === norm(artist) && a.nb_fan > FANS);
+        return same ? radioOf(same.id) : [];
+      },
       mood: async q => {
         const lists = (await jsonp(`search/playlist?q=${encodeURIComponent(q)}&limit=5`)).data || [];
         const songs = await Promise.all(lists.map(p => jsonp(`playlist/${p.id}/tracks?limit=60`).then(r => r.data || [], () => [])));
@@ -50,7 +58,7 @@ Crystal.plugin({
       },
       tracks: async artist => {
         const id = await artistId(artist);
-        return id ? ((await jsonp(`artist/${id}/radio`)).data || []).filter(t => t.preview).map(toTrack) : [];
+        return id ? radioOf(id) : [];
       }
     };
     Crystal.services = Crystal.services || {};

@@ -12,8 +12,9 @@ Crystal.plugin({
     const songs = n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "песня" : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? "песни" : "песен"}`;
     const paint = () => {
       const old = body.querySelector(".queue-time");
-      const { ids, index } = api.player.queue();
-      if (api.state.tab !== "queue" || !ids.length) { old?.remove(); return; }
+      const seen = api.state.tab === "queue" && Crystal.panel.isOpen();
+      const { ids, index } = seen ? api.player.queue() : { ids: [] };
+      if (!ids.length) { old?.remove(); return; }
       const rest = ids.slice(index + 1).map(id => api.lib.byId(id)).filter(Boolean);
       const now = api.player.current();
       const length = api.audio.duration || now?.duration || 0;
@@ -26,13 +27,11 @@ Crystal.plugin({
       const el = document.createElement("div");
       el.className = "queue-time";
       el.innerHTML = text;
-      body.prepend(el);
+      body.querySelector(".q-label")?.before(el);
     };
-    const watcher = new MutationObserver(() => { if (api.state.tab === "queue" && !body.querySelector(".queue-time")) paint(); });
-    watcher.observe(body, { childList: true });
-    api.onDispose(() => { watcher.disconnect(); body.querySelector(".queue-time")?.remove(); });
+    api.onDispose(() => body.querySelector(".queue-time")?.remove());
     api.interval(paint, 5000);
-    ["trackchange", "play", "pause", "shuffled"].forEach(name => api.on(name, paint));
+    ["queue", "play", "pause"].forEach(name => api.on(name, paint));
     paint();
   }
 });

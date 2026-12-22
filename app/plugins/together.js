@@ -194,7 +194,7 @@ Crystal.plugin({
         room.applying = s.key;
         const t = people.unpack(s.track);
         room.applying = keyOf(t);
-        await api.player.playList([t], 0);
+        await api.player.playList([t], 0, { mix: "off" });
         if (room?.state?.paused) api.player.pause();
         return;
       }

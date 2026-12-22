@@ -8,9 +8,11 @@ Crystal.plugin({
   defaultEnabled: false,
   start(api) {
     api.ui.css(`body.zen .app { grid-template-columns: 0 1fr 0; column-gap: 0; }
-      body.zen .sidebar, body.zen .panel { visibility: hidden; opacity: 0; }
-      .app { transition: grid-template-columns .45s var(--ease); }`);
-    const set = on => { document.body.classList.toggle("zen", on); btn.classList.toggle("on", on); api.timeout(() => Crystal.ui.drawWave(), 480); };
+      body.zen .sidebar, body.zen .panel { visibility: hidden; opacity: 0; }`);
+    const set = on => {
+      btn.classList.toggle("on", on);
+      Crystal.panel.move(() => document.body.classList.toggle("zen", on));
+    };
     const btn = api.ui.addPlayerButton({
       title: "Режим дзен",
       icon: '<svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zm2 2v10h12V7zm3 2h6v6H9z"/></svg>',
