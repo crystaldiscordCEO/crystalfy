@@ -12,6 +12,7 @@ Crystal.people = (() => {
   let me = null;
   let full = true;
   let draft = null;
+  let photos = "";
 
   const clip = (v, n) => String(v ?? "").slice(0, n);
   const safeUrl = u => (/^https:\/\/[^\s"'<>()\\]+$/.test(u || "") ? u : "");
@@ -140,7 +141,7 @@ Crystal.people = (() => {
 
   const enter = async (api, user) => {
     client = api;
-    looks.files = client.storage.from("avatars-plus").getPublicUrl("x").data.publicUrl.slice(0, -2);
+    [photos, looks.files] = ["avatars", "avatars-plus"].map(bucket => client.storage.from(bucket).getPublicUrl("x").data.publicUrl.slice(0, -2));
     const [profile, look] = await Promise.all([profileOf(user.id), loadLook(user.id).catch(e => { console.warn("look", e.message); return null; })]);
     return { ...profile, email: user.email, look, looked: Date.now() };
   };
@@ -155,6 +156,15 @@ Crystal.people = (() => {
     const { look, ...rest } = row;
     Object.assign(me, rest);
     touch();
+  };
+
+  const renew = async () => {
+    if (full || !me) return;
+    const { error } = await client.rpc("people_of", { ids: [me.id] });
+    if (error) return;
+    full = true;
+    known.clear();
+    await reload();
   };
 
   const save = async change => {
@@ -201,6 +211,10 @@ Crystal.people = (() => {
     await Promise.all([["avatars", `${kind}.jpg`], ["avatars-plus", `${kind}.webp`]].map(([bucket, name]) => client.storage.from(bucket).remove([`${me.id}/${name}`])));
   };
 
+  const photo = (p, kind) => {
+    const url = safeUrl(p[kind]);
+    return photos && url.startsWith(`${photos}/${p.id}/`) ? url : "";
+  };
   const movingOf = (p, kind) => {
     const [type, version] = VERSIONS[kind];
     const newest = p.look?.[type] && p[kind] && p.look[version] >= versionOf(p[kind]);
@@ -215,5 +229,5 @@ Crystal.people = (() => {
     else reload().catch(e => console.warn("profile", e.message));
   });
 
-  return { clip, safeUrl, explain, pack, unpack, songOf, load, of, own, preview, enter, settle, leave, reload, save, choose, put, drop, movingOf, get me() { return me; }, get full() { return full; }, looked: id => known.get(id)?.at };
+  return { clip, safeUrl, explain, pack, unpack, songOf, load, of, own, preview, enter, settle, leave, reload, renew, save, choose, put, drop, photo, movingOf, get me() { return me; }, get full() { return full; }, looked: id => known.get(id)?.at };
 })();

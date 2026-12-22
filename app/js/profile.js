@@ -9,7 +9,7 @@ Crystal.profile = (() => {
 
   const face = (p, size, live = false) => {
     const moving = people.movingOf(p, "avatar");
-    const still = people.safeUrl(p.avatar);
+    const still = people.photo(p, "avatar");
     const src = live && moving ? moving : still;
     const swap = !live && moving ? ` data-live="${esc(moving)}" data-still="${esc(still)}"` : "";
     const letter = esc((people.clip(p.nickname, 24).trim()[0] || "?").toUpperCase());
@@ -20,7 +20,7 @@ Crystal.profile = (() => {
 
   const banner = p => {
     if (p.look?.scene) return `<cf-scene kind="${p.look.scene}"></cf-scene>`;
-    const src = people.movingOf(p, "banner") || people.safeUrl(p.banner);
+    const src = people.movingOf(p, "banner") || people.photo(p, "banner");
     return src ? `<img src="${esc(src)}" alt="">` : "";
   };
 

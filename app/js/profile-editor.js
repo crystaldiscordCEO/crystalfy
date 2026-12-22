@@ -3,7 +3,7 @@
 Crystal.profileEditor = (() => {
   const { ui, looks, badges, people, profile, plus, events, player, state, cropper } = Crystal;
   const { esc, toast } = ui;
-  const TABS = { main: "Профиль", frame: "Рамка", nick: "Ник", card: "Карточка", badges: "Значки", account: "Аккаунт" };
+  const TABS = { main: "Профиль", sets: "Образы", frame: "Рамка", nick: "Ник", card: "Карточка", badges: "Значки", account: "Аккаунт" };
   const SHOTS = {
     avatar: { title: "Аватарка", width: 256, height: 256, round: true, limit: 900 * 1024 },
     banner: { title: "Баннер", width: 680, height: 240, limit: 1600 * 1024 },
@@ -49,6 +49,15 @@ Crystal.profileEditor = (() => {
           <button class="btn" data-save-text ${changed() ? "" : "disabled"}>Сохранить</button></form>
         ${people.full ? `<h4>Любимый трек</h4><div class="soc-row"><button class="btn ghost" data-song-pick>${me.song ? "Выбрать другой" : "Выбрать"}</button>${me.song ? '<button class="btn ghost" data-song-drop>Убрать</button>' : ""}</div><p class="hint">Друзья увидят его в профиле и смогут включить.</p>` : ""}`;
     },
+    sets() {
+      const now = kept();
+      const worn = look => Object.entries(look).every(([part, value]) => now[part] === value);
+      const tile = s => `<button class="set ${worn(s.look) ? "active" : ""}" data-set="${s.id}" ${s.look.tint ? `style="--tint:${s.look.tint}"` : ""} data-hover>
+          <img src="assets/scenes/${s.look.scene}.webp" alt="" loading="lazy"><cf-effect kind="${s.look.effect}" still></cf-effect>
+          ${profile.face({ ...people.me, look: { ring: s.look.ring } }, 60)}<b>${looks.styled(people.me.nickname, s.look.nick)}</b><small>${esc(s.name)}</small></button>`;
+      return `<div class="sets">${looks.sets.map(tile).join("")}</div>
+        <div class="soc-row"><button class="btn ghost" data-random>Случайный образ</button><button class="btn ghost" data-plain>Снять оформление</button></div>`;
+    },
     frame() {
       const ring = id => profile.face({ ...people.me, look: { ring: id } }, 72);
       return `<h4>Живые рамки</h4>${picks("ring", only(id => Object.hasOwn(Crystal.decor.frames, id)), ring, "rings")}<h4>Кольца</h4>${picks("ring", only(id => !Object.hasOwn(Crystal.decor.frames, id)), ring, "rings")}`;
@@ -93,7 +102,7 @@ Crystal.profileEditor = (() => {
     const shown = people.full ? TABS : Object.fromEntries(Object.entries(TABS).filter(([id]) => id !== "badges"));
     at("tabs").innerHTML = Object.entries(shown).map(([id, title]) => `<button class="${id === tab ? "active" : ""}" data-tab="${id}">${title}</button>`).join("");
     at("pane").dataset.pane = tab;
-    at("pane").innerHTML = (["frame", "nick", "card"].includes(tab) && !plus.active() ? `<p class="pro-note">${plus.tag} Примеряй сколько хочешь. Чтобы увидели друзья, нужен Plus.</p>` : "") + panes[tab]();
+    at("pane").innerHTML = (["sets", "frame", "nick", "card"].includes(tab) && !plus.active() ? `<p class="pro-note">${plus.tag} Примеряй сколько хочешь. Чтобы увидели друзья, нужен Plus.</p>` : "") + panes[tab]();
   };
   const paint = () => {
     if (!people.me || !el.isConnected) return;
@@ -166,6 +175,10 @@ Crystal.profileEditor = (() => {
     if (chosen) { tab = chosen.dataset.tab; paintPane(); return; }
     const look = on("pick");
     if (look) { pick({ [look.dataset.pick]: look.dataset.value }); return; }
+    const set = on("set");
+    if (set) { pick(looks.sets.find(s => s.id === set.dataset.set).look); return; }
+    if (on("random")) { pick(looks.random(kept())); return; }
+    if (on("plain")) { pick({ ring: "", nick: "", effect: "", scene: "", tint: "" }); return; }
     const color = on("color");
     if (color) { pick({ tint: color.dataset.color }); return; }
     if (on("choose")) { choose(on("choose").dataset.choose); return; }

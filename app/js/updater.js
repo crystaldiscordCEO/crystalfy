@@ -66,7 +66,7 @@
     version = now;
     badge.textContent = "v" + version;
     const before = store.get("appVersion", "");
-    if (before && before !== version && !Crystal.news.show(version)) ui.toast(`Crystalfy обновлен до ${version}`);
+    if (before && before !== version && !Crystal.news.show(version, before)) ui.toast(`Crystalfy обновлен до ${version}`);
     store.set("appVersion", version);
   });
 

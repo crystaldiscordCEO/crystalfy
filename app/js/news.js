@@ -3,7 +3,11 @@
 Crystal.news = (() => {
   const { ui, plus } = Crystal;
   const { esc } = ui;
+  const MOST = 6;
   const NEWS = {
+    "1.0.1": [
+      ["profile:sets", "Готовые образы", "Рамка, ник, баннер и эффект одним кликом. Двенадцать на выбор и кнопка «Случайный»", true]
+    ],
     "1.0.0": [
       ["profile:main", "Карточка профиля", "Баннер, пара слов о себе и любимый трек. Нажми на друга в комнате и увидишь его карточку"],
       ["profile:main", "GIF и видео на аватарке", "Обрезаешь прямо в плеере, а файл он сожмет сам", true],
@@ -20,9 +24,16 @@ Crystal.news = (() => {
     ]
   };
 
-  const show = version => {
-    const list = NEWS[version];
-    if (!list) return false;
+  const number = version => version.split(".").reduce((all, part) => all * 1000 + (+part || 0), 0);
+  const since = (from, to) => Object.entries(NEWS)
+    .filter(([v]) => number(v) > number(from) && number(v) <= number(to))
+    .sort(([a], [b]) => number(b) - number(a))
+    .flatMap(([, list]) => list)
+    .slice(0, MOST);
+
+  const show = (version, before) => {
+    const list = since(before, version);
+    if (!list.length) return false;
     const box = document.createElement("div");
     box.className = "news glass";
     box.setAttribute("role", "dialog");
@@ -45,5 +56,5 @@ Crystal.news = (() => {
     return true;
   };
 
-  return { show };
+  return { since, show };
 })();

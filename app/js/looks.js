@@ -7,6 +7,21 @@ Crystal.looks = (() => {
   const FRAMES = { "": RINGS[""], ...Crystal.decor.frames, ...RINGS };
   const EFFECTS = { "": "Без эффекта", ...Crystal.decor.effects };
   const SCENES = { "": "Без движения", ...Object.fromEntries(Crystal.liveThemes.list.map(t => [t.scene, t.name])) };
+  const SHADES = { aurora: "#12a38b", space: "#6b4fd8", rain: "#2a6bd8", lava: "#d8572a", neon: "#8a3ffc" };
+  const SETS = [
+    ["crystal", "Кристалл", "crystals", "chrome", "snow", "chrome", ""],
+    ["sakura", "Сакура", "sakura", "candy", "petals", "silk", "#c2255c"],
+    ["inferno", "Пекло", "fire", "lava", "embers", "lava", "#d8572a"],
+    ["polar", "Полярная ночь", "stardust", "aurora", "fireflies", "aurora", "#12a38b"],
+    ["retro", "Ретровейв", "neon", "neon", "fireworks", "neon", "#8a3ffc"],
+    ["storm", "Гроза", "bolt", "ice", "rain", "rain", "#2a6bd8"],
+    ["orbit", "Орбита", "saturn", "holo", "meteors", "space", "#6b4fd8"],
+    ["studio", "Студия", "phones", "wave", "notes", "silk", ""],
+    ["holiday", "Новый год", "garland", "gold", "snow", "aurora", "#3f9142"],
+    ["royal", "Корона", "crown", "gold", "fireflies", "silk", "#c98a1b"],
+    ["vinyl", "Винил", "vinyl", "spark", "notes", "ink", ""],
+    ["love", "Сердцебиение", "hearts", "sunset", "hearts", "space", "#c2255c"]
+  ].map(([id, name, ring, nick, effect, scene, tint]) => ({ id, name, look: { ring, nick, effect, scene, tint } }));
   const MOVING = ["gif", "webp"];
   const GEM = '<svg viewBox="0 0 24 24"><path d="M7 3h10l5 6-10 12L2 9z"/></svg>';
   const own = (list, key) => (typeof key === "string" && key && Object.hasOwn(list, key) ? key : "");
@@ -27,6 +42,17 @@ Crystal.looks = (() => {
     mv: Number(look?.mv) || 0,
     mt: String(look?.mt || "").slice(0, 24)
   });
+
+  const random = now => {
+    const other = (list, part) => {
+      const all = Object.keys(list).filter(Boolean);
+      const rest = all.filter(id => id !== now?.[part]);
+      const from = rest.length ? rest : all;
+      return from[Math.floor(Math.random() * from.length)];
+    };
+    const scene = other(SCENES, "scene");
+    return { ring: other(FRAMES, "ring"), nick: other(NICKS, "nick"), effect: other(EFFECTS, "effect"), scene, tint: SHADES[scene] || "" };
+  };
 
   const fileOf = (id, name, type, v) => (/^[0-9a-f-]{36}$/.test(id || "") && files && type ? `${files}/${id}/${name}.${type}?v=${v}` : "");
   const markOf = (look, id) => {
@@ -73,5 +99,5 @@ Crystal.looks = (() => {
     open: () => Crystal.ui.navigate("page", "account")
   });
 
-  return { nicks: NICKS, rings: FRAMES, effects: EFFECTS, scenes: SCENES, clean, name, styled, frame, fileOf, markOf, set files(url) { files = url; } };
+  return { nicks: NICKS, rings: FRAMES, effects: EFFECTS, scenes: SCENES, sets: SETS, random, clean, name, styled, frame, fileOf, markOf, set files(url) { files = url; } };
 })();

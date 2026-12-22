@@ -409,7 +409,10 @@ Crystal.plugin({
       view.appendChild(root);
       focused?.focus();
       if (root === roomRoot) paintChat();
-      else if (me) Crystal.profileEditor.paint();
+      else if (me) {
+        Crystal.profileEditor.paint();
+        people.renew().catch(e => console.warn("profile", e.message));
+      }
     };
     let lastFocus = null;
     const trackFocus = e => { lastFocus = e.target; };

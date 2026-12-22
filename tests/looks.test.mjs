@@ -44,3 +44,29 @@ test("an own badge needs a real person and replaces the gem", () => {
   assert.match(looks.name("asd", { nick: "" }, { id: ID }), /class="gem"/);
   assert.equal(looks.name("asd", null), "asd");
 });
+
+test("every ready look is made of real parts", () => {
+  const read = name => fs.readFileSync(new URL(`../app/js/${name}.js`, import.meta.url), "utf8");
+  const names = text => [...text.matchAll(/^    (\w+): \{ name: "/gm)].map(m => m[1]);
+  const [frames, effects] = read("decor").split("const EFFECTS").map(names);
+  const scenes = [...read("live-themes").matchAll(/scene: "(\w+)"/g)].map(m => m[1]);
+  const parts = { ring: frames, nick: Object.keys(looks.nicks), effect: effects, scene: scenes };
+  assert.ok(looks.sets.length >= 10);
+  for (const { id, name, look } of looks.sets) {
+    assert.deepEqual(Object.keys(look).sort(), ["effect", "nick", "ring", "scene", "tint"], id);
+    for (const [part, list] of Object.entries(parts)) assert.ok(list.includes(look[part]), `${name}: ${part} ${look[part]}`);
+    assert.match(look.tint, /^(#[0-9a-f]{6})?$/, name);
+  }
+  for (const key of ["id", "name"]) assert.equal(new Set(looks.sets.map(s => s[key])).size, looks.sets.length);
+  assert.equal(new Set(looks.sets.map(s => s.look.ring)).size, looks.sets.length);
+});
+
+test("a random look changes something and stays real", () => {
+  const now = { ring: "fire", nick: "gold", effect: "snow", scene: "chrome", tint: "" };
+  for (let i = 0; i < 40; i++) {
+    const next = looks.random(now);
+    assert.ok(next.ring && next.ring !== now.ring && next.nick && next.nick !== now.nick);
+    const kept = looks.clean(next);
+    for (const part of ["ring", "nick", "effect", "scene", "tint"]) assert.equal(kept[part], next[part]);
+  }
+});
