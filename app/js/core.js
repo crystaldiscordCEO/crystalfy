@@ -390,7 +390,7 @@ const RETRY_AFTER = 3 * 24 * 60 * 60 * 1000;
 const matching = new Map();
 
 const matchers = (t, costly) => registry.upgraders
-  .filter(u => u.order < FALLBACK && (!u.costly || costly && u.ready()))
+  .filter(u => u.order < FALLBACK && (!u.costly || costly && u.ready()) && (!u.onPlay || costly))
   .sort((a, b) => a.order - b.order);
 
 const worthMatching = (t, costly = false) => {
@@ -1209,7 +1209,7 @@ async function morePages(id, token) {
   const p = registry.search.get(id);
   if (!p?.page) return;
   const { q } = online;
-  const last = p.pages();
+  const last = p.pages(q);
   for (let n = 1; n <= last; n++) {
     await new Promise(r => setTimeout(r, PAGE_REST));
     if (token !== online.token) return;

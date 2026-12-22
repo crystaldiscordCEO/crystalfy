@@ -2,13 +2,12 @@ Crystal.plugin({
   id: "soundcloud",
   name: "SoundCloud",
   icon: "☁️",
-  description: "Полные треки через официальный плеер SoundCloud. Без ключей находит песни на страницах самих артистов, а страницы берет из открытых баз Wikidata и MusicBrainz. С ключами разработчика ищет по всему SoundCloud, включая ремиксы и каверы",
+  description: "Полные треки через официальный плеер SoundCloud. Ищет по всем открытым загрузкам: официальные релизы, ремиксы, каверы и песни обычных юзеров. Ключи и вход не нужны",
   inspired: "SoundCloud API и Widget API",
   tags: ["Поиск"],
   defaultEnabled: true,
   start(api) {
-    const { esc } = api.ui;
-    let token = api.storage.get("token", null);
+    ["clientId", "clientSecret", "token"].forEach(k => localStorage.removeItem("cf.plugin.soundcloud." + k));
     let widget = null;
     let iframe = null;
     let paused = true;
@@ -20,23 +19,20 @@ Crystal.plugin({
     const holder = api.ui.element('<div class="sc-holder" aria-hidden="true"></div>');
     api.ui.css(".sc-holder { position: fixed; left: 0; top: 0; width: 300px; height: 166px; opacity: 0; pointer-events: none; z-index: -1; }");
 
-    const scFetch = (url, opts = {}) => api.lib.netFetch(url, opts);
-
-    const getToken = async () => {
-      if (token && token.exp > Date.now() + 60000) return token.value;
-      const id = api.storage.get("clientId", "");
-      const secret = api.storage.get("clientSecret", "");
-      if (!id || !secret) throw Object.assign(new Error("вставь Client ID и Client Secret в настройках плагина SoundCloud"), { needsKey: true });
-      const r = await scFetch("https://secure.soundcloud.com/oauth/token", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json; charset=utf-8", Authorization: "Basic " + btoa(id + ":" + secret) },
-        body: "grant_type=client_credentials"
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.access_token) throw new Error("SoundCloud не принял ключи, проверь их");
-      token = { value: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
-      api.storage.set("token", token);
-      return token.value;
+    const SERVER_WAIT = 60;
+    let serverRests = 0;
+    const askServer = async body => {
+      const { supabaseUrl, supabaseKey } = window.CRYSTALFY_CONFIG || {};
+      if (!supabaseUrl || Date.now() < serverRests) return null;
+      let wait = SERVER_WAIT;
+      try {
+        const r = await api.lib.netFetch(`${supabaseUrl}/functions/v1/soundcloud`, { method: "POST", headers: { apikey: supabaseKey, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(9000) });
+        const answer = await r.json();
+        if (r.ok) return { list: answer.tracks.map(mapTrack), next: answer.next };
+        wait = answer.wait || SERVER_WAIT;
+      } catch (e) { console.warn("[soundcloud]", e.message); }
+      serverRests = Date.now() + wait * 1000;
+      return null;
     };
 
     const mapTrack = x => ({
@@ -104,7 +100,6 @@ Crystal.plugin({
     api.onDispose(() => { delete Crystal.services.soundcloud; });
 
     const { norm, latin, lead, links, directory, finder, wider } = Crystal.artists;
-    const hasKeys = () => !!(api.storage.get("clientId", "") && api.storage.get("clientSecret", ""));
     const MONTH = 30 * 24 * 60 * 60 * 1000;
     const profiles = api.storage.get("profiles", {});
     const catalogs = new Map();
@@ -263,26 +258,23 @@ Crystal.plugin({
     };
 
     const nextPages = new Map();
-    const askSC = async url => {
-      const t = await getToken();
-      const r = await scFetch(url, { headers: { Authorization: "OAuth " + t, Accept: "application/json; charset=utf-8" } });
-      if (r.status === 401) { token = null; api.storage.set("token", null); throw new Error("ключ устарел, попробуй еще раз"); }
-      if (!r.ok) throw new Error(`ошибка ${r.status}`);
-      return r.json();
+    const keepNext = (q, next) => {
+      if (nextPages.size > 50) nextPages.delete(nextPages.keys().next().value);
+      nextPages.set(q, next);
     };
-    const searchSC = async (q, limit = 200) => {
-      const j = await askSC(`https://api.soundcloud.com/tracks?q=${encodeURIComponent(q)}&limit=${limit}&access=playable&linked_partitioning=true`);
-      nextPages.set(q, j.next_href || null);
-      const list = (j.collection || j || []).map(mapTrack);
-      keepSeen(list);
-      return list;
+    const search = async (q, onPart) => {
+      const found = LINK.test(q.trim()) ? null : await askServer({ q: q.trim().slice(0, 200) });
+      if (!found?.list.length) return searchArtists(q, onPart);
+      keepNext(q, found.next);
+      return found.list;
     };
-    const nextSC = async q => {
-      const url = nextPages.get(q);
-      if (!url || new URL(url).host !== "api.soundcloud.com") return null;
-      const j = await askSC(url);
-      nextPages.set(q, j.next_href || null);
-      return (j.collection || []).map(mapTrack);
+    const nextPage = async (q, n) => {
+      if (LINK.test(q.trim())) return null;
+      if (!nextPages.has(q)) return around(q, n);
+      const next = nextPages.get(q);
+      const found = next && await askServer({ next });
+      keepNext(q, found?.next || null);
+      return found?.list || null;
     };
 
     const CLOUD = '<svg viewBox="0 0 24 24"><path d="M2 15.5h1v-4H2zm2 1h1v-6H4zm2 0h1V9H6zm2 0h1V8.5H8zm2 0h1V7.5h-1zm2 0h7.5a3 3 0 0 0 0-6 3.4 3.4 0 0 0-1 .2A5 5 0 0 0 12 6.8z"/></svg>';
@@ -300,22 +292,25 @@ Crystal.plugin({
       trust: 2.8,
       pause: 400,
       empty: "Не нашел такого в SoundCloud. Если у тебя есть ссылка на трек, вставь ее в поиск",
-      slow: () => !hasKeys(),
-      suggest: q => hasKeys() ? searchSC(q) : suggest(q),
-      search: (q, onPart) => hasKeys() && !LINK.test(q.trim()) ? searchSC(q) : searchArtists(q, onPart),
-      pages: () => hasKeys() ? 5 : 4,
-      page: (q, n) => LINK.test(q.trim()) ? null : hasKeys() ? nextSC(q) : around(q, n)
+      slow: () => true,
+      suggest,
+      search,
+      pages: q => nextPages.has(q) ? 2 : 4,
+      page: nextPage
     });
 
     api.addUpgrader({
-      id: "soundcloud",
+      id: "soundcloud-all",
       order: 1,
+      onPlay: true,
       async find(t) {
-        if (!hasKeys()) return null;
-        const list = await searchSC(`${t.artist} ${t.title}`, 8);
-        const hit = list.find(x => x.duration > 60 && norm(x.title).includes(norm(t.title)));
-        if (!hit) return null;
-        return { engine: "soundcloud", ref: hit.ref, link: hit.link, duration: hit.duration, src: null, provider: "soundcloud" };
+        const artist = lead(t.artist);
+        const found = await askServer({ q: `${artist} ${t.title}`.slice(0, 200) });
+        if (!found) throw new Error("поиск не отвечает");
+        const who = norm(artist);
+        const near = found.list.filter(x => ` ${norm(x.artist)} ${norm(x.title)} `.includes(` ${who} `)).sort((a, b) => (norm(b.artist) === who) - (norm(a.artist) === who));
+        const hit = sameSong(near, t.title, t.artist, t.full || (t.duration > 31 ? t.duration : 0));
+        return hit && { engine: "soundcloud", ref: hit.ref, link: hit.link, duration: hit.duration, src: null, provider: "soundcloud" };
       }
     });
 
@@ -323,7 +318,7 @@ Crystal.plugin({
       id: "soundcloud-artist",
       order: 3,
       async find(t) {
-        if (hasKeys() || !t.artist || t.source === "soundcloud") return null;
+        if (!t.artist || t.source === "soundcloud") return null;
         const seconds = t.full || (t.duration > 31 ? t.duration : 0);
         const urls = await profilesOf(lead(t.artist));
         const hit = await new Promise(done => {
@@ -393,18 +388,5 @@ Crystal.plugin({
     };
 
     const emit = api.addEngine("soundcloud", engine);
-
-    this.settings = el => {
-      el.innerHTML = `<div class="key-field"><input class="field" data-k="clientId" placeholder="Client ID" value="${esc(api.storage.get("clientId", ""))}"></div>
-        <div class="key-field"><input class="field" type="password" data-k="clientSecret" placeholder="Client Secret" value="${esc(api.storage.get("clientSecret", ""))}"><button class="btn ghost">Сохранить</button></div>
-        <div class="hint">Ключи не обязательны: без них ищу на страницах артистов. С ключами ищу по всему SoundCloud, но их дают только с подпиской Artist Pro. Если она есть, войди на <a href="https://soundcloud.com/you/apps" target="_blank" rel="noopener">soundcloud.com/you/apps</a>, нажми Register a new application и скопируй Client ID и Client Secret. Хранятся только у тебя на компьютере.</div>`;
-      el.querySelector("button").onclick = () => {
-        el.querySelectorAll("[data-k]").forEach(i => api.storage.set(i.dataset.k, i.value.trim()));
-        token = null;
-        api.storage.set("token", null);
-        api.ui.toast("Ключи SoundCloud сохранены");
-        Crystal.ui.searchAgain();
-      };
-    };
   }
 });
