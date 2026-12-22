@@ -321,7 +321,7 @@ Crystal.plugin({
       more,
       suggest: async q => hasKey() ? searchYouTube(q) : (await channelVideos((await directoryMap()).get(Crystal.artists.norm(q))?.[0], { max: 24 })).slice(0, 12),
       search: async (q, onPart) => {
-        if (!hasKey()) return find(q, onPart);
+        if (!hasKey() || VIDEO.test(q)) return find(q, onPart);
         try { return await searchYouTube(q); } catch (e) {
           console.warn("youtube", e.message);
           return find(q, onPart);

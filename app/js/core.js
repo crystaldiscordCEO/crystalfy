@@ -1233,11 +1233,14 @@ function growList() {
   renderOnline();
 }
 
+const LINKS = { soundcloud: /soundcloud\.com\//i, youtube: /youtu\.?be/i, spotify: /spotify\.com\//i };
+const fits = (id, p) => /^https?:/i.test(online.q) ? !!LINKS[id]?.test(online.q) : !p.solo;
+
 function searchSources() {
   const picked = activeSource();
   if (picked === "all") {
     Crystal.explore.look(online.q);
-    shownSources().filter(([, p]) => !p.solo).forEach(([id, p]) => searchSource(id, p.pause || 0));
+    shownSources().filter(([id, p]) => fits(id, p)).forEach(([id, p]) => searchSource(id, p.pause || 0));
     if (online.extras && online.versionsFor !== online.token) searchVersions();
   } else searchSource(picked);
   warmUp();
@@ -1869,7 +1872,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "0.9.6",
+  version: "0.9.7",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },

@@ -46,6 +46,7 @@ Crystal.plugin({
       album: x.genre || "SoundCloud",
       genre: x.genre || "",
       tags: x.tag_list || "",
+      plays: x.playback_count || 0,
       art: (x.artwork_url || x.user?.avatar_url || "").replace("-large", "-t500x500"),
       duration: (x.duration || 0) / 1000,
       engine: "soundcloud",
@@ -56,7 +57,7 @@ Crystal.plugin({
     });
 
     const mapSound = x => {
-      const t = { ...mapTrack(x), plays: x.playback_count || 0 };
+      const t = mapTrack(x);
       if (x.full_duration) t.duration = x.full_duration / 1000;
       if (x.policy === "SNIP") t.preview = true;
       if (x.policy === "BLOCK") Object.assign(t, { engine: undefined, ref: undefined, needsMatch: true });
@@ -88,7 +89,9 @@ Crystal.plugin({
           if (total && best.length >= total || until(best)) break;
           await wait(250);
         }
-        return best.map(mapSound);
+        const list = best.map(mapSound);
+        keepSeen(list);
+        return list;
       } finally {
         frame.remove();
       }
@@ -175,13 +178,58 @@ Crystal.plugin({
       return { id: "sc_" + ref, title: track.title, artist: track.artist, album: "SoundCloud", art: j.thumbnail_url || track.art, duration: track.full || track.duration, engine: "soundcloud", ref, link, source: "soundcloud", provider: "soundcloud", plays: 0 };
     };
 
-    const picks = api.storage.get("picks", []);
+    const SEEN_LIMIT = 30000;
+    const seen = new Map(api.storage.get("picks", []).map(t => [t.id, t]));
+    const shelf = () => new Promise((resolve, reject) => {
+      const r = indexedDB.open("crystalfy-soundcloud", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("seen");
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+    const shelfDo = async (mode, run) => {
+      const db = await shelf();
+      try {
+        return await new Promise((resolve, reject) => {
+          const job = run(db.transaction("seen", mode).objectStore("seen"));
+          job.onsuccess = () => resolve(job.result);
+          job.onerror = () => reject(job.error);
+        });
+      } finally { db.close(); }
+    };
+    const seenReady = shelfDo("readonly", box => box.get("tracks")).then(list => (list || []).forEach(t => { if (!seen.has(t.id)) seen.set(t.id, t); }), () => {});
+    let keeping = 0;
+    const keepSeen = list => {
+      const before = seen.size;
+      list.forEach(t => { if (t.engine === "soundcloud" && t.ref && !t.preview && !seen.has(t.id)) seen.set(t.id, t); });
+      if (seen.size === before) return;
+      clearTimeout(keeping);
+      keeping = setTimeout(async () => {
+        await seenReady;
+        for (const id of seen.keys()) { if (seen.size <= SEEN_LIMIT) break; seen.delete(id); }
+        shelfDo("readwrite", box => box.put([...seen.values()], "tracks")).catch(e => console.warn("soundcloud", e.message));
+      }, 4000);
+    };
+    const nicks = new Map();
+    const nickPages = name => {
+      if (!nicks.has(name)) nicks.set(name, (async () => {
+        const plainName = latin(name);
+        const slugs = [...new Set([plainName.replace(/ /g, ""), plainName.replace(/ /g, "-"), plainName.replace(/ /g, "_")])].filter(x => /^[a-z0-9_-]{3,25}$/.test(x));
+        const pages = await Promise.all(slugs.map(async slug => {
+          const url = `https://soundcloud.com/${slug}`;
+          const r = await api.lib.netFetch(`https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(url)}`).catch(() => null);
+          return r?.ok ? url : null;
+        }));
+        return pages.filter(Boolean);
+      })());
+      return nicks.get(name);
+    };
     const LINK = /^https?:\/\/(?:www\.|m\.)?soundcloud\.com\/([\w-]+)(?:\/([\w-]+))?/i;
     const find = finder({
       id: "soundcloud",
       directory: artistsMap,
       picked: name => profiles[name]?.picked ? profiles[name].urls : null,
-      saved: () => picks,
+      saved: () => [...seen.values()],
+      nick: nickPages,
       known: knownProfiles,
       resolve: profilesOf,
       catalog: catalogOf,
@@ -190,9 +238,11 @@ Crystal.plugin({
     const around = wider({ known: async artist => (await artistsMap()).get(norm(artist)) || null, catalog: catalogOf });
     const searchArtists = async (q, onPart = () => {}) => {
       const link = q.trim().match(LINK);
-      if (!link) return find(q, onPart);
+      if (!link) { await seenReady; return find(q, onPart); }
       const url = `https://soundcloud.com/${link[1]}${link[2] ? "/" + q.trim().split(/[?#]/)[0].split("/").slice(4).join("/") : ""}`;
-      return collect(url, { quiet: 2500, max: 14000, onProgress: (n, list) => onPart(list) });
+      const found = await collect(url, { quiet: 2500, max: 14000, onProgress: (n, list) => onPart(list) });
+      if (link[2] && found.length) catalogOf(`https://soundcloud.com/${link[1]}`).catch(() => {});
+      return found;
     };
 
     const more = async track => {
@@ -212,13 +262,27 @@ Crystal.plugin({
       return urls ? (await catalogOf(urls[0])).filter(t => t.engine && !t.preview).slice(0, 12) : [];
     };
 
-    const searchSC = async (q, limit = 50, offset = 0) => {
+    const nextPages = new Map();
+    const askSC = async url => {
       const t = await getToken();
-      const r = await scFetch(`https://api.soundcloud.com/tracks?q=${encodeURIComponent(q)}&limit=${limit}&offset=${offset}&access=playable&linked_partitioning=true`, { headers: { Authorization: "OAuth " + t, Accept: "application/json; charset=utf-8" } });
+      const r = await scFetch(url, { headers: { Authorization: "OAuth " + t, Accept: "application/json; charset=utf-8" } });
       if (r.status === 401) { token = null; api.storage.set("token", null); throw new Error("ключ устарел, попробуй еще раз"); }
       if (!r.ok) throw new Error(`ошибка ${r.status}`);
-      const j = await r.json();
-      return (j.collection || j || []).map(mapTrack);
+      return r.json();
+    };
+    const searchSC = async (q, limit = 200) => {
+      const j = await askSC(`https://api.soundcloud.com/tracks?q=${encodeURIComponent(q)}&limit=${limit}&access=playable&linked_partitioning=true`);
+      nextPages.set(q, j.next_href || null);
+      const list = (j.collection || j || []).map(mapTrack);
+      keepSeen(list);
+      return list;
+    };
+    const nextSC = async q => {
+      const url = nextPages.get(q);
+      if (!url || new URL(url).host !== "api.soundcloud.com") return null;
+      const j = await askSC(url);
+      nextPages.set(q, j.next_href || null);
+      return (j.collection || []).map(mapTrack);
     };
 
     const CLOUD = '<svg viewBox="0 0 24 24"><path d="M2 15.5h1v-4H2zm2 1h1v-6H4zm2 0h1V9H6zm2 0h1V8.5H8zm2 0h1V7.5h-1zm2 0h7.5a3 3 0 0 0 0-6 3.4 3.4 0 0 0-1 .2A5 5 0 0 0 12 6.8z"/></svg>';
@@ -233,14 +297,14 @@ Crystal.plugin({
       pure: true,
       more,
       priority: 0,
-      trust: 2,
+      trust: 2.8,
       pause: 400,
       empty: "Не нашел такого в SoundCloud. Если у тебя есть ссылка на трек, вставь ее в поиск",
       slow: () => !hasKeys(),
       suggest: q => hasKeys() ? searchSC(q) : suggest(q),
-      search: (q, onPart) => hasKeys() ? searchSC(q) : searchArtists(q, onPart),
+      search: (q, onPart) => hasKeys() && !LINK.test(q.trim()) ? searchSC(q) : searchArtists(q, onPart),
       pages: () => hasKeys() ? 5 : 4,
-      page: (q, n) => LINK.test(q.trim()) ? null : hasKeys() ? searchSC(q, 50, n * 50) : around(q, n)
+      page: (q, n) => LINK.test(q.trim()) ? null : hasKeys() ? nextSC(q) : around(q, n)
     });
 
     api.addUpgrader({

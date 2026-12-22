@@ -104,7 +104,7 @@ Crystal.artists = (() => {
     const words = norm(alias?.full || q).split(" ").filter(Boolean);
     const found = new Map();
     const has = (t, w) => ` ${norm(t.title)} ${norm(t.artist)}`.includes(" " + w);
-    const mine = (source.saved?.() || []).filter(t => words.length && words.every(w => has(t, w)));
+    const mine = words.length ? (source.saved?.(words) || []).filter(t => words.every(w => has(t, w))).sort((a, b) => b.plays - a.plays).slice(0, 100) : [];
     const ranked = () => {
       const list = [...found.values()].sort((a, b) => a.rank - b.rank || b.track.plays - a.track.plays).slice(0, 500).map(x => x.track);
       return [...mine, ...list.filter(t => !mine.some(s => s.id === t.id))];
@@ -135,6 +135,11 @@ Crystal.artists = (() => {
       };
       await Promise.all(known.map(urls => source.catalog(urls[0]).then(take, () => {})));
     };
+    const byNick = async () => {
+      const cuts = [1, 2, 3].filter(n => n < words.length).flatMap(n => [[words.slice(0, n), words.slice(n)], [words.slice(-n), words.slice(0, -n)]]);
+      const pages = await Promise.all(cuts.map(([name, rest]) => source.nick(name.join(" ")).then(urls => ({ urls, rest }), () => ({ urls: [], rest }))));
+      await Promise.all(pages.filter(x => x.urls.length).map(x => pull(x.urls, x.rest, [])));
+    };
     const loose = () => ranked().map(t => ({ ...t, loose: true }));
 
     let owner = null;
@@ -150,6 +155,7 @@ Crystal.artists = (() => {
       await pull(named[0].urls, [], []);
       return loose();
     }
+    if (!found.size && source.nick && words.length > 1) await byNick();
     if (!found.size && words.join("").length > 2) {
       const every = await searchIn("deezer", q).catch(() => []);
       const catalog = every.filter(t => words.every(w => has(t, w)));
