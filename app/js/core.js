@@ -52,6 +52,7 @@ const state = {
   theme: store.get("theme", "crystal"),
   dynAccent: store.get("dynAccent", true),
   viz: store.get("viz", true),
+  smooth: store.get("smooth", false),
   eco: store.get("eco", false),
   lyricIndex: -1,
   via: null
@@ -869,6 +870,8 @@ function readColors() {
   colors.idle = getComputedStyle(document.body).getPropertyValue("--surface-2").trim();
 }
 
+const lively = () => !media.paused && !state.eco && !!Crystal.pulse && !Crystal.pace.away();
+
 const PAST = 240;
 const line = { past: new Float32Array(PAST), at: 0, rise: 0, soft: 0, carry: 0, last: 0, phase: 0, grow: 0, want: 0, head: 0, tall: 0 };
 
@@ -876,10 +879,10 @@ function moveLine(now) {
   const passed = Math.min(64, now - line.last);
   line.last = now;
   line.grow += (line.want - line.grow) * Math.min(1, passed / 90);
-  const sound = state.eco ? null : Crystal.pulse?.read(now);
-  const loud = sound && !media.paused ? sound.level : 0;
-  line.head += ((sound && !media.paused ? sound.bass : 0) - line.head) * Math.min(1, passed / 45);
-  line.tall += ((media.paused || state.eco ? 0 : 1) - line.tall) * Math.min(1, passed / 220);
+  const sound = lively() ? Crystal.pulse.read(now) : null;
+  const loud = sound ? sound.level : 0;
+  line.head += ((sound ? sound.bass : 0) - line.head) * Math.min(1, passed / 45);
+  line.tall += ((sound ? 1 : 0) - line.tall) * Math.min(1, passed / 220);
   if (line.tall < 0.004) line.tall = 0;
   line.phase += passed * 0.0052 * line.tall;
   line.carry += passed;
@@ -953,9 +956,9 @@ function settle() {
   if (settling) return;
   const step = () => {
     settling = 0;
-    if (!media.paused && liveRaf) return;
+    if (liveRaf) return;
     drawWave(false);
-    if (line.tall && media.paused || Math.abs(line.want - line.grow) > 0.01 || line.head > 0.01) settling = requestAnimationFrame(step);
+    if (line.tall || Math.abs(line.want - line.grow) > 0.01 || line.head > 0.01) settling = requestAnimationFrame(step);
   };
   settling = requestAnimationFrame(step);
 }
@@ -978,23 +981,39 @@ function watchPace(now) {
 
 function live(now) {
   liveRaf = 0;
-  if (media.paused || document.hidden || state.eco) return;
+  if (!lively()) {
+    if (media.paused || state.eco) clearViz();
+    settle();
+    return;
+  }
   liveRaf = requestAnimationFrame(live);
   watchPace(now);
-  drawWave(false);
+  if (!Crystal.pace.due(now)) return;
+  if (!Crystal.card.isOpen()) {
+    drawWave(false);
+    drawViz(now);
+    drawBars(now);
+  }
   syncLyrics();
-  events.emit("frame", clock.shown);
+  events.emit("frame", exactTime());
 }
 const startLive = () => { if (!liveRaf) liveRaf = requestAnimationFrame(live); };
 
-let vizRaf = 0;
+const eqIcons = document.getElementsByClassName("eq-ico");
+const EQ_BANDS = [1, 4, 8];
+function drawBars(now) {
+  if (!eqIcons.length) return;
+  const { bands } = Crystal.pulse.read(now);
+  const tall = EQ_BANDS.map((band, i) => 0.22 + Math.min(1, bands[band]) * 0.43 + (1 + Math.sin(now / 143 + i * 2.1)) * 0.175);
+  for (const icon of eqIcons) tall.forEach((size, i) => { icon.children[i].style.transform = `scaleY(${size.toFixed(2)})`; });
+}
+
+let vizOn = false;
 const slim = matchMedia("(max-width: 1180px)");
-function vizLoop(now) {
-  vizRaf = 0;
-  if (media.paused || document.hidden || !state.viz || state.eco || slim.matches || !Crystal.pulse) { clearViz(); return; }
-  vizRaf = requestAnimationFrame(vizLoop);
-  const sound = Crystal.pulse.read(now);
-  if (!sound.real) { clearViz(); return; }
+function drawViz(now) {
+  const sound = state.viz && !slim.matches ? Crystal.pulse.read(now) : null;
+  if (!sound?.real) { clearViz(); return; }
+  vizOn = true;
   const c = $("#viz");
   const g = c.getContext("2d");
   g.clearRect(0, 0, c.width, c.height);
@@ -1007,9 +1026,12 @@ function vizLoop(now) {
     g.fillRect(i * bw + 1, (c.height - bh) / 2, bw - 2.5, bh);
   }
 }
-function clearViz() { const c = $("#viz"); c.getContext("2d").clearRect(0, 0, c.width, c.height); }
-const startViz = () => { if (!vizRaf) vizRaf = requestAnimationFrame(vizLoop); };
-slim.addEventListener("change", startViz);
+function clearViz() {
+  if (!vizOn) return;
+  vizOn = false;
+  const c = $("#viz");
+  c.getContext("2d").clearRect(0, 0, c.width, c.height);
+}
 
 const lineShare = (t, idx, time) => {
   const start = t.lyrics[idx].t;
@@ -1331,6 +1353,7 @@ const coreViews = {
       <div class="settings-list">
         ${settingRow("dynAccent", "Акцент из обложки", "Цвет интерфейса подстраивается под трек. В черно-белых темах и темах из Spicetify не действует")}
         ${settingRow("viz", "Визуализатор", "Маленький спектр рядом с громкостью")}
+        ${settingRow("smooth", "60 кадров для круга и волн", "Двигаются плавнее, но видеокарта занята почти вдвое сильнее. В фоне все равно замирают")}
         ${settingRow("eco", "Эко-режим", "Выключает анимации, размытие и визуализатор. Для слабых ПК")}
       </div>`;
     events.emit("themes-view", $("#customThemes"));
@@ -1779,7 +1802,7 @@ function setSetting(key, value) {
   store.set(key, value);
   if (key === "eco") document.body.classList.toggle("eco", value);
   if (key === "dynAccent") { applyAccent(); drawWave(); }
-  startViz();
+  startLive();
   events.emit("setting", { key, value });
 }
 
@@ -1866,7 +1889,7 @@ const mediaHandlers = {
     const t = current();
     if (t && (!t.duration || t.preview)) { t.duration = media.duration; render(); }
   },
-  play() { setPlayIcon(); replay($("#playBtn"), "beat"); startViz(); startLive(); refreshRows(); events.emit("play"); },
+  play() { setPlayIcon(); replay($("#playBtn"), "beat"); startLive(); refreshRows(); events.emit("play"); },
   pause() { setPlayIcon(); settle(); refreshRows(); events.emit("pause"); },
   ended() { events.emit("ended", current()); next(true); },
   error() {
@@ -2072,7 +2095,10 @@ function bindCore() {
     else if (e.code === "Escape") openPop ? closePopover() : Crystal.card.isOpen() ? Crystal.card.close() : Crystal.panel.leave();
   });
 
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { drawWave(); startViz(); startLive(); } });
+  events.on("seen", seen => {
+    if (seen) drawWave();
+    startLive();
+  });
   let rt = 0;
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawWave, 120); });
 
@@ -2102,7 +2128,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "1.0.1",
+  version: "1.1.0",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },

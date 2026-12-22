@@ -652,19 +652,17 @@ Crystal.decor = (() => {
 
   const alive = new Set();
   let raf = 0;
-  let last = 0;
 
   const tick = now => {
     raf = 0;
-    if (!alive.size || document.hidden || state.eco) return;
+    if (!alive.size || Crystal.pace.away() || state.eco) return;
     raf = requestAnimationFrame(tick);
-    if (now - last < (document.body.classList.contains("lite") ? 62 : 30)) return;
-    last = now;
+    if (!Crystal.pace.due(now)) return;
     const sound = audio.paused ? QUIET : Crystal.pulse.read(now);
     alive.forEach(el => { if (el.seen) el.paint(now / 1000, sound); });
   };
   const wake = () => { if (!raf && alive.size) raf = requestAnimationFrame(tick); };
-  document.addEventListener("visibilitychange", wake);
+  events.on("seen", wake);
   events.on("setting", ({ key }) => { if (key === "eco") wake(); });
   const watcher = new IntersectionObserver(list => list.forEach(e => { e.target.seen = e.isIntersecting; }));
 

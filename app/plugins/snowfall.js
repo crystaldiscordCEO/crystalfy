@@ -2,7 +2,7 @@ Crystal.plugin({
   id: "snowfall",
   name: "Новогодний снег",
   icon: "❄️",
-  description: "Снегопад поверх интерфейса. Перерисовывает весь экран каждый кадр, поэтому заметно грузит видеокарту и по умолчанию выключен",
+  description: "Снегопад поверх интерфейса. Перерисовывает весь экран, поэтому грузит видеокарту сильнее других и по умолчанию выключен. В фоне замирает",
   inspired: "Новогодний режим CrystalDiscord",
   tags: ["Веселье"],
   defaultEnabled: false,
@@ -22,6 +22,7 @@ Crystal.plugin({
 
     const loop = ts => {
       raf = requestAnimationFrame(loop);
+      if (!Crystal.pace.due(ts)) return;
       const step = Math.min(3, (ts - (last || ts)) / 33);
       last = ts;
       g.clearRect(0, 0, c.width, c.height);
@@ -42,19 +43,18 @@ Crystal.plugin({
       cancelAnimationFrame(raf);
       raf = 0;
       last = 0;
-      if (!document.hidden && !api.state.eco) raf = requestAnimationFrame(loop);
-      else g.clearRect(0, 0, c.width, c.height);
+      if (api.state.eco) g.clearRect(0, 0, c.width, c.height);
+      else if (!Crystal.pace.away()) raf = requestAnimationFrame(loop);
     };
 
     resize();
     sync();
     addEventListener("resize", resize);
-    document.addEventListener("visibilitychange", sync);
+    api.on("seen", sync);
     api.on("setting", sync);
     api.onDispose(() => {
       cancelAnimationFrame(raf);
       removeEventListener("resize", resize);
-      document.removeEventListener("visibilitychange", sync);
     });
   }
 });

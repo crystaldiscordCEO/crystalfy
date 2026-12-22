@@ -11,16 +11,17 @@ Crystal.plugin({
     const HALF = SPOKES / 2;
     const LAYERS = [[.3, .34], [.62, .62], [9, .95]];
     api.ui.css(`
-      .beat-ring { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
+      .beat-ring { position: absolute; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
       .beat-ring.on { opacity: .27; }
-      .fullscreen .beat-ring { z-index: 0; -webkit-mask-image: linear-gradient(#000 54%, #00000026 66%); mask-image: linear-gradient(#000 54%, #00000026 66%); }
+      .fullscreen .beat-ring { z-index: 0; }
       .fullscreen .beat-ring.on { opacity: .8; }
       body.eco .beat-ring { display: none; }
     `);
     const main = api.ui.element('<canvas class="beat-ring" aria-hidden="true"></canvas>', api.ui.$("#main"));
     const card = api.ui.element('<canvas class="beat-ring" aria-hidden="true"></canvas>', api.ui.$("#fullscreen"));
     api.ui.$("#fsWave").after(card);
-    const cover = api.ui.$("#fsCover");
+    const stage = api.ui.$("#fsStage");
+    const room = api.ui.$("#main");
     const spokes = new Float32Array(HALF + 1);
     const grain = Float32Array.from({ length: HALF + 1 }, (_, i) => .5 + .5 * Math.sin(i * 12.9898) * Math.cos(i * 4.1414));
     let shocks = [];
@@ -54,16 +55,21 @@ Crystal.plugin({
       shocks = shocks.filter(s => (s.age += passed / 900) < 1);
     };
 
-    const paint = (canvas, x, y, r, sound, long = 1) => {
-      const dpr = Math.min(devicePixelRatio || 1, 1.25);
-      const w = Math.round(canvas.clientWidth * dpr);
-      const h = Math.round(canvas.clientHeight * dpr);
-      if (!w || !h) return;
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const place = (canvas, x, y, half) => {
+      const at = [x - half, y - half, half * 2].map(Math.round);
+      if (canvas.place === at.join()) return;
+      canvas.place = at.join();
+      Object.assign(canvas.style, { left: at[0] + "px", top: at[1] + "px", width: at[2] + "px", height: at[2] + "px" });
+      canvas.width = canvas.height = at[2];
+    };
+
+    const paint = (canvas, x, y, r, half, sound, long = 1) => {
+      if (half < 20) return;
+      place(canvas, x, y, half);
       const g = canvas.getContext("2d");
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, w, h);
-      g.translate(x, y);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, canvas.width, canvas.height);
+      g.translate(half, half);
       g.strokeStyle = color;
       g.lineCap = "round";
       const size = r * (1 + sound.bass * (.015 + sound.drive * .07));
@@ -100,16 +106,32 @@ Crystal.plugin({
       g.stroke();
     };
 
+    const fadeUnder = (canvas, top, from, to) => {
+      const g = canvas.getContext("2d");
+      const veil = g.createLinearGradient(0, from - top, 0, to - top);
+      veil.addColorStop(0, "#000000");
+      veil.addColorStop(1, "#00000026");
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = "destination-in";
+      g.fillStyle = veil;
+      g.fillRect(0, 0, canvas.width, canvas.height);
+      g.globalCompositeOperation = "source-over";
+    };
+
     const draw = now => {
       const sound = Crystal.pulse.read(now);
       move(now, sound);
       if (Crystal.card.isOpen()) {
-        const c = cover.getBoundingClientRect();
-        paint(card, c.left + c.width / 2, c.top + c.height / 2, c.width * .75, sound, .55);
+        const c = stage.getBoundingClientRect();
+        const r = c.width * .75;
+        paint(card, c.left + c.width / 2, c.top + c.height / 2, r, r * 1.6, sound, .55);
+        fadeUnder(card, card.offsetTop, innerHeight * .54, innerHeight * .66);
       } else {
-        const w = main.clientWidth;
-        const h = main.clientHeight;
-        paint(main, w / 2, h / 2, Math.min(w, h) * .33, sound);
+        const w = room.clientWidth;
+        const h = room.clientHeight;
+        const least = Math.min(w, h);
+        paint(main, w / 2, h / 2, least * .33, least / 2, sound);
       }
     };
     const readColor = () => { color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#ffffff"; };
@@ -119,8 +141,8 @@ Crystal.plugin({
     const fade = now => {
       raf = 0;
       if (!api.audio.paused || now > until) return;
-      draw(now);
       raf = requestAnimationFrame(fade);
+      if (Crystal.pace.due(now)) draw(now);
     };
     api.on("frame", () => draw(performance.now()));
     api.on("accent", readColor);

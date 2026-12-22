@@ -240,9 +240,10 @@ Crystal.plugin({
     api.on("accent", () => { readColor(); kick(); });
     const draw = now => {
       raf = 0;
-      if (document.hidden || !card.isConnected) return;
-      const idle = !(active && !api.audio.paused) && !loading && Math.abs(energy - 0.25) < 0.01;
-      if (!idle || !lastFrame) raf = requestAnimationFrame(draw);
+      if (!card.isConnected) return;
+      const idle = Crystal.pace.away() || !(active && !api.audio.paused) && !loading && Math.abs(energy - 0.25) < 0.01;
+      if (!idle) raf = requestAnimationFrame(draw);
+      if (!idle && !Crystal.pace.due(now)) return;
       const passed = Math.min(100, now - lastFrame);
       lastFrame = now;
       const target = active && !api.audio.paused ? 1 : loading ? 0.6 : 0.25;
@@ -251,13 +252,12 @@ Crystal.plugin({
     };
     function kick() { if (card.isConnected) readColor(); if (!raf) raf = requestAnimationFrame(draw); }
     kick();
-    document.addEventListener("visibilitychange", kick);
+    api.on("seen", kick);
     const sized = new ResizeObserver(kick);
     sized.observe(canvas);
     api.onDispose(() => {
       cancelAnimationFrame(raf);
       sized.disconnect();
-      document.removeEventListener("visibilitychange", kick);
     });
 
     api.on("home", el => {

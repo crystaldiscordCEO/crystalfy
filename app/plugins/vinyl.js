@@ -14,29 +14,28 @@ Crystal.plugin({
       .fs-cover::after { border-radius: 50%; }
     `);
     const discs = ["#npCover", "#fsCover"].map(s => api.ui.$(s)).filter(Boolean);
-    const spins = discs.map(el => {
-      const spin = el.animate([{ rotate: "0deg" }, { rotate: "360deg" }], { duration: 9000, iterations: Infinity });
-      spin.pause();
-      return spin;
-    });
+    const TURN = 9000;
     let raf = 0;
+    let last = 0;
     let speed = 0;
-    const ease = () => {
+    let angle = 0;
+    const spin = now => {
       raf = 0;
-      const target = api.audio.paused || api.state.eco ? 0 : 1;
-      speed += (target - speed) * 0.06;
-      if (Math.abs(target - speed) < 0.01) speed = target;
-      spins.forEach(s => {
-        if (!speed) { s.pause(); return; }
-        s.playbackRate = speed;
-        if (s.playState !== "running") s.play();
-      });
-      if (speed !== target) raf = requestAnimationFrame(ease);
+      const goal = api.audio.paused || api.state.eco || Crystal.pace.away() ? 0 : 1;
+      if (goal || speed > .01) raf = requestAnimationFrame(spin);
+      if (raf && !Crystal.pace.due(now)) return;
+      const passed = Math.min(100, now - (last || now));
+      last = raf && now;
+      speed = raf ? speed + (goal - speed) * Math.min(1, passed / 270) : 0;
+      angle = (angle + passed / TURN * 360 * speed) % 360;
+      discs.forEach(el => { el.style.rotate = `${angle.toFixed(2)}deg`; });
     };
-    const kick = () => { if (!raf) raf = requestAnimationFrame(ease); };
-    api.on("play", kick);
-    api.on("pause", kick);
-    api.onDispose(() => { cancelAnimationFrame(raf); spins.forEach(s => s.cancel()); });
+    const kick = () => { if (!raf) raf = requestAnimationFrame(spin); };
+    ["play", "pause", "seen", "setting"].forEach(name => api.on(name, kick));
+    api.onDispose(() => {
+      cancelAnimationFrame(raf);
+      discs.forEach(el => { el.style.rotate = ""; });
+    });
     kick();
   }
 });

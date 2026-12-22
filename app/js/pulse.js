@@ -14,6 +14,7 @@ Crystal.pulse = (() => {
   let spectrum = null;
   let native = null;
   let nativeAt = 0;
+  let unread = false;
   let listening = false;
   let refused = false;
   let last = 0;
@@ -24,16 +25,19 @@ Crystal.pulse = (() => {
     listening = on;
     if (!on) { tauri.invoke("level_stop").catch(() => {}); return; }
     const channel = new tauri.Channel();
-    channel.onmessage = list => { native = list; nativeAt = performance.now(); };
+    channel.onmessage = list => {
+      native = unread ? list.map((v, i) => Math.max(v, native[i])) : list;
+      nativeAt = performance.now();
+      unread = true;
+    };
     try { await tauri.invoke("level_start", { out: channel }); } catch (e) {
       console.warn("level", e);
       refused = true;
       listening = false;
     }
   };
-  const sync = () => listen(!!media.engine && !media.paused && !document.hidden && !state.eco);
-  ["play", "pause", "trackchange"].forEach(name => events.on(name, sync));
-  document.addEventListener("visibilitychange", sync);
+  const sync = () => listen(!!media.engine && !media.paused && !Crystal.pace.away() && !state.eco);
+  ["play", "pause", "trackchange", "seen"].forEach(name => events.on(name, sync));
 
   const fromGraph = () => {
     const { analyser, ctx } = graph;
@@ -56,6 +60,7 @@ Crystal.pulse = (() => {
 
   const fromNative = now => {
     if (!native || now - nativeAt > 400) return false;
+    unread = false;
     for (let i = 0; i < COUNT; i++) bands[i] = native[i] ? Math.max(0, 1 + Math.log10(native[i] / 255) * .42) ** 1.6 : 0;
     return true;
   };

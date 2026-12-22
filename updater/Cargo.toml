@@ -1,6 +1,6 @@
 [package]
 name = "crystalfy-updater"
-version = "1.0.1"
+version = "1.1.0"
 description = "Signed updates for Crystalfy"
 edition = "2021"
 

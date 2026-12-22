@@ -2,66 +2,119 @@ Crystal.plugin({
   id: "live-background",
   name: "Живой фон",
   icon: "🌈",
-  description: "Фон окна медленно переливается цветами обложки, а когда музыка на паузе, замирает. Движется на видеокарте и только пока играет музыка, поэтому не тормозит интерфейс",
+  description: "Фон окна медленно переливается цветами обложки, а когда музыка на паузе, замирает. Рисуется маленькой картинкой несколько раз в секунду, поэтому почти не грузит видеокарту",
   inspired: "Apple Music и Beautiful Lyrics",
   tags: ["Интерфейс"],
   defaultEnabled: true,
   start(api) {
     api.ui.css(`
-      .live-bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; opacity: .55; transition: opacity 1s; }
-      body[data-theme="light"] .live-bg { opacity: .35; }
-      .live-bg i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; will-change: transform; transition: background 1.2s; }
-      .live-bg i:nth-child(1) { left: -20vmax; top: -25vmax; }
-      .live-bg i:nth-child(2) { right: -25vmax; bottom: -30vmax; }
-      .live-bg i:nth-child(3) { left: 30vw; top: 20vh; width: 45vmax; height: 45vmax; }
-      .backdrop { opacity: .4; }
+      .live-bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+      body.flowing .backdrop { display: none; }
       .app { z-index: 1; }
     `);
-    const el = api.ui.element('<div class="live-bg"><i></i><i></i><i></i></div>');
-    document.body.insertBefore(el, document.body.firstChild);
+    const WIDE = 160;
+    const EVERY = 5;
+    const TURN = Math.PI * 2;
+    const MOTION = [[26, 8, 6, 0], [32, -7, 8, 2], [40, 6, -9, 4]];
+    const canvas = api.ui.element('<canvas class="live-bg" aria-hidden="true"></canvas>');
+    document.body.prepend(canvas);
+    const backdrop = api.ui.$("#backdrop");
+    const g = canvas.getContext("2d", { alpha: false });
+    const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    probe.canvas.width = probe.canvas.height = 1;
+    let base = "#000000";
+    let spots = [];
+    let time = 0;
+    let last = 0;
+    let tick = 0;
+
+    const inks = color => {
+      probe.fillStyle = "#000000";
+      probe.fillStyle = color;
+      probe.fillRect(0, 0, 1, 1);
+      const [red, green, blue] = probe.getImageData(0, 0, 1, 1).data;
+      return alpha => `rgb(${red} ${green} ${blue} / ${alpha})`;
+    };
+
+    const spot = (x, y, wide, tall, [from, to], end = 1) => {
+      g.setTransform(wide, 0, 0, tall, x, y);
+      const light = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      light.addColorStop(0, from);
+      light.addColorStop(end, to);
+      g.fillStyle = light;
+      g.fillRect(-1, -1, 2, 2);
+    };
 
     const paint = () => {
-      const t = api.player.current();
-      const h1 = t ? t.cover.hue : 260;
-      const h2 = t ? t.cover.hue2 : 220;
-      const sat = api.lib.isMono() ? 0 : 80;
-      const blobs = el.children;
-      if (api.lib.isThemed()) {
-        [["--glow-1", 60], ["--glow-2", 60], ["--accent-base", 14]].forEach(([name, share], i) => {
-          blobs[i].style.background = `radial-gradient(closest-side, color-mix(in srgb, var(${name}) ${share}%, transparent), transparent)`;
-        });
-        return;
-      }
-      blobs[0].style.background = `radial-gradient(closest-side, hsl(${h1} ${sat}% 45% / .55), transparent)`;
-      blobs[1].style.background = `radial-gradient(closest-side, hsl(${h2} ${sat}% 40% / .5), transparent)`;
-      blobs[2].style.background = `radial-gradient(closest-side, hsl(${(h1 + 60) % 360} ${sat}% 50% / .25), transparent)`;
-    };
-    const MOTION = [[26, 8, 6, 0], [32, -7, 8, 2], [40, 6, -9, 4]];
-    const STEPS = 24;
-    const moves = [...el.children].map((b, i) => {
-      const [period, dx, dy, phase] = MOTION[i];
-      const frames = Array.from({ length: STEPS + 1 }, (_, n) => {
-        const a = (n / STEPS) * Math.PI * 2 + phase;
-        return { transform: `translate3d(${(Math.sin(a) * dx).toFixed(2)}vw, ${(Math.cos(a) * dy).toFixed(2)}vh, 0) scale(${(1 + Math.sin(a * 2) * 0.08).toFixed(3)})` };
+      const { width, height } = canvas;
+      const vw = width / 100;
+      const vh = height / 100;
+      const vmax = Math.max(vw, vh);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.fillStyle = base;
+      g.fillRect(0, 0, width, height);
+      const places = [
+        [15 * vmax, 10 * vmax, 35 * vmax],
+        [width - 10 * vmax, height - 5 * vmax, 35 * vmax],
+        [30 * vw + 22.5 * vmax, 20 * vh + 22.5 * vmax, 22.5 * vmax]
+      ];
+      places.forEach(([x, y, size], i) => {
+        const [period, dx, dy, phase] = MOTION[i];
+        const a = time / period * TURN + phase;
+        const r = size * (1 + Math.sin(a * 2) * 0.08);
+        spot(x + Math.sin(a) * dx * vw, y + Math.cos(a) * dy * vh, r, r, spots[i]);
       });
-      const move = b.animate(frames, { duration: period * 1000, iterations: Infinity });
-      move.pause();
-      return move;
-    });
-    const sync = () => {
-      const run = !api.audio.paused && !document.hidden && !api.state.eco && !document.body.classList.contains("lite");
-      moves.forEach(m => run ? m.play() : m.pause());
+      spot(0, 0, 60 * vw, 50 * vh, spots[3], 0.7);
+      spot(width, height, 50 * vw, 50 * vh, spots[4], 0.7);
     };
-    api.onDispose(() => moves.forEach(m => m.cancel()));
 
-    paint();
-    api.on("trackchange", paint);
-    api.on("theme", paint);
-    api.on("play", sync);
-    api.on("pause", sync);
-    api.on("lite", sync);
-    const vis = () => sync();
-    document.addEventListener("visibilitychange", vis);
-    api.onDispose(() => document.removeEventListener("visibilitychange", vis));
+    const mix = () => {
+      const look = getComputedStyle(document.body);
+      const of = name => inks(look.getPropertyValue(name).trim());
+      const [one, two] = [of("--glow-1"), of("--glow-2")];
+      const share = api.state.theme === "light" ? 0.35 : 0.55;
+      const t = api.player.current();
+      const [h1, h2] = t ? [t.cover.hue, t.cover.hue2] : [260, 220];
+      const sat = api.lib.isMono() ? 0 : 80;
+      const three = api.lib.isThemed()
+        ? [[one, 0.6], [two, 0.6], [of("--accent-base"), 0.14]]
+        : [[inks(`hsl(${h1} ${sat}% 45%)`), 0.55], [inks(`hsl(${h2} ${sat}% 40%)`), 0.5], [inks(`hsl(${(h1 + 60) % 360} ${sat}% 50%)`), 0.25]];
+      base = of("--bg")(1);
+      spots = [...three.map(([ink, alpha]) => [ink(alpha * share), ink(0)]), [one(0.18), one(0)], [two(0.14), two(0)]];
+    };
+
+    const refresh = () => {
+      const picture = /url\(/.test(getComputedStyle(backdrop).backgroundImage);
+      document.body.classList.toggle("flowing", !picture);
+      canvas.hidden = picture;
+      if (picture) return;
+      mix();
+      paint();
+    };
+
+    const fit = () => {
+      const height = Math.max(20, Math.round(WIDE * innerHeight / Math.max(1, innerWidth)));
+      if (canvas.width === WIDE && canvas.height === height) return;
+      canvas.width = WIDE;
+      canvas.height = height;
+      if (spots.length) paint();
+    };
+
+    fit();
+    refresh();
+    addEventListener("resize", fit);
+    api.on("trackchange", refresh);
+    api.on("theme", refresh);
+    api.on("frame", () => {
+      if (++tick % EVERY || canvas.hidden || document.body.matches(".scened, .card-open")) return;
+      const now = performance.now();
+      time += Math.min(400, now - last) / 1000;
+      last = now;
+      paint();
+    });
+    api.onDispose(() => {
+      removeEventListener("resize", fit);
+      document.body.classList.remove("flowing");
+    });
   }
 });

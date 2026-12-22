@@ -44,6 +44,11 @@
     move(paint);
   };
   const toggle = () => set(!isOpen());
+  const show = tab => {
+    state.tab = tab;
+    if (isOpen()) ui.openPanel();
+    else set(true);
+  };
 
   btn.addEventListener("click", toggle);
   fold.addEventListener("click", () => set(false));
@@ -51,5 +56,5 @@
   events.on("restored", keys => { if (keys.has("panel")) { wide = store.get("panel", true); paint(); } });
   ui.addCommand({ title: "Правая панель: свернуть или показать", hint: "P", run: toggle });
 
-  Crystal.panel = { isOpen, set, toggle, move, leave: () => { if (narrow.matches) set(false); }, start: paint };
+  Crystal.panel = { isOpen, set, show, toggle, move, leave: () => { if (narrow.matches) set(false); }, start: paint };
 })();

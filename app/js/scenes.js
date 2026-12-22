@@ -260,7 +260,6 @@ vec3 scene(vec2 p) {
     let last = 0;
     let clock = START;
     let speed = 0;
-    let skip = false;
     let lost = false;
 
     const fit = () => {
@@ -279,15 +278,14 @@ vec3 scene(vec2 p) {
     const tick = now => {
       frame = 0;
       if (lost || !canvas.isConnected) return;
-      const goal = awake() && !document.hidden ? 1 : 0;
-      const passed = Math.min(60, now - (last || now));
-      last = now;
-      speed += (goal - speed) * Math.min(1, passed / 600);
-      clock += passed / 1000 * speed;
-      skip = document.body.classList.contains("lite") && !skip;
-      if (!skip) paint(now);
+      const goal = awake() && !Crystal.pace.away() ? 1 : 0;
       if (goal || speed > .02) frame = requestAnimationFrame(tick);
-      else { speed = 0; last = 0; }
+      if (frame && !Crystal.pace.due(now)) return;
+      const passed = Math.min(80, now - (last || now));
+      last = frame && now;
+      speed = frame ? speed + (goal - speed) * Math.min(1, passed / (Crystal.pace.away() ? 150 : 600)) : 0;
+      clock += passed / 1000 * speed;
+      paint(now);
     };
     const wake = () => { if (!frame && !lost) frame = requestAnimationFrame(tick); };
     const watch = new ResizeObserver(() => { fit(); if (!frame && !lost) paint(performance.now()); });
@@ -296,7 +294,7 @@ vec3 scene(vec2 p) {
     fit();
     paint(performance.now());
     watch.observe(canvas);
-    document.addEventListener("visibilitychange", wake);
+    const forget = Crystal.events.on("seen", wake);
     wake();
     return {
       wake,
@@ -304,7 +302,7 @@ vec3 scene(vec2 p) {
         cancelAnimationFrame(frame);
         lost = true;
         watch.disconnect();
-        document.removeEventListener("visibilitychange", wake);
+        forget();
         gl.getExtension("WEBGL_lose_context")?.loseContext();
       }
     };

@@ -5,6 +5,7 @@
   const { $, $$, esc, fmt } = ui;
   const box = $("#fullscreen");
   const canvas = $("#fsWave");
+  const back = $("#fsBg");
   const stage = $("#fsStage");
   const cover = $("#fsCover");
   let tab = "lyrics";
@@ -14,18 +15,25 @@
   let last = 0;
   let color = "#ffffff";
   let energy = 0.25;
-  let back = null;
+  let before = null;
+  let drift = 0;
 
   const isOpen = () => box.classList.contains("open");
 
   const draw = now => {
     raf = 0;
-    if (!isOpen() || document.hidden) return;
+    if (!isOpen()) return;
     const target = audio.paused ? 0.22 : 0.85;
-    const still = audio.paused && Math.abs(energy - target) < 0.01;
-    if (!still && !state.eco) raf = requestAnimationFrame(draw);
+    const still = Crystal.pace.away() || state.eco || audio.paused && Math.abs(energy - target) < 0.01;
+    if (!still) raf = requestAnimationFrame(draw);
+    if (!still && !Crystal.pace.due(now)) return;
     const passed = Math.min(100, now - last);
     last = now;
+    drift += still ? 0 : passed / 1000;
+    if (Crystal.pace.due(now, 8)) {
+      const turn = (1 - Math.cos(drift / 24 * Math.PI)) / 2;
+      back.style.transform = `rotate(${(turn * 14).toFixed(2)}deg) scale(${(1 + turn * 0.12).toFixed(3)})`;
+    }
     energy = state.eco ? target : energy + (target - energy) * (1 - Math.exp(-passed / 650));
     Crystal.waves.paint(canvas, { time: now / 1000, energy, color, height: 0.44, spread: 0.2, thick: 1.6, fade: true });
   };
@@ -46,7 +54,7 @@
   const open = from => {
     if (isOpen()) return;
     if (!player.current()) { ui.toast("Сначала включи трек"); return; }
-    back = document.activeElement;
+    before = document.activeElement;
     morph(from || $("#npCover"), cover, () => {
       box.classList.add("open");
       document.body.classList.add("card-open");
@@ -65,7 +73,7 @@
       box.classList.remove("open");
       document.body.classList.remove("card-open");
     });
-    if (back?.isConnected) back.focus({ preventScroll: true });
+    if (before?.isConnected) before.focus({ preventScroll: true });
   };
 
   const paintInfo = () => {
@@ -191,7 +199,7 @@
   events.on("like", paintInfo);
   events.on("trackchange", paintInfo);
   events.on("matched", paintInfo);
-  document.addEventListener("visibilitychange", kick);
+  events.on("seen", kick);
   addEventListener("resize", kick);
 
   Crystal.card = { open, close, isOpen };
