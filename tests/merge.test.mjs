@@ -141,6 +141,14 @@ test("plugin switches and trash merge by name", () => {
   assert.deepEqual(out["plugin.trash.data"], { songs: { y: "Y" }, artists: { z: "Z" } });
 });
 
+test("badges from two computers add up and never disappear", () => {
+  const base = { badges: { earned: { owl: 5 }, marks: { dj: 1 } } };
+  const mine = { badges: { earned: { owl: 5, "tracks-1": 9, lark: 20 }, marks: { dj: 3 } } };
+  const theirs = { badges: { earned: { lark: 12 }, marks: { dj: 2, friends: 1 } } };
+  assert.deepEqual(go(base, mine, theirs).badges, { earned: { "tracks-1": 9, lark: 12, owl: 5 }, marks: { dj: 3, friends: 1 } });
+  assert.deepEqual(go(null, mine, { badges: "x" }).badges, mine.badges);
+});
+
 test("unknown keys are never carried", () => {
   const out = go(null, { auth: "x", theme: "nord" }, { "plugin.youtube.key": "secret", "__proto__x": 1 });
   assert.deepEqual(Object.keys(out), ["theme"]);

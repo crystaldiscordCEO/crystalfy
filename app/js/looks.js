@@ -2,41 +2,76 @@
 
 Crystal.looks = (() => {
   const { esc } = Crystal.ui;
-  const NICKS = { "": "Обычный", chrome: "Хром", gold: "Золото", aurora: "Сияние", sunset: "Закат", ocean: "Океан", candy: "Сирень", fire: "Огонь", mint: "Мята" };
+  const NICKS = { "": "Обычный", chrome: "Хром", gold: "Золото", aurora: "Сияние", sunset: "Закат", ocean: "Океан", candy: "Сирень", fire: "Огонь", mint: "Мята", ice: "Лед", lava: "Лава", rainbow: "Радуга", holo: "Голограмма", neon: "Неон", glitch: "Глитч", wave: "Волна", spark: "Искры" };
   const RINGS = { "": "Без рамки", chrome: "Хром", facets: "Грани", aurora: "Сияние", sunset: "Закат", halo: "Свечение", orbit: "Орбита", pulse: "Пульс", dash: "Пунктир" };
+  const FRAMES = { "": RINGS[""], ...Crystal.decor.frames, ...RINGS };
+  const EFFECTS = { "": "Без эффекта", ...Crystal.decor.effects };
+  const SCENES = { "": "Без движения", ...Object.fromEntries(Crystal.liveThemes.list.map(t => [t.scene, t.name])) };
   const MOVING = ["gif", "webp"];
   const GEM = '<svg viewBox="0 0 24 24"><path d="M7 3h10l5 6-10 12L2 9z"/></svg>';
   const own = (list, key) => (typeof key === "string" && key && Object.hasOwn(list, key) ? key : "");
+  const kind = value => (MOVING.includes(value) ? value : "");
+  let files = "";
 
   const clean = look => ({
     nick: own(NICKS, look?.nick),
-    ring: own(RINGS, look?.ring),
-    moving: MOVING.includes(look?.moving) ? look.moving : "",
-    v: Number(look?.v) || 0
+    ring: own(FRAMES, look?.ring),
+    effect: own(EFFECTS, look?.effect),
+    scene: own(SCENES, look?.scene),
+    tint: /^#[0-9a-f]{6}$/i.test(look?.tint || "") ? look.tint : "",
+    moving: kind(look?.moving),
+    v: Number(look?.v) || 0,
+    banner: kind(look?.banner),
+    bv: Number(look?.bv) || 0,
+    mark: kind(look?.mark),
+    mv: Number(look?.mv) || 0,
+    mt: String(look?.mt || "").slice(0, 24)
   });
 
-  const name = (nickname, look, badge = true) => {
+  const fileOf = (id, name, type, v) => (/^[0-9a-f-]{36}$/.test(id || "") && files && type ? `${files}/${id}/${name}.${type}?v=${v}` : "");
+  const markOf = (look, id) => {
+    const src = fileOf(id, "mark", look?.mark, look?.mv);
+    return src ? `<img class="mark" src="${esc(src)}" alt="" title="${esc(look.mt || "Свой значок")}">` : "";
+  };
+
+  const styled = (nickname, style) => {
     const text = esc(nickname);
-    if (!look) return text;
-    return `${look.nick ? `<span class="nick nick-${look.nick}">${text}</span>` : text}${badge ? `<i class="gem" title="Crystalfy Plus">${GEM}</i>` : ""}`;
+    if (!style) return text;
+    const body = style === "wave" ? [...nickname].map((c, i) => `<i style="--i:${i}">${c === " " ? "&nbsp;" : esc(c)}</i>`).join("") : text;
+    return `<span class="nick nick-${style}"${style === "glitch" ? ` data-text="${text}"` : ""}>${body}</span>`;
   };
 
-  const frame = (html, look, size) => (look?.ring ? `<span class="framed ring-${look.ring}" style="--s:${size}px">${html}</span>` : html);
+  const name = (nickname, look, { badge = true, id = "" } = {}) =>
+    styled(nickname, look?.nick) + (look && badge ? markOf(look, id) || `<i class="gem" title="Crystalfy Plus">${GEM}</i>` : "");
 
-  const kindOf = async file => {
-    const head = new Uint8Array(await file.slice(0, 32).arrayBuffer());
-    const text = String.fromCharCode(...head);
-    if (text.startsWith("GIF8")) return "gif";
-    return text.startsWith("RIFF") && text.slice(8, 16) === "WEBPVP8X" && head[20] & 2 ? "webp" : "";
+  const frame = (html, look, size, live = true) => {
+    const ring = look?.ring;
+    if (!ring) return html;
+    const drawn = Object.hasOwn(Crystal.decor.frames, ring);
+    return `<span class="framed ${drawn ? "drawn" : `ring-${ring}`}" style="--s:${size}px">${html}${drawn ? `<cf-deco kind="${ring}" size="${size}"${live ? "" : " still"}></cf-deco>` : ""}</span>`;
   };
+
+  customElements.define("cf-scene", class extends HTMLElement {
+    connectedCallback() {
+      const theme = Crystal.liveThemes.list.find(t => t.scene === this.getAttribute("kind"));
+      if (!theme) return;
+      const canvas = document.createElement("canvas");
+      this.replaceChildren(canvas);
+      this.scene = Crystal.scenes.play(canvas, theme.scene, theme.colors, { density: 1, limit: 700, awake: () => !Crystal.state.eco });
+    }
+    disconnectedCallback() {
+      this.scene?.stop();
+      this.scene = null;
+    }
+  });
 
   Crystal.plus.addFeature({
     id: "profile",
-    title: "Заметный профиль",
-    text: "Цветной ник, рамки для аватарки, GIF вместо фото и значок Plus в комнатах и чате.",
-    picture: () => `<span class="plus-people">${[["chrome", "asd"], ["aurora", "мира"], ["sunset", "kai"]].map(([k, n]) => `<span>${frame(`<span class="ava" style="--s:56px">${n[0].toUpperCase()}</span>`, { ring: k }, 56)}<span class="nick nick-${k}">${n}</span></span>`).join("")}</span>`,
+    title: "Живой профиль",
+    text: "GIF на аватарке и баннере, 22 рамки, 16 стилей ника, эффекты на карточке и свой значок рядом с ником.",
+    picture: () => `<span class="plus-people">${[["crystals", "chrome", "asd"], ["phones", "holo", "мира"], ["fire", "lava", "kai"]].map(([ring, nick, n]) => `<span data-hover>${frame(`<span class="ava" style="--s:58px">${n[0].toUpperCase()}</span>`, { ring }, 58)}<span class="lively">${styled(n, nick)}</span></span>`).join("")}</span>`,
     open: () => Crystal.ui.navigate("page", "account")
   });
 
-  return { nicks: NICKS, rings: RINGS, clean, name, frame, kindOf };
+  return { nicks: NICKS, rings: FRAMES, effects: EFFECTS, scenes: SCENES, clean, name, styled, frame, fileOf, markOf, set files(url) { files = url; } };
 })();

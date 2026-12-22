@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+import vm from "node:vm";
+
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const Crystal = {
+  ui: { esc },
+  decor: { frames: { fire: "Пламя", crystals: "Кристаллы" }, effects: { snow: "Снегопад" } },
+  liveThemes: { list: [{ scene: "chrome", name: "Жидкий хром" }] },
+  plus: { addFeature() {} },
+  scenes: {}
+};
+vm.runInContext(fs.readFileSync(new URL("../app/js/looks.js", import.meta.url), "utf8"), vm.createContext({ Crystal, HTMLElement: class {}, customElements: { define() {} } }));
+const { looks } = Crystal;
+const ID = "11111111-2222-3333-4444-555555555555";
+const plain = value => JSON.parse(JSON.stringify(value));
+
+test("known values stay and strange ones become empty", () => {
+  const good = { nick: "holo", ring: "fire", effect: "snow", scene: "chrome", tint: "#A1b2C3", moving: "webp", v: 5, banner: "webp", bv: 6, mark: "gif", mv: 7, mt: "мой" };
+  assert.deepEqual(plain(looks.clean(good)), good);
+  const bad = looks.clean({ nick: "constructor", ring: "<b>", effect: "__proto__", scene: 5, tint: "red;}", moving: "../../x", v: "<i>", banner: "html", bv: {}, mark: "svg", mv: null, mt: { a: 1 } });
+  assert.deepEqual([bad.nick, bad.ring, bad.effect, bad.scene, bad.tint, bad.moving, bad.v, bad.banner, bad.bv, bad.mark, bad.mv], ["", "", "", "", "", "", 0, "", 0, "", 0]);
+  assert.ok(typeof bad.mt === "string" && bad.mt.length <= 24);
+  assert.equal(looks.clean(null).ring, "");
+});
+
+test("the biggest look fits the table", () => {
+  const long = { nick: "aurora", ring: "crystals", effect: "snow", scene: "chrome", tint: "#ffffff", moving: "webp", v: 1e13, banner: "webp", bv: 1e13, mark: "webp", mv: 1e13, mt: "я".repeat(80) };
+  assert.ok(Buffer.byteLength(JSON.stringify(looks.clean(long))) < 500);
+});
+
+test("a nick can never bring its own markup", () => {
+  for (const nick of ["", ...Object.keys(looks.nicks)]) {
+    const html = looks.name('<img src=x onerror="a">', { nick, mark: "webp", mt: '"><b>' }, { id: ID });
+    assert.ok(!/<img src=x|<b>|onerror="/.test(html), `${nick}: ${html}`);
+  }
+});
+
+test("an own badge needs a real person and replaces the gem", () => {
+  looks.files = "https://x.supabase.co/storage/v1/object/public/avatars-plus";
+  assert.match(looks.name("asd", { nick: "", mark: "webp", mv: 3 }, { id: ID }), /avatars-plus\/11111111-2222-3333-4444-555555555555\/mark\.webp\?v=3/);
+  assert.match(looks.name("asd", { nick: "", mark: "webp", mv: 3 }, { id: "../../x" }), /class="gem"/);
+  assert.match(looks.name("asd", { nick: "" }, { id: ID }), /class="gem"/);
+  assert.equal(looks.name("asd", null), "asd");
+});

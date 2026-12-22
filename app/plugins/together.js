@@ -8,6 +8,9 @@ Crystal.plugin({
   defaultEnabled: true,
   start(api) {
     const { esc } = api.ui;
+    const { people, profile, badges } = Crystal;
+    const { clip, safeUrl, explain } = people;
+    const { avatar, nameOf } = profile;
     const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
     const REACTIONS = ["🔥", "❤️", "😂", "💀", "🎧", "👏"];
     const DRIFT = 2.5;
@@ -51,73 +54,11 @@ Crystal.plugin({
       document.head.appendChild(s);
     });
 
-    const explain = err => {
-      const m = String(err?.message || err);
-      if (/invalid login/i.test(m)) return "Неверная почта или пароль";
-      if (/already registered/i.test(m)) return "Такая почта уже зарегистрирована";
-      if (/not confirmed/i.test(m)) return "Подтверди почту по ссылке из письма";
-      if (/password/i.test(m)) return "Пароль слишком простой, нужно хотя бы 8 символов";
-      if (/duplicate|unique/i.test(m)) return "Этот ник уже занят";
-      if (/rate limit/i.test(m)) return "Слишком много попыток, подожди немного";
-      if (/fetch|network/i.test(m)) return "Сервер не отвечает, проверь интернет";
-      return m;
-    };
-
-    const safeUrl = u => (/^https:\/\/[^\s"'<>]+$/.test(u || "") ? u : "");
-    const clip = (v, n) => String(v ?? "").slice(0, n);
-
-    const known = new Map();
-    let draft = null;
-    const lookOf = p => (p?.id && p.id === me?.id ? (Crystal.plus.active() ? me.look : null) : known.get(p?.id)?.look || null);
-    const movingOf = (p, look) => `${config().url}/storage/v1/object/public/avatars-plus/${p.id}/avatar.${look.moving}?v=${look.v}`;
-    const picture = (p, look, size, live) => {
-      const src = safeUrl(live && look?.moving ? movingOf(p, look) : p?.avatar);
-      const letter = esc((clip(p?.nickname, 24).trim()[0] || "?").toUpperCase());
-      return Crystal.looks.frame(`<span class="ava" style="--s:${size}px">${src ? `<img src="${esc(src)}" alt="">` : letter}</span>`, look, size);
-    };
-    const avatar = (p, size = 40, live = false) => picture(p, lookOf(p), size, live);
-    const nameOf = p => Crystal.looks.name(clip(p?.nickname, 24), lookOf(p));
-
-    const loadLooks = async people => {
-      const fresh = people.filter(p => /^[0-9a-f-]{36}$/.test(p.id) && p.id !== me?.id && known.get(p.id)?.at !== (p.looked || 0));
-      if (!fresh.length) return false;
-      fresh.forEach(p => known.set(p.id, { ...known.get(p.id), at: p.looked || 0 }));
-      const { data, error } = await client.rpc("looks_of", { ids: fresh.map(p => p.id) });
-      if (error) { console.warn("looks", error.message); return false; }
-      fresh.forEach(p => { known.get(p.id).look = null; });
-      data.forEach(row => { if (known.has(row.id)) known.get(row.id).look = Crystal.looks.clean(row.look); });
-      return true;
-    };
-
-    const loadMine = async () => {
-      const { data, error } = await client.from("looks").select("look").eq("id", me.id).limit(1);
-      if (error || !me) return;
-      me.look = Crystal.looks.clean(data[0]?.look);
-      paintAll();
-      announce();
-    };
-
-    const saveLook = async change => {
-      const look = Crystal.looks.clean({ ...me.look, ...change });
-      const { error } = await client.from("looks").upsert({ id: me.id, look, updated_at: new Date().toISOString() });
-      if (error) throw error;
-      me.look = look;
-      me.looked = Date.now();
-      announce();
-      paintAll();
-    };
-
-    const chip = api.ui.element('<button class="nav-item me-chip"></button>');
+    const chip = api.ui.element('<button class="nav-item me-chip" data-hover></button>');
     document.querySelector(".side-bottom")?.prepend(chip);
     chip.onclick = () => api.ui.navigate("page", "account");
     const paintChip = () => {
-      chip.innerHTML = me ? `${avatar(me, 26)}<span class="me-name">${Crystal.looks.name(me.nickname, lookOf(me), false)}</span>` : `${ICON.user}<span>Войти</span>`;
-    };
-
-    const fetchProfile = async user => {
-      const { data, error } = await client.from("profiles").select("nickname, avatar_url").eq("id", user.id).single();
-      if (error) throw error;
-      return { id: user.id, email: user.email, nickname: data.nickname, avatar: data.avatar_url, look: Crystal.looks.clean(null), looked: Date.now() };
+      chip.innerHTML = me ? `${avatar(me, 26)}<span class="me-name">${nameOf(me)}</span>` : `${ICON.user}<span>Войти</span>`;
     };
 
     const tell = () => {
@@ -126,13 +67,13 @@ Crystal.plugin({
     };
 
     const enter = async user => {
-      const profile = await fetchProfile(user);
+      const mine = await people.enter(client, user);
       if (disposed) return;
-      me = profile;
+      people.settle(mine);
+      me = people.me;
       openInbox();
       paintAll();
       tell();
-      loadMine();
     };
 
     const openInbox = () => {
@@ -153,7 +94,7 @@ Crystal.plugin({
           <button class="btn" data-yes>Зайти</button><button class="btn ghost" data-no>Потом</button>`;
       };
       draw();
-      loadLooks([from]).then(got => { if (got) draw(); });
+      people.load([from]).then(got => { if (got) draw(); });
       const timer = setTimeout(() => el.remove(), 30000);
       el.onclick = e => {
         if (!e.target.closest("[data-yes], [data-no]")) return;
@@ -168,6 +109,8 @@ Crystal.plugin({
       if (inbox) { client.removeChannel(inbox); inbox = null; }
       await client.auth.signOut();
       me = null;
+      people.leave();
+      Crystal.profileEditor.reset();
       paintAll();
       tell();
     };
@@ -200,54 +143,6 @@ Crystal.plugin({
 
     const validNick = v => { const n = (v || "").trim().length; return n >= 3 && n <= 24; };
 
-    const saveNick = async value => {
-      const nickname = value.trim();
-      if (!validNick(nickname)) { api.ui.toast("Ник от 3 до 24 символов"); return; }
-      const { error } = await client.from("profiles").update({ nickname, updated_at: new Date().toISOString() }).eq("id", me.id);
-      if (error) { api.ui.toast(explain(error)); return; }
-      me.nickname = nickname;
-      announce();
-      paintAll();
-      api.ui.toast("Ник сохранен");
-    };
-
-    const squareJpeg = async file => {
-      const img = await createImageBitmap(file);
-      const side = Math.min(img.width, img.height);
-      const c = document.createElement("canvas");
-      c.width = c.height = 256;
-      c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
-      img.close();
-      return new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error("Не получилось обработать картинку"))), "image/jpeg", 0.88));
-    };
-
-    const saveAvatar = async file => {
-      try {
-        const blob = await squareJpeg(file);
-        const path = `${me.id}/avatar.jpg`;
-        const up = await client.storage.from("avatars").upload(path, blob, { upsert: true, contentType: "image/jpeg" });
-        if (up.error) throw up.error;
-        const url = client.storage.from("avatars").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
-        const { error } = await client.from("profiles").update({ avatar_url: url, updated_at: new Date().toISOString() }).eq("id", me.id);
-        if (error) throw error;
-        me.avatar = url;
-        const kind = await Crystal.looks.kindOf(file);
-        let note = "Аватарка обновлена";
-        if (kind && !Crystal.plus.active()) note = "Поставил первый кадр. Аватарка с анимацией входит в Crystalfy Plus";
-        else if (kind && file.size > 2 * 1024 * 1024) note = "Поставил первый кадр: файл с анимацией должен быть до 2 МБ";
-        else if (kind) {
-          const moved = await client.storage.from("avatars-plus").upload(`${me.id}/avatar.${kind}`, file, { upsert: true, contentType: `image/${kind}` });
-          if (moved.error) throw moved.error;
-        }
-        const moving = note === "Аватарка обновлена" ? kind : "";
-        if (moving || me.look.moving) await saveLook({ moving, v: Date.now() });
-        else { announce(); paintAll(); }
-        api.ui.toast(note);
-      } catch (err) {
-        api.ui.toast(explain(err));
-      }
-    };
-
     const cleanCode = v => {
       const c = String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
       return c.length === 8 ? c : "";
@@ -263,46 +158,12 @@ Crystal.plugin({
     const announce = () => { if (room?.live) room.ch.track(presence()); };
     const send = (event, payload) => { if (room?.live) room.ch.send({ type: "broadcast", event, payload }); };
 
-    const snapshot = t => ({
-      title: t.title,
-      artist: t.artist,
-      album: t.album,
-      art: safeUrl(t.art),
-      duration: t.duration,
-      src: /^https:\/\//.test(t.src || "") ? t.src : null,
-      engine: t.engine || null,
-      ref: t.ref || null,
-      link: safeUrl(t.link),
-      provider: t.provider || null,
-      source: t.source || null,
-      preview: !!t.preview,
-      needsMatch: !!t.needsMatch,
-      local: !t.engine && !t.needsMatch && !/^https:\/\//.test(t.src || "")
-    });
-
-    const restore = s => api.lib.makeTrack({
-      id: "room_" + encodeURIComponent(`${clip(s.artist, 80)}_${clip(s.title, 80)}`).replace(/%/g, ""),
-      title: clip(s.title, 200),
-      artist: clip(s.artist, 200),
-      album: clip(s.album, 200),
-      art: safeUrl(s.art),
-      duration: Number(s.duration) || 0,
-      src: safeUrl(s.src) || null,
-      engine: ["youtube", "soundcloud"].includes(s.engine) ? s.engine : null,
-      ref: s.ref,
-      link: safeUrl(s.link),
-      provider: s.provider ? clip(s.provider, 20) : null,
-      source: s.source ? clip(s.source, 20) : null,
-      preview: !!s.preview,
-      needsMatch: !!s.needsMatch
-    });
-
     const target = s => s.position + (s.paused ? 0 : (Date.now() - s.got) / 1000);
 
     const localState = () => {
       const t = api.player.current();
       if (!t) return null;
-      return { key: keyOf(t), track: snapshot(t), position: api.audio.currentTime || 0, paused: api.audio.paused, by: me.id };
+      return { key: keyOf(t), track: people.pack(t), position: api.audio.currentTime || 0, paused: api.audio.paused, by: me.id };
     };
 
     const matches = (a, b) => a && b && a.key === b.key && a.paused === b.paused && Math.abs(a.position - target(b)) < DRIFT;
@@ -331,7 +192,7 @@ Crystal.plugin({
       if (!cur || keyOf(cur) !== s.key) {
         room.wantSeek = true;
         room.applying = s.key;
-        const t = restore(s.track);
+        const t = people.unpack(s.track);
         room.applying = keyOf(t);
         await api.player.playList([t], 0);
         if (room?.state?.paused) api.player.pause();
@@ -364,6 +225,8 @@ Crystal.plugin({
         room.members.set(p.id, { id: p.id, nickname: clip(p.nickname, 24), avatar: safeUrl(p.avatar), looked: Number(p.looked) || 0, joinedAt: Number(p.joinedAt) || 0, creator: p.creator ? 1 : 0 });
       }
       if (before.size) room.members.forEach((m, id) => { if (!before.has(id) && id !== me.id) api.ui.toast(`${m.nickname} теперь в комнате`); });
+      if (room.members.size > 1) badges.mark("friends", 1);
+      if (room.creator) badges.mark("dj", room.members.size - 1);
       const host = hostOf(room);
       const promoted = room.host && room.host !== me.id && host === me.id;
       const foundHost = host && host !== room.host && host !== me.id;
@@ -372,7 +235,7 @@ Crystal.plugin({
       if (promoted) api.ui.toast("Теперь ты хост комнаты");
       welcome();
       paintRoom();
-      loadLooks([...room.members.values()]).then(got => { if (got && room) { paintRoom(); paintChat(); } });
+      people.load([...room.members.values()]).then(got => { if (got && room) { paintRoom(); paintChat(); } });
     };
 
     const addChat = p => {
@@ -442,9 +305,9 @@ Crystal.plugin({
       if (text.length < 2) { found = []; paintPeople(); return; }
       const { data, error } = await client.from("profiles").select("id, nickname, avatar_url").ilike("nickname", `%${text}%`).neq("id", me.id).limit(8);
       if (error) { api.ui.toast(explain(error)); return; }
-      found = data.map(p => ({ id: p.id, nickname: p.nickname, avatar: p.avatar_url, looked: known.get(p.id)?.at }));
+      found = data.map(p => ({ id: p.id, nickname: p.nickname, avatar: p.avatar_url, looked: people.looked(p.id) }));
       paintPeople();
-      if (await loadLooks(found)) paintPeople();
+      if (await people.load(found)) paintPeople();
     };
 
     const invite = id => {
@@ -457,6 +320,18 @@ Crystal.plugin({
         client.removeChannel(ch);
       });
     };
+
+    const showPerson = anchor => {
+      const id = anchor.dataset.who;
+      const person = room?.members.get(id) || found.find(p => p.id === id) || room?.chat.findLast(m => m.id === id);
+      if (person) profile.open(person, anchor, () => (id === me.id ? '<button class="btn ghost" data-pro-edit>Оформить профиль</button>' : room && !room.members.has(id) ? `<button class="btn" data-pro-invite="${esc(id)}">Позвать в комнату</button>` : ""));
+    };
+    const popClick = e => {
+      if (e.target.closest("[data-pro-edit]")) profile.edit("main");
+      const guest = e.target.closest("[data-pro-invite]");
+      if (guest && room) { invite(guest.dataset.proInvite); profile.close(); }
+    };
+    document.addEventListener("click", popClick);
 
     const setupNote = () => `<div class="empty"><b>Аккаунты еще не подключены</b><br>Владельцу программы нужно один раз создать бесплатный проект Supabase и вписать его адрес и публичный ключ. Инструкция в файле ACCOUNTS.md, поля для проверки есть в настройках плагина «Аккаунт и комнаты».</div>`;
 
@@ -474,39 +349,22 @@ Crystal.plugin({
           </form>`;
         return;
       }
-      accountRoot.innerHTML = `<h1>Аккаунт</h1><div class="soc-card profile">
-        <label class="ava-edit" title="Сменить аватарку">${avatar(me, 112, true)}<em>Сменить</em><input type="file" accept="image/*" hidden data-avatar></label>
-        <div><div class="key-field"><input class="field" data-nick maxlength="24" value="${esc(me.nickname)}"><button class="btn" data-save-nick>Сохранить</button></div>
-        <div class="hint">${esc(me.email)}. Друзья находят тебя по нику, почту никто не видит.</div>
-        <div class="soc-row"><button class="btn ghost" data-go-room>Слушать вместе</button><button class="btn ghost" data-go-cloud>Облако и копии</button><button class="btn ghost" data-logout>Выйти</button></div></div></div>${lookCard()}`;
-    };
-
-    const lookCard = () => {
-      const plus = Crystal.plus.active();
-      const look = { ...me.look, ...(plus ? null : draft) };
-      const pick = (kind, list, show) => Object.entries(list).map(([id, title]) => `<button class="look-pick ${look[kind] === id ? "active" : ""}" data-${kind === "nick" ? "nick-style" : "ring"}="${id}" title="${title}">${show(id)}<small>${title}</small></button>`).join("");
-      return `<div class="soc-card looks"><div class="look-head"><div><h3>Оформление профиля ${Crystal.plus.tag}</h3><p>Так тебя видят в комнатах, в чате и в поиске людей</p></div>
-          <div class="look-show">${picture(me, look, 64, plus)}<b>${Crystal.looks.name(me.nickname, look)}</b></div></div>
-        <h4>Ник</h4><div class="look-list">${pick("nick", Crystal.looks.nicks, id => `<b>${Crystal.looks.name(me.nickname, { nick: id }, false)}</b>`)}</div>
-        <h4>Рамка</h4><div class="look-list rings">${pick("ring", Crystal.looks.rings, id => picture(me, { ring: id }, 48))}</div>
-        <p class="hint">Вместо фото можно поставить GIF или анимированный WebP до 2 МБ: нажми на аватарку выше.</p>
-        ${plus ? "" : '<button class="btn" data-look-plus>Включить с Plus</button>'}</div>`;
-    };
-
-    const chooseLook = async change => {
-      if (!Crystal.plus.active()) { draft = { ...draft, ...change }; paintAccount(); return; }
-      try { await saveLook(change); } catch (err) { api.ui.toast(explain(err)); }
+      if (!accountRoot.contains(Crystal.profileEditor.el)) {
+        accountRoot.innerHTML = "<h1>Профиль</h1>";
+        accountRoot.append(Crystal.profileEditor.el);
+      }
+      Crystal.profileEditor.paint();
     };
 
     const paintPeople = () => {
       const box = roomRoot.querySelector("[data-found]");
-      if (box) box.innerHTML = found.map(p => `<div class="person">${avatar(p, 34)}<b>${nameOf(p)}</b><button class="chip" data-invite="${esc(p.id)}">Позвать</button></div>`).join("");
+      if (box) box.innerHTML = found.map(p => `<div class="person" data-who="${esc(p.id)}" data-hover>${avatar(p, 34)}<b>${nameOf(p)}</b><button class="chip" data-invite="${esc(p.id)}">Позвать</button></div>`).join("");
     };
 
     const paintChat = () => {
       const box = roomRoot.querySelector("[data-chat]");
       if (!box) return;
-      box.innerHTML = room.chat.length ? room.chat.map(m => `<div class="msg ${m.id === me.id ? "mine" : ""}">${avatar(m, 28)}<div><small>${nameOf(m)}</small><p>${esc(m.text)}</p></div></div>`).join("") : '<div class="hint">Пока тихо. Напиши первым</div>';
+      box.innerHTML = room.chat.length ? room.chat.map(m => `<div class="msg ${m.id === me.id ? "mine" : ""}" data-hover><button data-who="${esc(m.id)}">${avatar(m, 28)}</button><div><small>${nameOf(m)}</small><p>${esc(m.text)}</p></div></div>`).join("") : '<div class="hint">Пока тихо. Напиши первым</div>';
       box.scrollTop = box.scrollHeight;
     };
 
@@ -538,7 +396,7 @@ Crystal.plugin({
       const s = room.state;
       roomRoot.querySelector("[data-status]").innerHTML = `<div class="soc-card now">${!room.live ? "<b>Подключаюсь…</b>" : s ? `<div><small>${s.paused ? "На паузе" : "Сейчас слушаете"}</small><b>${esc(clip(s.track.title, 200))}</b><span>${esc(clip(s.track.artist, 200))}</span></div>` : "<b>Включи любой трек, и он заиграет у всех</b>"}
         ${room.follow ? "" : '<button class="btn" data-follow>Вернуться к комнате</button>'}</div>`;
-      roomRoot.querySelector("[data-members]").innerHTML = [...room.members.values()].map(m => `<div class="person">${avatar(m, 38, true)}<b>${nameOf(m)}</b>${m.id === room.host ? "<em>хост</em>" : ""}</div>`).join("");
+      roomRoot.querySelector("[data-members]").innerHTML = [...room.members.values()].map(m => `<div class="person" data-who="${esc(m.id)}">${avatar(m, 38, true)}<b>${nameOf(m)}</b>${m.id === room.host ? "<em>хост</em>" : ""}</div>`).join("");
       roomRoot.querySelector("[data-mode]").innerHTML = isHost()
         ? `<label class="row-toggle"><span>Музыку могут включать все</span><span class="switch"><input type="checkbox" data-all ${room.mode === "all" ? "checked" : ""}><i></i></span></label>`
         : `<div class="hint">${room.mode === "all" ? "Музыку могут включать все" : "Музыкой управляет хост"}</div>`;
@@ -551,6 +409,7 @@ Crystal.plugin({
       view.appendChild(root);
       focused?.focus();
       if (root === roomRoot) paintChat();
+      else if (me) Crystal.profileEditor.paint();
     };
     let lastFocus = null;
     const trackFocus = e => { lastFocus = e.target; };
@@ -560,19 +419,16 @@ Crystal.plugin({
       r.addEventListener("focusout", dropFocus);
     });
 
-    accountRoot.addEventListener("submit", e => { e.preventDefault(); if (!busy) submitAuth(e.target); });
+    accountRoot.addEventListener("submit", e => {
+      if (!e.target.matches(".auth")) return;
+      e.preventDefault();
+      if (!busy) submitAuth(e.target);
+    });
     accountRoot.addEventListener("click", e => {
       const mode = e.target.closest("[data-auth]");
       if (mode) { authMode = mode.dataset.auth; paintAccount(); }
-      else if (e.target.closest("[data-save-nick]")) saveNick(accountRoot.querySelector("[data-nick]").value);
-      else if (e.target.closest("[data-go-cloud]")) api.ui.navigate("page", "cloud");
       else if (e.target.closest("[data-logout]")) signOut();
-      else if (e.target.closest("[data-go-room]")) api.ui.navigate("page", "together");
-      else if (e.target.closest("[data-look-plus]")) Crystal.plus.need("profile");
-      else if (e.target.closest("[data-nick-style]")) chooseLook({ nick: e.target.closest("[data-nick-style]").dataset.nickStyle });
-      else if (e.target.closest("[data-ring]")) chooseLook({ ring: e.target.closest("[data-ring]").dataset.ring });
     });
-    accountRoot.addEventListener("change", e => { if (e.target.matches("[data-avatar]") && e.target.files[0]) saveAvatar(e.target.files[0]); });
 
     let peopleTimer = 0;
     roomRoot.addEventListener("input", e => {
@@ -611,6 +467,8 @@ Crystal.plugin({
       if (react) { send("react", { emoji: react.dataset.react }); floatReaction(react.dataset.react); return; }
       const inv = t.closest("[data-invite]");
       if (inv) { invite(inv.dataset.invite); return; }
+      const who = t.closest("[data-who]");
+      if (who) { showPerson(who); return; }
       if (t.closest("[data-copy]")) {
         await navigator.clipboard.writeText(room.code).catch(() => {});
         api.ui.toast("Код скопирован, отправь его другу");
@@ -643,13 +501,7 @@ Crystal.plugin({
       }
       if (jumped) settle();
     });
-    api.on("plus", () => {
-      if (!me) return;
-      if (Crystal.plus.active() && draft) { const chosen = draft; draft = null; chooseLook(chosen); }
-      me.looked = Date.now();
-      announce();
-      paintAll();
-    });
+    api.on("profile", () => { announce(); paintAll(); });
     api.interval(() => { if (isHost() && room.members.size > 1 && !room.wantSeek) welcome(); }, 5000);
 
     api.ui.addPage({ id: "together", title: "Слушать вместе", icon: ICON.room, render: mount(roomRoot) });
@@ -678,7 +530,10 @@ Crystal.plugin({
     api.onDispose(() => {
       disposed = true;
       Crystal.account = null;
+      document.removeEventListener("click", popClick);
+      profile.close();
       leave();
+      people.leave();
       if (inbox) client.removeChannel(inbox);
       client?.auth.stopAutoRefresh();
       chip.remove();

@@ -80,6 +80,8 @@ Crystal.merge = (() => {
   };
   const sum = (b, m, t) => Math.max(0, (+t || 0) + (+m || 0) - (+b || 0));
   const most = (b, m, t) => Math.max(+m || 0, +t || 0);
+  const least = (b, m, t) => Math.min(+m || Infinity, +t || Infinity);
+  const badges = (b, m, t) => ({ earned: maps(least)(null, m.earned, t.earned), marks: maps(most)(null, m.marks, t.marks) });
 
   const some = good => v => (!Array.isArray(v) ? undefined : v.every(good) ? v : v.filter(good));
   const songs = some(isItem);
@@ -104,7 +106,8 @@ Crystal.merge = (() => {
     "plugin.stats.data": [numbers, statsBy(sum), statsBy(most)],
     "plugin.trash.data": [dict, maps(named)],
     "plugin.bookmarks.marks": [some(x => isId(x?.track?.id)), marks],
-    "plugin.wave.banned": [plain, picks]
+    "plugin.wave.banned": [plain, picks],
+    badges: [dict, badges]
   };
   ["theme", "calmTheme", "dynAccent", "viz", "recapLook", "plugin.taste.profile", "plugin.wave.mood", "plugin.wave.sources", "plugin.skip-words.words", "plugin.equalizer.gains", "plugin.equalizer.preset", "plugin.discord.enabled", "plugin.discord.showLyrics", "plugin.discord.showJoin", "plugin.discord.showLink", "plugin.discord.joinText", "plugin.discord.joinUrl"].forEach(key => { RULES[key] = [any, one]; });
 
