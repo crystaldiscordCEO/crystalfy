@@ -17,7 +17,98 @@ Crystal.plugin({
     let timer = 0;
     let pending = null;
 
-    const card = api.ui.element('<div class="yt-card" hidden><div id="ytMount"></div></div>');
+    const FOLD = '<svg viewBox="0 0 24 24"><path d="M10.4 12.2H4v-2h3L2.7 5.9l1.4-1.4 4.3 4.3v-3h2zm3.2-.4H20v2h-3l4.3 4.3-1.4 1.4-4.3-4.3v3h-2z"/></svg>';
+    const GROW = '<svg viewBox="0 0 24 24"><path d="M20 4h-6.4v2h3l-4.3 4.3 1.4 1.4L18 7.4v3h2zM4 20h6.4v-2h-3l4.3-4.3-1.4-1.4L6 16.6v-3H4z"/></svg>';
+    const VIDEO_ICON = '<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v12h16V6zm5.5 2.6 6 3.4-6 3.4z"/></svg>';
+    const card = api.ui.element(`<div class="yt-card" hidden>
+      <div class="yt-bar"><span>Видео с YouTube</span><button class="icon" data-video-fold></button></div>
+      <div class="yt-box"><div id="ytMount"></div></div></div>`);
+    const foldBtn = card.querySelector("[data-video-fold]");
+    const videoBtn = api.ui.addPlayerButton({ icon: VIDEO_ICON, title: "", onClick: () => fold(!folded) });
+    videoBtn.dataset.video = "";
+    videoBtn.hidden = true;
+    let folded = api.storage.get("folded", false);
+
+    const SLIDE = { duration: 380, easing: "cubic-bezier(.32, .72, 0, 1)" };
+    const still = () => api.state.eco || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let flight = null;
+    const fly = () => {
+      const from = card.getBoundingClientRect();
+      const to = videoBtn.getBoundingClientRect();
+      const x = to.width ? to.left + to.width / 2 - from.left - from.width / 2 : 0;
+      const y = to.width ? to.top + to.height / 2 - from.top - from.height / 2 : 40;
+      return [{ transform: `translate(${x}px, ${y}px) scale(${to.width ? 0.1 : 0.9})`, opacity: 0 }, { transform: "none", opacity: 1 }];
+    };
+    const shift = on => {
+      document.body.classList.toggle("video", on);
+      api.ui.syncLyrics(true);
+    };
+    const show = () => {
+      if (!card.hidden && !flight) return;
+      flight?.cancel();
+      flight = null;
+      card.hidden = false;
+      shift(true);
+      if (!still()) card.animate(fly(), SLIDE);
+    };
+    const hide = () => {
+      if (card.hidden || flight) return;
+      const done = () => { flight = null; card.hidden = true; shift(false); };
+      if (still()) { done(); return; }
+      flight = card.animate(fly().reverse(), { ...SLIDE, fill: "forwards" });
+      flight.onfinish = () => { flight.cancel(); done(); };
+    };
+
+    let settling = 0;
+    const shape = () => {
+      clearTimeout(settling);
+      const quick = still() || card.hidden;
+      if (!folded) {
+        card.classList.remove("small");
+        void card.offsetWidth;
+      }
+      card.classList.toggle("fold", folded);
+      if (folded) settling = setTimeout(() => card.classList.add("small"), quick ? 0 : 400);
+      foldBtn.innerHTML = folded ? GROW : FOLD;
+      foldBtn.title = folded ? "Развернуть окошко" : "Свернуть окошко";
+      videoBtn.title = folded ? "Показать видео с YouTube" : "Свернуть окошко YouTube";
+      videoBtn.classList.toggle("on", !folded);
+    };
+
+    const twins = new Map();
+    const twinOf = t => {
+      if (!twins.has(t.id)) twins.set(t.id, Promise.resolve(Crystal.services.soundcloud?.twin?.(t)).catch(() => { twins.delete(t.id); return null; }));
+      return twins.get(t.id);
+    };
+    const isMine = t => t?.engine === "youtube";
+    const hint = why => { if (Date.now() - (hint.at || 0) > 60000 || !why) api.ui.toast(why || "Окошко свернуто: эта песня есть на SoundCloud, играю ее оттуда"); hint.at = Date.now(); };
+    const slip = async t => {
+      const via = await twinOf({ ...t, duration: active === t.ref ? engine.duration : 0 });
+      if (!folded || api.player.current() !== t || api.state.via) return;
+      if (!via) { hint("Окошко стало маленьким. Совсем спрятать его нельзя: YouTube играет только с видимым видео, а на SoundCloud этой песни нет"); return; }
+      if (api.audio.paused) { api.player.park(api.audio.currentTime); hide(); return; }
+      if (await api.player.passTo(via)) hint();
+    };
+    const fold = on => {
+      folded = on;
+      api.storage.set("folded", on);
+      shape();
+      const t = api.player.current();
+      if (!isMine(t)) return;
+      if (on) slip(t);
+      else if (api.state.via) api.audio.paused ? api.player.load(false, api.audio.currentTime) : api.player.passTo(null);
+      else show();
+    };
+    foldBtn.addEventListener("click", () => fold(!folded));
+    api.storage.watch("folded", on => { folded = on; shape(); });
+    api.on("nowplaying", t => { videoBtn.hidden = !isMine(t); });
+    api.on("trackchange", t => {
+      if (!folded) return;
+      const { ids, index } = api.player.queue();
+      const ahead = api.lib.byId(ids[index + 1]);
+      if (isMine(ahead)) twinOf(ahead);
+      if (isMine(t) && !api.state.via) slip(t);
+    });
 
     const decode = s => { const t = document.createElement("textarea"); t.innerHTML = s; return t.value; };
 
@@ -393,7 +484,7 @@ Crystal.plugin({
       ready = script().then(() => new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error("YouTube не отвечает")), 12000);
         player = new YT.Player("ytMount", {
-          width: "356",
+          width: "316",
           height: "200",
           videoId: active,
           playerVars: { playsinline: 1, rel: 0, modestbranding: 1, ...ORIGIN },
@@ -446,8 +537,11 @@ Crystal.plugin({
       get paused() { return paused; },
       get volume() { return volume; },
       set volume(v) { volume = v; player?.setVolume?.(Math.round(v * 100)); },
+      instead: t => (folded ? Promise.race([twinOf(t), new Promise(done => setTimeout(done, 1800))]) : null),
+      refuse: t => twins.set(t.id, Promise.resolve(null)),
       async load(t) {
-        card.hidden = false;
+        videoBtn.hidden = false;
+        show();
         active = t.ref;
         await loadApi();
         paused = true;
@@ -464,12 +558,13 @@ Crystal.plugin({
         paused = true;
         active = null;
         player?.stopVideo?.();
-        card.hidden = true;
+        hide();
       }
     };
 
     const emit = api.addEngine("youtube", engine);
-    api.onDispose(() => { clearInterval(timer); player?.destroy?.(); });
+    shape();
+    api.onDispose(() => { clearInterval(timer); clearTimeout(settling); player?.destroy?.(); document.body.classList.remove("video"); });
 
     this.settings = el => {
       const key = api.storage.get("key", "");

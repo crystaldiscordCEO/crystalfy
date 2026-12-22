@@ -97,14 +97,15 @@ const tokenFor = async (refused?: string) => {
   return token = await renewing;
 };
 
-const search = async (params: URLSearchParams) => {
+const search = async (question: string) => {
   if (halted.until > Date.now()) throw new Refusal(halted.status, halted.reason, secondsTo(halted.until));
-  const ask = ({ access_token }: Token) => fetch(`${SEARCH}?${params}`, { headers: { Authorization: "OAuth " + access_token, Accept: "application/json; charset=utf-8" }, signal: AbortSignal.timeout(12_000) });
+  const ask = ({ access_token }: Token) => fetch(SEARCH + question, { headers: { Authorization: "OAuth " + access_token, Accept: "application/json; charset=utf-8" }, signal: AbortSignal.timeout(12_000) });
   const first = await tokenFor();
   let r = await ask(first);
   if (r.status === 401) r = await ask(await tokenFor(first.access_token));
   if (r.status === 401) throw halt(502, "rejected", PAUSE);
   if (r.status === 429) throw busy(r);
+  if (r.status === 404) return {};
   if (!r.ok) {
     console.error("soundcloud search", r.status);
     throw new Refusal(502, "down");
@@ -123,14 +124,15 @@ const admit = (who: string) => {
   visits.set(who, { until: Date.now() + 60_000, count: 1 });
 };
 
-const paramsOf = (body: { q?: unknown; next?: unknown } | null) => {
+const questionOf = (body: { q?: unknown; next?: unknown; like?: unknown } | null) => {
+  if (typeof body?.like === "string" && /^\d{1,20}$/.test(body.like)) return `/soundcloud:tracks:${body.like}/related?${new URLSearchParams({ ...FIXED, limit: "50" })}`;
   const q = typeof body?.q === "string" ? body.q.trim() : "";
   const next = typeof body?.next === "string" ? body.next : "";
   if (!q && !next || q.length > 200 || next.length > 2000) throw new Refusal(400, "question");
   const params = new URLSearchParams(next ? next.slice(next.indexOf("?") + 1) : { q });
   PRIVATE.forEach(name => params.delete(name));
   Object.entries(FIXED).forEach(([name, value]) => params.set(name, value));
-  return params;
+  return "?" + params;
 };
 
 const cursorOf = (href: unknown) => {
@@ -157,10 +159,10 @@ Deno.serve(async req => {
   try {
     if (req.method !== "POST") throw new Refusal(405, "method");
     if (!keysOf("SUPABASE_PUBLISHABLE_KEYS").includes(req.headers.get("apikey") ?? "")) throw new Refusal(401, "app");
-    const params = paramsOf(await req.json().catch(() => null));
+    const question = questionOf(await req.json().catch(() => null));
     if (!env("SOUNDCLOUD_CLIENT_ID") || !env("SOUNDCLOUD_CLIENT_SECRET")) throw new Refusal(503, "keys");
     admit((req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim());
-    const found = await search(params);
+    const found = await search(question);
     return reply(200, { tracks: (found.collection ?? []).map(brief), next: cursorOf(found.next_href) });
   } catch (e) {
     if (e instanceof Refusal) return reply(e.status, e.wait ? { error: e.reason, wait: e.wait } : { error: e.reason });

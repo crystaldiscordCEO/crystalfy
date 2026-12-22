@@ -5,7 +5,6 @@
   const { store, ui } = Crystal;
   const btn = document.getElementById("updateBtn");
   const label = btn.querySelector("span");
-  const badge = document.getElementById("appVersion");
   const PERIOD = 15 * 60 * 1000;
   const FOCUS_GAP = 60 * 1000;
   let version = "";
@@ -19,12 +18,16 @@
     btn.style.setProperty("--part", part);
   };
 
+  const hint = () => {
+    btn.title = offer ? `Crystalfy ${offer.version}${offer.notes ? "\n" + offer.notes : ""}` : `У тебя Crystalfy ${version}. Нажми, чтобы проверить, есть ли новая версия`;
+  };
+
   const check = () => checking ||= call("update_check").then(found => {
     last = Date.now();
     offer = found;
     btn.classList.toggle("fresh", !!offer);
     if (!busy) paint(offer ? `Обновить до ${offer.version}` : "Обновить");
-    btn.title = offer ? `Crystalfy ${offer.version}${offer.notes ? "\n" + offer.notes : ""}` : "Проверить, есть ли новая версия";
+    hint();
     return offer;
   }).finally(() => { checking = null; });
 
@@ -64,7 +67,7 @@
 
   tauri.app.getVersion().then(now => {
     version = now;
-    badge.textContent = "v" + version;
+    hint();
     const before = store.get("appVersion", "");
     if (before && before !== version && !Crystal.news.show(version, before)) ui.toast(`Crystalfy обновлен до ${version}`);
     store.set("appVersion", version);

@@ -66,6 +66,35 @@ Deno.test("a cursor from another host is not handed out", async () => {
   assert.equal((await ask({ q: "abc" })).body.next, null);
 });
 
+Deno.test("finds songs close to a given one", async () => {
+  const it = world();
+  it.tracks = [song(8), song(9)];
+  it.next = "https://api.soundcloud.com/tracks/soundcloud:tracks:77/related?cursor=xyz";
+  const ask = await boot();
+  const res = await ask({ like: "77" });
+  assert.equal(res.status, 200);
+  assert.equal(it.searches[0].origin + it.searches[0].pathname, "https://api.soundcloud.com/tracks/soundcloud:tracks:77/related");
+  assert.deepEqual(Object.fromEntries(it.searches[0].searchParams), { access: "playable", limit: "50", linked_partitioning: "true" });
+  assert.deepEqual(res.body.tracks.map((t: { id: string }) => t.id), ["8", "9"]);
+  assert.equal(res.body.next, null);
+});
+
+Deno.test("a deleted song has nothing close to it", async () => {
+  const it = world();
+  it.searchStatus = 404;
+  const ask = await boot();
+  const res = await ask({ like: "77" });
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, { tracks: [], next: null });
+});
+
+Deno.test("a song number can not carry a path or words", async () => {
+  const it = world();
+  const ask = await boot();
+  for (const like of ["1/../../me", "77?x=1", "abc", " ", "9".repeat(21), 77]) assert.equal((await ask({ like })).status, 400);
+  assert.equal(it.searches.length + it.logins.length, 0);
+});
+
 Deno.test("refuses callers without the app key", async () => {
   const it = world();
   const ask = await boot();

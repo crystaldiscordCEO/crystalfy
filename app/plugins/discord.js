@@ -44,7 +44,7 @@ Crystal.plugin({
     };
 
     const build = () => {
-      const t = api.player.current();
+      const t = api.player.playing();
       if (!t || !appId() || !flag("enabled")) return null;
       const paused = api.audio.paused;
       const dur = api.audio.duration || t.duration || 0;

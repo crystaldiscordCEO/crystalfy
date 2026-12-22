@@ -63,6 +63,7 @@
       ui: {
         toast: ui.toast,
         refreshLyrics: ui.refreshLyrics,
+        syncLyrics: ui.syncLyrics,
         popover: ui.popover,
         navigate: ui.navigate,
         render: ui.render,

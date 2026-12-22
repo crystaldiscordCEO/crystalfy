@@ -83,7 +83,7 @@ export const world = (options: { keys?: boolean; row?: Row | null } = {}) => {
     const url = new URL(req.url);
     if (url.host === "db.test" && url.pathname === "/rest/v1/soundcloud_token") return await table(req);
     if (url.host === "secure.soundcloud.com" && url.pathname === "/oauth/token") return await login(req);
-    if (url.host === "api.soundcloud.com" && url.pathname === "/tracks") return search(req, url);
+    if (url.host === "api.soundcloud.com" && /^\/tracks(\/soundcloud:tracks:\d+\/related)?$/.test(url.pathname)) return search(req, url);
     throw new Error(`unexpected request to ${url.origin}${url.pathname}`);
   };
 

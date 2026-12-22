@@ -159,9 +159,9 @@ Crystal.plugin({
       return entry.job;
     };
 
-    const sameSong = (list, title, artist, seconds) => {
+    const sameSong = (list, title, artist, seconds, gap = 12) => {
       const want = api.lib.songNames(title, artist);
-      return list.find(x => x.engine && !x.preview && (!seconds || Math.abs(x.duration - seconds) < 12) && api.lib.songNames(x.title, artist).some(n => want.includes(n))) || null;
+      return list.find(x => x.engine && !x.preview && (!seconds || Math.abs(x.duration - seconds) < gap) && api.lib.songNames(x.title, artist).some(n => want.includes(n))) || null;
     };
 
     const slugOf = title => latin(title.replace(/\s*[([].*$/, "")).replace(/ /g, "-");
@@ -319,17 +319,26 @@ Crystal.plugin({
       page: nextPage
     });
 
+    const copiesOf = async t => {
+      const artist = lead(t.artist);
+      const found = await askServer({ q: `${artist} ${t.title}`.slice(0, 200) });
+      if (!found) throw new Error("поиск не отвечает");
+      const who = norm(artist);
+      return found.list.filter(x => ` ${norm(x.artist)} ${norm(x.title)} `.includes(` ${who} `)).sort((a, b) => (norm(b.artist) === who) - (norm(a.artist) === who));
+    };
+
+    Crystal.services.soundcloud.twin = async t => {
+      const near = await copiesOf(t);
+      const hit = sameSong(near, t.title, t.artist, t.duration) || sameSong(near, t.title, t.artist, t.duration, 45);
+      return hit && { engine: "soundcloud", ref: hit.ref, link: hit.link, src: null, provider: "soundcloud" };
+    };
+
     api.addUpgrader({
       id: "soundcloud-all",
       order: 1,
       onPlay: true,
       async find(t) {
-        const artist = lead(t.artist);
-        const found = await askServer({ q: `${artist} ${t.title}`.slice(0, 200) });
-        if (!found) throw new Error("поиск не отвечает");
-        const who = norm(artist);
-        const near = found.list.filter(x => ` ${norm(x.artist)} ${norm(x.title)} `.includes(` ${who} `)).sort((a, b) => (norm(b.artist) === who) - (norm(a.artist) === who));
-        const hit = sameSong(near, t.title, t.artist, t.full || (t.duration > 31 ? t.duration : 0));
+        const hit = sameSong(await copiesOf(t), t.title, t.artist, t.full || (t.duration > 31 ? t.duration : 0));
         return hit && { engine: "soundcloud", ref: hit.ref, link: hit.link, duration: hit.duration, src: null, provider: "soundcloud" };
       }
     });

@@ -53,7 +53,8 @@ const state = {
   dynAccent: store.get("dynAccent", true),
   viz: store.get("viz", true),
   eco: store.get("eco", false),
-  lyricIndex: -1
+  lyricIndex: -1,
+  via: null
 };
 
 const audio = new Audio();
@@ -382,7 +383,7 @@ function restore(list, i) {
   list.forEach(t => { if (!state.tracks.includes(t)) remote.set(t.id, t); });
   state.queue = list.map(t => t.id);
   state.index = i;
-  parked = true;
+  park();
   updateNowPlaying();
   if (state.tab === "queue") renderPanel();
 }
@@ -531,12 +532,17 @@ function refreshBadges(t) {
   });
 }
 
+const wait = ms => new Promise(done => setTimeout(done, ms));
+const playing = () => (state.via ? { ...current(), ...state.via } : current());
+
 let loadToken = 0;
-async function load(autoplay) {
+let goal = 0;
+async function load(autoplay, at = 0) {
   const t = current();
   if (!t) return;
   const token = ++loadToken;
-  parked = false;
+  parked = null;
+  state.via = null;
   state.lyricIndex = -1;
   applySavedLyrics(t);
   updateNowPlaying();
@@ -557,19 +563,24 @@ async function load(autoplay) {
     return;
   }
   if (token !== loadToken) return;
+  const via = await engines.get(t.engine)?.instead?.(t);
+  if (token !== loadToken) return;
+  state.via = via || null;
   updateNowPlaying();
   $("#npArtist").textContent = t.artist;
-  const engine = t.engine ? engines.get(t.engine) : null;
+  const from = playing();
+  const engine = from.engine ? engines.get(from.engine) : null;
+  goal = at;
   if (media.engine && media.engine !== engine) media.engine.stop();
   if (engine) {
     audio.pause();
     audio.removeAttribute("src");
     audio.load();
     media.engine = engine;
-    engine.volume = audio.volume;
-    try { await engine.load(t); } catch (e) {
+    engine.volume = goal ? 0 : audio.volume;
+    try { await engine.load(from); } catch (e) {
       console.error(e);
-      if (token !== loadToken || retryElsewhere(t)) return;
+      if (token !== loadToken || leaveVia(t) || retryElsewhere(t)) return;
       toast("Не получилось загрузить трек из этого источника, включаю следующий");
       if (state.queue.length > 1) setTimeout(() => { if (token === loadToken) next(true); }, 1500);
       return;
@@ -590,10 +601,61 @@ async function load(autoplay) {
   if (token === loadToken && ahead && worthMatching(ahead, true)) matchTrack(ahead, true);
 }
 
-let parked = false;
+function reachGoal() {
+  if (!goal || !media.duration) return;
+  const to = goal;
+  goal = 0;
+  if (media.duration > to + 3) seek(to);
+  if (media.engine) media.engine.volume = audio.volume;
+}
+
+function leaveVia(t) {
+  if (!state.via) return false;
+  engines.get(t.engine)?.refuse?.(t);
+  load(true, media.currentTime);
+  return true;
+}
+
+async function passTo(via) {
+  const t = current();
+  const token = loadToken;
+  const old = media.engine;
+  const from = via ? { ...t, ...via } : t;
+  const next = engines.get(from?.engine);
+  if (!next || !old || next === old) return false;
+  const mine = () => token === loadToken && media.engine === old && !old.paused;
+  const drop = () => {
+    if (media.engine !== next) next.stop();
+    next.volume = audio.volume;
+    return false;
+  };
+  next.volume = 0;
+  try { await within(next.load(from), 9000); } catch { return drop(); }
+  if (!mine()) return drop();
+  next.play();
+  for (let i = 0; i < 80 && mine() && !next.currentTime; i++) await wait(100);
+  if (!mine() || !next.currentTime) return drop();
+  for (let i = 0; i < 5; i++) {
+    next.currentTime = old.currentTime + 0.1;
+    await wait(300);
+    if (!mine()) return drop();
+    if (Math.abs(next.currentTime - old.currentTime) < 1.2) break;
+  }
+  media.engine = next;
+  state.via = via || null;
+  old.stop();
+  next.volume = audio.volume;
+  mediaHandlers.loadedmetadata();
+  updateNowPlaying();
+  events.emit("matched", t);
+  return true;
+}
+
+let parked = null;
+const park = (at = 0) => { parked = { at }; };
 
 async function play() {
-  if (parked) { parked = false; return load(true); }
+  if (parked) return load(true, parked.at);
   if (!media.src) {
     const all = tracksFor("all");
     if (all.length) return playList(all, 0);
@@ -681,11 +743,12 @@ const sourceName = t => {
 };
 
 function paintSource(el, t) {
-  el.hidden = !t.link;
-  if (!t.link) return;
-  el.href = t.link;
-  el.textContent = `${sourceName(t)} ↗`;
-  el.title = `Открыть страницу трека: ${sourceName(t)}`;
+  const from = t === current() ? playing() : t;
+  el.hidden = !from.link;
+  if (!from.link) return;
+  el.href = from.link;
+  el.textContent = `${sourceName(from)} ↗`;
+  el.title = `Открыть страницу трека: ${sourceName(from)}`;
 }
 
 function replay(el, name) {
@@ -888,7 +951,7 @@ const lineShare = (t, idx, time) => {
   return Math.max(0, Math.min(100, ((time - start) / Math.max(0.3, end - start)) * 100)).toFixed(1) + "%";
 };
 
-function syncLyrics(force) {
+function syncLyrics(force, jump) {
   const t = current();
   if (!t || !t.lyrics.length || t.lyricsPlain) return;
   const time = exactTime() + 0.15 + (t.lyricsOffset || 0);
@@ -917,7 +980,7 @@ function syncLyrics(force) {
       const scroller = box.id === "fsLyrics" ? box : $("#panelBody");
       const sr = scroller.getBoundingClientRect();
       const er = el.getBoundingClientRect();
-      scroller.scrollTo({ top: scroller.scrollTop + er.top - sr.top - scroller.clientHeight / 2 + er.height / 2, behavior: state.eco ? "auto" : "smooth" });
+      scroller.scrollTo({ top: scroller.scrollTop + er.top - sr.top - scroller.clientHeight / 2 + er.height / 2, behavior: state.eco || jump ? "auto" : "smooth" });
     }
   });
 }
@@ -1022,12 +1085,23 @@ function coreTabs() {
   });
 }
 
+const shown = { tab: "", id: "" };
 function renderPanel() {
   if (!registry.tabs.has(state.tab)) state.tab = "lyrics";
-  $("#tabs").innerHTML = [...registry.tabs].map(([id, t]) => `<button class="tab ${id === state.tab ? "active" : ""}" data-tab="${id}">${esc(t.title)}</button>`).join("");
   const body = $("#panelBody");
+  const top = shown.tab === state.tab && shown.id === current()?.id ? body.scrollTop : 0;
+  Object.assign(shown, { tab: state.tab, id: current()?.id });
   body.innerHTML = "";
+  if (!Crystal.panel.isOpen()) return;
+  $("#tabs").innerHTML = [...registry.tabs].map(([id, t]) => `<button class="tab ${id === state.tab ? "active" : ""}" data-tab="${id}">${esc(t.title)}</button>`).join("");
   registry.tabs.get(state.tab).render(body);
+  body.scrollTop = top;
+}
+
+function openPanel() {
+  renderPanel();
+  state.lyricIndex = -1;
+  syncLyrics(true, true);
 }
 
 const lists = {};
@@ -1661,7 +1735,7 @@ function refreshRows() {
 function onSeeked() { drawWave(); syncLyrics(true); }
 
 const mediaHandlers = {
-  timeupdate() { $("#curTime").textContent = fmt(media.currentTime); if (!liveRaf) { drawWave(false); syncLyrics(); } events.emit("time", media.currentTime); },
+  timeupdate() { reachGoal(); $("#curTime").textContent = fmt(media.currentTime); if (!liveRaf) { drawWave(false); syncLyrics(); } events.emit("time", media.currentTime); },
   seeked: onSeeked,
   loadedmetadata() {
     $("#durTime").textContent = fmt(media.duration);
@@ -1681,7 +1755,7 @@ const mediaHandlers = {
       play();
       return;
     }
-    if (retryElsewhere(t)) return;
+    if (leaveVia(t) || retryElsewhere(t)) return;
     toast(`Не получилось включить «${t.title}», включаю следующий`);
     const token = loadToken;
     if (state.queue.length > 1) setTimeout(() => { if (token === loadToken) next(true); }, 1500);
@@ -1859,7 +1933,9 @@ function bindCore() {
   $("#search").onfocus = () => { if (state.view !== "search") navigate("search"); };
   $("#view").addEventListener("scroll", growList, { passive: true });
   $("#sources").onmousedown = e => e.preventDefault();
-  addEventListener("resize", () => { if (state.view === "search") renderSources(); });
+  const refit = () => { if (state.view === "search") renderSources(); };
+  addEventListener("resize", refit);
+  events.on("panel", refit);
   $("#search").onkeydown = e => { if (e.key === "Enter") { Crystal.explore.remember(state.query); searchMemo.clear(); online.q = null; runOnlineSearch(state.query); } };
 
   ["#fullBtn", "#npCover", "#npTitle"].forEach(s => { $(s).onclick = () => Crystal.card.open(); });
@@ -1876,7 +1952,8 @@ function bindCore() {
     else if (e.code === "ArrowDown") { e.preventDefault(); media.volume = Math.max(0, media.volume - 0.05); setVolumeUi(); }
     else if (e.code === "KeyF") Crystal.card.isOpen() ? Crystal.card.close() : Crystal.card.open();
     else if (e.code === "KeyL") toggleLike();
-    else if (e.code === "Escape") { openPop ? closePopover() : Crystal.card.close(); }
+    else if (e.code === "KeyP") Crystal.panel.toggle();
+    else if (e.code === "Escape") openPop ? closePopover() : Crystal.card.isOpen() ? Crystal.card.close() : Crystal.panel.leave();
   });
 
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { drawWave(); startViz(); startLive(); } });
@@ -1915,9 +1992,9 @@ window.Crystal = {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },
     dispatch: dispatchMedia
   },
-  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, enqueue, dequeue, reorder, restore, queue: queueInfo, isLiked, load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
+  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playing, passTo, park, playList, enqueue, dequeue, reorder, restore, queue: queueInfo, isLiked, load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
   icons: ICONS,
-  ui: { trackTable, setList, searchAgain, confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, renderSide, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen: () => Crystal.card.open(), paintSource, sourceName, addCommand, $, $$, esc, fmt },
+  ui: { trackTable, setList, searchAgain, confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, renderSide, navigate, toast, popover, closePopover, renderPanel, openPanel, syncLyrics, drawWave, setTheme, setSetting, openFullscreen: () => Crystal.card.open(), paintSource, sourceName, addCommand, $, $$, esc, fmt },
   lib: { netFetch, searchIn, aliasOf, makeTrack, reuse, parseLrc, byId, saveRemoteLibrary, isMono, isThemed, tracksFor, playlists, trackKey, sameTrack, packTrack, songOf, songNames, untwin, matchTrack, findVersions, aliases: ALIASES, coverFor, artCss, addFiles, accentFor },
   THEMES,
   _boot() {
@@ -1929,6 +2006,7 @@ window.Crystal = {
     bindCore();
     setVolumeUi();
     applyAccent();
+    Crystal.panel.start();
     render();
     drawWave();
     updateStats();
