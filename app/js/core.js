@@ -1041,12 +1041,16 @@ function rowPlay(t, i, playing) {
   return `<button class="row-play" title="${on ? "Пауза" : "Слушать"}: ${esc(t.title)}"><span class="num">${num}</span>${on ? ICONS.pause : ICONS.play}</button>`;
 }
 
-function trackTable(list, key = "main") {
+const listFrom = {};
+
+function trackTable(list, key = "main", { from = 0, to = list.length, source = null } = {}) {
   lists[key] = list;
+  listFrom[key] = source;
   if (!list.length) return '<div class="empty"><b>Здесь пока пусто</b><br>Найди трек в поиске, лайкни его или добавь плюсиком в плейлист</div>';
   const cur = current();
   return `<table class="tracks" data-list="${key}"><thead><tr><th>#</th><th>Название</th><th>Альбом</th><th></th><th style="text-align:right">Время</th></tr></thead><tbody>` +
-    list.map((t, i) => {
+    list.slice(from, to).map((t, n) => {
+      const i = from + n;
       const playing = cur && cur.id === t.id;
       return `<tr class="row ${playing ? "playing" : ""}" data-i="${i}"><td>${rowPlay(t, i, playing)}</td>
         <td><div class="t-main"><div class="cover" style="background:${t.cover.css}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div></td>
@@ -1057,6 +1061,8 @@ function trackTable(list, key = "main") {
 
 const PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
 let currentList = [];
+let currentFrom = null;
+const setList = (list, source = null) => { currentList = list; currentFrom = source; };
 
 const coreViews = {
   home(view) {
@@ -1103,6 +1109,9 @@ const coreViews = {
       ${trackTable(currentList)}`;
     paintFull();
     if (currentList.some(t => worthMatching(t))) sweep(p.id);
+  },
+  explore(view) {
+    Crystal.explore.view(view);
   },
   album(view) {
     currentList = state.tracks.filter(t => t.album === state.param);
@@ -1193,6 +1202,7 @@ function searchSource(id, wait = 0) {
 function searchSources() {
   const picked = activeSource();
   if (picked === "all") {
+    Crystal.explore.look(online.q);
     shownSources().filter(([, p]) => !p.solo).forEach(([id, p]) => searchSource(id, p.pause || 0));
     if (online.extras && online.versionsFor !== online.token) searchVersions();
   } else searchSource(picked);
@@ -1293,6 +1303,7 @@ function runOnlineSearch(q) {
     online.token++;
     online.versions = [];
     online.shown.clear();
+    Crystal.explore.reset();
     if (q) searchSources();
     renderOnline();
   }, 280);
@@ -1339,9 +1350,12 @@ async function findVersions(query, { words, sources = ["deezer", "audius"], onPa
   return sorted();
 }
 
+const mergeKey = t => plain(Crystal.artists.lead(t.artist)) + "|" + (songNames(t.title, t.artist).at(-1) || plain(t.title));
+
 function mergeResults(picked) {
   if (picked !== "all") return [...online.results.get(picked)?.items || []].sort((a, b) => !!(a.preview || a.needsMatch) - !!(b.preview || b.needsMatch));
   const words = [...new Set(plain(aliasOf(online.q)?.full || online.q).split(" ").filter(Boolean))];
+  const plainQuery = !VERSION.test(online.q);
   const scored = [...online.results].flatMap(([id, r]) => {
     const p = registry.search.get(id);
     return r.items.map((t, i) => {
@@ -1349,7 +1363,9 @@ function mergeResults(picked) {
       const hit = words.filter(w => text.includes(" " + w)).length / (words.length || 1);
       const rest = plain(t.title).replace(plain(t.artist) + " ", "").split(" ").filter(w => !words.includes(w)).length;
       const own = ` ${words.join(" ")} `.includes(` ${plain(t.artist)} `) ? 2 : 0;
-      return { t, key: songKey(t), score: hit * 4 + own + (p?.trust || 0) + (t.preview ? 0 : 1) - (t.loose ? 1.5 : 0) - Math.min(rest, 5) * 0.25 - i * 0.05 };
+      const near = plain(t.artist).split(" ").some(w => words.includes(w)) ? 1.2 : 0;
+      const altered = plainQuery && VERSION.test(t.title) ? 1.2 : 0;
+      return { t, key: mergeKey(t), score: hit * 4 + own + near - altered + (p?.trust || 0) + (t.preview ? 0 : 1) - (t.loose ? 1.5 : 0) - Math.min(rest, 5) * 0.25 - Math.min(i, 30) * 0.05 + Math.min((t.rank || 0) / 1e6, 1) * 1.5, seen: new Set([id]) };
     });
   });
   const best = new Map();
@@ -1357,9 +1373,13 @@ function mergeResults(picked) {
     const old = best.get(x.key);
     if (!old) { best.set(x.key, x); return; }
     const lead = old.t.preview && !x.t.preview ? x : !old.t.preview && x.t.preview ? old : x.score > old.score ? x : old;
-    best.set(x.key, { ...lead, score: Math.max(old.score, x.score) });
+    const other = lead === x ? old : x;
+    if (!lead.t.duration) lead.t.duration = other.t.full || other.t.duration;
+    const seen = new Set([...old.seen, ...x.seen]);
+    best.set(x.key, { ...lead, seen, score: Math.max(old.score, x.score) });
   });
-  return [...best.values()].sort((a, b) => b.score - a.score).map(x => x.t);
+  const total = x => x.score + Math.min(x.seen.size - 1, 2) * 0.6;
+  return [...best.values()].sort((a, b) => total(b) - total(a)).map(x => x.t);
 }
 
 function renderOnline() {
@@ -1374,7 +1394,7 @@ function renderOnline() {
     provider.setup?.(box.querySelector(".src-setup div"));
     return;
   }
-  if (!online.q || !registry.search.size) { box.innerHTML = ""; return; }
+  if (!online.q || !registry.search.size) { box.innerHTML = Crystal.explore.history(); return; }
   const wanted = [...online.results].filter(([id]) => picked === "all" || picked === id);
   const errors = wanted.filter(([, r]) => r.status === "error").map(([id, r]) => `${esc(registry.search.get(id)?.name)}: ${esc(r.error)}`);
   const loading = wanted.some(([, r]) => r.status === "loading");
@@ -1386,12 +1406,12 @@ function renderOnline() {
   const note = provider?.note?.() || (provider && !loading && items.length && items.every(t => t.loose) ? "Точного совпадения нет, вот другие песни этого артиста" : "");
   const outside = !loading && items.length < 4 && provider?.outside?.(online.q);
   const status = slow ? "Площадка отвечает слишком долго. Попробуй еще раз или проверь интернет" : provider?.empty || "Ничего не нашлось";
-  box.innerHTML = `<h3>${provider ? esc(provider.name) : "На всех площадках"}</h3>
-    ${errors.length ? `<div class="sub" style="font-size:13px">${errors.join("<br>")}</div>` : ""}
+  const problems = errors.length ? `<div class="sub" style="font-size:13px">${errors.join("<br>")}</div>` : "";
+  box.innerHTML = !provider ? problems + Crystal.explore.everything({ q: online.q, items, loading, versions, status }) : `<h3>${esc(provider.name)}</h3>${problems}
     ${note ? `<div class="src-note">${esc(note)}</div>` : ""}
     ${items.length ? trackTable(items, "online") : loading ? `<div class="skel-list" role="status" aria-label="Ищу">${"<i></i>".repeat(7)}</div>` : `<div class="empty">${esc(status)}</div>`}
-    ${outside ? `<a class="chip src-out" href="${esc(outside)}" target="_blank" rel="noopener">Открыть этот поиск на сайте ${esc(provider.name)} ↗</a>` : ""}
-    ${versions.length ? `<h3>Ремиксы и другие версии</h3>${trackTable(versions, "versions")}` : ""}`;
+    ${outside ? `<a class="chip src-out" href="${esc(outside)}" target="_blank" rel="noopener">Открыть этот поиск на сайте ${esc(provider.name)} ↗</a>` : ""}`;
+  $$("canvas[data-soft]", box).forEach(c => softPaint(c, c.dataset.soft));
   let late = 0;
   $$("tr.row", box).forEach(row => {
     const t = lists[row.closest("table").dataset.list][+row.dataset.i];
@@ -1410,7 +1430,7 @@ function settingRow(key, title, hint) {
 function render() {
   const view = $("#view");
   document.body.classList.toggle("searching", state.view === "search");
-  $$(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === state.view));
+  $$(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === (state.view === "explore" ? "search" : state.view)));
   $$(".nav-item[data-page]").forEach(b => b.classList.toggle("active", state.view === "page" && b.dataset.page === state.param));
   $("#playlists").innerHTML = playlists().map(p => `<button class="pl-item ${state.view === "playlist" && state.param === p.id ? "active" : ""}" data-pl="${p.id}">${plCover(p)}<span>${esc(p.name)}<small>${p.source ? esc(p.source) + " · " : "Плейлист · "}${p.n}</small></span></button>`).join("");
   const pages = [...registry.pages].filter(([, p]) => !p.hidden);
@@ -1600,8 +1620,9 @@ function bindCore() {
     if (pl) { navigate("playlist", pl.dataset.pl); return; }
     const pid = t.closest("[data-play-id]");
     if (pid) { const tr = state.tracks.find(x => x.id === pid.dataset.playId); if (current() === tr) toggle(); else playList([tr], 0); return; }
-    if (t.closest("[data-play-list]")) { playList(currentList, 0); return; }
-    if (t.closest("[data-play-shuffle]")) { if (!state.shuffle) $("#shuffleBtn").click(); playList(currentList, Math.floor(Math.random() * currentList.length)); return; }
+    const from = state.view === "explore" ? { source: currentFrom } : {};
+    if (t.closest("[data-play-list]")) { playList(currentList, 0, from); return; }
+    if (t.closest("[data-play-shuffle]")) { if (!state.shuffle) $("#shuffleBtn").click(); playList(currentList, Math.floor(Math.random() * currentList.length), from); return; }
     const pd = t.closest("[data-pl-delete]");
     if (pd) { const pr = registry.playlists.get(pd.dataset.plDelete); if (pr?.onDelete && confirmInline(pd)) { pr.onDelete(); navigate("home"); } return; }
     const lr = t.closest("[data-like-row]");
@@ -1631,7 +1652,7 @@ function bindCore() {
     const row = t.closest("tr.row");
     if (row) {
       const name = row.closest("table").dataset.list;
-      const from = { source: name === "online" && activeSource() !== "all" ? activeSource() : name === "online" || name === "versions" ? "auto" : null };
+      const from = { source: name === "online" && activeSource() !== "all" ? activeSource() : name === "online" || name === "versions" ? "auto" : listFrom[name] || null };
       const list = lists[row.closest("table").dataset.list] || currentList;
       const tr = list[+row.dataset.i];
       const same = current()?.id === tr.id;
@@ -1744,7 +1765,7 @@ function bindCore() {
   $("#search").onfocus = () => { if (state.view !== "search") navigate("search"); };
   $("#sources").onmousedown = e => e.preventDefault();
   addEventListener("resize", () => { if (state.view === "search") renderSources(); });
-  $("#search").onkeydown = e => { if (e.key === "Enter") { searchMemo.clear(); online.q = null; runOnlineSearch(state.query); } };
+  $("#search").onkeydown = e => { if (e.key === "Enter") { Crystal.explore.remember(state.query); searchMemo.clear(); online.q = null; runOnlineSearch(state.query); } };
 
   ["#fullBtn", "#npCover", "#npTitle"].forEach(s => { $(s).onclick = () => Crystal.card.open(); });
 
@@ -1793,7 +1814,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "0.9.3",
+  version: "0.9.4",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },
@@ -1801,7 +1822,7 @@ window.Crystal = {
   },
   player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, enqueue, dequeue, reorder, restore, queue: queueInfo, isLiked, load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
   icons: ICONS,
-  ui: { searchAgain, confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen: () => Crystal.card.open(), paintSource, sourceName, addCommand, $, $$, esc, fmt },
+  ui: { trackTable, setList, searchAgain, confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen: () => Crystal.card.open(), paintSource, sourceName, addCommand, $, $$, esc, fmt },
   lib: { netFetch, searchIn, aliasOf, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, isThemed, tracksFor, playlists, trackKey, sameTrack, packTrack, songOf, songNames, matchTrack, findVersions, aliases: ALIASES, coverFor, artCss, addFiles, accentFor },
   THEMES,
   _boot() {

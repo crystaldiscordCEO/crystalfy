@@ -26,6 +26,7 @@ Crystal.plugin({
       art: t.album?.cover_xl || t.album?.cover_big || "",
       duration: 30,
       full: t.duration || 0,
+      rank: t.rank || 0,
       preview: true,
       src: t.preview,
       ref: String(t.id),
@@ -54,7 +55,47 @@ Crystal.plugin({
     };
     Crystal.services = Crystal.services || {};
     Crystal.services.similar = similar;
-    api.onDispose(() => { delete Crystal.services.similar; });
+
+    const { plural } = Crystal.explore;
+    const fans = n => plural(n, "поклонник", "поклонника", "поклонников");
+    const songs = n => plural(n, "трек", "трека", "треков");
+    const KIND = { album: "Альбом", single: "Сингл", ep: "EP", compile: "Сборник" };
+    const toArtist = a => ({ type: "artist", id: a.id, title: a.name, sub: a.nb_fan ? fans(a.nb_fan) : "Артист", art: a.picture_xl || a.picture_big || "", fans: a.nb_fan || 0 });
+    const toAlbum = a => ({ type: "album", id: a.id, title: a.title, sub: [a.artist?.name, a.release_date?.slice(0, 4), KIND[a.record_type]].filter(Boolean).join(" · "), art: a.cover_xl || a.cover_big || "" });
+    const toList = p => ({ type: "playlist", id: p.id, title: p.title, sub: songs(p.nb_tracks || 0), art: p.picture_xl || p.picture_big || "", size: p.nb_tracks || 0 });
+    const unique = list => { const seen = new Set(); return list.filter(x => { const key = Crystal.artists.norm(x.title + " " + x.sub); return !seen.has(key) && seen.add(key); }); };
+    const playable = list => (list || []).filter(t => t.title && t.artist).map(t => ({ ...toTrack(t), src: t.preview || "" }));
+    const rows = path => jsonp(path).then(r => r.data || []);
+    const soft = path => rows(path).catch(() => []);
+    Crystal.services.catalog = {
+      find: async (name, q) => {
+        const text = encodeURIComponent(q);
+        const [artists, albums, lists] = await Promise.all([soft(`search/artist?q=${encodeURIComponent(name)}&limit=20`), soft(`search/album?q=${text}&limit=30`), soft(`search/playlist?q=${text}&limit=20`)]);
+        const same = Crystal.artists.norm(name);
+        const real = list => list.map(toArtist).filter(a => a.fans > 20 && a.art && !a.art.includes("/artist//"));
+        let known = real(artists);
+        if (!known.length) {
+          const ids = [...new Set((await soft(`search?q=${text}&limit=4`)).map(t => t.artist?.id).filter(Boolean))];
+          known = real((await Promise.all(ids.map(id => jsonp(`artist/${id}`).catch(() => null)))).filter(Boolean));
+        }
+        return {
+          artists: known.sort((a, b) => (Crystal.artists.norm(b.title) === same) - (Crystal.artists.norm(a.title) === same) || b.fans - a.fans),
+          albums: unique(albums.map(toAlbum)),
+          playlists: lists.map(toList).filter(p => p.size > 4)
+        };
+      },
+      open: async (type, id) => {
+        if (type === "artist") {
+          const [info, top, albums, near] = await Promise.all([jsonp(`artist/${id}`), rows(`artist/${id}/top?limit=50`), soft(`artist/${id}/albums?limit=60`), soft(`artist/${id}/related?limit=12`)]);
+          return { info: toArtist(info), tracks: playable(top), albums: unique(albums.sort((a, b) => (b.release_date || "").localeCompare(a.release_date || "")).map(toAlbum)), artists: near.map(toArtist) };
+        }
+        const [info, list] = await Promise.all([jsonp(`${type}/${id}`), rows(`${type}/${id}/tracks?limit=200`)]);
+        if (type === "playlist") return { info: { ...toList(info), about: `${songs(info.nb_tracks || list.length)}${info.creator?.name ? " · собрал " + info.creator.name : ""}` }, tracks: playable(list) };
+        const tracks = playable(list.map(t => ({ ...t, album: info })));
+        return { info: { ...toAlbum(info), about: `${toAlbum(info).sub} · ${songs(tracks.length)}` }, tracks };
+      }
+    };
+    api.onDispose(() => { delete Crystal.services.similar; delete Crystal.services.catalog; });
 
     api.addSearchProvider({
       id: "deezer",

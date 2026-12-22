@@ -159,5 +159,14 @@
 
   saved.forEach(register);
   ui.addCommand({ title: "Создать плейлист", run: () => editor() });
-  Crystal.myPlaylists = { editor, chooser, PLUS };
+  const keep = (name, art, tracks) => {
+    const p = { id: "my_" + Date.now().toString(36), name, art, tracks: tracks.map(lib.packTrack) };
+    saved.push(p);
+    register(p);
+    persist();
+    toast(`Плейлист «${name}» сохранен, треков: ${tracks.length}`);
+    ui.render();
+  };
+
+  Crystal.myPlaylists = { editor, chooser, keep, PLUS };
 })();
