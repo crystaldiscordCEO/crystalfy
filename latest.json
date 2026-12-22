@@ -1,7 +1,7 @@
 {
-  "version": "0.9.2",
+  "version": "0.9.3",
   "notes": "Все результаты поиска теперь в нашем списке без чужих сайтов, добавлена вкладка Яндекс Музыки, вместо кристалла круг под бит",
-  "size": 5217792,
-  "sha256": "1ddd15267b38c683a6a6521479eab3af4caa42f34af937b4b45682df1e45f970",
-  "signature": "6990f33954e88b2be6558c41e25bffaebc5f2cbd667dcb73cb7c82ccf21215112ec0bd599f1021074555b7beada4334f54f189563ddde90463ac1f992a152104"
+  "size": 5217280,
+  "sha256": "b774c5f568041c6b03dcc1ee0f5051e921868ae8cd1b8069528555699de6dad9",
+  "signature": "f80881f9f87987905ec3672c0a74e97ae4af203d21d20ce279f29293d81e62a50bdebd9f0df75ea76b2ffcf2a9f04e5c3abbc08685aff039396f29b557709e06"
 }
