@@ -40,7 +40,7 @@
   const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
 
   const morph = (from, to, change) => {
-    if (state.eco || !from || !document.startViewTransition) { change(); return; }
+    if (state.eco || !from || Crystal.phone.small() || !document.startViewTransition) { change(); return; }
     from.style.viewTransitionName = "np-cover";
     const vt = document.startViewTransition(() => {
       from.style.viewTransitionName = "";

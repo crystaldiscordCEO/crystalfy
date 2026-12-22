@@ -18,7 +18,6 @@ adb("install", "-r", process.argv[2]);
 if (+text("shell", "getprop", "ro.build.version.sdk") >= 33) adb("shell", "pm", "grant", app, "android.permission.POST_NOTIFICATIONS");
 adb("shell", "am", "start", "-n", `${app}/.MainActivity`);
 await wait(12000);
-shot("1-start");
 const pid = text("shell", "pidof", app).trim();
 adb("forward", "tcp:9333", `localabstract:webview_devtools_remote_${pid}`);
 let page = null;
@@ -50,6 +49,8 @@ const paused = () => run("Crystal.audio.paused");
 
 console.log(await run("navigator.userAgent"));
 console.log(await run("JSON.stringify({w: innerWidth, h: innerHeight, phone: document.body.className})"));
+await wait(4000);
+shot("1-start");
 const net = await run('Crystal.lib.netFetch("https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D4NRXx6U8ABQ").then(r => r.status)');
 check("native network", net === 200, net);
 
@@ -58,7 +59,7 @@ check("song plays", song.time > 2 && !song.paused, JSON.stringify(song));
 await wait(1500);
 shot("2-search");
 await run("Crystal.card.open()");
-await wait(2500);
+await wait(5000);
 shot("3-card");
 
 const before = await time();

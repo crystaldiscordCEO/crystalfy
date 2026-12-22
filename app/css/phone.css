@@ -102,6 +102,7 @@ body.phone .mix-acts { max-width: 90px; margin-left: 0; opacity: 1; }
 body.phone.video .panel-body { margin-bottom: 0; }
 
 body.phone .phone-only { display: inline-flex; }
+body.phone .fullscreen.open { animation: phone-up .34s var(--ease); }
 body.phone .fs-wave { height: 46vh; opacity: .5; }
 body.phone .fs-close { top: calc(var(--top) + 8px); right: 12px; }
 body.phone .fs-inner { display: block; height: 100%; padding: calc(var(--top) + 54px) 24px calc(var(--low) + 24px); overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; --side: min(calc(100vw - 48px), 42dvh); }
