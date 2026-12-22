@@ -37,6 +37,25 @@ Deno.test("shows the prices when Telegram refuses the bot", async () => {
   assert.equal((await app({ act: "offer" })).body.open, true);
 });
 
+Deno.test("finds the token inside a whole message from BotFather", async () => {
+  for (const pasted of [`Use this token to access the HTTP API:\n${TOKEN}\nKeep your token secure`, `"${TOKEN}"`, `TELEGRAM_BOT_TOKEN=${TOKEN}`, `https://api.telegram.org/bot${TOKEN}/getMe`]) {
+    const it = world({ bot: pasted });
+    const { app } = await boot();
+    assert.equal((await app({ act: "offer" })).body.open, true, pasted);
+    assert.equal(it.used("setWebhook").length, 1);
+  }
+});
+
+Deno.test("tells the owner in the log that the secret holds no token, without showing it", async () => {
+  const it = world({ bot: "Crystalfy Plus Bot" });
+  const { app } = await boot();
+  assert.deepEqual((await app({ act: "offer" })).body, { open: false, month: 100, year: 750, bot: null });
+  assert.equal((await app({ act: "buy", plan: "month" })).status, 503);
+  assert.equal(it.calls.length, 0);
+  assert.match(it.log.join(" "), /TELEGRAM_BOT_TOKEN holds no token: 18 signs, colon: no, spaces: yes/);
+  assert.equal(it.log.join(" ").includes("Crystalfy Plus Bot"), false);
+});
+
 Deno.test("connects the bot by itself, once per start", async () => {
   const it = world();
   const { app } = await boot();

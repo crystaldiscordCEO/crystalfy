@@ -1,4 +1,4 @@
-export const TOKEN = "123456:test-bot-token";
+export const TOKEN = "123456789:AAtest-bot-token_0123456789abcdefg";
 export const OWNER = 900;
 export const APP_KEY = "sb_publishable_test";
 export const DB_KEY = "sb_secret_test";
@@ -10,7 +10,7 @@ type Call = { method: string; body: Json };
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 
-export const world = (options: { bot?: boolean; owner?: boolean } = {}) => {
+export const world = (options: { bot?: boolean | string; owner?: boolean } = {}) => {
   const it = {
     calls: [] as Call[],
     paid: [] as Json[],
@@ -71,7 +71,7 @@ export const world = (options: { bot?: boolean; owner?: boolean } = {}) => {
   Deno.env.set("SUPABASE_URL", "https://db.test");
   Deno.env.set("SUPABASE_PUBLISHABLE_KEYS", JSON.stringify({ default: APP_KEY }));
   Deno.env.set("SUPABASE_SECRET_KEYS", JSON.stringify({ default: DB_KEY }));
-  options.bot === false ? Deno.env.delete("TELEGRAM_BOT_TOKEN") : Deno.env.set("TELEGRAM_BOT_TOKEN", TOKEN);
+  options.bot === false ? Deno.env.delete("TELEGRAM_BOT_TOKEN") : Deno.env.set("TELEGRAM_BOT_TOKEN", typeof options.bot === "string" ? options.bot : TOKEN);
   options.owner === false ? Deno.env.delete("TELEGRAM_OWNER_ID") : Deno.env.set("TELEGRAM_OWNER_ID", String(OWNER));
   return it;
 };

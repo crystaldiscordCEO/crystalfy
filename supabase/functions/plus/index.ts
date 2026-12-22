@@ -53,6 +53,7 @@ const env = (name: string) => (Deno.env.get(name) ?? "").trim();
 const keysOf = (name: string): string[] => Object.values(JSON.parse(env(name) || "{}"));
 const reply = (status: number, body: unknown) => Response.json(body, { status, headers: CORS });
 const owner = () => Number(env("TELEGRAM_OWNER_ID")) || 0;
+const token = () => /\d{5,}:[\w-]{30,}/.exec(env("TELEGRAM_BOT_TOKEN"))?.[0] ?? "";
 
 const database = async (path: string, body?: unknown) => {
   const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/${path}`, {
@@ -69,7 +70,7 @@ const database = async (path: string, body?: unknown) => {
 };
 
 const telegram = async (method: string, body: Record<string, unknown> = {}) => {
-  const r = await fetch(`https://api.telegram.org/bot${env("TELEGRAM_BOT_TOKEN")}/${method}`, {
+  const r = await fetch(`https://api.telegram.org/bot${token()}/${method}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -84,7 +85,7 @@ const telegram = async (method: string, body: Record<string, unknown> = {}) => {
 const say = (chat: number, text: string) => telegram("sendMessage", { chat_id: chat, text: text.slice(0, 4000), link_preview_options: { is_disabled: true } }).catch(() => null);
 
 const secret = async () => {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env("TELEGRAM_BOT_TOKEN")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(token()), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const mark = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("crystalfy-plus-webhook"));
   return [...new Uint8Array(mark)].map(b => b.toString(16).padStart(2, "0")).join("");
 };
@@ -106,7 +107,9 @@ const connect = () => bot ??= (async () => {
 });
 
 const offer = async () => {
-  const name = env("TELEGRAM_BOT_TOKEN") ? await connect().catch(() => null) : null;
+  const given = env("TELEGRAM_BOT_TOKEN");
+  if (given && !token()) console.error(`TELEGRAM_BOT_TOKEN holds no token: ${given.length} signs, colon: ${given.includes(":") ? "yes" : "no"}, spaces: ${/\s/.test(given) ? "yes" : "no"}`);
+  const name = token() ? await connect().catch(() => null) : null;
   return { open: !!name, month: PLANS.month.stars, year: PLANS.year.stars, bot: name };
 };
 
@@ -130,7 +133,7 @@ const admit = (who: string) => {
 };
 
 const buy = async (req: Request, kind: Plan) => {
-  if (!env("TELEGRAM_BOT_TOKEN")) throw new Refusal(503, "closed");
+  if (!token()) throw new Refusal(503, "closed");
   const who = await accountOf(req);
   admit(who);
   await connect();
@@ -246,7 +249,7 @@ Deno.serve(async req => {
     if (req.method !== "POST") throw new Refusal(405, "method");
     const mark = req.headers.get("x-telegram-bot-api-secret-token");
     if (mark !== null) {
-      if (!env("TELEGRAM_BOT_TOKEN") || !same(mark, await secret())) throw new Refusal(401, "app");
+      if (!token() || !same(mark, await secret())) throw new Refusal(401, "app");
       await receive(await req.json().catch(() => null));
       return reply(200, { ok: true });
     }
