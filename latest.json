@@ -1,7 +1,7 @@
 {
-  "version": "0.9.7",
-  "notes": "Поиск по нику и названию на SoundCloud, память найденных песен, в истории теперь каждый трек",
-  "size": 5221888,
-  "sha256": "9c4f12f1522c1d86328601cbd2b89a63c9957d20d0d26c50dbbda4b52b01c828",
-  "signature": "cdd64628c7ab1eeb91603b4ebfaf1c6463593e6107de757a56d158a13cdb9cb67ec4e5e2c82de785c72573b9da2e333d12af16c86ec035379860b80a500c270b"
+  "version": "0.9.8",
+  "notes": "Поиск по всему SoundCloud: песни обычных юзеров, по названию и по словам из песни",
+  "size": 5220864,
+  "sha256": "4c5329968bc8af56cbbe65786e546408883bc40da136f8e52d53d617133522bb",
+  "signature": "9493ba9ae1354f3b05b6c60fd20ad7b275827e1b8bfb2a31248cdcf50ebd9241d9bb25e30c7063916e68b0bfeb42ff7f7bdc7feec1751f131bb2794bf0097704"
 }
