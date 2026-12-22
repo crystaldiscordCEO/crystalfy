@@ -40,6 +40,7 @@ Crystal.plugin({
       const k = api.lib.trackKey(t);
       const rec = data.tracks[k] ||= { title: t.title, artist: t.artist, sec: 0, plays: 0 };
       rec.plays++;
+      rec.at = Date.now();
       dirty = true;
     });
     const save = () => { if (dirty) { api.storage.set("data", data); dirty = false; } };

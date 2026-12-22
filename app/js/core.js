@@ -274,6 +274,7 @@ const ICONS = {
   shuffle: '<svg viewBox="0 0 24 24"><path d="M17 4l4 4-4 4V9h-2.6l-7 9H3v-2h3.4l7-9H17zM3 7h4.4l2 2.6-1.3 1.6L6.4 9H3zm12.4 8H17v-3l4 4-4 4v-3h-2.6l-2.1-2.7 1.3-1.6z"/></svg>',
   edit: '<svg viewBox="0 0 24 24"><path d="M4 16.5 15.5 5 19 8.5 7.5 20H4zM17 3.5l3.5 3.5-1 1L16 4.5z"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>',
+  smart: '<svg viewBox="0 0 24 24"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9zM18 14l1 2.6 2.6 1L19 18.6 18 21.2l-1-2.6-2.6-1 2.6-1z"/></svg>',
   trash: '<svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7z"/></svg>'
 };
 
@@ -1104,7 +1105,7 @@ const coreViews = {
     const mins = Math.round(p.dur / 60);
     const pr = registry.playlists.get(p.id);
     view.innerHTML = `<div class="pl-hero"><canvas class="hero-bg" data-soft="${esc(p.coverCss)}"></canvas>${pr?.edit ? `<button class="pl-change" data-pl-edit="${esc(p.id)}" title="Изменить название и аватарку">${plCover(p, "big")}<span>${ICONS.edit}Изменить</span></button>` : plCover(p, "big")}
-      <div><small>${esc(p.source ? "Плейлист · из " + p.source : "Плейлист")}</small><h2 class="${p.name.length > 32 ? "long" : ""}">${esc(p.name)}</h2>
+      <div><small>${esc(p.source ? "Плейлист · из " + p.source : p.kind || "Плейлист")}</small><h2 class="${p.name.length > 32 ? "long" : ""}">${esc(p.name)}</h2>
       <p>${p.n} ${p.n % 10 === 1 && p.n % 100 !== 11 ? "трек" : [2, 3, 4].includes(p.n % 10) && ![12, 13, 14].includes(p.n % 100) ? "трека" : "треков"}${mins ? ` · ${mins >= 60 ? Math.floor(mins / 60) + " ч " + (mins % 60) + " мин" : mins + " мин"}` : ""}</p>
       <div class="pl-actions">${p.n ? `<button class="btn" data-play-list="1">${PLAY_SVG}Слушать</button><button class="btn ghost" data-play-shuffle>${ICONS.shuffle}Перемешать</button>` : ""}${pr?.edit ? `<button class="btn ghost" data-pl-edit="${esc(p.id)}">${ICONS.edit}Изменить</button>` : ""}${pr?.onDelete ? `<button class="icon" data-pl-delete="${esc(p.id)}" title="Удалить плейлист">${ICONS.trash}</button>` : ""}</div><div class="pl-full" id="plFull" role="status" hidden></div></div></div>
       ${trackTable(currentList)}`;
@@ -1700,7 +1701,11 @@ function bindCore() {
       return;
     }
     const pe = t.closest("[data-pl-edit]");
-    if (pe) { Crystal.myPlaylists.editor({ id: pe.dataset.plEdit }); return; }
+    if (pe) {
+      if (registry.playlists.get(pe.dataset.plEdit)?.smart) Crystal.smart.editor(pe.dataset.plEdit);
+      else Crystal.myPlaylists.editor({ id: pe.dataset.plEdit });
+      return;
+    }
     const album = t.closest("[data-album]");
     if (album) {
       if (t.closest(".fab")) { playList(state.tracks.filter(x => x.album === album.dataset.album), 0); return; }

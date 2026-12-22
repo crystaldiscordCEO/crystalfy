@@ -91,6 +91,7 @@
       <div class="pl-fields"><h2>${entry ? "Изменить плейлист" : "Новый плейлист"}</h2>
         <input class="field" maxlength="80" placeholder="Название плейлиста" value="${esc(entry?.name || "")}" aria-label="Название плейлиста">
         <button type="button" class="pl-noart" data-noart>Убрать аватарку</button>
+        ${entry || track ? "" : `<button type="button" class="pl-noart" data-smart>Собрать по условиям ${Crystal.plus.tag}</button>`}
         <div class="pl-buttons"><button type="button" class="btn ghost" data-x>Отмена</button><button class="btn">${entry ? "Сохранить" : "Создать"}</button></div></div>
       <input type="file" accept="image/*" hidden></form>`;
     document.body.appendChild(modal);
@@ -111,6 +112,7 @@
     modal.addEventListener("click", e => {
       if (e.target === modal || e.target.closest("[data-x]")) close();
       else if (e.target.closest("[data-photo]")) file.click();
+      else if (e.target.closest("[data-smart]")) { close(); Crystal.smart.editor(); }
       else if (e.target.closest("[data-noart]")) { art = ""; paint(); }
     });
     form.onsubmit = e => {
@@ -168,5 +170,5 @@
     ui.render();
   };
 
-  Crystal.myPlaylists = { editor, chooser, keep, PLUS };
+  Crystal.myPlaylists = { editor, chooser, keep, squareImage, PLUS };
 })();
