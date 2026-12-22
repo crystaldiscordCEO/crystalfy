@@ -18,7 +18,7 @@ Crystal.recap = (() => {
   const monthName = id => (id === "all" ? "за все время" : new Date(+id.slice(0, 4), +id.slice(5) - 1).toLocaleDateString("ru", { month: "long", year: "numeric" }).replace(" г.", ""));
 
   const stats = () => {
-    events.emit("stats-save");
+    events.emit("flush");
     return store.get("plugin.stats.data", {}) || {};
   };
   const collect = id => {

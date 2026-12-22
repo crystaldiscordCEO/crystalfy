@@ -9,6 +9,7 @@ Crystal.plugin({
   start(api) {
     const data = api.storage.get("data", { songs: {}, artists: {} });
     const save = () => api.storage.set("data", data);
+    api.storage.watch("data", next => { data.songs = next.songs || {}; data.artists = next.artists || {}; });
     const artistOf = t => (t.artist || "").split(/,\s|\s&\s|\sfeat/i)[0];
     const banned = t => !!(data.songs[api.lib.trackKey(t)] || data.artists[artistOf(t).toLowerCase()]);
     let jumps = 0;

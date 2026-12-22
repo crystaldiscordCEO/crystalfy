@@ -20,13 +20,17 @@ Crystal.plugin({
     const objects = new Map();
     let saveTimer = 0;
 
+    const write = () => {
+      clearTimeout(saveTimer);
+      saveTimer = 0;
+      saved = saved.map(p => ({ ...p, tracks: (objects.get(p.id) || []).map(api.lib.packTrack) }));
+      if (!api.storage.set("playlists", saved)) api.ui.toast("Не хватает места для плейлистов");
+    };
     const persist = () => {
       clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => {
-        saved = saved.map(p => ({ ...p, tracks: (objects.get(p.id) || []).map(api.lib.packTrack) }));
-        if (!api.storage.set("playlists", saved)) api.ui.toast("Не хватает места для плейлистов");
-      }, 800);
+      saveTimer = setTimeout(write, 800);
     };
+    api.on("flush", () => { if (saveTimer) write(); });
 
     const refresh = id => {
       const p = saved.find(x => x.id === id);
@@ -36,8 +40,8 @@ Crystal.plugin({
     };
 
     const register = p => {
-      const tracks = p.tracks.map((t, i) => api.lib.makeTrack({ ...t, id: t.id || `im_${p.id}_${i}`, importId: p.id }));
-      objects.set(p.id, tracks);
+      const named = p.tracks.map((t, i) => ({ ...t, id: t.id || `im_${p.id}_${i}`, importId: p.id }));
+      objects.set(p.id, api.lib.reuse(named, objects.get(p.id) || []));
       show(p);
     };
 
@@ -75,6 +79,12 @@ Crystal.plugin({
     };
 
     saved.forEach(register);
+    api.storage.watch("playlists", next => {
+      const left = new Set(next.map(p => p.id));
+      saved.filter(p => !left.has(p.id)).forEach(p => { objects.delete(p.id); Crystal.registry.playlists.delete(p.id); });
+      saved = next;
+      saved.forEach(register);
+    });
     api.on("matched", t => { if (t.importId) persist(); });
 
     const create = (name, source, tracks, art = "", extra = {}) => {

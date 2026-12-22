@@ -25,6 +25,7 @@ pub struct Presence {
     pub art: Option<String>,
     pub link: Option<String>,
     pub join: Option<String>,
+    pub join_text: Option<String>,
     pub start_ms: Option<i64>,
     pub end_ms: Option<i64>,
 }
@@ -81,8 +82,16 @@ fn captions(p: &Presence) -> (String, String) {
     }
 }
 
+fn label(own: Option<&str>) -> String {
+    let mut text = own.map(str::trim).filter(|t| !t.is_empty()).unwrap_or("Присоединиться").to_string();
+    while text.len() > 32 {
+        text.pop();
+    }
+    text.trim_end().to_string()
+}
+
 fn buttons(p: &Presence) -> Vec<(String, &str)> {
-    let join = is_web(&p.join).map(|url| ("Присоединиться".to_string(), url));
+    let join = is_web(&p.join).map(|url| (label(p.join_text.as_deref()), url));
     let open = is_web(&p.link).map(|url| (format!("Открыть в {}", p.source), url));
     join.into_iter().chain(open).collect()
 }
@@ -177,6 +186,7 @@ mod tests {
             art: None,
             link: None,
             join: None,
+            join_text: None,
             start_ms: None,
             end_ms: None,
         }
@@ -199,6 +209,19 @@ mod tests {
         assert_eq!(list[0], ("Присоединиться".into(), "https://example.com/"));
         assert_eq!(list[1], ("Открыть в SoundCloud".into(), "https://soundcloud.com/a/b"));
         assert!(list.iter().all(|(text, _)| text.len() <= 32));
+    }
+
+    #[test]
+    fn join_button_takes_its_own_text() {
+        let mut p = sample(None, false);
+        p.join = Some("https://t.me/asd".into());
+        p.join_text = Some("  Мой канал ".into());
+        assert_eq!(buttons(&p), [("Мой канал".to_string(), "https://t.me/asd")]);
+        p.join_text = Some("   ".into());
+        assert_eq!(buttons(&p)[0].0, "Присоединиться");
+        p.join_text = Some("Очень длинная надпись на кнопке".into());
+        let text = buttons(&p)[0].0.clone();
+        assert!(text.len() <= 32 && text.starts_with("Очень длинная"), "{text}");
     }
 
     #[test]

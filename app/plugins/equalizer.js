@@ -41,6 +41,13 @@ Crystal.plugin({
       api.storage.set("preset", preset);
     };
 
+    api.storage.watch("gains", next => {
+      if (next?.length !== FREQS.length) return;
+      gains = next;
+      preset = api.storage.get("preset", "Свой");
+      bands.forEach((b, i) => b.gain.setTargetAtTime(gains[i], b.context.currentTime, 0.05));
+    });
+
     api.ui.css(`
       .eq { display: flex; flex-direction: column; gap: 14px; }
       .eq-bands { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; height: 170px; }

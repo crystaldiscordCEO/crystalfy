@@ -10,6 +10,7 @@ Crystal.plugin({
     let marks = api.storage.get("marks", []);
     let jump = null;
     const save = () => api.storage.set("marks", marks);
+    api.storage.watch("marks", next => { marks = next; });
 
     const open = async m => {
       const t = api.player.current();

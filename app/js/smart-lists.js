@@ -243,6 +243,14 @@ Crystal.smart = (() => {
     ui.render();
   });
 
+  events.on("restored", keys => {
+    forget();
+    if (!keys.has("smartLists")) return;
+    saved.forEach(p => registry.playlists.delete(p.id));
+    saved = store.get("smartLists", []).map(clean);
+    saved.forEach(register);
+  });
+
   saved.forEach(register);
   ui.addCommand({ title: "Создать умный плейлист", hint: "Plus", run: () => editor() });
   Crystal.plus.addFeature({

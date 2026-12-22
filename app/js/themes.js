@@ -61,8 +61,7 @@
   };
 
   const save = () => {
-    try { localStorage.setItem("cf.customThemes", JSON.stringify(customs)); }
-    catch { toast("Не хватает места: картинка фона слишком большая"); return false; }
+    if (!store.set("customThemes", customs)) { toast("Не хватает места: картинка фона слишком большая"); return false; }
     sync();
     return true;
   };
@@ -214,6 +213,12 @@
       if (Crystal.state.theme === del.dataset.delTheme) Crystal.ui.setTheme("crystal");
       Crystal.ui.render();
     }
+  });
+
+  events.on("restored", keys => {
+    if (!keys.has("customThemes")) return;
+    customs = store.get("customThemes", []);
+    sync();
   });
 
   Crystal.customThemes = { importTheme, editor, cssFor, list: () => customs };

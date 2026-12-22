@@ -5,6 +5,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem("cf." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  raw(k) { try { return localStorage.getItem("cf." + k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem("cf." + k, JSON.stringify(v)); return true; } catch { return false; } }
 };
 
@@ -204,6 +205,10 @@ const byId = id => state.tracks.find(t => t.id === id) || remote.get(id) || null
 
 const SAVE_FIELDS = ["id", "title", "artist", "album", "art", "duration", "src", "engine", "ref", "source", "link", "preview", "genre", "provider", "needsMatch", "full", "home", "tried", "badRefs", "matchedBy", "upgradedFrom"];
 const packTrack = t => Object.fromEntries(SAVE_FIELDS.map(k => [k, t[k]]));
+const reuse = (list, old, more = {}) => {
+  const known = new Map(old.map(t => [t.id, t]));
+  return list.map(d => (known.has(d.id) ? Object.assign(known.get(d.id), d) : makeTrack({ ...d, ...more })));
+};
 function saveRemoteLibrary() {
   store.set("saved", state.tracks.filter(t => t.remote).map(packTrack));
 }
@@ -1489,8 +1494,7 @@ function settingRow(key, title, hint) {
   return `<label class="row-set"><span><b>${title}</b><small>${hint}</small></span><span class="switch"><input type="checkbox" data-setting="${key}" ${state[key] ? "checked" : ""}><i></i></span></label>`;
 }
 
-function render() {
-  const view = $("#view");
+function renderSide() {
   document.body.classList.toggle("searching", state.view === "search");
   $$(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === (state.view === "explore" ? "search" : state.view)));
   $$(".nav-item[data-page]").forEach(b => b.classList.toggle("active", state.view === "page" && b.dataset.page === state.param));
@@ -1498,6 +1502,11 @@ function render() {
   const pages = [...registry.pages].filter(([, p]) => !p.hidden);
   $("#pluginPagesTitle").hidden = !pages.length;
   $("#pluginPages").innerHTML = pages.map(([id, p]) => `<button class="nav-item ${state.view === "page" && state.param === id ? "active" : ""}" data-page="${id}">${p.icon || ""}<span>${esc(p.title)}</span></button>`).join("");
+}
+
+function render() {
+  const view = $("#view");
+  renderSide();
   if (state.view === "page") {
     const page = registry.pages.get(state.param);
     if (page) { view.innerHTML = ""; page.render(view); }
@@ -1581,6 +1590,26 @@ function setVolumeUi() {
   v.style.setProperty("--p", media.volume * 100 + "%");
 }
 
+function paintLike() {
+  const b = $("#likeBtn");
+  const isOn = !!current() && isLiked(current());
+  b.classList.toggle("on", isOn);
+  b.innerHTML = isOn ? ICONS.heart : ICONS.heartLine;
+  return b;
+}
+
+events.on("restored", keys => {
+  if (keys.has("saved") || keys.has("likedIds")) {
+    state.tracks = [...state.tracks.filter(t => !t.remote), ...reuse(store.get("saved", []), state.tracks, { remote: true })];
+    state.liked = new Set(store.get("likedIds", []));
+    paintLike();
+  }
+  if (keys.has("hiddenSources")) online.hidden = new Set(store.get("hiddenSources", []));
+  ["dynAccent", "viz"].forEach(k => { if (keys.has(k)) setSetting(k, store.get(k, state[k])); });
+  const theme = store.get("theme", "crystal");
+  if (keys.has("theme") && theme !== state.theme) setTheme(theme);
+});
+
 function toggleLike(track) {
   const t = track || current();
   if (!t) return;
@@ -1598,10 +1627,7 @@ function toggleLike(track) {
     toast("Убрано из любимых");
   }
   saveRemoteLibrary();
-  const b = $("#likeBtn");
-  const isOn = !!current() && isLiked(current());
-  b.classList.toggle("on", isOn);
-  b.innerHTML = isOn ? ICONS.heart : ICONS.heartLine;
+  const b = paintLike();
   b.classList.remove("pop");
   void b.offsetWidth;
   b.classList.add("pop");
@@ -1889,8 +1915,8 @@ window.Crystal = {
   },
   player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, enqueue, dequeue, reorder, restore, queue: queueInfo, isLiked, load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
   icons: ICONS,
-  ui: { trackTable, setList, searchAgain, confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen: () => Crystal.card.open(), paintSource, sourceName, addCommand, $, $$, esc, fmt },
-  lib: { netFetch, searchIn, aliasOf, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, isThemed, tracksFor, playlists, trackKey, sameTrack, packTrack, songOf, songNames, untwin, matchTrack, findVersions, aliases: ALIASES, coverFor, artCss, addFiles, accentFor },
+  ui: { trackTable, setList, searchAgain, confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, renderSide, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen: () => Crystal.card.open(), paintSource, sourceName, addCommand, $, $$, esc, fmt },
+  lib: { netFetch, searchIn, aliasOf, makeTrack, reuse, parseLrc, byId, saveRemoteLibrary, isMono, isThemed, tracksFor, playlists, trackKey, sameTrack, packTrack, songOf, songNames, untwin, matchTrack, findVersions, aliases: ALIASES, coverFor, artCss, addFiles, accentFor },
   THEMES,
   _boot() {
     restoreRemoteLibrary();

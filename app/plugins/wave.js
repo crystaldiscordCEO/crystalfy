@@ -33,6 +33,7 @@ Crystal.plugin({
     const mood = () => api.storage.get("mood", "mix");
     const played = new Set(api.storage.get("played", []));
     const banned = new Set(api.storage.get("banned", []));
+    api.storage.watch("banned", next => { banned.clear(); next.forEach(k => banned.add(k)); });
     const waveIds = new Set();
     let active = false;
     let loading = false;

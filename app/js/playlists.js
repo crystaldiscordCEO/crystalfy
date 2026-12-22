@@ -159,6 +159,15 @@
     if (touched) persist();
   });
 
+  events.on("restored", keys => {
+    if (!keys.has("playlists")) return;
+    const next = store.get("playlists", []);
+    const left = new Set(next.map(p => p.id));
+    saved.filter(p => !left.has(p.id)).forEach(p => { objects.delete(p.id); registry.playlists.delete(p.id); });
+    saved = next;
+    saved.forEach(p => { objects.set(p.id, lib.reuse(p.tracks, objects.get(p.id) || [], { remote: true })); register(p); });
+  });
+
   saved.forEach(register);
   ui.addCommand({ title: "Создать плейлист", run: () => editor() });
   const keep = (name, art, tracks) => {

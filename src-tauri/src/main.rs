@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod discord;
+mod files;
 mod level;
 mod update;
 
@@ -198,6 +199,8 @@ fn main() {
             discord_state,
             set_close_to_tray,
             set_tray_tooltip,
+            files::save_file,
+            files::device_name,
             level::level_start,
             level::level_stop,
             update::update_check,

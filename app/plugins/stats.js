@@ -8,7 +8,8 @@ Crystal.plugin({
   defaultEnabled: true,
   start(api) {
     const { esc } = api.ui;
-    const data = api.storage.get("data", { tracks: {}, artists: {}, days: {} });
+    let data = api.storage.get("data", { tracks: {}, artists: {}, days: {} });
+    api.storage.watch("data", next => { data = next; dirty = false; });
     [["Неоновый дождь", "Crystal Waves"], ["Северное сияние", "Aurora Kid"], ["Полночный экспресс", "Synth Rider"], ["Кристальная пыль", "Lumen"]].forEach(([title, artist]) => {
       const key = api.lib.trackKey({ title, artist });
       const old = data.tracks[key];
@@ -78,7 +79,7 @@ Crystal.plugin({
     });
     const save = () => { if (dirty) { api.storage.set("data", data); dirty = false; } };
     api.interval(save, 10000);
-    api.on("stats-save", save);
+    api.on("flush", save);
     api.onDispose(save);
 
     const streak = () => {

@@ -883,3 +883,26 @@ select.field option { background: var(--bg); color: var(--text); }
 .plus-cards i:nth-child(2) { transform: scale(1.14); z-index: 1; }
 .plus-cards i:nth-child(3) { transform: rotate(9deg); }
 .plus-cards b { padding: 0; font-size: 17px; }
+
+.cloud-page { display: grid; gap: 14px; justify-items: start; max-width: 680px; }
+.cloud-page > * { width: 100%; }
+.cloud-main { display: grid; gap: 14px; margin-top: 6px; }
+.cloud-main .hint { margin: 0; }
+.cloud-state { display: flex; align-items: center; gap: 16px; min-height: 56px; }
+.cloud-state div { flex: 1; display: grid; gap: 2px; }
+.cloud-state b { font-size: 18px; }
+.cloud-state span { color: var(--muted); }
+.cloud-mark { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); }
+.cloud-mark svg { width: 28px; height: 28px; }
+.cloud-mark.ok { background: var(--text); color: var(--bg); }
+.cloud-mark.busy svg { animation: cloud-lift 1.1s var(--ease) infinite alternate; }
+@keyframes cloud-lift { from { transform: translateY(3px); } to { transform: translateY(-4px); } }
+.cloud-page h3 { margin: 18px 0 0; }
+.cloud-page h3 + .hint { margin: 4px 0 12px; }
+.cloud-copy { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.cloud-copy span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cloud-page > h3 + .hint { margin: -8px 0 0; }
+.cloud-files { display: flex; flex-wrap: wrap; gap: 10px; }
+.cloud-files .btn { cursor: pointer; }
+.plus-cloud { position: absolute; inset: 0; display: grid; place-items: center; }
+.plus-cloud svg { width: 74px; height: 74px; opacity: .9; }

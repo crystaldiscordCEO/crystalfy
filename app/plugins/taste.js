@@ -294,5 +294,10 @@ Crystal.plugin({
     api.ui.addCommand({ title: "Изменить мой вкус", run: onboarding });
 
     if (!profile?.done) api.timeout(onboarding, 600);
+    api.storage.watch("profile", next => {
+      profile = next;
+      recCache.clear();
+      if (profile?.done && modal) { modal.remove(); modal = null; }
+    });
   }
 });

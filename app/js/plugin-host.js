@@ -32,7 +32,8 @@
       lib: Crystal.lib,
       storage: {
         get: (k, d) => store.get(prefix + k, d),
-        set: (k, v) => store.set(prefix + k, v)
+        set: (k, v) => store.set(prefix + k, v),
+        watch: (k, fn) => keep(events.on("restored", keys => { if (keys.has(prefix + k)) fn(store.get(prefix + k)); }))
       },
       on(name, fn) { return keep(events.on(name, fn)); },
       onDispose(fn) { keep(fn); },
@@ -308,5 +309,14 @@
   };
 
   events.on("plugin-file", installFile);
+  events.on("restored", keys => {
+    if (!keys.has("plugins.enabled")) return;
+    enabled = store.get("plugins.enabled", null);
+    plugins.forEach(p => {
+      if (isEnabled(p) === running.has(p.id)) return;
+      running.has(p.id) ? stop(p) : start(p);
+    });
+    refreshCount();
+  });
   Crystal.ui.pluginsView = renderPage;
 })();
