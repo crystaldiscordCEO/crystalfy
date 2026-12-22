@@ -50,7 +50,7 @@ body.eco .glass { backdrop-filter: none !important; }
 
 .nav { display: flex; flex-direction: column; gap: 2px; }
 .nav-item, .pl-item { position: relative; display: flex; align-items: center; gap: 14px; padding: 11px 14px; border-radius: 14px; color: var(--muted); font-weight: 600; transition: color .25s var(--ease), background .25s var(--ease), transform .25s var(--ease); text-align: left; }
-.nav-item span { flex: 1; }
+.nav-item > span { flex: 1; }
 .nav-item em { font-style: normal; font-size: 11px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); padding: 2px 8px; border-radius: 999px; }
 .nav-item:hover, .pl-item:hover { color: var(--text); background: var(--surface); }
 .nav-item:active, .pl-item:active { transform: scale(.98); }
@@ -587,7 +587,7 @@ body.native .app { padding-top: 34px; }
 .ava-edit { position: relative; cursor: pointer; display: grid; border-radius: 50%; overflow: hidden; flex: none; }
 .ava-edit em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; color: #fff; background: #000a; opacity: 0; transition: opacity .25s var(--ease); }
 .ava-edit:hover em { opacity: 1; }
-.nav-item .ava { flex: none; margin: 0 -3px; }
+.nav-item > .ava, .nav-item > .framed { flex: none; margin: 0 -3px; }
 .me-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .room-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .room-head small, .now small { color: var(--muted); font-size: 12px; font-weight: 700; }
