@@ -435,7 +435,11 @@ function applyAccent() {
   events.emit("accent", getComputedStyle(document.documentElement).getPropertyValue("--accent").trim());
 }
 
-const sourceName = t => ({ spotify: "Spotify", yandex: "Яндекс Музыка", lastfm: "Last.fm" })[t.provider || t.source] || registry.search.get(t.provider || t.source)?.short || "Источник";
+const SOURCE_NAMES = { soundcloud: "SoundCloud", youtube: "YouTube", audius: "Audius", apple: "Apple Music", deezer: "Deezer", spotify: "Spotify", yandex: "Яндекс Музыка", lastfm: "Last.fm" };
+const sourceName = t => {
+  const id = t.provider || t.source;
+  return SOURCE_NAMES[id] || registry.search.get(id)?.name || "Crystalfy";
+};
 
 function paintSource(el, t) {
   el.hidden = !t.link;
@@ -539,6 +543,7 @@ function syncLyrics(force) {
   }
   if (idx === state.lyricIndex && !force) return;
   state.lyricIndex = idx;
+  events.emit("lyric", idx < 0 ? "" : t.lyrics[idx].text);
   boxes.forEach(box => {
     const lines = $$("p", box);
     lines.forEach((p, i) => {
@@ -1372,7 +1377,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "0.8.0",
+  version: "0.8.1",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },

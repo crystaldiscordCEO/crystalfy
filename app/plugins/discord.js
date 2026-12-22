@@ -2,104 +2,116 @@ Crystal.plugin({
   id: "discord",
   name: "Статус в Discord",
   icon: "🎮",
-  description: "Показывает в профиле Discord, что ты слушаешь: трек, артиста, обложку, полосу времени и откуда играет музыка. Работает в приложении Crystalfy, когда Discord открыт",
+  description: "Показывает в профиле Discord, что ты слушаешь: песню, артиста, обложку, строку текста прямо сейчас, полосу времени и площадку. Работает в приложении Crystalfy, когда Discord открыт",
   inspired: "Spotify в Discord",
   tags: ["Интерфейс"],
   defaultEnabled: true,
   start(api) {
     const { esc } = api.ui;
     const native = window.__TAURI__?.core;
-    const SOURCES = {
-      soundcloud: "SoundCloud",
-      youtube: "YouTube",
-      audius: "Audius",
-      apple: "Apple Music",
-      deezer: "Deezer",
-      lastfm: "Last.fm"
-    };
+    const ICONS = "https://raw.githubusercontent.com/crystaldiscordCEO/crystalfy/main/discord-assets/";
+    const WITH_ICON = ["soundcloud", "youtube", "audius", "apple", "deezer"];
+    const GAP = 4500;
     let timer = 0;
     let idle = 0;
-    let lastSent = "";
+    let last = "";
+    let sentAt = 0;
     let lastPos = 0;
+    let line = "";
+    let start = 0;
 
-    const appId = () => api.storage.get("appId", "").trim();
-    const sourceOf = t => {
-      const key = t.provider || t.source || (t.remote ? "" : "local");
-      return { key: SOURCES[key] ? key : "local", name: SOURCES[key] || "Crystalfy" };
-    };
+    const ownId = () => api.storage.get("appId", "").trim();
+    const appId = () => ownId() || window.CRYSTALFY_CONFIG?.discordAppId || "";
+    const flag = name => api.storage.get(name, true);
+    const web = url => /^https:\/\//.test(url || "") ? url : null;
 
     const push = presence => {
       const body = JSON.stringify(presence);
-      if (body === lastSent || !native) return;
-      lastSent = body;
+      if (body === last || !native) return;
+      last = body;
+      sentAt = Date.now();
       native.invoke("discord_update", { presence }).catch(() => {});
     };
 
     const build = () => {
       const t = api.player.current();
-      if (!t || !appId() || !api.storage.get("enabled", true)) return null;
-      const src = sourceOf(t);
+      if (!t || !appId() || !flag("enabled")) return null;
       const paused = api.audio.paused;
       const dur = api.audio.duration || t.duration || 0;
-      const now = Date.now();
-      const start = Math.round(now - api.audio.currentTime * 1000);
+      const began = Date.now() - api.audio.currentTime * 1000;
+      if (Math.abs(began - start) > 1500) start = Math.round(began / 1000) * 1000;
+      const key = t.provider || t.source;
       return {
         appId: appId(),
         title: t.title || "Без названия",
         artist: t.artist || "Неизвестный артист",
-        source: paused ? `${src.name} · пауза` : src.name,
-        sourceKey: src.key,
-        art: /^https:\/\//.test(t.art || "") ? t.art : null,
-        link: api.storage.get("showLink", true) && /^https:\/\//.test(t.link || "") ? t.link : null,
-        startMs: paused || !dur ? null : Math.round(start / 1000) * 1000,
-        endMs: paused || !dur ? null : Math.round((start + dur * 1000) / 1000) * 1000
+        line: flag("showLyrics") && !paused && line && line !== "♪" ? line : null,
+        source: Crystal.ui.sourceName(t),
+        sourceArt: WITH_ICON.includes(key) ? `${ICONS}${key}.png` : null,
+        paused,
+        art: web(t.art),
+        link: flag("showLink") ? web(t.link) : null,
+        startMs: paused || !dur ? null : start,
+        endMs: paused || !dur ? null : start + Math.round(dur) * 1000
       };
     };
 
-    const sync = (delay = 400) => {
-      clearTimeout(timer);
+    const sync = () => {
+      if (timer) return;
       timer = setTimeout(() => {
+        timer = 0;
         clearTimeout(idle);
         const p = build();
         push(p);
-        if (p && api.audio.paused) idle = setTimeout(() => push(null), 5 * 60 * 1000);
-      }, delay);
+        if (p?.paused) idle = setTimeout(() => push(null), 5 * 60 * 1000);
+      }, Math.max(300, GAP - (Date.now() - sentAt)));
     };
 
-    api.on("trackchange", () => sync(600));
-    api.on("play", () => sync());
-    api.on("pause", () => sync());
-    api.on("ended", () => sync());
-    api.on("matched", () => sync());
+    api.on("trackchange", () => { line = ""; sync(); });
+    ["play", "pause", "ended", "matched"].forEach(name => api.on(name, sync));
+    api.on("lyric", text => { line = text; sync(); });
     api.on("time", now => {
-      if (Math.abs(now - lastPos) > 3) sync(250);
+      if (Math.abs(now - lastPos) > 3) sync();
       lastPos = now;
     });
     api.onDispose(() => {
       clearTimeout(timer);
       clearTimeout(idle);
-      lastSent = "";
       if (native) native.invoke("discord_update", { presence: null }).catch(() => {});
     });
     sync();
 
+    const STATE = {
+      online: "Подключено: статус виден в твоем профиле Discord",
+      offline: "Не вижу Discord. Открой приложение Discord на этом компьютере, версия в браузере не подойдет",
+      idle: "Включи трек, и статус появится в профиле"
+    };
+
     this.settings = el => {
-      el.innerHTML = `${native ? "" : `<div class="hint">Статус работает только в установленном приложении Crystalfy, в браузере Discord его не видит.</div>`}
-        <div class="key-field"><input class="field" data-k="appId" inputmode="numeric" placeholder="Application ID" value="${esc(appId())}"><button class="btn ghost">Сохранить</button></div>
-        <label class="row-toggle"><span>Кнопка «Открыть трек» в профиле</span><span class="switch"><input type="checkbox" data-flag="showLink" ${api.storage.get("showLink", true) ? "checked" : ""}><i></i></span></label>
-        <div class="hint">Один раз за минуту: открой <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">discord.com/developers/applications</a>, нажми New Application, назови его Crystalfy и скопируй Application ID сюда. Иконки источников можно загрузить во вкладке Rich Presence, Art Assets, файлы лежат в папке <b>discord-assets</b>.</div>`;
+      const toggle = (key, text) => `<label class="row-toggle"><span>${text}</span><span class="switch"><input type="checkbox" data-flag="${key}" ${flag(key) ? "checked" : ""}><i></i></span></label>`;
+      el.innerHTML = `<div class="hint" data-state role="status">${native ? "" : "Статус работает только в установленном приложении Crystalfy, в браузере Discord его не видит."}</div>
+        ${toggle("enabled", "Показывать, что я слушаю")}
+        ${toggle("showLyrics", "Строка текста прямо сейчас")}
+        ${toggle("showLink", "Кнопка «Открыть трек» для друзей")}
+        <div class="key-field"><input class="field" data-k="appId" inputmode="numeric" placeholder="Свой Application ID, если хочешь другое имя" value="${esc(ownId())}"><button class="btn ghost">Сохранить</button></div>
+        <div class="hint">${window.CRYSTALFY_CONFIG?.discordAppId ? "Поле можно не трогать, статус работает и без него." : 'Нужен один раз: открой <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">discord.com/developers/applications</a>, нажми New Application, назови Crystalfy и вставь Application ID сюда.'}</div>`;
+      const info = el.querySelector("[data-state]");
+      const check = async () => {
+        if (!native || !info.isConnected) return;
+        const now = await native.invoke("discord_state").catch(() => "idle");
+        info.textContent = !appId() ? "Осталось вставить Application ID" : !flag("enabled") ? "Статус выключен" : STATE[now] || STATE.idle;
+        setTimeout(check, 2000);
+      };
+      setTimeout(check);
       el.querySelector("button").onclick = () => {
         const v = el.querySelector("[data-k]").value.replace(/\D/g, "");
         api.storage.set("appId", v);
-        lastSent = "";
-        sync(0);
-        api.ui.toast(v ? "Discord подключён. Включи трек и посмотри в профиль" : "Application ID удалён");
+        sync();
+        api.ui.toast(v ? "Сохранил. Включи трек и посмотри в профиль Discord" : "Свой Application ID убран");
       };
-      el.querySelector("[data-flag]").onchange = e => {
-        api.storage.set("showLink", e.target.checked);
-        lastSent = "";
-        sync(0);
-      };
+      el.querySelectorAll("[data-flag]").forEach(box => {
+        box.onchange = () => { api.storage.set(box.dataset.flag, box.checked); sync(); };
+      });
     };
   }
 });

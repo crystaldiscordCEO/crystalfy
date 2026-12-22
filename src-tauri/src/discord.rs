@@ -1,4 +1,6 @@
 use std::{
+    sync::atomic::{AtomicU8, Ordering},
+    sync::Arc,
     sync::mpsc::{self, Receiver, RecvTimeoutError, Sender},
     thread,
     time::Duration,
@@ -16,25 +18,45 @@ pub struct Presence {
     pub app_id: String,
     pub title: String,
     pub artist: String,
+    pub line: Option<String>,
     pub source: String,
-    pub source_key: String,
+    pub source_art: Option<String>,
+    pub paused: bool,
     pub art: Option<String>,
     pub link: Option<String>,
     pub start_ms: Option<i64>,
     pub end_ms: Option<i64>,
 }
 
-pub struct Discord(Sender<Option<Presence>>);
+pub struct Discord {
+    queue: Sender<Option<Presence>>,
+    link: Arc<AtomicU8>,
+}
+
+const IDLE: u8 = 0;
+const ONLINE: u8 = 1;
+const OFFLINE: u8 = 2;
+const LOGO: &str = "https://raw.githubusercontent.com/crystaldiscordCEO/crystalfy/main/discord-assets/crystalfy.png";
 
 impl Discord {
     pub fn spawn() -> Self {
         let (tx, rx) = mpsc::channel();
-        thread::spawn(move || worker(rx));
-        Discord(tx)
+        let link = Arc::new(AtomicU8::new(IDLE));
+        let shared = link.clone();
+        thread::spawn(move || worker(rx, shared));
+        Discord { queue: tx, link }
     }
 
     pub fn send(&self, presence: Option<Presence>) {
-        let _ = self.0.send(presence);
+        let _ = self.queue.send(presence);
+    }
+
+    pub fn state(&self) -> &'static str {
+        match self.link.load(Ordering::Relaxed) {
+            ONLINE => "online",
+            OFFLINE => "offline",
+            _ => "idle",
+        }
     }
 }
 
@@ -50,16 +72,24 @@ fn is_web(url: &Option<String>) -> Option<&str> {
     url.as_deref().filter(|u| u.starts_with("https://") && u.len() <= 256)
 }
 
+fn captions(p: &Presence) -> (String, String) {
+    let from = if p.paused { "пауза".to_string() } else { format!("через {}", p.source) };
+    match p.line.as_deref().map(str::trim).filter(|l| !l.is_empty()) {
+        Some(line) => (fit(&format!("♪ {line}")), fit(&format!("{} · {from}", p.artist))),
+        None => (fit(&p.artist), fit(&from)),
+    }
+}
+
 fn apply(client: &mut DiscordIpcClient, p: &Presence) -> bool {
     let details = fit(&p.title);
-    let state = fit(&format!("{} · {}", p.artist, p.source));
-    let large_text = fit(&format!("Crystalfy · {}", p.source));
+    let (state, large_text) = captions(p);
     let small_text = fit(&p.source);
     let mut assets = Assets::new()
-        .large_image(is_web(&p.art).unwrap_or("crystalfy"))
-        .large_text(&large_text)
-        .small_image(&p.source_key)
-        .small_text(&small_text);
+        .large_image(is_web(&p.art).unwrap_or(LOGO))
+        .large_text(&large_text);
+    if let Some(icon) = is_web(&p.source_art) {
+        assets = assets.small_image(icon).small_text(&small_text);
+    }
     if let Some(link) = is_web(&p.link) {
         assets = assets.large_url(link);
     }
@@ -79,7 +109,7 @@ fn apply(client: &mut DiscordIpcClient, p: &Presence) -> bool {
     client.set_activity(activity).is_ok()
 }
 
-fn worker(rx: Receiver<Option<Presence>>) {
+fn worker(rx: Receiver<Option<Presence>>, link: Arc<AtomicU8>) {
     let mut client: Option<(String, DiscordIpcClient)> = None;
     let mut wanted: Option<Presence> = None;
     let mut synced = true;
@@ -97,6 +127,7 @@ fn worker(rx: Receiver<Option<Presence>>) {
                 if let Some((_, c)) = client.as_mut() {
                     let _ = c.clear_activity();
                 }
+                link.store(IDLE, Ordering::Relaxed);
                 true
             }
             Some(p) => {
@@ -115,8 +146,43 @@ fn worker(rx: Receiver<Option<Presence>>) {
                         let _ = c.close();
                     }
                 }
+                link.store(if ok { ONLINE } else { OFFLINE }, Ordering::Relaxed);
                 ok
             }
         };
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample(line: Option<&str>, paused: bool) -> Presence {
+        Presence {
+            app_id: "1".into(),
+            title: "Трек".into(),
+            artist: "Артист".into(),
+            line: line.map(Into::into),
+            source: "SoundCloud".into(),
+            source_art: None,
+            paused,
+            art: None,
+            link: None,
+            start_ms: None,
+            end_ms: None,
+        }
+    }
+
+    #[test]
+    fn shows_line_artist_and_source() {
+        assert_eq!(captions(&sample(Some("строка"), false)), ("♪ строка".into(), "Артист · через SoundCloud".into()));
+        assert_eq!(captions(&sample(Some("  "), false)), ("Артист".into(), "через SoundCloud".into()));
+        assert_eq!(captions(&sample(None, true)), ("Артист".into(), "пауза".into()));
+    }
+
+    #[test]
+    fn keeps_text_within_limits() {
+        assert_eq!(fit("я").chars().count(), 2);
+        assert_eq!(fit(&"я".repeat(300)).chars().count(), 120);
     }
 }

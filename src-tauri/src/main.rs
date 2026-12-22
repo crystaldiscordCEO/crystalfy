@@ -86,6 +86,11 @@ fn discord_update(discord: tauri::State<'_, discord::Discord>, presence: Option<
 }
 
 #[tauri::command]
+fn discord_state(discord: tauri::State<'_, discord::Discord>) -> &'static str {
+    discord.state()
+}
+
+#[tauri::command]
 fn set_close_to_tray(flag: tauri::State<'_, CloseToTray>, on: bool) {
     flag.0.store(on, Ordering::Relaxed);
 }
@@ -188,6 +193,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             net_fetch,
             discord_update,
+            discord_state,
             set_close_to_tray,
             set_tray_tooltip,
             site::site_open,
