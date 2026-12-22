@@ -2,7 +2,7 @@ Crystal.plugin({
   id: "playlist-import",
   name: "Перенос плейлистов",
   icon: "📥",
-  description: "Переносит плейлисты, альбомы и лайки из Spotify, SoundCloud и Apple Music просто по ссылке, без ключей и входа в аккаунт",
+  description: "Переносит плейлисты, альбомы и лайки из Spotify, SoundCloud, Apple Music и Яндекс Музыки просто по ссылке, без ключей и входа в аккаунт",
   inspired: "Soundiiz и TuneMyMusic",
   tags: ["Поиск", "Удобство"],
   defaultEnabled: true,
@@ -12,6 +12,7 @@ Crystal.plugin({
       spotify: { name: "Spotify", color: "#1ed760", icon: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-9-1a.6.6 0 1 1-.2-1.2c3.9-.9 7.3-.5 10 1.1.3.2.4.6.1.9zm1.2-2.7a.8.8 0 0 1-1 .3c-2.7-1.7-6.9-2.2-10.2-1.2a.8.8 0 1 1-.4-1.5c3.7-1.1 8.3-.6 11.4 1.4.3.2.4.7.2 1zm.1-2.8C14.6 9 9.3 8.8 6.2 9.7a.9.9 0 1 1-.5-1.8c3.5-1 9.3-.8 13.1 1.4a.9.9 0 0 1-.9 1.6z"/></svg>' },
       soundcloud: { name: "SoundCloud", color: "#ff5500", icon: '<svg viewBox="0 0 24 24"><path d="M2 15.5h1v-4H2zm2 1h1v-6H4zm2 0h1V9H6zm2 0h1V8.5H8zm2 0h1V7.5h-1zm2 0h7.5a3 3 0 0 0 0-6 3.4 3.4 0 0 0-1 .2A5 5 0 0 0 12 6.8z"/></svg>' },
       apple: { name: "Apple Music", color: "#fa2d48", icon: '<svg viewBox="0 0 24 24"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.8a4.9 4.9 0 0 0-4.1 2.5c-1.8 3.1-.5 7.6 1.2 10.1.8 1.2 1.8 2.6 3.1 2.5 1.3 0 1.7-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3-2.4a10 10 0 0 0 1.4-2.8c-.1 0-2.6-1-2.6-4.3zM14 5.2A3.9 3.9 0 0 0 14.9 2a4 4 0 0 0-2.6 1.4 3.7 3.7 0 0 0-.9 3.1c1 .1 2-.5 2.6-1.3z"/></svg>' },
+      yandex: { name: "Яндекс Музыка", from: "Яндекс Музыки", color: "#fc3f1d", icon: '<svg viewBox="0 0 24 24"><path d="M12 1.5l2 6.6 6.2-3.1-3.2 6.2 6.5 2-6.5 1.8 3.3 5.9-6.3-3L12 23.5l-2-5.6-6.3 3L7 15 .5 13.2l6.5-2L3.8 5l6.2 3.1z"/></svg>' },
       text: { name: "Списком", color: "#888888", icon: '<svg viewBox="0 0 24 24"><path d="M3 5h14v2H3zm0 6h14v2H3zm0 6h9v2H3zm16-4 4 3-4 3z"/></svg>' }
     };
 
@@ -22,22 +23,45 @@ Crystal.plugin({
     const persist = () => {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => {
-        saved = saved.map(p => ({ ...p, tracks: (objects.get(p.id) || []).map(t => ({ title: t.title, artist: t.artist, album: t.album, art: t.art, duration: t.duration, link: t.link, needsMatch: t.needsMatch, preview: t.preview, engine: t.engine, ref: t.ref, src: t.src, provider: t.provider, source: t.source })) }));
-        try { api.storage.set("playlists", saved); } catch { api.ui.toast("Не хватает места для плейлистов"); }
+        saved = saved.map(p => ({ ...p, tracks: (objects.get(p.id) || []).map(t => ({ id: t.id, title: t.title, artist: t.artist, album: t.album, art: t.art, duration: t.duration, link: t.link, needsMatch: t.needsMatch, preview: t.preview, engine: t.engine, ref: t.ref, src: t.src, provider: t.provider, source: t.source })) }));
+        if (!api.storage.set("playlists", saved)) api.ui.toast("Не хватает места для плейлистов");
       }, 800);
     };
 
+    const refresh = id => {
+      const p = saved.find(x => x.id === id);
+      show(p);
+      persist();
+      api.ui.render();
+    };
+
     const register = p => {
-      const tracks = p.tracks.map((t, i) => api.lib.makeTrack({ ...t, id: `im_${p.id}_${i}`, importId: p.id }));
+      const tracks = p.tracks.map((t, i) => api.lib.makeTrack({ ...t, id: t.id || `im_${p.id}_${i}`, importId: p.id }));
       objects.set(p.id, tracks);
-      api.ui.addPlaylist({
+      show(p);
+    };
+
+    const show = p => {
+      const entry = {
         id: p.id,
         name: p.name,
         art: p.art || "",
         color: `linear-gradient(135deg, ${SRC[p.source]?.color || "#888"}, #111)`,
         icon: p.art ? null : SRC[p.source]?.icon,
-        source: SRC[p.source]?.name,
+        source: SRC[p.source]?.from || SRC[p.source]?.name,
         tracks: () => objects.get(p.id) || [],
+        edit: patch => {
+          saved = saved.map(x => x.id === p.id ? { ...x, ...patch, touched: true } : x);
+          refresh(p.id);
+        },
+        add: t => {
+          objects.get(p.id).push(api.lib.makeTrack({ ...api.lib.packTrack(t), importId: p.id }));
+          refresh(p.id);
+        },
+        remove: t => {
+          objects.set(p.id, objects.get(p.id).filter(x => x.id !== t.id));
+          refresh(p.id);
+        },
         onDelete: () => {
           saved = saved.filter(x => x.id !== p.id);
           objects.delete(p.id);
@@ -45,7 +69,9 @@ Crystal.plugin({
           api.storage.set("playlists", saved);
           api.ui.toast(`Плейлист «${p.name}» удален`);
         }
-      });
+      };
+      if (Crystal.registry.playlists.has(p.id)) Crystal.registry.playlists.set(p.id, entry);
+      else api.ui.addPlaylist(entry);
     };
 
     saved.forEach(register);
@@ -58,17 +84,27 @@ Crystal.plugin({
         const fresh = new Set(tracks.map(t => t.link));
         tracks = [...tracks, ...old.tracks.filter(t => !fresh.has(t.link))];
       }
+      const songKey = t => t.link || api.lib.trackKey(t);
+      const before = new Map((old?.tracks || []).map((t, i) => [songKey(t), t.id || `im_${old.id}_${i}`]));
+      const stamp = Date.now().toString(36);
+      let count = 0;
+      const keyOf = t => {
+        const known = before.get(songKey(t));
+        before.delete(songKey(t));
+        return known || `im_${stamp}_${count++}`;
+      };
       const p = {
         id: old?.id || "pl_" + Date.now().toString(36),
-        name: name || old?.name || "Плейлист",
+        name: old?.touched ? old.name : name || old?.name || "Плейлист",
+        touched: old?.touched,
         source,
-        art: art || old?.art || tracks.find(t => t.art)?.art || "",
+        art: old?.touched ? old.art : art || old?.art || tracks.find(t => t.art)?.art || "",
         from: extra.from || old?.from || "",
         total: extra.total || tracks.length,
-        tracks: tracks.map(t => ({ needsMatch: !t.engine && !t.src, ...t, source: t.source || source }))
+        tracks: tracks.map(t => ({ needsMatch: !t.engine && !t.src, ...t, id: keyOf(t), source: t.source || source }))
       };
       saved = old ? saved.map(x => x === old ? p : x) : [...saved, p];
-      try { api.storage.set("playlists", saved); } catch { api.ui.toast("Не хватает места, плейлист пропадет после перезапуска"); }
+      if (!api.storage.set("playlists", saved)) api.ui.toast("Не хватает места, плейлист пропадет после перезапуска");
       register(p);
       api.ui.toast(`${old ? "Обновлено" : "Перенесено"}: «${p.name}», треков: ${p.tracks.length}`);
       if (p.total <= p.tracks.length) api.ui.navigate("playlist", p.id);
@@ -318,12 +354,69 @@ Crystal.plugin({
       return create(name, "soundcloud", tracks, art.replace("-large", "-t500x500"), { from: real, total: Math.max(total, tracks.length) });
     };
 
+    const YANDEX = /music\.yandex\.[a-z]{2,3}\//i;
+    const yandexApi = async (path, opts) => {
+      const r = await api.lib.netFetch(`https://api.music.yandex.net/${path}`, opts);
+      if (r.status === 451) throw new Error("Яндекс Музыка не пускает из твоей страны. Перенос сработает, если она открыта для всего компьютера: расширения в браузере не хватит. Или вставь сюда список строками «Артист - Название»");
+      if (r.status === 401 || r.status === 403) throw new Error("Этот плейлист закрыт. Открой его в Яндекс Музыке, включи доступ по ссылке и попробуй еще раз");
+      if (r.status === 404) throw new Error("Яндекс Музыка не нашла такой плейлист. Проверь ссылку и что доступ по ссылке открыт");
+      if (!r.ok) throw new Error(`Яндекс Музыка ответила ошибкой ${r.status}, попробуй чуть позже`);
+      return (await r.json()).result;
+    };
+
+    const yandexImage = uri => uri ? "https://" + uri.replace(/^(https?:)?\/\//, "").replace("%%", "400x400") : "";
+
+    const yandexTrack = t => ({
+      title: t.version ? `${t.title} (${t.version})` : t.title,
+      artist: (t.artists || []).map(a => a.name).filter(Boolean).slice(0, 2).join(", ") || "Неизвестный артист",
+      album: t.albums?.[0]?.title || "",
+      art: yandexImage(t.coverUri || t.ogImage),
+      duration: (t.durationMs || 0) / 1000,
+      link: t.albums?.[0]?.id ? `https://music.yandex.ru/album/${t.albums[0].id}/track/${t.id}` : `https://music.yandex.ru/track/${t.id}`
+    });
+
+    const yandexByIds = async ids => {
+      const parts = Array.from({ length: Math.ceil(ids.length / 200) }, (_, i) => ids.slice(i * 200, i * 200 + 200));
+      let done = 0;
+      const lists = await pool(parts, 3, async part => {
+        const list = await yandexApi("tracks", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: `track-ids=${encodeURIComponent(part.join(","))}` });
+        done += part.length;
+        status(`Яндекс Музыка: ${done} из ${ids.length}`, done / ids.length);
+        return list;
+      });
+      return new Map(lists.flat().filter(t => t?.title).map(t => [String(t.id), t]));
+    };
+
+    const importYandex = async url => {
+      status("Читаю Яндекс Музыку");
+      const { pathname } = new URL(url);
+      const album = /^\/album\/(\d+)\/?$/.exec(pathname);
+      if (album) {
+        const a = await yandexApi(`albums/${album[1]}/with-tracks`);
+        const tracks = (a?.volumes || []).flat().filter(t => t?.title).map(yandexTrack);
+        if (!tracks.length) throw new Error("Яндекс Музыка не отдала треки этого альбома");
+        return create(a.title, "yandex", tracks, yandexImage(a.coverUri), { from: `yandex:album:${album[1]}`, total: Math.max(a.trackCount || 0, tracks.length) });
+      }
+      const old = /^\/(?:users|iframe\/playlist)\/([^/]+)(?:\/playlists)?\/(\d+)/.exec(pathname);
+      const fresh = /^\/playlists?\/([\w.-]{8,})/.exec(pathname);
+      if (!old && !fresh) throw new Error("Нужна ссылка на плейлист или альбом. В Яндекс Музыке нажми у плейлиста «Поделиться», затем «Скопировать ссылку»");
+      const p = await yandexApi(old ? `users/${old[1]}/playlists/${old[2]}` : `playlist/${fresh[1]}`);
+      const rows = p?.tracks || [];
+      if (!rows.length) throw new Error("В этом плейлисте Яндекс Музыки нет треков или он закрыт");
+      const missing = rows.filter(r => !r.track?.title).map(r => String(r.id));
+      const extra = missing.length ? await yandexByIds(missing) : new Map();
+      const tracks = rows.map(r => r.track?.title ? r.track : extra.get(String(r.id))).filter(Boolean).map(yandexTrack);
+      const art = yandexImage(p.cover?.uri || p.cover?.itemsUri?.[0] || p.ogImage);
+      return create(p.title, "yandex", tracks, art, { from: `yandex:${p.playlistUuid || `${p.owner?.uid || old?.[1]}:${p.kind}`}`, total: Math.max(p.trackCount || 0, rows.length) });
+    };
+
     const LINK = /https?:\/\/[^\s<>"]+/g;
 
     const serviceOf = text => {
       if (/spotify\.(com|link)|spotify:(playlist|album|track):/i.test(text)) return "spotify";
       if (/soundcloud\.com/i.test(text)) return "soundcloud";
       if (/music\.apple\.com/i.test(text)) return "apple";
+      if (YANDEX.test(text)) return "yandex";
       return text.trim() ? "text" : "";
     };
 
@@ -331,7 +424,7 @@ Crystal.plugin({
       let text = input.trim();
       if (!text) throw new Error("Вставь ссылку на плейлист");
       const service = serviceOf(text);
-      const first = (text.match(LINK) || [])[0] || (/^[\w.]*(spotify|soundcloud|apple)\.com\//i.test(text) ? "https://" + text.split(/\s/)[0] : "");
+      const first = (text.match(LINK) || [])[0] || (/^[\w.]*((spotify|soundcloud|apple)\.com|yandex\.[a-z]{2,3})\//i.test(text) ? "https://" + text.split(/\s/)[0] : "");
       if (service === "spotify") {
         if (/spotify\.link/i.test(first)) {
           const page = await getPage(first);
@@ -353,7 +446,8 @@ Crystal.plugin({
         if (!/\/(playlist|album)\//.test(first)) throw new Error("Нужна ссылка на плейлист или альбом Apple Music");
         return importApple(first);
       }
-      if (first) throw new Error("Понимаю ссылки Spotify, SoundCloud и Apple Music");
+      if (service === "yandex") return importYandex(first);
+      if (first) throw new Error("Понимаю ссылки Spotify, SoundCloud, Apple Music и Яндекс Музыки");
       return create(name || "Мой плейлист", "text", fromText(text));
     };
 
@@ -428,6 +522,7 @@ Crystal.plugin({
             ${how("spotify", "Плейлист: «Поделиться», затем «Копировать ссылку». Любимые треки: открой их в Spotify на компьютере, нажми Ctrl+A, Ctrl+C и вставь сюда.")}
             ${how("soundcloud", "Плейлист: скопируй его адрес. Лайки: вставь ссылку на свой профиль, заберу все открытые лайки. Играть будут сразу целиком.")}
             ${how("apple", "Плейлист: «Поделиться», затем «Скопировать ссылку». Любимые песни: добавь их в обычный плейлист и поделись им.")}
+            ${how("yandex", "Плейлист: «Поделиться», затем «Скопировать ссылку». Так же переносится «Мне нравится», если открыть к нему доступ. Если Яндекс Музыка не работает в твоей стране, ссылка не откроется.")}
             ${how("text", 'Можно вставить и простой список строками «Артист - Название» или <button class="imp-file" data-file>загрузить файл</button> .csv, .txt, .xml.')}
           </div>
           <input type="file" id="impFile" accept=".csv,.txt,.xml" hidden>`;
@@ -471,7 +566,7 @@ Crystal.plugin({
     const onPaste = e => {
       if (busy || e.target.closest?.("input, textarea, [contenteditable]")) return;
       const text = e.clipboardData?.getData("text/plain") || "";
-      if (!["spotify", "soundcloud", "apple"].includes(serviceOf(text))) return;
+      if (!["spotify", "soundcloud", "apple", "yandex"].includes(serviceOf(text))) return;
       draft = text;
       api.ui.navigate("page", "import");
       run(text);
@@ -479,6 +574,6 @@ Crystal.plugin({
     document.addEventListener("paste", onPaste);
     api.onDispose(() => document.removeEventListener("paste", onPaste));
 
-    api.ui.addCommand({ title: "Перенести плейлист", hint: "Spotify, SoundCloud, Apple", run: () => api.ui.navigate("page", "import") });
+    api.ui.addCommand({ title: "Перенести плейлист", hint: "Spotify, SoundCloud, Apple, Яндекс", run: () => api.ui.navigate("page", "import") });
   }
 });

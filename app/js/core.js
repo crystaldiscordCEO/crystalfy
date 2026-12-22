@@ -5,7 +5,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem("cf." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem("cf." + k, JSON.stringify(v)); } catch {} }
+  set(k, v) { try { localStorage.setItem("cf." + k, JSON.stringify(v)); return true; } catch { return false; } }
 };
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -43,7 +43,7 @@ const state = {
   index: -1,
   shuffle: false,
   repeat: store.get("repeat", 0),
-  liked: new Set(store.get("liked", [])),
+  liked: new Set(store.get("likedIds", [])),
   view: "home",
   param: null,
   tab: "lyrics",
@@ -142,14 +142,16 @@ function coverFor(key) {
   return { hue: a, hue2: b, css: `linear-gradient(${ang}deg, hsl(${a} 80% 60%), hsl(${b} 75% 32%))` };
 }
 
+const artCss = art => `url('${String(art).replace(/['"\\\s<>()]/g, c => "%" + c.charCodeAt(0).toString(16).padStart(2, "0"))}') center/cover`;
+
 function makeTrack(data) {
   const id = data.id || "t" + Math.random().toString(36).slice(2, 10);
   const cover = coverFor((data.album || "") + data.artist);
-  if (data.art) cover.css = `url('${String(data.art).replace(/['"\\\s<>()]/g, c => "%" + c.charCodeAt(0).toString(16).padStart(2, "0"))}') center/cover no-repeat, ${cover.css}`;
-  return { peaks: null, lyrics: [], src: null, duration: 0, album: "", ...data, id, cover };
+  if (data.art) cover.css = `${artCss(data.art)} no-repeat, ${cover.css}`;
+  return { lyrics: [], src: null, duration: 0, album: "", ...data, id, cover };
 }
 
-const PROXY_HOSTS = ["api.soundcloud.com", "secure.soundcloud.com", "soundcloud.com", "on.soundcloud.com", "open.spotify.com", "spotify.link", "music.apple.com", "musicbrainz.org"];
+const PROXY_HOSTS = ["api.soundcloud.com", "secure.soundcloud.com", "soundcloud.com", "on.soundcloud.com", "open.spotify.com", "spotify.link", "music.apple.com", "api.music.yandex.net", "musicbrainz.org"];
 const native = window.__TAURI__?.core;
 async function nativeFetch(url, opts) {
   const headers = Object.fromEntries(new Headers(opts.headers || {}));
@@ -177,41 +179,29 @@ async function netFetch(url, opts = {}) {
 const byId = id => state.tracks.find(t => t.id === id) || remote.get(id) || null;
 
 const SAVE_FIELDS = ["id", "title", "artist", "album", "art", "duration", "src", "engine", "ref", "source", "link", "preview", "genre", "provider", "needsMatch"];
+const packTrack = t => Object.fromEntries(SAVE_FIELDS.map(k => [k, t[k]]));
 function saveRemoteLibrary() {
-  store.set("saved", state.tracks.filter(t => t.remote).map(t => Object.fromEntries(SAVE_FIELDS.map(k => [k, t[k]]))));
+  store.set("saved", state.tracks.filter(t => t.remote).map(packTrack));
 }
 function restoreRemoteLibrary() {
-  store.get("saved", []).forEach(d => state.tracks.push(makeTrack({ ...d, remote: true })));
+  const seen = new Set();
+  store.get("saved", []).forEach(d => {
+    if (seen.has(d.id)) return;
+    seen.add(d.id);
+    state.tracks.push(makeTrack({ ...d, remote: true }));
+  });
+  if (store.get("likedIds", null)) return;
+  store.get("liked", []).forEach(key => {
+    const same = state.tracks.filter(t => trackKey(t) === key);
+    const one = same.findLast(t => !t.preview) || same.at(-1);
+    if (one) state.liked.add(one.id);
+  });
+  store.set("likedIds", [...state.liked]);
 }
 
 const trackKey = t => t.title + "\u0001" + t.artist;
-
-function computePeaks(buffer, bars = 160) {
-  const data = buffer.getChannelData(0);
-  const size = Math.floor(data.length / bars);
-  const peaks = new Float32Array(bars);
-  let max = 0;
-  for (let b = 0; b < bars; b++) {
-    let sum = 0;
-    const start = b * size;
-    for (let i = 0; i < size; i += 16) sum += Math.abs(data[start + i]);
-    peaks[b] = sum / (size / 16);
-    if (peaks[b] > max) max = peaks[b];
-  }
-  for (let b = 0; b < bars; b++) peaks[b] = max ? peaks[b] / max : 0;
-  return peaks;
-}
-
-async function analyzeFile(track) {
-  if (track.peaks || !track.file) return;
-  try {
-    const ctx = new OfflineAudioContext(1, 1, 22050);
-    const buf = await ctx.decodeAudioData(await track.file.arrayBuffer());
-    track.peaks = computePeaks(buf);
-    track.duration = buf.duration;
-    if (current() === track) drawWave();
-  } catch {}
-}
+const isLiked = t => state.liked.has(t.id);
+const sameTrack = (a, b) => !!a && !!b && (a.id === b.id || !!a.link && a.link === b.link);
 
 function parseLrc(text) {
   const out = [];
@@ -230,32 +220,14 @@ async function addFiles(files) {
   for (const f of list.filter(f => /\.(csv|txt|xml)$/i.test(f.name))) events.emit("playlist-file", f);
   const lrcs = new Map();
   for (const f of list.filter(f => /\.lrc$/i.test(f.name))) lrcs.set(f.name.replace(/\.lrc$/i, "").toLowerCase(), await f.text());
-  let added = 0;
-  list.filter(f => !/\.(js|json|csv|txt|xml)$/i.test(f.name) && (f.type.startsWith("audio/") || /\.(mp3|flac|ogg|opus|wav|m4a|aac)$/i.test(f.name))).forEach(f => {
-    const base = f.name.replace(/\.[^.]+$/, "");
-    const parts = base.split(/\s+-\s+/);
-    const artist = parts.length > 1 ? parts[0].trim() : "Неизвестный артист";
-    const title = (parts.length > 1 ? parts.slice(1).join(" - ") : base).trim();
-    const lrc = lrcs.get(base.toLowerCase());
-    const t = makeTrack({ title, artist, album: "С компьютера", file: f, src: URL.createObjectURL(f), source: "local", lyrics: lrc ? parseLrc(lrc) : [] });
-    state.tracks.push(t);
-    const probe = new Audio();
-    probe.preload = "metadata";
-    probe.src = t.src;
-    probe.onloadedmetadata = () => { t.duration = probe.duration; probe.removeAttribute("src"); render(); };
-    added++;
-  });
-  if (!added && lrcs.size && current()) {
+  if (lrcs.size && current()) {
     current().lyrics = parseLrc([...lrcs.values()][0]);
+    current().lyricsPlain = false;
     state.lyricIndex = -1;
     renderPanel();
     renderFsLyrics();
     toast("Текст песни подключен");
-  }
-  if (added) {
-    toast(`Добавлено треков: ${added}`);
-    navigate("playlist", "local");
-  }
+  } else if (list.some(f => f.type.startsWith("audio/"))) toast("Песни теперь только из поиска. Сюда можно бросить плагин, тему, .lrc или файл плейлиста");
 }
 
 const current = () => byId(state.queue[state.index]);
@@ -263,8 +235,7 @@ const current = () => byId(state.queue[state.index]);
 function tracksFor(id) {
   const custom = registry.playlists.get(id);
   if (custom) return custom.tracks();
-  if (id === "liked") return state.tracks.filter(t => state.liked.has(trackKey(t)));
-  if (id === "local") return state.tracks.filter(t => t.source === "local");
+  if (id === "liked") return state.tracks.filter(isLiked);
   return state.tracks;
 }
 
@@ -274,15 +245,16 @@ const ICONS = {
   heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.3h2C13.8 6.1 15.2 5 17.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21z"/></svg>',
   heartLine: '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.3h2C13.8 6.1 15.2 5 17.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21zm0-2.4c2.3-1.6 6.3-4.6 7.6-7.6.8-2-.4-4-2.4-4-1.4 0-2.4.9-3 2.3h-4.4C9.2 7.9 8.2 7 6.8 7c-2 0-3.2 2-2.4 4 1.3 3 5.3 6 7.6 7.6z"/></svg>',
   note: '<svg viewBox="0 0 24 24"><path d="M9 3h12v12.5a3.5 3.5 0 1 1-2-3.2V7h-8v10.5A3.5 3.5 0 1 1 9 14.3z"/></svg>',
-  folder: '<svg viewBox="0 0 24 24"><path d="M3 5h7l2 2h9v12H3z"/></svg>',
   repeat: '<svg viewBox="0 0 24 24"><path d="M7 7h10V4l4 4-4 4V9H7v3H5V9a2 2 0 0 1 2-2zm10 10H7v3l-4-4 4-4v3h10v-3h2v3a2 2 0 0 1-2 2z"/></svg>',
   list: '<svg viewBox="0 0 24 24"><path d="M3 5h14v2H3zm0 6h14v2H3zm0 6h9v2H3zm16-4 4 3-4 3z"/></svg>',
   shuffle: '<svg viewBox="0 0 24 24"><path d="M17 4l4 4-4 4V9h-2.6l-7 9H3v-2h3.4l7-9H17zM3 7h4.4l2 2.6-1.3 1.6L6.4 9H3zm12.4 8H17v-3l4 4-4 4v-3h-2.6l-2.1-2.7 1.3-1.6z"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M4 16.5 15.5 5 19 8.5 7.5 20H4zM17 3.5l3.5 3.5-1 1L16 4.5z"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>',
   trash: '<svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7z"/></svg>'
 };
 
 function playlistCover(p, tracks) {
-  if (p.art) return `url('${p.art.replace(/['"\\\s<>()]/g, c => "%" + c.charCodeAt(0).toString(16).padStart(2, "0"))}') center/cover`;
+  if (p.art) return artCss(p.art);
   const arts = tracks.filter(t => t.art).slice(0, 4);
   if (!p.icon && arts.length >= 4) return arts.map((t, i) => t.cover.css.split(" center/cover")[0] + ` ${["left top", "right top", "left bottom", "right bottom"][i]}/50% 50% no-repeat`).join(", ");
   if (!p.icon && arts.length) return arts[0].cover.css;
@@ -291,8 +263,7 @@ function playlistCover(p, tracks) {
 
 function playlists() {
   const base = [
-    { id: "liked", name: "Любимые треки", color: "linear-gradient(135deg, #ff4f7b, #7b2ff7)", icon: ICONS.heart, fixed: true },
-    { id: "local", name: "С компьютера", color: "linear-gradient(135deg, #2a6bd8, #0b2f6b)", icon: ICONS.folder, fixed: true }
+    { id: "liked", name: "Любимые треки", color: "linear-gradient(135deg, #ff4f7b, #7b2ff7)", icon: ICONS.heart, fixed: true }
   ];
   registry.playlists.forEach((p, id) => base.push({ ...p, id, icon: p.icon || null }));
   return base.map(p => {
@@ -301,7 +272,7 @@ function playlists() {
   });
 }
 
-const plCover = (p, cls = "") => `<span class="pl-cover ${cls}" style="background:${p.coverCss}">${p.icon && !p.art ? p.icon : ""}</span>`;
+const plCover = (p, cls = "") => `<span class="pl-cover ${cls}" style="background:${esc(p.coverCss)}">${p.icon && !p.art ? p.icon : ""}</span>`;
 
 function shuffleArr(a) {
   for (let i = a.length - 1; i > 0; i--) {
@@ -394,7 +365,6 @@ async function load(autoplay) {
     else audio.removeAttribute("crossorigin");
     audio.src = t.src;
   }
-  if (t.file) analyzeFile(t);
   drawWave();
   events.emit("trackchange", t);
   if (autoplay) await play();
@@ -465,6 +435,16 @@ function applyAccent() {
   events.emit("accent", getComputedStyle(document.documentElement).getPropertyValue("--accent").trim());
 }
 
+const sourceName = t => ({ spotify: "Spotify", yandex: "Яндекс Музыка", lastfm: "Last.fm" })[t.provider || t.source] || registry.search.get(t.provider || t.source)?.short || "Источник";
+
+function paintSource(el, t) {
+  el.hidden = !t.link;
+  if (!t.link) return;
+  el.href = t.link;
+  el.textContent = `${sourceName(t)} ↗`;
+  el.title = `Открыть страницу трека: ${sourceName(t)}`;
+}
+
 function updateNowPlaying() {
   const t = current();
   if (!t) return;
@@ -473,13 +453,14 @@ function updateNowPlaying() {
   ["#npCover", "#fsCover", "#fsBg"].forEach(s => { $(s).style.background = t.cover.css; });
   $("#fsTitle").textContent = t.title;
   $("#fsArtist").textContent = t.artist;
-  $("#likeBtn").classList.toggle("on", state.liked.has(trackKey(t)));
-  $("#likeBtn").innerHTML = state.liked.has(trackKey(t)) ? ICONS.heart : ICONS.heartLine;
-  $("#linkBtn").hidden = !t.link;
+  $("#likeBtn").classList.toggle("on", isLiked(t));
+  $("#likeBtn").innerHTML = isLiked(t) ? ICONS.heart : ICONS.heartLine;
+  paintSource($("#npSource"), t);
   document.title = `${t.title} · ${t.artist}`;
   applyAccent();
   renderPanel();
   renderFsLyrics();
+  events.emit("nowplaying", t);
   if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: t.album });
 }
 
@@ -508,15 +489,13 @@ function drawWave() {
   const count = Math.floor(w / (bw + gap));
   const r = bw / 2;
   for (let i = 0; i < count; i++) {
-    const v = t?.peaks ? t.peaks[Math.floor((i / count) * t.peaks.length)] : 0.1;
-    const bh = Math.max(3 * dpr, v * h * 0.92);
+    const bh = Math.max(3 * dpr, h * 0.092);
     g.fillStyle = i / count < p ? accent : idle;
     const x = i * (bw + gap);
     const y = (h - bh) / 2;
     if (g.roundRect) { g.beginPath(); g.roundRect(x, y, bw, bh, r); g.fill(); }
     else g.fillRect(x, y, bw, bh);
   }
-  $("#fsProgress").style.width = p * 100 + "%";
 }
 
 let vizRaf = 0;
@@ -638,8 +617,13 @@ function lyricsLines(t) {
 
 function renderFsLyrics() {
   const t = current();
-  $("#fsLyrics").innerHTML = t && t.lyrics.length ? lyricsLines(t) : "";
-  $("#fsLyrics").classList.toggle("plain", !!t?.lyricsPlain);
+  const box = $("#fsLyrics");
+  const has = !!t?.lyrics.length;
+  box.classList.toggle("plain", !!t?.lyricsPlain);
+  box.classList.toggle("bare", !has);
+  box.innerHTML = has ? lyricsLines(t)
+    : t?.lyricsStatus === "loading" ? '<div class="fs-wait"><i></i><i></i><i></i><i></i></div>'
+    : '<div class="fs-empty"><b>Текст не нашелся</b><span>Можно вставить свой, он сохранится для этого трека</span><button class="btn" data-lyr="paste">Вставить текст</button></div>';
 }
 
 function coreTabs() {
@@ -696,7 +680,7 @@ function rowPlay(t, i, playing) {
 
 function trackTable(list, key = "main") {
   lists[key] = list;
-  if (!list.length) return '<div class="empty"><b>Здесь пока пусто</b><br>Лайкни трек в поиске, перетащи аудиофайлы в окно или нажми «Добавить музыку»</div>';
+  if (!list.length) return '<div class="empty"><b>Здесь пока пусто</b><br>Найди трек в поиске, лайкни его или добавь плюсиком в плейлист</div>';
   const cur = current();
   return `<table class="tracks" data-list="${key}"><thead><tr><th>#</th><th>Название</th><th>Альбом</th><th></th><th style="text-align:right">Время</th></tr></thead><tbody>` +
     list.map((t, i) => {
@@ -704,7 +688,7 @@ function trackTable(list, key = "main") {
       return `<tr class="row ${playing ? "playing" : ""}" data-i="${i}"><td>${rowPlay(t, i, playing)}</td>
         <td><div class="t-main"><div class="cover" style="background:${t.cover.css}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div></td>
         <td class="t-album">${badge(t)}${esc(t.album)}</td>
-        <td class="like-cell"><button class="row-like ${state.liked.has(trackKey(t)) ? "on" : ""}" data-like-row="${i}" title="Нравится">${state.liked.has(trackKey(t)) ? ICONS.heart : ICONS.heartLine}</button></td><td>${fmt(t.duration)}</td></tr>`;
+        <td class="like-cell"><button class="row-like ${isLiked(t) ? "on" : ""}" data-like-row="${i}" title="Нравится">${isLiked(t) ? ICONS.heart : ICONS.heartLine}</button><button class="row-like" data-add-row="${i}" title="В плейлист">${ICONS.plus}</button></td><td>${fmt(t.duration)}</td></tr>`;
     }).join("") + "</tbody></table>";
 }
 
@@ -749,10 +733,10 @@ const coreViews = {
     currentList = tracksFor(p.id);
     const mins = Math.round(p.dur / 60);
     const pr = registry.playlists.get(p.id);
-    view.innerHTML = `<div class="pl-hero"><div class="hero-bg" style="background:${p.coverCss}"></div>${plCover(p, "big")}
+    view.innerHTML = `<div class="pl-hero"><div class="hero-bg" style="background:${esc(p.coverCss)}"></div>${pr?.edit ? `<button class="pl-change" data-pl-edit="${esc(p.id)}" title="Изменить название и аватарку">${plCover(p, "big")}<span>${ICONS.edit}Изменить</span></button>` : plCover(p, "big")}
       <div><small>${esc(p.source ? "Плейлист · из " + p.source : "Плейлист")}</small><h2 class="${p.name.length > 32 ? "long" : ""}">${esc(p.name)}</h2>
       <p>${p.n} ${p.n % 10 === 1 && p.n % 100 !== 11 ? "трек" : [2, 3, 4].includes(p.n % 10) && ![12, 13, 14].includes(p.n % 100) ? "трека" : "треков"}${mins ? ` · ${mins >= 60 ? Math.floor(mins / 60) + " ч " + (mins % 60) + " мин" : mins + " мин"}` : ""}</p>
-      <div class="pl-actions">${p.n ? `<button class="btn" data-play-list="1">${PLAY_SVG}Слушать</button><button class="btn ghost" data-play-shuffle>${ICONS.shuffle}Перемешать</button>` : ""}${pr?.onDelete ? `<button class="icon" data-pl-delete="${esc(p.id)}" title="Удалить плейлист">${ICONS.trash}</button>` : ""}</div></div></div>
+      <div class="pl-actions">${p.n ? `<button class="btn" data-play-list="1">${PLAY_SVG}Слушать</button><button class="btn ghost" data-play-shuffle>${ICONS.shuffle}Перемешать</button>` : ""}${pr?.edit ? `<button class="btn ghost" data-pl-edit="${esc(p.id)}">${ICONS.edit}Изменить</button>` : ""}${pr?.onDelete ? `<button class="icon" data-pl-delete="${esc(p.id)}" title="Удалить плейлист">${ICONS.trash}</button>` : ""}</div></div></div>
       ${trackTable(currentList)}`;
   },
   album(view) {
@@ -797,7 +781,8 @@ const aliasOf = q => {
   return { artist: ALIASES[name], full: `${ALIASES[name]} ${rest}`.trim() };
 };
 
-const online = { q: "", results: new Map(), filter: store.get("searchSource", "all"), timer: 0, token: 0 };
+const FEW = 8;
+const online = { q: "", results: new Map(), versions: [], filter: store.get("searchSource", "all"), timer: 0, token: 0 };
 const searchMemo = new Map();
 
 function searchIn(id, q, onPart) {
@@ -827,11 +812,11 @@ function searchSource(id, wait = 0) {
   const settle = result => {
     if (token !== online.token) return;
     online.results.set(id, result);
-    if (result.status !== "loading" && !result.items.length) searchElsewhere(id);
+    if (result.status !== "loading" && result.items.length < FEW) searchElsewhere(id);
     renderOnline();
   };
   online.results.set(id, { status: "loading", items: [] });
-  setTimeout(() => { if (token === online.token && !online.results.get(id)?.items.length) searchElsewhere(id); }, wait + ELSEWHERE_AFTER);
+  setTimeout(() => { if (token === online.token && (online.results.get(id)?.items.length || 0) < FEW) searchElsewhere(id); }, wait + ELSEWHERE_AFTER);
   const limit = setTimeout(() => {
     late = true;
     if (token === online.token) settle({ status: "ok", items: online.results.get(id)?.items || [], slow: true });
@@ -864,8 +849,21 @@ function pickSource(id) {
 function searchAgain() {
   online.results = new Map();
   online.token++;
-  if (online.q) searchSources();
+  if (online.q) { searchSources(); searchVersions(); }
   renderOnline();
+}
+
+function searchVersions() {
+  const { q, token } = online;
+  const words = [...new Set(plain(aliasOf(q)?.full || q).split(" ").filter(Boolean))];
+  online.versions = [];
+  if (!words.length || /^https?:/i.test(q.trim())) return;
+  const show = items => {
+    if (token !== online.token) return;
+    online.versions = items.filter(t => VERSION.test(t.title));
+    renderOnline();
+  };
+  setTimeout(() => { if (token === online.token) findVersions(aliasOf(q)?.full || q, { words, onPart: show }); }, 500);
 }
 
 function renderSources() {
@@ -906,23 +904,53 @@ function runOnlineSearch(q) {
     online.q = q;
     online.results = new Map();
     online.token++;
-    if (q) searchSources();
+    if (q) { searchSources(); searchVersions(); }
     renderOnline();
   }, 450);
 }
 
+const plain = s => s.toLowerCase().replace(/ё/g, "е").replace(/(?<=\p{L})!(?=\p{L})/gu, "i").replace(/\$/g, "s").replace(/\s*[([](official|music|lyric|audio|video|hd|4k|клип)[^)\]]*[)\]]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const songKey = t => plain(t.artist) + "|" + plain(t.title);
+
+const VERSION = /remix|rmx|ремикс|slowed|sped|speed ?up|nightcore|reverb|\bedit\b|\bmix\b|bootleg|mashup|мэшап|cover|кавер|\blive\b|acoustic|акустик|instrumental|минус|phonk|фонк|bass|\bversion\b|версия|flip|vip/i;
+const VARIANTS = ["", "remix", "slowed", "sped up"];
+
+function songOf(t) {
+  const artist = t.artist.split(/,\s|\s&\s|\sfeat|\s\/\s|\sx\s/i)[0];
+  const title = t.title.replace(/\s*[([][^)\]]*[)\]]/g, " ").replace(/\s-\s.*$/, m => VERSION.test(m) ? "" : m).replace(/\b(super\s+)?(slowed|sped up|speed up|nightcore|reverb|remix)\b/gi, " ").replace(/\s+/g, " ").trim() || t.title;
+  const own = plain(title).includes(plain(artist));
+  const query = own ? title : `${artist} ${title}`;
+  return { query, words: [...new Set(plain(query).split(" ").filter(Boolean))] };
+}
+
+async function findVersions(query, { words, sources = ["deezer", "audius"], onPart = () => {} }) {
+  const found = new Map();
+  const take = (id, items) => {
+    items.forEach(x => {
+      const text = ` ${plain(x.artist)} ${plain(x.title)} `;
+      if (!words.every(w => text.includes(` ${w} `))) return;
+      const t = makeTrack({ ...x, provider: id });
+      const old = found.get(songKey(t));
+      if (!old || old.preview && !t.preview) found.set(songKey(t), t);
+    });
+    if (found.size) onPart(sorted());
+  };
+  const sorted = () => [...found.values()].sort((a, b) => VERSION.test(b.title) - VERSION.test(a.title));
+  await Promise.allSettled(sources.flatMap(id => (id === "soundcloud" ? [""] : VARIANTS).map(v => searchIn(id, `${query} ${v}`.trim()).then(items => take(id, items)))));
+  return sorted();
+}
+
 function mergeResults(picked) {
-  const strip = s => s.toLowerCase().replace(/ё/g, "е").replace(/(?<=\p{L})!(?=\p{L})/gu, "i").replace(/\$/g, "s").replace(/\s*[([](official|music|lyric|audio|video|hd|4k|клип)[^)\]]*[)\]]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   if (picked !== "all") return online.results.get(picked)?.items || [];
-  const words = [...new Set(strip(aliasOf(online.q)?.full || online.q).split(" ").filter(Boolean))];
+  const words = [...new Set(plain(aliasOf(online.q)?.full || online.q).split(" ").filter(Boolean))];
   const scored = [...online.results].flatMap(([id, r]) => {
     const p = registry.search.get(id);
     return r.items.map((t, i) => {
-      const text = ` ${strip(t.artist)} ${strip(t.title)} `;
+      const text = ` ${plain(t.artist)} ${plain(t.title)} `;
       const hit = words.filter(w => text.includes(" " + w)).length / (words.length || 1);
-      const rest = strip(t.title).replace(strip(t.artist) + " ", "").split(" ").filter(w => !words.includes(w)).length;
-      const own = ` ${words.join(" ")} `.includes(` ${strip(t.artist)} `) ? 2 : 0;
-      return { t, key: strip(t.artist) + "|" + strip(t.title), score: hit * 4 + own + (p?.trust || 0) + (t.preview ? 0 : 1) - (t.loose ? 1.5 : 0) - Math.min(rest, 5) * 0.25 - i * 0.05 };
+      const rest = plain(t.title).replace(plain(t.artist) + " ", "").split(" ").filter(w => !words.includes(w)).length;
+      const own = ` ${words.join(" ")} `.includes(` ${plain(t.artist)} `) ? 2 : 0;
+      return { t, key: songKey(t), score: hit * 4 + own + (p?.trust || 0) + (t.preview ? 0 : 1) - (t.loose ? 1.5 : 0) - Math.min(rest, 5) * 0.25 - i * 0.05 };
     });
   });
   const best = new Map();
@@ -952,7 +980,10 @@ function renderOnline() {
   const errors = wanted.filter(([, r]) => r.status === "error").map(([id, r]) => `${esc(registry.search.get(id)?.name)}: ${esc(r.error)}`);
   const loading = wanted.some(([, r]) => r.status === "loading");
   const items = mergeResults(picked);
-  const others = provider && !items.length ? mergeResults("all") : [];
+  const shown = new Set(items.map(songKey));
+  const fresh = list => list.filter(t => !shown.has(songKey(t)) && shown.add(songKey(t)));
+  const versions = fresh(online.versions).slice(0, 30);
+  const others = provider && items.length < FEW ? fresh(mergeResults("all")).slice(0, 30) : [];
   const slow = wanted.some(([, r]) => r.slow);
   const extra = provider?.extra?.(online.q) || "";
   const status = loading ? "Ищу..." : slow ? "Площадка отвечает слишком долго. Попробуй еще раз или проверь интернет" : provider?.empty || "Ничего не нашлось";
@@ -960,7 +991,8 @@ function renderOnline() {
     ${errors.length ? `<div class="sub" style="font-size:13px">${errors.join("<br>")}</div>` : ""}
     ${extra}
     ${items.length ? trackTable(items, "online") : `<div class="empty">${esc(status)}</div>`}
-    ${others.length ? `<h3>На других площадках</h3>${trackTable(others, "online")}` : ""}`;
+    ${versions.length ? `<h3>Ремиксы и другие версии</h3>${trackTable(versions, "versions")}` : ""}
+    ${others.length ? `<h3>На других площадках</h3>${trackTable(others, "others")}` : ""}`;
 }
 
 function settingRow(key, title, hint) {
@@ -1061,46 +1093,29 @@ function setVolumeUi() {
 function toggleLike(track) {
   const t = track || current();
   if (!t) return;
-  const k = trackKey(t);
-  state.liked.has(k) ? state.liked.delete(k) : state.liked.add(k);
-  store.set("liked", [...state.liked]);
-  if (state.liked.has(k) && !state.tracks.includes(t)) {
+  const liked = !isLiked(t);
+  liked ? state.liked.add(t.id) : state.liked.delete(t.id);
+  store.set("likedIds", [...state.liked]);
+  if (liked && !state.tracks.some(x => x.id === t.id)) {
     t.remote = true;
     state.tracks.push(t);
     remote.delete(t.id);
-    toast("Добавлено в медиатеку");
+    toast("Добавлено в любимые");
+  } else if (!liked) {
+    state.tracks.filter(x => x.id === t.id).forEach(x => remote.set(x.id, x));
+    state.tracks = state.tracks.filter(x => x.id !== t.id);
+    toast("Убрано из любимых");
   }
-  if (t.remote) saveRemoteLibrary();
+  saveRemoteLibrary();
   const b = $("#likeBtn");
-  const isOn = !!current() && state.liked.has(trackKey(current()));
+  const isOn = !!current() && isLiked(current());
   b.classList.toggle("on", isOn);
   b.innerHTML = isOn ? ICONS.heart : ICONS.heartLine;
   b.classList.remove("pop");
   void b.offsetWidth;
   b.classList.add("pop");
-  events.emit("like", { track: t, liked: state.liked.has(k) });
+  events.emit("like", { track: t, liked });
   render();
-}
-
-function morph(from, to, change) {
-  if (state.eco || !document.startViewTransition) { change(); return; }
-  $(from).style.viewTransitionName = "np-cover";
-  const vt = document.startViewTransition(() => {
-    $(from).style.viewTransitionName = "";
-    change();
-    $(to).style.viewTransitionName = "np-cover";
-  });
-  vt.finished.finally(() => { $(to).style.viewTransitionName = ""; });
-}
-
-function openFullscreen() {
-  if ($("#fullscreen").classList.contains("open")) return;
-  morph("#npCover", "#fsCover", () => { renderFsLyrics(); $("#fullscreen").classList.add("open"); state.lyricIndex = -1; syncLyrics(true); });
-}
-
-function closeFullscreen() {
-  if (!$("#fullscreen").classList.contains("open")) return;
-  morph("#fsCover", "#npCover", () => $("#fullscreen").classList.remove("open"));
 }
 
 function updateStats() {
@@ -1182,6 +1197,14 @@ function bindCore() {
       if (tr) { toggleLike(tr); }
       return;
     }
+    const ar = t.closest("[data-add-row]");
+    if (ar) {
+      const tr = (lists[ar.closest("table").dataset.list] || currentList)[+ar.dataset.addRow];
+      if (tr) Crystal.myPlaylists.chooser(ar, tr);
+      return;
+    }
+    const pe = t.closest("[data-pl-edit]");
+    if (pe) { Crystal.myPlaylists.editor({ id: pe.dataset.plEdit }); return; }
     const album = t.closest("[data-album]");
     if (album) {
       if (t.closest(".fab")) { playList(state.tracks.filter(x => x.album === album.dataset.album), 0); return; }
@@ -1193,7 +1216,10 @@ function bindCore() {
     if (row) {
       const list = lists[row.closest("table").dataset.list] || currentList;
       const tr = list[+row.dataset.i];
-      if (current()?.id === tr.id) toggle(); else playList(list, +row.dataset.i);
+      const same = current()?.id === tr.id;
+      if (t.closest(".row-play")) { same ? toggle() : playList(list, +row.dataset.i); return; }
+      if (!same) playList(list, +row.dataset.i);
+      Crystal.card.open($(".t-main .cover", row));
       return;
     }
     const q = t.closest("[data-qi]");
@@ -1245,7 +1271,6 @@ function bindCore() {
   $("#repeatBtn").onclick = () => { state.repeat = (state.repeat + 1) % 3; store.set("repeat", state.repeat); repeatUi(); toast($("#repeatBtn").title); };
   repeatUi();
   $("#likeBtn").onclick = () => toggleLike();
-  $("#linkBtn").onclick = () => { const t = current(); if (t?.link) window.open(t.link, "_blank", "noopener"); };
 
   $("#volume").oninput = e => { media.volume = +e.target.value; setVolumeUi(); store.set("volume", media.volume); };
   $("#volume").addEventListener("wheel", e => { e.preventDefault(); media.volume = Math.max(0, Math.min(1, media.volume - Math.sign(e.deltaY) * 0.05)); setVolumeUi(); store.set("volume", media.volume); }, { passive: false });
@@ -1282,8 +1307,7 @@ function bindCore() {
     setTimeout(() => next(true), 800);
   });
 
-  $("#addMusic").onclick = () => $("#fileInput").click();
-  $("#fileInput").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+  $("#newPlaylist").onclick = () => Crystal.myPlaylists.editor();
 
   let dragDepth = 0;
   window.addEventListener("dragenter", e => { e.preventDefault(); dragDepth++; $("#drop").classList.add("show"); });
@@ -1301,9 +1325,7 @@ function bindCore() {
   addEventListener("resize", () => { if (state.view === "search") renderSources(); });
   $("#search").onkeydown = e => { if (e.key === "Enter") { searchMemo.clear(); online.q = null; runOnlineSearch(state.query); } };
 
-  $("#fullBtn").onclick = openFullscreen;
-  $("#npCover").onclick = openFullscreen;
-  $("#fsClose").onclick = closeFullscreen;
+  ["#fullBtn", "#npCover", "#npTitle"].forEach(s => { $(s).onclick = () => Crystal.card.open(); });
 
   document.addEventListener("keydown", e => {
     if (e.defaultPrevented) return;
@@ -1315,9 +1337,9 @@ function bindCore() {
     else if (e.code === "ArrowLeft") e.shiftKey ? prev() : seek(media.currentTime - 5);
     else if (e.code === "ArrowUp") { e.preventDefault(); media.volume = Math.min(1, media.volume + 0.05); setVolumeUi(); }
     else if (e.code === "ArrowDown") { e.preventDefault(); media.volume = Math.max(0, media.volume - 0.05); setVolumeUi(); }
-    else if (e.code === "KeyF") openFullscreen();
+    else if (e.code === "KeyF") Crystal.card.isOpen() ? Crystal.card.close() : Crystal.card.open();
     else if (e.code === "KeyL") toggleLike();
-    else if (e.code === "Escape") { closeFullscreen(); closePopover(); }
+    else if (e.code === "Escape") { openPop ? closePopover() : Crystal.card.close(); }
   });
 
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { drawWave(); startViz(); } });
@@ -1340,27 +1362,26 @@ function coreCommands() {
     { title: "Следующий трек", hint: "Shift →", run: () => next(false) },
     { title: "Предыдущий трек", hint: "Shift ←", run: prev },
     { title: "Мне нравится", hint: "L", run: toggleLike },
-    { title: "Полноэкранный режим", hint: "F", run: openFullscreen },
+    { title: "Карточка трека", hint: "F", run: () => Crystal.card.open() },
     { title: "Перемешать очередь", run: () => $("#shuffleBtn").click() },
     { title: "Открыть плагины", run: () => navigate("plugins") },
     { title: "Открыть оформление", run: () => navigate("themes") },
-    { title: "Добавить музыку с компьютера", run: () => $("#fileInput").click() },
     { title: "Эко-режим вкл/выкл", run: () => { setSetting("eco", !state.eco); toast(state.eco ? "Эко-режим включен" : "Эко-режим выключен"); } },
     ...THEMES.map(t => ({ title: `Тема: ${t.name}`, hint: t.note, run: () => setTheme(t.id) }))
   ].forEach(addCommand);
 }
 
 window.Crystal = {
-  version: "0.7.4",
+  version: "0.8.0",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },
     dispatch: dispatchMedia
   },
-  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, enqueue, dequeue, queue: queueInfo, isLiked: t => state.liked.has(trackKey(t)), load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
+  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, current, playList, enqueue, dequeue, queue: queueInfo, isLiked, load, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
   icons: ICONS,
-  ui: { searchAgain, confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen, addCommand, $, $$, esc, fmt },
-  lib: { netFetch, searchIn, aliasOf, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, tracksFor, playlists, trackKey, coverFor, addFiles, accentFor },
+  ui: { searchAgain, confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, navigate, toast, popover, closePopover, renderPanel, drawWave, setTheme, setSetting, openFullscreen: () => Crystal.card.open(), paintSource, sourceName, addCommand, $, $$, esc, fmt },
+  lib: { netFetch, searchIn, aliasOf, makeTrack, parseLrc, byId, saveRemoteLibrary, isMono, tracksFor, playlists, trackKey, sameTrack, packTrack, songOf, findVersions, coverFor, artCss, addFiles, accentFor },
   THEMES,
   _boot() {
     restoreRemoteLibrary();

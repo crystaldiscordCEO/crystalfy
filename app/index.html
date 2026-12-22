@@ -21,7 +21,7 @@
   <aside class="sidebar">
     <div class="brand">
       <img src="assets/crystal-64.png" alt="">
-      <div><b>Crystalfy</b><small id="appVersion">v0.7</small></div>
+      <div><b>Crystalfy</b><small id="appVersion">v0.8</small></div>
     </div>
     <nav class="nav" id="nav">
       <button class="nav-item" data-view="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>Главная</span></button>
@@ -37,9 +37,8 @@
     <div class="side-bottom">
       <button class="nav-item" data-view="plugins"><svg viewBox="0 0 24 24"><path d="M10 2a2 2 0 0 1 2 2v1h4a1 1 0 0 1 1 1v4h1a2 2 0 1 1 0 4h-1v5a1 1 0 0 1-1 1h-4v-1a2 2 0 1 0-4 0v1H4a1 1 0 0 1-1-1v-4h1a2 2 0 1 0 0-4H3V6a1 1 0 0 1 1-1h4V4a2 2 0 0 1 2-2z"/></svg><span>Плагины</span><em id="pluginCount"></em></button>
       <button class="nav-item" data-view="themes"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 21 9.8C21 6 17 3 12 3zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span>Оформление</span></button>
-      <button class="add-btn" id="addMusic"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>Добавить музыку</button>
+      <button class="add-btn" id="newPlaylist"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>Создать плейлист</button>
     </div>
-    <input type="file" id="fileInput" accept="audio/*,.lrc,.csv,.txt,.xml,.json" multiple hidden>
   </aside>
 
   <main class="main glass" id="main">
@@ -61,12 +60,11 @@
 
   <footer class="player glass">
     <div class="np">
-      <button class="np-cover" id="npCover" title="Полный экран (F)"></button>
+      <button class="np-cover" id="npCover" title="Карточка трека (F)"></button>
       <div class="np-meta">
-        <div class="np-title" id="npTitle">Ничего не играет</div>
-        <div class="np-artist" id="npArtist">Выбери трек</div>
+        <button class="np-title" id="npTitle" title="Карточка трека (F)">Ничего не играет</button>
+        <div class="np-line"><div class="np-artist" id="npArtist">Выбери трек</div><a class="np-source" id="npSource" target="_blank" rel="noopener" hidden></a></div>
       </div>
-      <button class="icon" id="linkBtn" title="Открыть в источнике" hidden><svg viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.4l-8.3 8.3-1.4-1.4L17.6 5H14zM5 5h6v2H7v10h10v-4h2v6H5z"/></svg></button>
       <button class="icon like" id="likeBtn" title="Нравится и в медиатеку"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.3h2C13.8 6.1 15.2 5 17.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21zm0-2.4c2.3-1.6 6.3-4.6 7.6-7.6.8-2-.4-4-2.4-4-1.4 0-2.4.9-3 2.3h-4.4C9.2 7.9 8.2 7 6.8 7c-2 0-3.2 2-2.4 4 1.3 3 5.3 6 7.6 7.6z"/></svg></button>
     </div>
     <div class="center">
@@ -86,7 +84,7 @@
     <div class="right">
       <div class="plugin-buttons" id="pluginButtons"></div>
       <canvas id="viz" width="72" height="24"></canvas>
-      <button class="icon" id="fullBtn" title="Полный экран (F)"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+      <button class="icon" id="fullBtn" title="Карточка трека (F)"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
       <div class="vol">
         <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
         <input type="range" id="volume" min="0" max="1" step="0.01" value="0.8">
@@ -95,31 +93,44 @@
   </footer>
 </div>
 
-<div class="fullscreen" id="fullscreen">
+<div class="fullscreen" id="fullscreen" role="dialog" aria-label="Карточка трека">
   <div class="fs-bg" id="fsBg"></div>
-  <button class="icon fs-close" id="fsClose"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
+  <canvas class="fs-wave" id="fsWave" aria-hidden="true"></canvas>
+  <button class="icon fs-close" id="fsClose" title="Закрыть (Esc)"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
   <div class="fs-inner">
     <div class="fs-left">
-      <div class="fs-cover" id="fsCover"></div>
+      <div class="fs-stage" id="fsStage"><div class="fs-cover" id="fsCover"></div></div>
       <div class="fs-title" id="fsTitle"></div>
       <div class="fs-artist" id="fsArtist"></div>
-      <div class="fs-controls">
-        <button class="icon" data-act="prev"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3.5 7L19 5v14z"/></svg></button>
-        <button class="play big" data-act="toggle"><svg viewBox="0 0 24 24" class="fs-play-ico"><path d="M7 4.5v15l13-7.5z"/></svg></button>
-        <button class="icon" data-act="next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg></button>
+      <div class="fs-actions">
+        <button class="fs-chip" id="fsLike" aria-pressed="false"></button>
+        <button class="fs-chip" id="fsAdd"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg><span>В плейлист</span></button>
+        <a class="fs-chip" id="fsSource" target="_blank" rel="noopener" hidden></a>
       </div>
-      <div class="fs-progress"><i id="fsProgress"></i></div>
+      <div class="fs-seek"><span id="fsCur">0:00</span><div class="fs-progress" id="fsSeek" role="slider" aria-label="Перемотка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fsProgress"></i></div><span id="fsDur">0:00</span></div>
+      <div class="fs-controls">
+        <button class="icon" data-act="prev" title="Назад"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3.5 7L19 5v14z"/></svg></button>
+        <button class="play big" data-act="toggle" title="Играть или пауза"><svg viewBox="0 0 24 24" class="fs-play-ico"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+        <button class="icon" data-act="next" title="Вперед"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg></button>
+      </div>
     </div>
-    <div class="fs-lyrics lyrics" id="fsLyrics"></div>
+    <div class="fs-right">
+      <div class="fs-tabs" role="tablist"><button class="active" role="tab" aria-selected="true" data-fs-tab="lyrics">Текст</button><button role="tab" aria-selected="false" data-fs-tab="versions">Другие версии<em id="fsVerCount"></em></button></div>
+      <div class="fs-lyrics lyrics" id="fsLyrics"></div>
+      <div class="fs-versions" id="fsVersions" hidden></div>
+    </div>
   </div>
 </div>
 
 <div class="toasts" id="toasts"></div>
-<div class="drop" id="drop"><div><img src="assets/crystal.png" alt=""><b>Отпусти, чтобы добавить</b><span>Аудио, .lrc с текстом или .plugin.js</span></div></div>
+<div class="drop" id="drop"><div><img src="assets/crystal.png" alt=""><b>Отпусти, чтобы добавить</b><span>Плагин, тема, .lrc с текстом или файл плейлиста</span></div></div>
 
 <script src="js/config.js"></script>
 <script src="js/core.js"></script>
 <script src="js/themes.js"></script>
+<script src="js/waves.js"></script>
+<script src="js/playlists.js"></script>
+<script src="js/card.js"></script>
 <script src="js/plugin-host.js"></script>
 <script src="plugins/soundcloud.js"></script>
 <script src="plugins/youtube.js"></script>

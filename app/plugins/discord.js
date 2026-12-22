@@ -25,7 +25,7 @@ Crystal.plugin({
     const appId = () => api.storage.get("appId", "").trim();
     const sourceOf = t => {
       const key = t.provider || t.source || (t.remote ? "" : "local");
-      return { key: SOURCES[key] ? key : "local", name: SOURCES[key] || "Мои файлы" };
+      return { key: SOURCES[key] ? key : "local", name: SOURCES[key] || "Crystalfy" };
     };
 
     const push = presence => {

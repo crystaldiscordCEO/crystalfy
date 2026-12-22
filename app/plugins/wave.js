@@ -249,33 +249,9 @@ Crystal.plugin({
       const beat = Math.floor(now / 33.4);
       if (beat === lastFrame) return;
       lastFrame = beat;
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      const dpr = Math.min(devicePixelRatio, 2);
-      if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
       const target = active && !api.audio.paused ? 1 : loading ? 0.6 : 0.25;
       energy += (target - energy) * 0.05;
-      const t = now / 1000;
-      const color = getComputedStyle(card).getPropertyValue("--wave").trim() || "#ffffff";
-      const lines = 7;
-      for (let i = 0; i < lines; i++) {
-        const k = i / (lines - 1);
-        ctx.beginPath();
-        ctx.lineWidth = i === 3 ? 2 : 1;
-        ctx.strokeStyle = color;
-        ctx.globalAlpha = 0.12 + (1 - Math.abs(k - 0.5) * 2) * 0.55;
-        for (let x = 0; x <= w; x += 6) {
-          const u = x / w;
-          const env = Math.sin(Math.PI * u) ** 2;
-          const pulse = 1 + 0.25 * Math.sin(t * 4.2) * energy;
-          const y = h / 2 + env * pulse * energy * h * 0.32 * (Math.sin(u * 7 + t * (0.9 + k) + k * 2.2) * 0.7 + Math.sin(u * 13 - t * 1.6 + k) * 0.3) * (0.4 + k * 0.6);
-          x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-        }
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
+      Crystal.waves.paint(canvas, { time: now / 1000, energy, color: getComputedStyle(card).getPropertyValue("--wave").trim() || "#ffffff" });
     };
     function kick() { if (!raf) raf = requestAnimationFrame(draw); }
     kick();

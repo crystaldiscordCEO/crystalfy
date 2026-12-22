@@ -17,8 +17,8 @@ Crystal.plugin({
     let volume = api.audio.volume;
     let apiReady = null;
 
-    const card = api.ui.element('<div class="yt-card sc-card" hidden></div>');
-    api.ui.css(".sc-card { height: 166px; }");
+    const holder = api.ui.element('<div class="sc-holder" aria-hidden="true"></div>');
+    api.ui.css(".sc-holder { position: fixed; left: 0; top: 0; width: 300px; height: 166px; opacity: 0; pointer-events: none; z-index: -1; }");
 
     const scFetch = (url, opts = {}) => api.lib.netFetch(url, opts);
 
@@ -453,7 +453,6 @@ Crystal.plugin({
       get volume() { return volume; },
       set volume(v) { volume = v; widget?.setVolume(Math.round(v * 100)); },
       async load(t) {
-        card.hidden = false;
         cur = 0;
         dur = t.duration || 0;
         paused = true;
@@ -462,7 +461,9 @@ Crystal.plugin({
           iframe = document.createElement("iframe");
           iframe.allow = "autoplay; encrypted-media";
           iframe.src = trackUrl(t.ref);
-          card.appendChild(iframe);
+          iframe.tabIndex = -1;
+          iframe.style.cssText = "width:100%;height:100%;border:0";
+          holder.appendChild(iframe);
           widget = SC.Widget(iframe);
           await new Promise(r => widget.bind(SC.Widget.Events.READY, r));
           bind();
@@ -473,7 +474,7 @@ Crystal.plugin({
       },
       play() { widget?.play(); return Promise.resolve(); },
       pause() { widget?.pause(); },
-      stop() { paused = true; widget?.pause(); card.hidden = true; }
+      stop() { paused = true; widget?.pause(); }
     };
 
     const emit = api.addEngine("soundcloud", engine);
