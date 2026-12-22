@@ -216,6 +216,6 @@
     }
   });
 
-  Crystal.customThemes = { importTheme, editor, list: () => customs };
+  Crystal.customThemes = { importTheme, editor, cssFor, list: () => customs };
   sync();
 })();

@@ -1125,7 +1125,8 @@ const coreViews = {
   },
   themes(view) {
     view.innerHTML = `<h1>Оформление</h1><div class="sub">Темы применяются мгновенно и сохраняются</div>
-      <div class="theme-grid">${THEMES.filter(t => !t.custom && !t.catalog).map(t => `<button class="theme-card ${t.id === state.theme ? "active" : ""}" data-theme="${t.id}" style="background:${t.c[1]};color:${isPale(t.c[1]) ? "#111" : "#fff"}">
+      <div id="liveThemes"></div>
+      <h3>Обычные темы</h3><div class="theme-grid">${THEMES.filter(t => !t.custom && !t.catalog).map(t => `<button class="theme-card ${t.id === state.theme ? "active" : ""}" data-theme="${t.id}" style="background:${t.c[1]};color:${isPale(t.c[1]) ? "#111" : "#fff"}">
         <div class="mock" style="background:${t.c[0]}"><i style="background:${t.c[1]}"></i><i style="background:linear-gradient(135deg, ${t.c[2]}, ${t.c[3]})"></i></div><b>${t.name}</b><small>${t.note}</small></button>`).join("")}</div>
       <div id="customThemes"></div>
       <h3>Настройки</h3>
@@ -1734,7 +1735,7 @@ function bindCore() {
     if (lp) { if (current()?.lyricsPlain) return; seek(+lp.dataset.t); if (media.paused) play(); return; }
     const tab = t.closest(".tab");
     if (tab) { state.tab = tab.dataset.tab; renderPanel(); syncLyrics(true); return; }
-    const th = t.closest(".theme-card[data-theme], .theme-hit[data-theme]");
+    const th = t.closest(".theme-card[data-theme], .theme-hit[data-theme], .live-card[data-theme]");
     if (th) { setTheme(th.dataset.theme); return; }
     const act = t.closest("[data-act]");
     if (act) { ({ prev, next: () => next(false), toggle })[act.dataset.act](); }

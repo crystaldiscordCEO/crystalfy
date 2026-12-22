@@ -127,31 +127,37 @@ vec3 scene(vec2 p) {
     silk: `
 float field(vec2 p) {
   float t = time * .1;
-  vec2 q = turn(-.55) * p;
-  float w = noise(q * vec2(.8, .35) + t * .5) * 2.4 + noise(q * vec2(1.7, .8) - t * .4) * .7;
-  return sin(q.x * 2.1 + w * 1.9 + t) * .52 + sin(q.x * 5.2 - q.y * .9 + w * 3.4 - t * 1.3) * .17;
+  vec2 q = turn(-.5) * p * 1.1;
+  q.x += .5 * sin(q.y * .9 + t) + .2 * sin(q.y * 2.3 - t * 1.3 + q.x * .8);
+  q.y += .35 * sin(q.x * 1.1 - t * .7);
+  return sin(q.x * 3. + sin(q.y * .8 + t) * 1.5) * .3 + sin(q.x * 6.3 + q.y * .9 - t) * .085 + sin(q.x * 1.2 - t * .5) * .3;
 }
 vec3 scene(vec2 p) {
   float e = .012, h = field(p);
   vec2 d = vec2(field(p + vec2(e, 0.)) - h, field(p + vec2(0., e)) - h) / e;
-  vec3 n = normalize(vec3(-d * .5, 1.));
+  vec3 n = normalize(vec3(-d * .8, 1.));
   float lit = clamp(dot(n, normalize(vec3(-.7, .45, .55))), 0., 1.);
-  float shine = pow(clamp(dot(reflect(vec3(0., 0., -1.), n), normalize(vec3(-.45, .5, .72))), 0., 1.), 9.);
+  float shine = pow(clamp(dot(reflect(vec3(0., 0., -1.), n), normalize(vec3(-.45, .5, .72))), 0., 1.), 11.);
   float back = pow(clamp(dot(n, normalize(vec3(.8, -.2, .35))), 0., 1.), 3.);
-  return ink * .5 + glow * lit * lit * .75 + spark * shine * (.34 + bass * .2) + haze * back * .9;
+  return ink * .5 + glow * pow(lit, 2.6) * .7 + spark * shine * (.42 + bass * .2) + haze * back * .8;
 }`,
     lava: `
 vec3 scene(vec2 p) {
-  float t = time * .14, f = 0.;
-  for (int i = 0; i < 9; i++) {
-    float n = float(i), k = hash(vec2(n, 2.));
-    vec2 o = vec2(sin(n * 2.4 + t * (.35 + k * .4)) * (size.x / size.y) * .95, sin(n * 1.7 + t * (.6 + k * .9)) * 1.05);
-    float r = .16 + .2 * hash(vec2(n, 6.)) + bass * .03;
-    f += r * r / max(.001, dot(p - o, p - o));
+  vec2 q = p * 1.35 + vec2(time * .02, -time * .014);
+  q += .42 * vec2(fbm(q * 1.3 + time * .02), fbm(q * 1.3 + 7. - time * .02));
+  vec2 cell = floor(q), f = fract(q);
+  float near = 8., next = 8.;
+  for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) {
+    vec2 g = vec2(x, y), k = cell + g;
+    vec2 o = .5 + .42 * sin(time * .1 + 6.283 * vec2(hash(k), hash(k + 31.)));
+    float d = length(g + o - f);
+    if (d < near) { next = near; near = d; } else next = min(next, d);
   }
-  float body = smoothstep(.92, 1.12, f);
-  vec3 hot = mix(mix(haze, glow, smoothstep(.95, 1.9, f)), spark, smoothstep(1.8, 11., f) * .8);
-  return ink + haze * smoothstep(.1, 1.1, f) * .5 * (1. - body) + hot * body * .92;
+  float edge = next - near, heat = fbm(q * .9 - time * .035);
+  float wide = .04 + .5 * heat * heat * (1. + bass * .5);
+  float crack = smoothstep(wide * 2.4, 0., edge), core = smoothstep(wide * .55, 0., edge);
+  vec3 rock = ink + haze * .5 * pow(fbm(q * 5.), 2.);
+  return rock + haze * crack * .55 + glow * pow(crack, 3.) * (.62 + bass * .4) + spark * core * core * (.6 + bass * .3);
 }`,
     neon: `
 vec3 scene(vec2 p) {
