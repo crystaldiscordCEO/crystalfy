@@ -5,6 +5,7 @@ Crystal.plugin({
   description: "Показывает громкость в процентах. 100% это обычная громкость, 200% самая большая. Колесо мыши над плеером меняет ее на 5%, а клик по цифре выключает звук и включает обратно",
   inspired: "Volume Percentage для Spicetify",
   tags: ["Звук"],
+  desktop: true,
   defaultEnabled: true,
   start(api) {
     api.ui.css(".vol-num { min-width: 40px; font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; } .vol-num:hover { color: var(--text); }");

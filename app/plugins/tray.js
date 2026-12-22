@@ -5,6 +5,7 @@ Crystal.plugin({
   description: "Иконка Crystalfy возле часов: пауза, следующий и предыдущий трек из меню, название трека в подсказке. Крестик сворачивает плеер в трей, чтобы музыка не обрывалась",
   inspired: "Spotify и AIMP",
   tags: ["Удобство"],
+  desktop: true,
   defaultEnabled: true,
   start(api) {
     const tauri = window.__TAURI__;

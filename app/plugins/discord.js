@@ -5,6 +5,7 @@ Crystal.plugin({
   description: "Показывает в профиле Discord, что ты слушаешь: песню, артиста, обложку, строку текста прямо сейчас, полосу времени и площадку. Работает в приложении Crystalfy, когда Discord открыт",
   inspired: "Spotify в Discord",
   tags: ["Интерфейс"],
+  desktop: true,
   defaultEnabled: true,
   start(api) {
     const { esc } = api.ui;

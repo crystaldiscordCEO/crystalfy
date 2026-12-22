@@ -5,6 +5,7 @@ Crystal.plugin({
   description: "Нажми ? и увидишь все горячие клавиши. Плеером можно управлять вообще без мышки",
   inspired: "Keyboard Shortcuts для Spicetify",
   tags: ["Удобство"],
+  desktop: true,
   defaultEnabled: true,
   start(api) {
     const KEYS = [

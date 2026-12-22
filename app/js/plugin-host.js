@@ -152,6 +152,7 @@
 
   function register(def) {
     if (!def || !def.id || !def.name) { console.error("Плагину нужны id и name", def); return; }
+    if (def.desktop && Crystal.phone.any() || def.graph && Crystal.phone.platform === "ios") return;
     const p = { tags: [], icon: "🧩", author: "Crystalfy", ...def, custom: !!installing || def.custom };
     if (plugins.has(p.id)) stop(plugins.get(p.id));
     plugins.set(p.id, p);

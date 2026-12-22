@@ -751,7 +751,7 @@ async function play() {
     $("#search").focus();
     return toast("Сначала найди трек в поиске");
   }
-  if (!media.engine) {
+  if (!media.engine && window.CrystalShell?.platform !== "ios") {
     const ctx = graph.ensure();
     if (ctx.state === "suspended") await ctx.resume();
   }

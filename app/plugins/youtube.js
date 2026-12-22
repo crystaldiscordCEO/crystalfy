@@ -27,7 +27,7 @@ Crystal.plugin({
     const videoBtn = api.ui.addPlayerButton({ icon: VIDEO_ICON, title: "", onClick: () => fold(!folded) });
     videoBtn.dataset.video = "";
     videoBtn.hidden = true;
-    let folded = api.storage.get("folded", false);
+    let folded = api.storage.get("folded", Crystal.phone.any());
 
     const SLIDE = { duration: 380, easing: "cubic-bezier(.32, .72, 0, 1)" };
     const still = () => api.state.eco || matchMedia("(prefers-reduced-motion: reduce)").matches;

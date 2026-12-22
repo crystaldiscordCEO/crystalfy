@@ -5,6 +5,7 @@ Crystal.plugin({
   description: "10-полосный эквалайзер с пресетами: басы, вокал, электроника, наушники. Действует на песни из Audius: плееры SoundCloud и YouTube менять звук не дают",
   inspired: "Equalizer для Spicetify",
   tags: ["Звук"],
+  graph: true,
   defaultEnabled: true,
   start(api) {
     const FREQS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];

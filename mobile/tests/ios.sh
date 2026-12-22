@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+app="$1"
+here="$(cd "$(dirname "$0")" && pwd)"
+id=app.crystalfy.player
+mkdir -p shots
+device="$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | test("^iPhone"))] | last | .udid')"
+xcrun simctl boot "$device" || true
+xcrun simctl bootstatus "$device" -b
+xcrun simctl install "$device" "$app"
+script="$(cat <<JS
+(async () => {
+  const log = text => webkit.messageHandlers.crystal.postMessage({ cmd: "log", args: { text } });
+  window.onerror = (text, file, line) => { log("error " + text + " " + file + ":" + line); };
+  log(JSON.stringify({ agent: navigator.userAgent, secure: isSecureContext, origin: location.origin, w: innerWidth, h: innerHeight }));
+  try {
+    const net = await CrystalShell.call("fetch", { url: "https://musicbrainz.org/ws/2/artist?query=pharaoh&fmt=json&limit=1", method: "GET", headers: {}, body: "" });
+    log("net " + net.status);
+  } catch (e) { log("net " + e.message); }
+  setInterval(() => log("tick " + JSON.stringify({ time: Crystal.audio.currentTime, paused: Crystal.audio.paused, hidden: document.hidden, song: Crystal.player.current()?.title })), 2000);
+  log("song " + await $(cat "$here/song.js"));
+  setTimeout(() => Crystal.card.open(), 4000);
+})(); 0
+JS
+)"
+SIMCTL_CHILD_CRYSTALFY_EVAL="$script" xcrun simctl launch --console-pty "$device" "$id" > ios.log 2>&1 &
+sleep 12
+xcrun simctl io "$device" screenshot shots/1-start.png
+for _ in $(seq 60); do grep -q "PAGE song" ios.log && break; sleep 1; done
+xcrun simctl io "$device" screenshot shots/2-search.png
+sleep 9
+xcrun simctl io "$device" screenshot shots/3-card.png
+echo "--- background" >> ios.log
+xcrun simctl launch "$device" com.apple.Preferences
+sleep 30
+echo "--- foreground" >> ios.log
+xcrun simctl launch "$device" "$id"
+sleep 6
+xcrun simctl io "$device" screenshot shots/4-back.png
+grep -E "PAGE|---|server|error" ios.log | cut -c1-400
+grep "PAGE song" ios.log | grep -q '"paused":false'

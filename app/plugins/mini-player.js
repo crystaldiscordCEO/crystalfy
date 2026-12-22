@@ -5,6 +5,7 @@ Crystal.plugin({
   description: "Открывает маленькое окно с обложкой и кнопками, которое висит поверх всех программ. Удобно, когда играешь или работаешь",
   inspired: "Picture-in-Picture в Spotify",
   tags: ["Интерфейс", "Удобство"],
+  desktop: true,
   defaultEnabled: true,
   start(api) {
     let win = null;
