@@ -147,10 +147,11 @@ Crystal.plus = (() => {
 
   const need = feature => {
     if (active()) return true;
-    ui.navigate("page", "plus");
-    const card = document.querySelector(`[data-feature="${feature}"]`);
-    card?.scrollIntoView({ block: "center" });
-    card?.classList.add("wanted");
+    ui.navigate("page", "plus").then(() => {
+      const card = document.querySelector(`[data-feature="${feature}"]`);
+      card?.scrollIntoView({ block: "center" });
+      card?.classList.add("wanted");
+    });
     toast("Это часть Crystalfy Plus");
     return false;
   };

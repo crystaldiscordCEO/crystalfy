@@ -292,12 +292,21 @@
 });
 `;
 
+  function open(id) {
+    if (!plugins.has(id)) return;
+    filter.q = "";
+    filter.tag = "Все";
+    if (!running.has(id)) setEnabled(id, true);
+    ui.navigate("plugins").then(() => document.querySelector(`[data-settings="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "center" }));
+  }
+
   let booted = false;
 
   Crystal.plugin = register;
   Crystal.plugins = {
     list: () => [...plugins.values()],
     isRunning: id => running.has(id),
+    open,
     setEnabled,
     installFile,
     async boot() {

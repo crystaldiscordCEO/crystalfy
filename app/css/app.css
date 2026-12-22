@@ -174,7 +174,7 @@ h3 { font-size: 21px; margin: 32px 0 14px; letter-spacing: -.4px; }
 .chip:hover { color: var(--text); }
 .chip.active { background: var(--text); color: var(--bg); border-color: transparent; }
 
-.plugin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.plugin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; align-items: start; }
 .plugin { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; transition: border-color .3s, background .3s, transform .3s var(--spring); }
 .plugin:hover { transform: translateY(-2px); }
 .plugin.on { border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 10%, transparent), var(--surface)); }
@@ -906,3 +906,14 @@ select.field option { background: var(--bg); color: var(--text); }
 .cloud-files .btn { cursor: pointer; }
 .plus-cloud { position: absolute; inset: 0; display: grid; place-items: center; }
 .plus-cloud svg { width: 74px; height: 74px; opacity: .9; }
+
+.own-button { display: grid; gap: 8px; padding: 14px; border-radius: 16px; background: var(--surface-2); }
+.own-button b { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.own-button .field { width: 100%; }
+.plus-status { position: absolute; inset: 0; display: grid; grid-template-columns: 58px 104px; grid-template-rows: 58px 26px; gap: 8px 12px; place-content: center; }
+.plus-status img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; }
+.plus-status > span { padding: 0; display: grid; gap: 7px; align-content: center; }
+.plus-status i { height: 7px; border-radius: 9px; background: var(--text); }
+.plus-status i:nth-child(2) { width: 70%; opacity: .5; }
+.plus-status i:nth-child(3) { width: 45%; opacity: .3; }
+.plus-status em { grid-column: 1 / -1; border-radius: 8px; background: var(--text); color: var(--bg); font-style: normal; font-weight: 700; font-size: 12px; display: grid; place-items: center; }

@@ -1522,8 +1522,10 @@ function navigate(viewName, param = null) {
   const same = state.view === viewName && state.param === param;
   state.view = viewName;
   state.param = param;
-  if (same || state.eco || !document.startViewTransition) { render(); return; }
-  document.startViewTransition(() => { render(); $("#view").scrollTop = 0; }).ready.catch(() => {});
+  if (same || state.eco || !document.startViewTransition) { render(); return Promise.resolve(); }
+  const move = document.startViewTransition(() => { render(); $("#view").scrollTop = 0; });
+  move.ready.catch(() => {});
+  return move.updateCallbackDone;
 }
 
 function toast(text, icon = "") {
