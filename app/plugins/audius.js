@@ -19,6 +19,21 @@ Crystal.plugin({
       return host;
     };
 
+    const toTrack = (t, h) => ({
+      id: "au_" + t.id,
+      title: t.title,
+      artist: t.user?.name || "Audius",
+      album: t.genre || "Audius",
+      genre: t.genre || "",
+      mood: t.mood || "",
+      art: t.artwork?.["480x480"] || t.artwork?.["150x150"] || "",
+      duration: t.duration || 0,
+      src: `${h}/v1/tracks/${t.id}/stream?app_name=Crystalfy`,
+      link: t.permalink ? "https://audius.co" + t.permalink : "",
+      source: "audius",
+      provider: "audius"
+    });
+
     api.addSearchProvider({
       id: "audius",
       name: "Audius",
@@ -26,24 +41,20 @@ Crystal.plugin({
       color: "#cc0fe0",
       icon: '<svg viewBox="0 0 24 24"><path d="M12 3.5 22 20.5h-5.1L12 12.2 7.1 20.5H2z"/></svg>',
       priority: 2,
+      pure: true,
+      async more(track) {
+        const h = await getHost();
+        const genre = track.genre ? `&genre=${encodeURIComponent(track.genre)}` : "";
+        const r = await fetch(`${h}/v1/tracks/trending?time=month${genre}&app_name=Crystalfy&limit=60`);
+        const data = r.ok ? (await r.json()).data || [] : [];
+        return data.filter(t => t.is_streamable !== false).sort(() => Math.random() - .5).slice(0, 24).map(t => toTrack(t, h));
+      },
       async search(q) {
         const h = await getHost();
         const r = await fetch(`${h}/v1/tracks/search?query=${encodeURIComponent(q)}&app_name=Crystalfy&limit=20`);
         if (!r.ok) { host = null; throw new Error(`сервер ответил ${r.status}`); }
         const data = (await r.json()).data || [];
-        return data.filter(t => t.is_streamable !== false).map(t => ({
-          id: "au_" + t.id,
-          title: t.title,
-          artist: t.user?.name || "Audius",
-          album: t.genre || "Audius",
-          genre: t.genre || "",
-          mood: t.mood || "",
-          art: t.artwork?.["480x480"] || t.artwork?.["150x150"] || "",
-          duration: t.duration || 0,
-          src: `${h}/v1/tracks/${t.id}/stream?app_name=Crystalfy`,
-          link: t.permalink ? "https://audius.co" + t.permalink : "",
-          source: "audius"
-        }));
+        return data.filter(t => t.is_streamable !== false).map(t => toTrack(t, h));
       }
     });
 

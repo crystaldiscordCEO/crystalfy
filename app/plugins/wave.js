@@ -15,11 +15,11 @@ Crystal.plugin({
       ban: '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2a7 7 0 0 1 5.6 11.2L7.8 6.4A7 7 0 0 1 12 5zM6.4 7.8l9.8 9.8A7 7 0 0 1 6.4 7.8z"/></svg>'
     };
     const SOURCES = [
-      { id: "soundcloud", name: "SoundCloud", hint: "полные треки, нужны ключи" },
+      { id: "soundcloud", name: "SoundCloud", hint: "полные треки" },
       { id: "audius", name: "Audius", hint: "полные треки" },
       { id: "deezer", name: "Deezer", hint: "умные похожие артисты" },
       { id: "lastfm", name: "Last.fm", hint: "похожие артисты, нужен ключ" },
-      { id: "youtube", name: "YouTube", hint: "тратит квоту ключа" }
+      { id: "youtube", name: "YouTube", hint: "полные треки с каналов артистов" }
     ];
     const MOODS = [
       { id: "mix", name: "Всё сразу" },

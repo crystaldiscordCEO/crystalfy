@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod discord;
+mod level;
 mod site;
 mod update;
 
@@ -176,6 +177,7 @@ fn main() {
         .manage(discord::Discord::spawn())
         .manage(update::Pending::default())
         .manage(site::Dock::default())
+        .manage(level::Meter::default())
         .manage(CloseToTray(AtomicBool::new(true)))
         .setup(|app| {
             build_tray(app.handle())?;
@@ -204,6 +206,8 @@ fn main() {
             site::site_open,
             site::site_url,
             site::site_close,
+            level::level_start,
+            level::level_stop,
             site::site_place,
             update::update_check,
             update::update_install

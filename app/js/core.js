@@ -90,8 +90,8 @@ const graph = {
     this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" });
     this.source = this.ctx.createMediaElementSource(audio);
     this.analyser = this.ctx.createAnalyser();
-    this.analyser.fftSize = 64;
-    this.analyser.smoothingTimeConstant = 0.8;
+    this.analyser.fftSize = 1024;
+    this.analyser.smoothingTimeConstant = 0.55;
     this.analyser.connect(this.ctx.destination);
     this.rebuild();
     events.emit("graph", this.ctx);
@@ -142,7 +142,7 @@ function coverFor(key) {
   return { hue: a, hue2: b, css: `linear-gradient(${ang}deg, hsl(${a} 80% 60%), hsl(${b} 75% 32%))` };
 }
 
-const artCss = art => `url('${String(art).replace(/['"\\\s<>()]/g, c => "%" + c.charCodeAt(0).toString(16).padStart(2, "0"))}') center/cover`;
+const artCss = art => `url('${String(art).replace(/['"\\\s<>()]/g, c => "%" + c.charCodeAt(0).toString(16).padStart(2, "0"))}') center/${/i\.ytimg\.com\/vi\/.*\/hqdefault/.test(art) ? "auto 134%" : "cover"}`;
 
 function softPaint(canvas, css) {
   if (canvas.softCss === css) return;
@@ -280,7 +280,7 @@ const ICONS = {
 function playlistCover(p, tracks) {
   if (p.art) return artCss(p.art);
   const arts = tracks.filter(t => t.art).slice(0, 4);
-  if (!p.icon && arts.length >= 4) return arts.map((t, i) => t.cover.css.split(" center/cover")[0] + ` ${["left top", "right top", "left bottom", "right bottom"][i]}/50% 50% no-repeat`).join(", ");
+  if (!p.icon && arts.length >= 4) return arts.map((t, i) => t.cover.css.split(/ center\/(?:cover|auto)/)[0] + ` ${["left top", "right top", "left bottom", "right bottom"][i]}/50% 50% no-repeat`).join(", ");
   if (!p.icon && arts.length) return arts[0].cover.css;
   return p.color;
 }
@@ -306,8 +306,39 @@ function shuffleArr(a) {
   return a;
 }
 
-async function playList(list, i = 0) {
+const QUEUE_LOW = 3;
+const EXTEND_WAIT = 12000;
+let origin = null;
+let extending = null;
+const originId = t => origin && (origin.source === "auto" ? t?.source : origin.source);
+
+function extendQueue() {
+  const t = current();
+  const id = originId(t);
+  const provider = registry.search.get(id);
+  if (!provider?.more || extending || state.queue.length - state.index - 1 > QUEUE_LOW) return extending;
+  const mine = origin;
+  const job = Promise.resolve().then(() => provider.more(t)).then(items => {
+    if (origin !== mine) return;
+    const names = new Set(state.queue.map(byId).filter(Boolean).map(songKey));
+    const fresh = (items || []).map(x => makeTrack({ ...x, provider: x.provider || id })).filter(x => !(provider.pure && (x.preview || x.needsMatch)) && !names.has(songKey(x)) && names.add(songKey(x)));
+    enqueue(fresh);
+    const ahead = byId(state.queue[state.index + 1]);
+    if (ahead && worthMatching(ahead, true)) matchTrack(ahead, true);
+  }).catch(e => console.warn(`[more ${id}]`, e.message)).finally(() => { if (extending === job) extending = null; });
+  extending = job;
+  return job;
+}
+
+async function playList(list, i = 0, { source = null } = {}) {
   if (!list.length) return;
+  if (registry.search.get(source)?.pure) {
+    const first = list[i];
+    list = list.filter(t => t === first || !t.preview && !t.needsMatch);
+    i = list.indexOf(first);
+  }
+  origin = source ? { source } : null;
+  extending = null;
   list.forEach(t => { if (!state.tracks.includes(t)) remote.set(t.id, t); });
   state.queue = list.map(t => t.id);
   if (state.shuffle) {
@@ -341,6 +372,7 @@ function reorder(ids) {
 }
 
 function restore(list, i) {
+  origin = null;
   list.forEach(t => { if (!state.tracks.includes(t)) remote.set(t.id, t); });
   state.queue = list.map(t => t.id);
   state.index = i;
@@ -390,7 +422,7 @@ async function findFull(t, costly) {
     const late = new Promise(done => {
       poll = setInterval(() => {
         const spare = free.slice(i + 1).some(u => hits.get(u.id));
-        if (Date.now() - began > (spare ? MATCH_PATIENCE : MATCH_LIMIT)) done(null);
+        if (Date.now() - began > (spare ? MATCH_PATIENCE : costly ? MATCH_LIMIT : MATCH_LIMIT * 2)) done(null);
       }, 200);
     });
     const hit = await Promise.race([job, late]);
@@ -488,7 +520,7 @@ function refreshBadges(t) {
       const x = list[+row.dataset.i];
       if (x?.id !== t.id) return;
       $(".t-album", row).innerHTML = badge(x) + esc(x.album);
-      row.lastElementChild.textContent = fmt(x.duration);
+      row.lastElementChild.textContent = lengthOf(x);
     });
   });
 }
@@ -547,6 +579,7 @@ async function load(autoplay) {
   events.emit("trackchange", t);
   if (autoplay) await play();
   if (state.view === "home") refreshRows(); else render();
+  if (token === loadToken) extendQueue();
   const ahead = byId(state.queue[state.index + 1]);
   if (token === loadToken && ahead && worthMatching(ahead, true)) matchTrack(ahead, true);
 }
@@ -584,8 +617,20 @@ function next(auto) {
   if (!state.queue.length) return;
   if (auto && state.repeat === 2) { media.currentTime = 0; play(); return; }
   if (state.index < state.queue.length - 1) state.index++;
+  else if (state.repeat !== 1 && extendQueue()) { awaitMore(auto); return; }
   else if (state.repeat === 1 || !auto) state.index = 0;
   else { media.pause(); return; }
+  load(true);
+}
+
+async function awaitMore(auto) {
+  const token = loadToken;
+  toast("Подбираю, что включить дальше");
+  await Promise.race([extending, new Promise(done => setTimeout(done, EXTEND_WAIT))]);
+  if (token !== loadToken) return;
+  if (state.index < state.queue.length - 1) state.index++;
+  else if (auto) { media.pause(); return; }
+  else state.index = 0;
   load(true);
 }
 
@@ -636,9 +681,19 @@ function paintSource(el, t) {
   el.title = `Открыть страницу трека: ${sourceName(t)}`;
 }
 
+function replay(el, name) {
+  el.classList.remove(name);
+  requestAnimationFrame(() => el.classList.add(name));
+}
+
+let painted = null;
 function updateNowPlaying() {
   const t = current();
   if (!t) return;
+  if (painted !== t.id) {
+    painted = t.id;
+    ["#npCover", "#npTitle", ".np-line"].forEach(s => replay($(s), "swap"));
+  }
   $("#npTitle").textContent = t.title;
   $("#npArtist").textContent = t.artist;
   ["#npCover", "#fsCover"].forEach(s => { $(s).style.background = t.cover.css; });
@@ -680,7 +735,29 @@ function readColors() {
   colors.idle = getComputedStyle(document.body).getPropertyValue("--surface-2").trim();
 }
 
-let waveKey = "";
+const PAST = 240;
+const line = { past: new Float32Array(PAST), at: 0, rise: 0, soft: 0, carry: 0, last: 0, phase: 0, grow: 0, want: 0, head: 0, tall: 0 };
+
+function moveLine(now) {
+  const passed = Math.min(64, now - line.last);
+  line.last = now;
+  line.grow += (line.want - line.grow) * Math.min(1, passed / 90);
+  const sound = state.eco ? null : Crystal.pulse?.read(now);
+  const loud = sound && !media.paused ? sound.level : 0;
+  line.head += ((sound && !media.paused ? sound.bass : 0) - line.head) * Math.min(1, passed / 45);
+  line.tall += ((media.paused || state.eco ? 0 : 1) - line.tall) * Math.min(1, passed / 220);
+  if (line.tall < 0.004) line.tall = 0;
+  line.phase += passed * 0.0052 * line.tall;
+  line.carry += passed;
+  while (line.carry >= 16) {
+    line.carry -= 16;
+    line.at = (line.at + 1) % PAST;
+    line.rise += (loud - line.rise) * 0.24;
+    line.soft += (line.rise - line.soft) * 0.24;
+    line.past[line.at] = line.soft;
+  }
+}
+
 function drawWave(force = true) {
   const c = $("#wave");
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -688,32 +765,65 @@ function drawWave(force = true) {
   const { w, h } = drawWave;
   if (!w || !h) return;
   if (force || !colors.accent) readColors();
-  const dur = media.duration || current()?.duration || 0;
-  const edge = Math.round((dur ? Math.min(1, exactTime() / dur) : 0) * w * 4) / 4;
-  const key = `${edge}|${w}|${h}|${colors.accent}|${colors.idle}`;
-  if (!force && key === waveKey) return;
-  waveKey = key;
+  moveLine(performance.now());
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   const g = c.getContext("2d");
+  const dur = media.duration || current()?.duration || 0;
+  const thick = (4 + line.grow * 1.5) * dpr;
+  const knob = (6 + line.grow * 1.5 + line.head * 2.5) * dpr;
+  const from = thick / 2;
+  const to = w - knob - dpr;
+  const start = knob + dpr;
+  const x = start + (dur ? Math.min(1, exactTime() / dur) : 0) * (to - start);
+  const mid = h / 2;
   g.clearRect(0, 0, w, h);
-  const bw = 2.5 * dpr;
-  const step = bw + 2 * dpr;
-  const bh = Math.max(3 * dpr, h * 0.092);
-  const y = (h - bh) / 2;
-  const count = Math.floor(w / step);
-  const bars = (from, to, color, clipFrom, clipTo) => {
-    g.save();
-    g.beginPath();
-    g.rect(clipFrom, 0, clipTo - clipFrom, h);
-    g.clip();
-    g.fillStyle = color;
-    g.beginPath();
-    for (let i = Math.max(0, from); i < Math.min(count, to); i++) g.roundRect(i * step, y, bw, bh, bw / 2);
-    g.fill();
-    g.restore();
+  g.lineCap = g.lineJoin = "round";
+  g.lineWidth = thick;
+  g.strokeStyle = colors.idle;
+  g.beginPath();
+  g.moveTo(x, mid);
+  g.lineTo(w - thick / 2, mid);
+  g.stroke();
+  g.strokeStyle = colors.accent;
+  g.beginPath();
+  g.moveTo(from, mid);
+  if (line.tall) {
+    const room = (h - thick) / 2 - dpr;
+    const step = 3 * dpr;
+    for (let px = from + step; px < x; px += step) {
+      const back = (x - px) / dpr;
+      const slot = back / 1.7;
+      const i = Math.floor(slot);
+      const older = i + 1 < PAST ? line.past[(line.at - i - 1 + PAST) % PAST] : 0;
+      const loud = i < PAST ? line.past[(line.at - i + PAST) % PAST] * (1 - slot + i) + older * (slot - i) : 0;
+      const edge = Math.min(1, back / 26) * Math.min(1, (px - from) / (30 * dpr));
+      const tall = (0.1 + loud * 1.15 * Math.max(0.25, 1 - back / 420)) * edge * line.tall * room;
+      g.lineTo(px, mid + Math.sin(back / 9.5 - line.phase) * tall);
+    }
+  }
+  g.lineTo(x, mid);
+  g.stroke();
+  g.fillStyle = colors.accent;
+  g.globalAlpha = 0.22 * line.head;
+  g.beginPath();
+  g.arc(x, mid, knob * 1.7, 0, Math.PI * 2);
+  g.fill();
+  g.globalAlpha = 1;
+  g.beginPath();
+  g.arc(x, mid, knob, 0, Math.PI * 2);
+  g.fill();
+}
+
+let settling = 0;
+function settle() {
+  if (settling) return;
+  const step = () => {
+    settling = 0;
+    if (!media.paused && liveRaf) return;
+    drawWave(false);
+    if (line.tall && media.paused || Math.abs(line.want - line.grow) > 0.01 || line.head > 0.01) settling = requestAnimationFrame(step);
   };
-  bars(0, Math.ceil(edge / step), colors.accent, 0, edge);
-  bars(Math.floor(edge / step), count, colors.idle, edge, w);
+  settling = requestAnimationFrame(step);
 }
 
 let liveRaf = 0;
@@ -744,22 +854,21 @@ function live(now) {
 const startLive = () => { if (!liveRaf) liveRaf = requestAnimationFrame(live); };
 
 let vizRaf = 0;
-let vizData = null;
-function vizLoop() {
+function vizLoop(now) {
   vizRaf = 0;
-  if (media.paused || media.engine || document.hidden || !state.viz || state.eco || !graph.analyser) { clearViz(); return; }
+  if (media.paused || document.hidden || !state.viz || state.eco || !Crystal.pulse) { clearViz(); return; }
   vizRaf = requestAnimationFrame(vizLoop);
+  const sound = Crystal.pulse.read(now);
+  if (!sound.real) { clearViz(); return; }
   const c = $("#viz");
   const g = c.getContext("2d");
-  vizData ||= new Uint8Array(graph.analyser.frequencyBinCount);
-  graph.analyser.getByteFrequencyData(vizData);
   g.clearRect(0, 0, c.width, c.height);
   if (!colors.accent) readColors();
   g.fillStyle = colors.accent;
   const bars = 12;
   const bw = c.width / bars;
   for (let i = 0; i < bars; i++) {
-    const bh = Math.max(2, (vizData[i + 1] / 255) * c.height);
+    const bh = Math.max(2, sound.bands[i] * c.height);
     g.fillRect(i * bw + 1, (c.height - bh) / 2, bw - 2.5, bh);
   }
 }
@@ -919,8 +1028,10 @@ const lists = {};
 function badge(t) {
   const p = t.provider && registry.search.get(t.provider);
   if (!p) return "";
-  return `<span class="src-badge" style="--b:${p.color || "var(--muted)"}">${esc(p.short || p.name)}${t.preview ? " · 30с" : ""}</span>`;
+  return `<span class="src-badge" style="--b:${p.color || "var(--muted)"}">${esc(p.short || p.name)}${t.preview && (t.tried || !matchers(t, true).length) ? " · 30с" : ""}</span>`;
 }
+
+const lengthOf = t => { const n = t.preview && t.full || t.duration; return n ? fmt(n) : ""; };
 
 function rowPlay(t, i, playing) {
   const on = playing && !media.paused;
@@ -938,7 +1049,7 @@ function trackTable(list, key = "main") {
       return `<tr class="row ${playing ? "playing" : ""}" data-i="${i}"><td>${rowPlay(t, i, playing)}</td>
         <td><div class="t-main"><div class="cover" style="background:${t.cover.css}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div></td>
         <td class="t-album">${badge(t)}${esc(t.album)}</td>
-        <td class="like-cell"><button class="row-like ${isLiked(t) ? "on" : ""}" data-like-row="${i}" title="Нравится">${isLiked(t) ? ICONS.heart : ICONS.heartLine}</button><button class="row-like" data-add-row="${i}" title="В плейлист">${ICONS.plus}</button></td><td>${fmt(t.duration)}</td></tr>`;
+        <td class="like-cell"><button class="row-like ${isLiked(t) ? "on" : ""}" data-like-row="${i}" title="Нравится">${isLiked(t) ? ICONS.heart : ICONS.heartLine}</button><button class="row-like" data-add-row="${i}" title="В плейлист">${ICONS.plus}</button></td><td>${lengthOf(t)}</td></tr>`;
     }).join("") + "</tbody></table>";
 }
 
@@ -1033,8 +1144,7 @@ const aliasOf = q => {
   return { artist: ALIASES[name], full: `${ALIASES[name]} ${rest}`.trim() };
 };
 
-const FEW = 8;
-const online = { q: "", results: new Map(), versions: [], filter: store.get("searchSource", "all"), timer: 0, token: 0 };
+const online = { q: "", results: new Map(), versions: [], filter: store.get("searchSource", "all"), timer: 0, token: 0, hidden: new Set(store.get("hiddenSources", [])), extras: store.get("searchExtras", true), shown: new Map() };
 const searchMemo = new Map();
 
 function searchIn(id, q, onPart) {
@@ -1050,25 +1160,23 @@ function searchIn(id, q, onPart) {
   return job;
 }
 
-const activeSource = () => registry.search.has(online.filter) ? online.filter : "all";
+const shownSources = () => [...registry.search].filter(([id]) => !online.hidden.has(id)).sort((a, b) => (a[1].priority || 0) - (b[1].priority || 0));
+const activeSource = () => registry.search.has(online.filter) && !online.hidden.has(online.filter) ? online.filter : "all";
 
 const SEARCH_LIMIT = 9000;
-const ELSEWHERE_AFTER = 2500;
 
 function searchSource(id, wait = 0) {
   const { q, token } = online;
   const p = registry.search.get(id);
-  if (!p || online.results.has(id) || p.locked?.()) return;
+  if (!p || p.picker || online.results.has(id) || p.locked?.()) return;
   let late = false;
   const ready = items => items.map(t => makeTrack({ ...t, provider: id }));
   const settle = result => {
     if (token !== online.token) return;
     online.results.set(id, result);
-    if (result.status !== "loading" && result.items.length < FEW) searchElsewhere(id);
     renderOnline();
   };
   online.results.set(id, { status: "loading", items: [] });
-  setTimeout(() => { if (token === online.token && (online.results.get(id)?.items.length || 0) < FEW) searchElsewhere(id); }, wait + ELSEWHERE_AFTER);
   const limit = setTimeout(() => {
     late = true;
     if (token === online.token) settle({ status: "ok", items: online.results.get(id)?.items || [], slow: true });
@@ -1082,12 +1190,23 @@ function searchSource(id, wait = 0) {
 
 function searchSources() {
   const picked = activeSource();
-  if (picked !== "all") searchSource(picked);
-  else registry.search.forEach((p, id) => searchSource(id, p.pause || 0));
+  if (picked === "all") {
+    shownSources().forEach(([id, p]) => searchSource(id, p.pause || 0));
+    if (online.extras && online.versionsFor !== online.token) searchVersions();
+  } else if (!registry.search.get(picked).whole?.()) searchSource(picked);
+  warmUp();
 }
 
-function searchElsewhere(id) {
-  if (activeSource() === id) registry.search.forEach((p, other) => searchSource(other));
+let warming = 0;
+function warmUp() {
+  clearTimeout(warming);
+  const { token } = online;
+  warming = setTimeout(async () => {
+    for (const t of mergeResults(activeSource()).slice(0, 4)) {
+      if (token !== online.token || state.view !== "search") return;
+      if (worthMatching(t)) await matchTrack(t);
+    }
+  }, 3000);
 }
 
 function pickSource(id) {
@@ -1101,12 +1220,26 @@ function pickSource(id) {
 function searchAgain() {
   online.results = new Map();
   online.token++;
-  if (online.q) { searchSources(); searchVersions(); }
+  online.versions = [];
+  if (online.q) searchSources();
   renderOnline();
+}
+
+function searchSettings(anchor) {
+  const flip = (set, id) => { set.has(id) ? set.delete(id) : set.add(id); };
+  const again = () => { searchAgain(); setTimeout(() => searchSettings(anchor)); };
+  popover(anchor, [
+    ...[...registry.search].sort((a, b) => (a[1].priority || 0) - (b[1].priority || 0)).map(([id, p]) => ({
+      label: p.name, active: !online.hidden.has(id), hint: online.hidden.has(id) ? "выключен" : "✓",
+      run: () => { flip(online.hidden, id); store.set("hiddenSources", [...online.hidden]); again(); }
+    })),
+    { label: "Ремиксы под результатами в «Везде»", active: online.extras, hint: online.extras ? "✓" : "выключены", run: () => { online.extras = !online.extras; store.set("searchExtras", online.extras); again(); } }
+  ], "Где искать");
 }
 
 function searchVersions() {
   const { q, token } = online;
+  online.versionsFor = token;
   const words = [...new Set(plain(aliasOf(q)?.full || q).split(" ").filter(Boolean))];
   online.versions = [];
   if (!words.length || /^https?:/i.test(q.trim())) return;
@@ -1122,11 +1255,11 @@ function renderSources() {
   const box = $("#sources");
   const picked = activeSource();
   const list = [["all", { name: "Везде", icon: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.8a15 15 0 0 0-1.3-3.3A8 8 0 0 1 18.9 8zM12 4.1c.8 1.1 1.5 2.4 1.9 3.9h-3.8c.4-1.5 1.1-2.8 1.9-3.9zM4.3 14a8 8 0 0 1 0-4h3.3a17 17 0 0 0 0 4zm.8 2h2.8a15 15 0 0 0 1.3 3.3A8 8 0 0 1 5.1 16zm2.8-8H5.1a8 8 0 0 1 4.1-3.3A15 15 0 0 0 7.9 8zM12 19.9c-.8-1.1-1.5-2.4-1.9-3.9h3.8a12 12 0 0 1-1.9 3.9zM14.3 14H9.7a15 15 0 0 1 0-4h4.6a15 15 0 0 1 0 4zm.5 5.3a15 15 0 0 0 1.3-3.3h2.8a8 8 0 0 1-4.1 3.3zm1.6-5.3a17 17 0 0 0 0-4h3.3a8 8 0 0 1 0 4z"/></svg>' }],
-    ...[...registry.search].sort((a, b) => (a[1].priority || 0) - (b[1].priority || 0))];
+    ...shownSources()];
   const shape = list.map(([id]) => id).join();
   if (box.dataset.shape !== shape) {
     box.dataset.shape = shape;
-    box.innerHTML = '<i class="src-pill"></i>' + list.map(([id, p]) => `<button class="src-tab" data-online-filter="${esc(id)}" aria-pressed="false">${p.icon || ""}<span>${esc(p.short || p.name)}</span><em></em></button>`).join("");
+    box.innerHTML = '<i class="src-pill"></i>' + list.map(([id, p]) => `<button class="src-tab" data-online-filter="${esc(id)}" aria-pressed="false">${p.icon || ""}<span>${esc(p.short || p.name)}</span><em></em></button>`).join("") + '<button class="src-tab src-more" data-src-setup title="Настроить площадки" aria-label="Настроить площадки"><svg viewBox="0 0 24 24"><path d="M4 7h8.2a3 3 0 0 1 5.6 0H20v2h-2.2a3 3 0 0 1-5.6 0H4zm0 8h2.2a3 3 0 0 1 5.6 0H20v2h-8.2a3 3 0 0 1-5.6 0H4z"/></svg></button>';
   }
   list.forEach(([id, p]) => {
     const tab = box.querySelector(`[data-online-filter="${CSS.escape(id)}"]`);
@@ -1156,7 +1289,9 @@ function runOnlineSearch(q) {
     online.q = q;
     online.results = new Map();
     online.token++;
-    if (q) { searchSources(); searchVersions(); }
+    online.versions = [];
+    online.shown.clear();
+    if (q) searchSources();
     renderOnline();
   }, 280);
 }
@@ -1165,7 +1300,7 @@ const plain = s => s.toLowerCase().replace(/ё/g, "е").replace(/(?<=\p{L})!(?=\
 const songKey = t => plain(t.artist) + "|" + plain(t.title);
 
 const songNames = (title, artist) => {
-  const bare = title.replace(/\s*[([](feat|ft|prod|with|при уч|from|remaster|\d{4} remaster)[^)\]]*[)\]]/gi, "").replace(/\s+-\s+(\d{4}\s+)?(remaster(ed)?|single version|radio edit|album version|from\b).*$/i, "").replace(/\s+(feat|ft|prod)\.?\s.*$/i, "");
+  const bare = title.replace(/\([^()]*\)(?=[^()]*\))/g, " ").replace(/\s*[([](feat|ft|prod|with|при уч|from|remaster|\d{4} remaster)[^)\]]*[)\]]/gi, "").replace(/\s+-\s+(\d{4}\s+)?(remaster(ed)?|single version|radio edit|album version|from\b).*$/i, "").replace(/\s+(feat|ft|prod)\.?\s.*$/i, "");
   const names = [plain(bare)];
   const parts = bare.split(/\s+[-–—]\s+/);
   const who = artist.split(/,\s|\s&\s|\sfeat/i).map(plain).filter(Boolean);
@@ -1203,7 +1338,7 @@ async function findVersions(query, { words, sources = ["deezer", "audius"], onPa
 }
 
 function mergeResults(picked) {
-  if (picked !== "all") return online.results.get(picked)?.items || [];
+  if (picked !== "all") return [...online.results.get(picked)?.items || []].sort((a, b) => !!(a.preview || a.needsMatch) - !!(b.preview || b.needsMatch));
   const words = [...new Set(plain(aliasOf(online.q)?.full || online.q).split(" ").filter(Boolean))];
   const scored = [...online.results].flatMap(([id, r]) => {
     const p = registry.search.get(id);
@@ -1240,7 +1375,7 @@ function renderOnline() {
   if (!online.q || !registry.search.size) { box.innerHTML = ""; return; }
   const whole = provider?.whole?.(online.q);
   if (whole) {
-    if (!box.querySelector("[data-whole]")) box.innerHTML = whole;
+    if (box.querySelector("[data-whole]")?.dataset.whole !== picked) box.innerHTML = whole;
     return;
   }
   const wanted = [...online.results].filter(([id]) => picked === "all" || picked === id);
@@ -1249,8 +1384,7 @@ function renderOnline() {
   const items = mergeResults(picked);
   const shown = new Set(items.map(songKey));
   const fresh = list => list.filter(t => !shown.has(songKey(t)) && shown.add(songKey(t)));
-  const versions = fresh(online.versions).slice(0, 30);
-  const others = provider && items.length < FEW ? fresh(mergeResults("all")).slice(0, 30) : [];
+  const versions = provider || !online.extras ? [] : fresh(online.versions).slice(0, 30);
   const slow = wanted.some(([, r]) => r.slow);
   const extra = provider?.extra?.(online.q) || "";
   const status = loading ? "Ищу..." : slow ? "Площадка отвечает слишком долго. Попробуй еще раз или проверь интернет" : provider?.empty || "Ничего не нашлось";
@@ -1258,8 +1392,16 @@ function renderOnline() {
     ${errors.length ? `<div class="sub" style="font-size:13px">${errors.join("<br>")}</div>` : ""}
     ${extra}
     ${items.length ? trackTable(items, "online") : `<div class="empty">${esc(status)}</div>`}
-    ${versions.length ? `<h3>Ремиксы и другие версии</h3>${trackTable(versions, "versions")}` : ""}
-    ${others.length ? `<h3>На других площадках</h3>${trackTable(others, "others")}` : ""}`;
+    ${versions.length ? `<h3>Ремиксы и другие версии</h3>${trackTable(versions, "versions")}` : ""}`;
+  let late = 0;
+  $$("tr.row", box).forEach(row => {
+    const t = lists[row.closest("table").dataset.list][+row.dataset.i];
+    if (!online.shown.has(t.id)) online.shown.set(t.id, performance.now() + Math.min(late++, 14) * 28);
+    const wait = online.shown.get(t.id) - performance.now();
+    if (wait < -500) return;
+    row.style.setProperty("--late", Math.round(wait) + "ms");
+    row.classList.add("fresh");
+  });
 }
 
 function settingRow(key, title, hint) {
@@ -1312,7 +1454,7 @@ function popover(anchor, items, title) {
   const r = anchor.getBoundingClientRect();
   const pr = el.getBoundingClientRect();
   el.style.left = Math.min(window.innerWidth - pr.width - 12, Math.max(12, r.left + r.width / 2 - pr.width / 2)) + "px";
-  el.style.top = Math.max(12, r.top - pr.height - 10) + "px";
+  el.style.top = (r.top - pr.height - 10 < 12 ? Math.min(r.bottom + 10, window.innerHeight - pr.height - 12) : r.top - pr.height - 10) + "px";
   el.addEventListener("click", e => {
     const b = e.target.closest("button[data-i]");
     if (!b) return;
@@ -1417,8 +1559,8 @@ const mediaHandlers = {
     const t = current();
     if (t && (!t.duration || t.preview)) { t.duration = media.duration; render(); }
   },
-  play() { setPlayIcon(); startViz(); startLive(); refreshRows(); events.emit("play"); },
-  pause() { setPlayIcon(); refreshRows(); events.emit("pause"); },
+  play() { setPlayIcon(); replay($("#playBtn"), "beat"); startViz(); startLive(); refreshRows(); events.emit("play"); },
+  pause() { setPlayIcon(); settle(); refreshRows(); events.emit("pause"); },
   ended() { events.emit("ended", current()); next(true); },
   error() {
     const t = current();
@@ -1485,13 +1627,17 @@ function bindCore() {
     }
     const of = t.closest("[data-online-filter]");
     if (of) { pickSource(of.dataset.onlineFilter); return; }
+    const setup = t.closest("[data-src-setup]");
+    if (setup) { searchSettings(setup); return; }
     const row = t.closest("tr.row");
     if (row) {
+      const name = row.closest("table").dataset.list;
+      const from = { source: name === "online" && activeSource() !== "all" ? activeSource() : name === "online" || name === "versions" ? "auto" : null };
       const list = lists[row.closest("table").dataset.list] || currentList;
       const tr = list[+row.dataset.i];
       const same = current()?.id === tr.id;
-      if (t.closest(".row-play")) { same ? toggle() : playList(list, +row.dataset.i); return; }
-      if (!same) playList(list, +row.dataset.i);
+      if (t.closest(".row-play")) { same ? toggle() : playList(list, +row.dataset.i, from); return; }
+      if (!same) playList(list, +row.dataset.i, from);
       Crystal.card.open($(".t-main .cover", row));
       return;
     }
@@ -1566,6 +1712,8 @@ function bindCore() {
   };
   wave.onpointermove = e => { if (dragging) seekTo(e); };
   wave.onpointerup = () => { dragging = false; };
+  wave.onpointerenter = () => { line.want = 1; settle(); };
+  wave.onpointerleave = () => { line.want = 0; settle(); };
 
   Object.entries(mediaHandlers).forEach(([name, fn]) => audio.addEventListener(name, () => { if (!media.engine) fn(); }));
   audio.addEventListener("error", () => {
@@ -1646,7 +1794,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "0.9.0",
+  version: "0.9.1",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },

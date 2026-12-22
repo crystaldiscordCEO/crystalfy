@@ -254,6 +254,23 @@ Crystal.plugin({
       };
     };
 
+    Crystal.services = Crystal.services || {};
+    const topOf = async uri => ((await spotifyEntity("artist", uri.split(":").pop()))?.trackList || []).filter(t => t.title && t.uri);
+    const spotifyMore = async track => {
+      const id = track.link?.match(/track\/(\w+)/)?.[1];
+      if (!id) return [];
+      const first = (await spotifyEntity("track", id))?.artists || [];
+      const own = (await Promise.all(first.slice(0, 2).map(a => topOf(a.uri).catch(() => [])))).flat();
+      const guests = own.filter(t => /,/.test(t.subtitle || "")).sort(() => Math.random() - .5).slice(0, 4);
+      const seen = new Set(first.map(a => a.uri));
+      const near = (await Promise.all(guests.map(t => spotifyEntity("track", t.uri.split(":").pop()).catch(() => null)))).flatMap(e => e?.artists || []).filter(a => !seen.has(a.uri) && seen.add(a.uri)).slice(0, 4);
+      const other = (await Promise.all(near.map(a => topOf(a.uri).catch(() => [])))).flatMap(list => list.slice(0, 4));
+      const ids = [...new Set([...own.slice(0, 10), ...other].map(t => t.uri.split(":").pop()))].filter(x => x !== id).sort(() => Math.random() - .5).slice(0, 14);
+      return (await pool(ids, 4, async x => ({ ...await spotifyTrack(x), id: "sp_" + x, needsMatch: true, source: "spotify", provider: "spotify" }))).filter(t => t.title);
+    };
+    Crystal.services.spotify = { track: spotifyTrack, more: spotifyMore };
+    api.onDispose(() => { delete Crystal.services.spotify; });
+
     const spotifyTracks = async ids => {
       let done = 0;
       const list = await pool(ids, 6, async id => {

@@ -2,12 +2,13 @@ Crystal.plugin({
   id: "youtube",
   name: "YouTube",
   icon: "▶️",
-  description: "Полные треки почти любых артистов. Официальные клипы находит без ключа по открытой базе Wikidata, с бесплатным ключом от Google ищет по всему YouTube. Играет через официальный плеер, который по правилам YouTube должен оставаться видимым",
+  description: "Полные треки почти любых артистов. Без ключа ищет на каналах самих артистов и открывает поиск YouTube прямо в плеере, с бесплатным ключом от Google показывает весь YouTube списком. Играет через официальный плеер, который по правилам YouTube должен оставаться видимым",
   inspired: "YouTube IFrame API",
   tags: ["Поиск"],
   defaultEnabled: true,
   start(api) {
     const { esc } = api.ui;
+    const { links, directory, finder, lead } = Crystal.artists;
     let player = null;
     let active = null;
     let ready = null;
@@ -26,8 +27,8 @@ Crystal.plugin({
     };
 
     const split = (title, channel) => {
-      const clean = title.replace(/\s*[([](official|music|lyric|audio|video|hd|4k|клип|премьера)[^)\]]*[)\]]/gi, "").trim();
-      const m = clean.split(/\s+[-–]\s+/);
+      const clean = title.replace(/\s*[([](official|music|lyric|audio|video|hd|4k|клип|премьера|mood|visual)[^)\]]*[)\]]/gi, "").trim();
+      const m = clean.split(/\s+[-\u2013\u2014]\s+/);
       if (m.length > 1) return { artist: m[0].trim(), title: m.slice(1).join(" - ").trim() };
       return { artist: channel.replace(/\s*-\s*Topic$/i, "").replace(/VEVO$/i, "").trim(), title: clean };
     };
@@ -64,6 +65,261 @@ Crystal.plugin({
         }).filter(t => !t.duration || t.duration < 1200);
     };
 
+    const ORIGIN = location.protocol.startsWith("http") ? { origin: location.origin } : {};
+    const hasKey = () => !!api.storage.get("key", "");
+    let loading = null;
+    const script = () => loading ||= new Promise((resolve, reject) => {
+      if (window.YT?.Player) { resolve(); return; }
+      const fail = () => { loading = null; reject(new Error("YouTube недоступен")); };
+      const timer = setTimeout(fail, 12000);
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { clearTimeout(timer); prev?.(); resolve(); };
+      const s = document.createElement("script");
+      s.src = "https://www.youtube.com/iframe_api";
+      s.onerror = fail;
+      document.head.appendChild(s);
+    });
+
+    const DAY = 24 * 60 * 60 * 1000;
+    const lists = api.storage.get("lists", {});
+    const reading = new Map();
+    let slots = 3;
+    const waiting = [];
+    const inSlot = async job => {
+      if (slots) slots--;
+      else await new Promise(go => waiting.push(go));
+      try { return await job(); } finally { waiting.length ? waiting.shift()() : slots++; }
+    };
+
+    const readList = async list => {
+      await script();
+      return new Promise(resolve => {
+        const box = document.createElement("div");
+        box.style.cssText = "position:fixed;left:0;top:0;width:200px;height:200px;opacity:0;pointer-events:none;z-index:-1";
+        box.appendChild(document.createElement("div"));
+        document.body.appendChild(box);
+        let reader = null;
+        let poll = 0;
+        const done = ids => {
+          clearInterval(poll);
+          clearTimeout(limit);
+          try { reader?.destroy(); } catch {}
+          box.remove();
+          resolve(ids);
+        };
+        const limit = setTimeout(() => done([]), 9000);
+        reader = new YT.Player(box.firstChild, {
+          width: "200",
+          height: "200",
+          playerVars: { listType: "playlist", list, ...ORIGIN },
+          events: {
+            onReady: () => { poll = setInterval(() => { const ids = reader.getPlaylist?.(); if (ids?.length) done(ids); }, 150); },
+            onError: () => setTimeout(() => done(reader.getPlaylist?.() || []), 600)
+          }
+        });
+      });
+    };
+
+    const listOf = (list, age = 7 * DAY) => {
+      const known = lists[list];
+      if (known && Date.now() - known.at < age) return Promise.resolve(known.ids);
+      if (!reading.has(list)) reading.set(list, inSlot(() => readList(list)).then(ids => {
+        if (!ids.length) return known?.ids || [];
+        lists[list] = { at: Date.now(), ids: ids.slice(0, 150) };
+        Object.keys(lists).sort((a, b) => lists[b].at - lists[a].at).slice(60).forEach(k => delete lists[k]);
+        api.storage.set("lists", lists);
+        return lists[list].ids;
+      }).finally(() => reading.delete(list)));
+      return reading.get(list);
+    };
+
+    const names = new Map(api.storage.get("names", []));
+    let saving = 0;
+    const saveNames = () => {
+      clearTimeout(saving);
+      saving = setTimeout(() => api.storage.set("names", [...names].slice(-5000)), 1500);
+    };
+    const nameOf = async id => {
+      if (names.has(id)) return names.get(id);
+      const r = await api.lib.netFetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`);
+      if (!r.ok && ![400, 401, 403, 404].includes(r.status)) throw new Error(`YouTube: ${r.status}`);
+      const j = r.ok ? await r.json() : null;
+      names.set(id, j ? [j.title, j.author_name, (j.author_url || "").replace(/^https?:\/\/www\.youtube\.com/, "")] : 0);
+      saveNames();
+      return names.get(id);
+    };
+
+    const videoTrack = (id, name, plays = 0) => ({
+      id: "yt_" + id,
+      ...split(name[0], name[1]),
+      album: "YouTube",
+      art: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      duration: 0,
+      engine: "youtube",
+      ref: id,
+      link: "https://www.youtube.com/watch?v=" + id,
+      source: "youtube",
+      provider: "youtube",
+      plays
+    });
+
+    const named = async (ids, { max = 120, onPart = () => {}, until = () => false } = {}) => {
+      const pickIds = ids.slice(0, max);
+      const out = new Array(pickIds.length);
+      let at = 0;
+      let stop = false;
+      let told = 0;
+      const ready = () => out.filter(Boolean);
+      await Promise.all(Array.from({ length: 18 }, async () => {
+        while (at < pickIds.length && !stop) {
+          const i = at++;
+          const name = await nameOf(pickIds[i]).catch(() => null);
+          if (!name) continue;
+          out[i] = videoTrack(pickIds[i], name, ids.length - i);
+          if (until(out[i])) stop = true;
+          if (Date.now() - told > 250) { told = Date.now(); onPart(ready()); }
+        }
+      }));
+      return ready();
+    };
+
+    const channelVideos = async (channel, opts) => {
+      if (!channel) return [];
+      const popular = await listOf("UULP" + channel);
+      return named(popular.length ? popular : await listOf("UU" + channel), opts);
+    };
+
+    const directoryMap = directory("data/youtube.txt", id => id);
+    const channels = api.storage.get("channels", {});
+    const knownChannels = async artist => {
+      const key = Crystal.artists.norm(artist);
+      return (await directoryMap()).get(key) || (channels[key] && Date.now() - channels[key].at < 30 * DAY ? channels[key].ids : null);
+    };
+    const channelAt = async page => {
+      const direct = page.match(/\/channel\/UC([\w-]{22})/)?.[1];
+      if (direct) return direct;
+      const r = await api.lib.netFetch(page.replace("//youtube", "//www.youtube").replace("//music.", "//www."));
+      return r.ok ? (await r.text()).match(/"(?:externalId|browseId)":"UC([\w-]{22})"/)?.[1] : null;
+    };
+    const pages = api.storage.get("pages", {});
+    const pageId = async page => {
+      pages[page] ||= await channelAt("https://www.youtube.com" + page);
+      api.storage.set("pages", pages);
+      return pages[page];
+    };
+    const saveChannels = (artist, ids) => {
+      channels[Crystal.artists.norm(artist)] = { at: Date.now(), ids };
+      api.storage.set("channels", channels);
+      return ids;
+    };
+
+    const mix = (ref, max = 30, onPart) => listOf("RD" + ref, 3 * DAY).then(ids => named(ids, { max, onPart }));
+    const sings = (t, artist) => ` ${Crystal.artists.norm(t.artist)} `.includes(` ${Crystal.artists.norm(artist)} `);
+    const spotted = new Map();
+    const lookAround = async (artist, { found, watch }) => {
+      const take = list => {
+        const before = found.size;
+        list.filter(t => sings(t, artist)).forEach(t => found.set(t.ref, t));
+        if (found.size > before) watch.forEach(fn => fn([...found.values()]));
+      };
+      const mixes = (ids, max) => Promise.all(ids.map(id => mix(id, max, take).then(take)));
+      const own = (await knownChannels(artist))?.[0];
+      const near = await Crystal.services.similar?.artists(artist).catch(() => []) || [];
+      const start = [...new Set((await Promise.all(near.map(async name => (await knownChannels(name))?.[0]))).filter(Boolean))].filter(id => id !== own).slice(0, own ? 1 : 3);
+      const tops = async () => (await Promise.all(start.map(id => listOf("UULP" + id)))).map(ids => ids[0]).filter(Boolean);
+      await (own ? mixes((await listOf("UULP" + own)).slice(0, 3), 50) : mixes(await tops(), 26));
+      const hosts = new Map();
+      [...found.keys()].forEach(ref => { const page = names.get(ref)?.[2]; if (page) hosts.set(page, (hosts.get(page) || 0) + 1); });
+      const labels = [...hosts].sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+      const read = async page => {
+        const id = await pageId(page).catch(() => null);
+        if (id && id !== own) take(await channelVideos(id, { max: 150, onPart: take }));
+      };
+      await Promise.all([own ? null : mixes([...found.keys()].slice(0, 2), 50), ...labels.map(read)]);
+      const page = [...found.keys()].map(ref => names.get(ref)).find(n => n?.[2] && Crystal.artists.norm(n[1].replace(/\s*(-\s*topic|vevo|official)\s*$/i, "")) === Crystal.artists.norm(artist));
+      const id = !own && page && await pageId(page[2]).catch(() => null);
+      if (id) saveChannels(artist, [id]);
+    };
+    const songsAround = (artist, { onPart, until } = {}) => {
+      const key = Crystal.artists.norm(artist);
+      let entry = spotted.get(key);
+      if (!entry) {
+        entry = { found: new Map(), watch: new Set() };
+        entry.job = lookAround(artist, entry).catch(e => console.warn("youtube", e.message)).then(() => [...entry.found.values()]);
+        spotted.set(key, entry);
+      }
+      if (!onPart && !until) return entry.job;
+      return new Promise(done => {
+        const look = list => {
+          onPart?.(list);
+          if (until && list.some(until)) finish(list);
+        };
+        const finish = list => { entry.watch.delete(look); done(list); };
+        entry.watch.add(look);
+        look([...entry.found.values()]);
+        entry.job.then(finish);
+      });
+    };
+
+    const channelsOf = async artist => {
+      const known = await knownChannels(artist);
+      if (known) return known;
+      const urls = (await links(artist)).filter(u => u.includes("youtube.com/"));
+      const ids = (await Promise.all(urls.slice(0, 3).map(url => channelAt(url).catch(() => null)))).filter(Boolean);
+      return saveChannels(artist, [...new Set(ids)].slice(0, 2));
+    };
+    const cataloged = async artist => {
+      const around = "@" + artist;
+      const ids = await knownChannels(artist);
+      if (ids?.length) return [ids[0], around];
+      const linked = channelsOf(artist).catch(() => []);
+      const songs = await Promise.race([songsAround(artist, { until: () => true }), linked.then(found => found.length ? [] : songsAround(artist, { until: () => true }))]);
+      if (songs.length) return [around];
+      return [...await linked, around];
+    };
+    const catalog = (id, opts = {}) => id.startsWith("@") ? songsAround(id.slice(1), opts) : channelVideos(id, opts);
+
+    const byChannels = finder({
+      id: "youtube",
+      directory: directoryMap,
+      known: async artist => (await knownChannels(artist))?.length ? cataloged(artist) : null,
+      resolve: cataloged,
+      catalog: (id, onPart) => catalog(id, { onPart })
+    });
+
+    const VIDEO = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/)|youtu\.be\/)([\w-]{11})/;
+    const oneVideo = async id => {
+      const name = await nameOf(id);
+      if (!name) throw new Error("автор закрыл это видео для других плееров");
+      return videoTrack(id, name);
+    };
+    const find = async (q, onPart) => {
+      const id = q.match(VIDEO)?.[1];
+      return id ? [await oneVideo(id)] : byChannels(q, onPart);
+    };
+
+    const more = async track => {
+      return (await mix(track.ref)).filter(t => t.ref !== track.ref);
+    };
+
+    const site = Crystal.dock.attach({
+      id: "youtube",
+      name: "YouTube",
+      list: true,
+      off: hasKey,
+      search: q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`,
+      page: url => url.pathname === "/watch" ? url.searchParams.get("v") : null,
+      pick: async id => {
+        api.ui.toast("Включаю трек из YouTube");
+        try {
+          await api.player.playList([api.lib.makeTrack(await oneVideo(id))], 0, { source: "youtube" });
+        } catch (e) {
+          api.ui.toast(`Не получилось включить: ${e.message}`);
+        }
+      }
+    });
+    api.onDispose(site.detach);
+
     api.addSearchProvider({
       id: "youtube",
       name: "YouTube",
@@ -72,22 +328,51 @@ Crystal.plugin({
       icon: '<svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.6 2.6 0 0 0-1.8 1.8A27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>',
       priority: 1,
       trust: 2,
-      pause: 900,
-      locked: () => !api.storage.get("key", ""),
-      setup: el => this.settings(el),
-      search: q => searchYouTube(q)
+      get pause() { return hasKey() ? 900 : 300; },
+      pure: true,
+      extra: site.extra,
+      whole: site.whole,
+      empty: "Не нашел на каналах артистов. Нажми «Весь YouTube», там ищет сам YouTube",
+      more,
+      suggest: async q => hasKey() ? searchYouTube(q) : (await channelVideos((await directoryMap()).get(Crystal.artists.norm(q))?.[0], { max: 24 })).slice(0, 12),
+      search: async (q, onPart) => {
+        if (!hasKey()) return find(q, onPart);
+        try { return await searchYouTube(q); } catch (e) {
+          console.warn("youtube", e.message);
+          return find(q, onPart);
+        }
+      }
     });
 
     api.addUpgrader({
       id: "youtube",
       order: 6,
       costly: true,
-      ready: () => !!api.storage.get("key", ""),
+      ready: hasKey,
       async find(t) {
         const list = await searchYouTube(`${t.artist} ${t.title}`, 5);
         const hit = list.find(x => x.duration > 60) || list[0];
         if (!hit) return null;
         return { engine: "youtube", ref: hit.ref, link: hit.link, duration: hit.duration, src: null, provider: "youtube" };
+      }
+    });
+
+    api.addUpgrader({
+      id: "youtube-channel",
+      order: 5,
+      async find(t) {
+        if (!t.artist || !t.title || t.source === "youtube") return null;
+        const want = api.lib.songNames(t.title, t.artist);
+        const fits = x => !t.badRefs?.includes(x.ref) && api.lib.songNames(x.title, t.artist).some(n => want.includes(n));
+        const list = [...new Set([lead(t.artist), ...t.artist.split(/,\s|\s&\s/)])].slice(0, 3);
+        const take = hit => hit && { engine: "youtube", ref: hit.ref, link: hit.link, duration: t.full || t.duration, src: null, provider: "youtube" };
+        for (const artist of list) {
+          for (const id of await cataloged(artist)) {
+            const hit = (await catalog(id, { until: fits })).find(fits);
+            if (hit) return take(hit);
+          }
+        }
+        return null;
       }
     });
 
@@ -104,7 +389,7 @@ Crystal.plugin({
 
     api.addUpgrader({
       id: "youtube-clip",
-      order: 5,
+      order: 4.5,
       async find(t) {
         if (!t.artist || !t.title || t.source === "youtube") return null;
         const artist = t.artist.split(/,\s|\s&\s|\sfeat/i)[0];
@@ -118,32 +403,20 @@ Crystal.plugin({
 
     const loadApi = () => {
       if (ready) return ready;
-      ready = new Promise((resolve, reject) => {
+      ready = script().then(() => new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error("YouTube не отвечает")), 12000);
-        if (location.protocol === "file:") {
-          api.ui.toast("YouTube не играет из файла. Открой Crystalfy как приложение");
-        }
-        const done = () => {
-          player = new YT.Player("ytMount", {
-            width: "356",
-            height: "200",
-            videoId: active,
-            playerVars: { playsinline: 1, rel: 0, modestbranding: 1, ...(location.protocol.startsWith("http") ? { origin: location.origin } : {}) },
-            events: {
-              onReady: () => { clearTimeout(timer); player.setVolume(Math.round(volume * 100)); resolve(); },
-              onStateChange: onState,
-              onError: onError
-            }
-          });
-        };
-        if (window.YT?.Player) { done(); return; }
-        const prev = window.onYouTubeIframeAPIReady;
-        window.onYouTubeIframeAPIReady = () => { prev?.(); done(); };
-        const s = document.createElement("script");
-        s.src = "https://www.youtube.com/iframe_api";
-        s.onerror = () => { ready = null; reject(new Error("YouTube недоступен")); };
-        document.head.appendChild(s);
-      });
+        player = new YT.Player("ytMount", {
+          width: "356",
+          height: "200",
+          videoId: active,
+          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, ...ORIGIN },
+          events: {
+            onReady: () => { clearTimeout(timer); player.setVolume(Math.round(volume * 100)); resolve(); },
+            onStateChange: onState,
+            onError: onError
+          }
+        });
+      }));
       ready.catch(() => { ready = null; });
       return ready;
     };

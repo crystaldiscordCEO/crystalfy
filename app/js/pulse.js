@@ -1,0 +1,88 @@
+"use strict";
+
+Crystal.pulse = (() => {
+  const { audio: media, graph, events, state } = Crystal;
+  const COUNT = 12;
+  const EDGES = [40, 90, 150, 250, 400, 650, 1000, 1600, 2500, 4000, 6300, 9500, 15000];
+  const tauri = window.__TAURI__?.core;
+  const bands = new Float32Array(COUNT);
+  const tops = new Float32Array(COUNT).fill(40);
+  const sound = { bands, bass: 0, high: 0, level: 0, real: false };
+  let spectrum = null;
+  let native = null;
+  let nativeAt = 0;
+  let listening = false;
+  let refused = false;
+  let last = 0;
+  let calm = 0;
+
+  const listen = async on => {
+    if (!tauri?.Channel || refused || on === listening) return;
+    listening = on;
+    if (!on) { tauri.invoke("level_stop").catch(() => {}); return; }
+    const channel = new tauri.Channel();
+    channel.onmessage = list => { native = list; nativeAt = performance.now(); };
+    try { await tauri.invoke("level_start", { out: channel }); } catch (e) {
+      console.warn("level", e);
+      refused = true;
+      listening = false;
+    }
+  };
+  const sync = () => listen(!!media.engine && !media.paused && !document.hidden && !state.eco);
+  ["play", "pause", "trackchange"].forEach(name => events.on(name, sync));
+  document.addEventListener("visibilitychange", sync);
+
+  const fromGraph = () => {
+    const { analyser, ctx } = graph;
+    if (media.engine || !analyser) return false;
+    if (spectrum?.length !== analyser.frequencyBinCount) spectrum = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(spectrum);
+    const width = ctx.sampleRate / analyser.fftSize;
+    let any = 0;
+    for (let i = 0; i < COUNT; i++) {
+      const from = Math.max(1, Math.round(EDGES[i] / width));
+      const to = Math.max(from + 1, Math.round(EDGES[i + 1] / width));
+      let peak = 0;
+      for (let k = from; k < to; k++) peak = Math.max(peak, spectrum[k]);
+      any += peak;
+      tops[i] = Math.max(peak, tops[i] * .998, 40);
+      bands[i] = (peak / tops[i]) ** 1.6;
+    }
+    return any > 0;
+  };
+
+  const fromNative = now => {
+    if (!native || now - nativeAt > 400) return false;
+    for (let i = 0; i < COUNT; i++) bands[i] = native[i] / 255;
+    return true;
+  };
+
+  const made = time => {
+    const beat = time * 2 % 1;
+    const half = time * 4 % 1;
+    for (let i = 0; i < COUNT; i++) bands[i] = i < 4 ? Math.exp(-beat * 4) * .8 : .16 + Math.exp(-half * 6) * .3 * (.6 + .4 * Math.sin(time * 1.7 + i));
+  };
+
+  const read = now => {
+    if (now === last) return sound;
+    const passed = Math.min(100, now - last);
+    last = now;
+    if (media.paused) {
+      bands.fill(0);
+      sound.real = false;
+    } else {
+      sound.real = fromGraph() || fromNative(now);
+      if (!sound.real) made(media.currentTime);
+    }
+    const low = (bands[0] + bands[1] + bands[2]) / 3;
+    const high = (bands[6] + bands[7] + bands[8] + bands[9]) / 4;
+    calm += (low - calm) * Math.min(1, passed / 900);
+    const hit = Math.max(0, Math.min(1, low * .35 + Math.max(0, low - calm) * 1.8));
+    sound.bass += (hit - sound.bass) * Math.min(1, passed / (hit > sound.bass ? 22 : 130));
+    sound.high += (high - sound.high) * Math.min(1, passed / (high > sound.high ? 28 : 110));
+    sound.level = Math.min(1, sound.bass * .75 + sound.high * .35);
+    return sound;
+  };
+
+  return { read };
+})();

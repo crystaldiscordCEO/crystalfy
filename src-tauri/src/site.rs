@@ -3,13 +3,16 @@ use std::sync::Mutex;
 use serde::Deserialize;
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, Url, WebviewUrl, WebviewWindowBuilder};
 
-pub const LABEL: &str = "soundcloud";
-const HOSTS: [&str; 5] = [
+pub const LABEL: &str = "site";
+const PICKER: &str = include_str!("picker.js");
+const HOMES: [&str; 3] = ["soundcloud.com", "www.youtube.com", "open.spotify.com"];
+const ROOTS: [&str; 6] = [
     "soundcloud.com",
+    "youtube.com",
+    "spotify.com",
     "accounts.google.com",
     "appleid.apple.com",
     "www.facebook.com",
-    "consent.cookiebot.com",
 ];
 
 #[derive(Deserialize, Clone, Copy)]
@@ -45,14 +48,18 @@ fn is_allowed(url: &Url) -> bool {
     let host = url.host_str().unwrap_or_default();
     url.scheme() == "about"
         || url.scheme() == "https"
-            && (HOSTS.contains(&host) || host.ends_with(".soundcloud.com"))
+            && ROOTS.iter().any(|root| host.strip_suffix(root).is_some_and(|sub| sub.is_empty() || sub.ends_with('.')))
+}
+
+fn is_home(url: &Url) -> bool {
+    url.scheme() == "https" && url.host_str().is_some_and(|host| HOMES.contains(&host))
 }
 
 #[tauri::command]
 pub async fn site_open(app: AppHandle, url: String, title: String, area: Area) -> Result<(), String> {
     let url = Url::parse(&url).map_err(|e| e.to_string())?;
-    if url.scheme() != "https" || url.host_str() != Some("soundcloud.com") {
-        return Err("можно открыть только soundcloud.com".into());
+    if !is_home(&url) {
+        return Err("эту страницу внутри плеера открыть нельзя".into());
     }
     if let Some(win) = app.get_webview_window(LABEL) {
         return win.navigate(url).map_err(|e| e.to_string());
@@ -68,6 +75,7 @@ pub async fn site_open(app: AppHandle, url: String, title: String, area: Area) -
         .skip_taskbar(true)
         .focused(false)
         .visible(false)
+        .initialization_script(PICKER)
         .on_navigation(is_allowed)
         .parent(&main)
         .map_err(|e| e.to_string())?;
@@ -117,13 +125,23 @@ mod tests {
     }
 
     #[test]
-    fn keeps_navigation_on_soundcloud() {
+    fn keeps_navigation_on_music_sites() {
         let ok = |s: &str| is_allowed(&Url::parse(s).unwrap());
         assert!(ok("https://soundcloud.com/search?q=1"));
         assert!(ok("https://secure.soundcloud.com/signin"));
+        assert!(ok("https://consent.youtube.com/m"));
+        assert!(ok("https://accounts.spotify.com/login"));
         assert!(!ok("http://soundcloud.com/"));
         assert!(!ok("https://evilsoundcloud.com/"));
         assert!(!ok("https://soundcloud.com.evil.com/"));
         assert!(!ok("file:///C:/Windows"));
+    }
+
+    #[test]
+    fn opens_only_known_homes() {
+        let ok = |s: &str| is_home(&Url::parse(s).unwrap());
+        assert!(ok("https://open.spotify.com/search/a/tracks"));
+        assert!(ok("https://www.youtube.com/results?search_query=a"));
+        assert!(!ok("https://accounts.google.com/"));
     }
 }
