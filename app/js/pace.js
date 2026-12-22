@@ -4,7 +4,8 @@ Crystal.pace = (() => {
   const { state, events } = Crystal;
   const SCREEN = 60;
   const win = window.__TAURI__?.window?.getCurrentWindow?.();
-  const isAway = () => document.hidden || !active && !document.hasFocus();
+  const shell = window.CrystalShell;
+  const isAway = () => document.hidden || (shell ? shell.away : !active && !document.hasFocus());
   let active = false;
   let away = isAway();
   let at = 0;

@@ -14,7 +14,7 @@ script="$(cat <<JS
   window.onerror = (text, file, line) => { log("error " + text + " " + file + ":" + line); };
   log(JSON.stringify({ agent: navigator.userAgent, secure: isSecureContext, origin: location.origin, w: innerWidth, h: innerHeight }));
   try {
-    const net = await CrystalShell.call("fetch", { url: "https://musicbrainz.org/ws/2/artist?query=pharaoh&fmt=json&limit=1", method: "GET", headers: {}, body: "" });
+    const net = await CrystalShell.call("fetch", { url: "https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D4NRXx6U8ABQ", method: "GET", headers: {}, body: "" });
     log("net " + net.status);
   } catch (e) { log("net " + e.message); }
   setInterval(() => log("tick " + JSON.stringify({ time: Crystal.audio.currentTime, paused: Crystal.audio.paused, hidden: document.hidden, song: Crystal.player.current()?.title })), 2000);

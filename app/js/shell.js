@@ -42,9 +42,13 @@
 
   window.CrystalShell = {
     platform: ios ? "ios" : "android",
+    away: false,
     call,
     on(fn) { listeners.add(fn); },
-    emit(name, value) { listeners.forEach(fn => fn(name, value)); }
+    emit(name, value) {
+      if (name === "hidden" || name === "shown") this.away = name === "hidden";
+      listeners.forEach(fn => fn(name, value));
+    }
   };
 
   window.__TAURI__ = {

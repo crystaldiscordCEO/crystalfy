@@ -50,7 +50,7 @@ const paused = () => run("Crystal.audio.paused");
 
 console.log(await run("navigator.userAgent"));
 console.log(await run("JSON.stringify({w: innerWidth, h: innerHeight, phone: document.body.className})"));
-const net = await run('Crystal.lib.netFetch("https://musicbrainz.org/ws/2/artist?query=pharaoh&fmt=json&limit=1").then(r => r.status)');
+const net = await run('Crystal.lib.netFetch("https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D4NRXx6U8ABQ").then(r => r.status)');
 check("native network", net === 200, net);
 
 const song = JSON.parse(await run(readFileSync(new URL("song.js", import.meta.url), "utf8")));
