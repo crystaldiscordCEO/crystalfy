@@ -63,28 +63,28 @@ Crystal.badges = (() => {
   };
 
   const LADDERS = [
-    { id: "tracks", icon: "note", unit: "треков", names: ["Слушатель", "Меломан", "Аудиофил"], goals: [100, 1000, 5000], count: d => Object.values(d.tracks || {}).reduce((a, r) => a + (r.plays || 0), 0) },
-    { id: "hours", icon: "clock", unit: "часов", names: ["Сутки в музыке", "Неделя в музыке", "Месяц в музыке"], goals: [24, 168, 720], count: d => Math.floor(sum(d.days) / 3600) },
-    { id: "streak", icon: "flame", unit: "дней подряд", names: ["Разогрев", "Неделя подряд", "Месяц подряд"], goals: [3, 7, 30], count: d => run(d.days) },
-    { id: "likes", icon: "heart", unit: "лайков", names: ["Есть вкус", "Коллекционер", "Хранитель"], goals: [25, 100, 500], count: () => state.liked.size },
-    { id: "artists", icon: "compass", unit: "артистов", names: ["Любопытный", "Исследователь", "Картограф"], goals: [25, 100, 500], count: d => Object.keys(d.artists || {}).length }
+    { id: "tracks", icon: "note", names: ["Слушатель", "Меломан", "Аудиофил"], goals: [100, 1000, 5000], how: ["Включить 100 песен", "Включить 1000 песен", "Включить 5000 песен"], count: d => Object.values(d.tracks || {}).reduce((a, r) => a + (r.plays || 0), 0) },
+    { id: "hours", icon: "clock", names: ["Сутки в музыке", "Неделя в музыке", "Месяц в музыке"], goals: [24, 168, 720], how: ["24 часа музыки", "168 часов музыки", "720 часов музыки"], count: d => Math.floor(sum(d.days) / 3600) },
+    { id: "streak", icon: "flame", names: ["Разогрев", "Неделя подряд", "Месяц подряд"], goals: [3, 7, 30], how: ["Слушать 3 дня подряд", "Слушать 7 дней подряд", "Слушать 30 дней подряд"], count: d => run(d.days) },
+    { id: "likes", icon: "heart", names: ["Есть вкус", "Коллекционер", "Хранитель"], goals: [25, 100, 500], how: ["25 любимых песен", "100 любимых песен", "500 любимых песен"], count: () => state.liked.size },
+    { id: "artists", icon: "compass", names: ["Любопытный", "Исследователь", "Картограф"], goals: [25, 100, 500], how: ["25 разных артистов", "100 разных артистов", "500 разных артистов"], count: d => Object.keys(d.artists || {}).length }
   ];
   const METALS = ["steel", "silver", "gold"];
   const SINGLE = [
-    { id: "repeat", title: "На репите", icon: "loop", metal: "rose", goal: 25, unit: "раз одна песня", count: d => Object.values(d.tracks || {}).reduce((a, r) => Math.max(a, r.plays || 0), 0) },
-    { id: "fan", title: "Фанат", icon: "star", metal: "gold", goal: 10, unit: "часов одного артиста", count: d => Math.floor(best(d.artists) / 3600) },
-    { id: "owl", title: "Сова", icon: "moon", metal: "night", goal: 5, unit: "часов музыки ночью", count: d => Math.floor(hoursOf(d, 0, 5)) },
-    { id: "lark", title: "Жаворонок", icon: "sun", metal: "dawn", goal: 5, unit: "часов музыки утром", count: d => Math.floor(hoursOf(d, 5, 9)) },
-    { id: "curator", title: "Куратор", icon: "list", metal: "sky", goal: 5, unit: "своих плейлистов", count: () => store.get("playlists", []).length },
-    { id: "designer", title: "Дизайнер", icon: "brush", metal: "mint", goal: 1, unit: "своя тема", count: () => Crystal.customThemes?.list?.().length || 0 },
-    { id: "friends", title: "В компании", icon: "people", metal: "sky", goal: 1, unit: "комната с друзьями", count: () => marks().friends || 0 },
-    { id: "dj", title: "Диджей", icon: "disc", metal: "night", goal: 3, unit: "человека в твоей комнате", count: () => marks().dj || 0 },
-    { id: "winter-26", title: "Зима 2026", icon: "snow", metal: "crystal", goal: 1, unit: "песня с 20 декабря по 14 января", until: Date.UTC(2027, 0, 15), count: d => Object.keys(d.days || {}).filter(x => x >= "2026-12-20" && x <= "2027-01-14").length ? 1 : 0 }
+    { id: "repeat", title: "На репите", icon: "loop", metal: "rose", goal: 25, how: "Включить одну песню 25 раз", count: d => Object.values(d.tracks || {}).reduce((a, r) => Math.max(a, r.plays || 0), 0) },
+    { id: "fan", title: "Фанат", icon: "star", metal: "gold", goal: 10, how: "10 часов одного артиста", count: d => Math.floor(best(d.artists) / 3600) },
+    { id: "owl", title: "Сова", icon: "moon", metal: "night", goal: 5, how: "5 часов музыки после полуночи", count: d => Math.floor(hoursOf(d, 0, 5)) },
+    { id: "lark", title: "Жаворонок", icon: "sun", metal: "dawn", goal: 5, how: "5 часов музыки с 5 до 9 утра", count: d => Math.floor(hoursOf(d, 5, 9)) },
+    { id: "curator", title: "Куратор", icon: "list", metal: "sky", goal: 5, how: "Собрать 5 плейлистов", count: () => store.get("playlists", []).length },
+    { id: "designer", title: "Дизайнер", icon: "brush", metal: "mint", goal: 1, how: "Сделать свою тему", count: () => Crystal.customThemes?.list?.().length || 0 },
+    { id: "friends", title: "В компании", icon: "people", metal: "sky", goal: 1, how: "Послушать музыку вместе", count: () => marks().friends || 0 },
+    { id: "dj", title: "Диджей", icon: "disc", metal: "night", goal: 3, how: "3 гостя в твоей комнате", count: () => marks().dj || 0 },
+    { id: "winter-26", title: "Зима 2026", icon: "snow", metal: "crystal", goal: 1, how: "Песня с 20 декабря по 14 января", until: Date.UTC(2027, 0, 15), count: d => Object.keys(d.days || {}).filter(x => x >= "2026-12-20" && x <= "2027-01-14").length ? 1 : 0 }
   ];
 
   const EARNED = Object.fromEntries([
-    ...LADDERS.flatMap(l => l.names.map((title, i) => [`${l.id}-${i + 1}`, { title, icon: l.icon, metal: METALS[i], how: `${l.goals[i]} ${l.unit}`, goal: l.goals[i], count: l.count, ladder: l.id, level: i }])),
-    ...SINGLE.map(b => [b.id, { ...b, how: `${b.goal} ${b.unit}` }])
+    ...LADDERS.flatMap(l => l.names.map((title, i) => [`${l.id}-${i + 1}`, { title, icon: l.icon, metal: METALS[i], how: l.how[i], goal: l.goals[i], count: l.count, ladder: l.id, level: i }])),
+    ...SINGLE.map(b => [b.id, b])
   ]);
   const ALL = { ...HONORS, ...EARNED };
 

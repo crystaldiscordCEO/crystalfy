@@ -1,6 +1,6 @@
 [package]
 name = "crystalfy"
-version = "0.9.10"
+version = "1.0.0"
 description = "Crystalfy music player"
 edition = "2021"
 

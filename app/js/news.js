@@ -4,6 +4,13 @@ Crystal.news = (() => {
   const { ui, plus } = Crystal;
   const { esc } = ui;
   const NEWS = {
+    "1.0.0": [
+      ["profile:main", "Карточка профиля", "Баннер, пара слов о себе и любимый трек. Нажми на друга в комнате и увидишь его карточку"],
+      ["profile:main", "GIF и видео на аватарке", "Обрезаешь прямо в плеере, а файл он сожмет сам", true],
+      ["profile:frame", "14 живых рамок", "Пламя, сакура, пластинка, корона. Двигаются в такт музыке", true],
+      ["profile:card", "Эффекты на карточке", "Снегопад, салют, искры и живой баннер", true],
+      ["profile:badges", "Значки", "За песни, дни подряд и музыку с друзьями. Зимний можно получить до 14 января"]
+    ],
     "0.9.9": [
       ["themes", "Живые темы", "Фон движется в такт музыке: хром, сияние, дождь на стекле", true],
       ["page:cloud", "Облако", "Лайки, плейлисты и темы на всех твоих компьютерах", true],
@@ -29,7 +36,9 @@ Crystal.news = (() => {
       const line = e.target.closest("[data-news]");
       if (!line && !e.target.closest("[data-news-close]")) return;
       close();
-      if (line) ui.navigate(...line.dataset.news.split(":"));
+      const [place, name] = line?.dataset.news.split(":") || [];
+      if (place === "profile") Crystal.profile.edit(name);
+      else if (place) ui.navigate(place, name);
     };
     document.addEventListener("keydown", onKey, true);
     document.body.appendChild(box);

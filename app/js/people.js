@@ -83,13 +83,18 @@ Crystal.people = (() => {
     look: row.look ? looks.clean(row.look) : null
   });
 
+  const fullOf = async ids => {
+    if (!full) return null;
+    const { data, error } = await client.rpc("people_of", { ids });
+    if (!error) return data.map(read);
+    if (error.code !== "PGRST202") throw error;
+    full = false;
+    return null;
+  };
+
   const ask = async ids => {
-    if (full) {
-      const { data, error } = await client.rpc("people_of", { ids });
-      if (!error) return data.map(read);
-      if (error.code !== "PGRST202") throw error;
-      full = false;
-    }
+    const rows = await fullOf(ids);
+    if (rows) return rows;
     const { data, error } = await client.rpc("looks_of", { ids });
     if (error) throw error;
     return data.map(row => ({ id: row.id, look: looks.clean(row.look) }));
@@ -126,10 +131,8 @@ Crystal.people = (() => {
   };
 
   const profileOf = async id => {
-    if (full) {
-      const row = (await ask([id])).find(r => r.nickname);
-      if (row) return row;
-    }
+    const row = (await fullOf([id]))?.[0];
+    if (row) return row;
     const { data, error } = await client.from("profiles").select("nickname, avatar_url").eq("id", id).single();
     if (error) throw error;
     return read({ id, ...data });
