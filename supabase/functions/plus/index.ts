@@ -16,8 +16,10 @@ const PLANS: Record<Plan, { stars: number; title: string; description: string; r
   month: { stars: 100, title: "Crystalfy Plus на месяц", description: "Живые темы, облако для плейлистов, умные плейлисты, итоги месяца и оформление профиля. Продлевается каждые 30 дней, отключить можно в Telegram в любой момент.", renews: true },
   year: { stars: 750, title: "Crystalfy Plus на год", description: "Живые темы, облако для плейлистов, умные плейлисты, итоги месяца и оформление профиля. Один платеж на 365 дней, сам не продлевается.", renews: false }
 };
+const BOT_NUMBER = "9154213271";
 const PERIOD = 2_592_000;
 const STAR = 0.013;
+const MINUTE = 60_000;
 const PER_MINUTE = 10;
 const SUPPORT = "https://t.me/crystaldiscrod";
 const TERMS = "https://crystaldiscordceo.github.io/crystaldiscord/plus-terms.html";
@@ -54,8 +56,10 @@ class Refusal extends Error {
 const env = (name: string) => (Deno.env.get(name) ?? "").trim();
 const keysOf = (name: string): string[] => Object.values(JSON.parse(env(name) || "{}"));
 const reply = (status: number, body: unknown) => Response.json(body, { status, headers: CORS });
-const owner = () => Number(env("TELEGRAM_OWNER_ID")) || 0;
-const token = () => /\d{5,}:[\w-]{30,}/.exec(env("TELEGRAM_BOT_TOKEN"))?.[0] ?? "";
+const token = () => {
+  const given = env("TELEGRAM_BOT_TOKEN");
+  return /\d{5,}:[\w-]{30,}/.exec(given)?.[0] ?? (/^[\w-]{30,}$/.test(given) ? `${BOT_NUMBER}:${given}` : "");
+};
 
 const database = async (path: string, body?: unknown) => {
   const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/${path}`, {
@@ -69,6 +73,15 @@ const database = async (path: string, body?: unknown) => {
     throw new Refusal(502, "down");
   }
   return r.status === 204 ? null : await r.json();
+};
+
+let boss = { id: 0, until: 0 };
+const owner = async () => {
+  if (boss.until < Date.now()) {
+    const rows = await database("plus_owner?select=person").catch(() => null);
+    if (rows) boss = { id: Number(rows[0]?.person) || 0, until: Date.now() + MINUTE };
+  }
+  return boss.id;
 };
 
 const telegram = async (method: string, body: Record<string, unknown> = {}) => {
@@ -131,7 +144,7 @@ const admit = (who: string) => {
     return;
   }
   if (visits.size > 5000) visits.clear();
-  visits.set(who, { until: Date.now() + 60_000, count: 1 });
+  visits.set(who, { until: Date.now() + MINUTE, count: 1 });
 };
 
 const buy = async (req: Request, kind: Plan) => {
@@ -189,7 +202,8 @@ const paid = async (message: Message, payment: Payment) => {
   }
   const again = payment.is_recurring && !payment.is_first_recurring;
   await say(message.chat.id, again ? `Crystalfy Plus продлен до ${dayOf(until)}.` : `Спасибо! Crystalfy Plus включен до ${dayOf(until)}. Вернись в плеер, он увидит подписку сам.`);
-  if (owner()) await say(owner(), `${again ? "Продление" : "Новая оплата"}: ${payment.total_amount} звезд, ${order.kind === "year" ? "год" : "месяц"}\nНомер платежа: ${receipt}`);
+  const main = await owner();
+  if (main) await say(main, `${again ? "Продление" : "Новая оплата"}: ${payment.total_amount} звезд, ${order.kind === "year" ? "год" : "месяц"}\nНомер платежа: ${receipt}`);
 };
 
 const codeText = (code: string) => code.replace(/(.{4})(?=.)/g, "$1-");
@@ -218,15 +232,24 @@ const manage = async (command: string, rest: string): Promise<string> => {
   return "Звезды вернул, дни из подписки убрал.";
 };
 
+const welcome = async (message: Message, key: string) => {
+  const id = message.from?.id;
+  if (!id || !await database("rpc/plus_enter", { given: key, who: String(id) })) return say(message.chat.id, HELP);
+  boss = { id, until: Date.now() + MINUTE };
+  return say(message.chat.id, `Готово, ты владелец Crystalfy Plus. Сюда будут приходить оплаты и вопросы людей.\n\n${OWNER_HELP}`);
+};
+
 const answer = async (message: Message) => {
   const chat = message.chat.id;
   const text = (message.text ?? "").trim();
-  const mine = !!owner() && message.from?.id === owner();
-  const [word = "", ...words] = text.split(/\s+/);
+  const [, key] = /^\/start own-([0-9a-f]{32})$/.exec(text) ?? [];
+  if (key) return await welcome(message, key);
+  const main = await owner();
+  const mine = !!main && message.from?.id === main;
+  const [word] = text.split(/\s+/);
   const command = word.startsWith("/") ? word.split("@")[0].toLowerCase() : "";
   if (["/start", "/help", "/support", "/paysupport"].includes(command)) return say(chat, mine ? OWNER_HELP : HELP);
   if (command === "/terms") return say(chat, `Условия Crystalfy Plus: ${TERMS}`);
-  if (command === "/id") return say(chat, `Твой номер в Telegram: ${message.from?.id}`);
   if (mine && ["/stats", "/codes", "/refund", "/badge"].includes(command)) {
     return say(chat, await manage(command, text.slice(word.length).trim()).catch(() => "Не получилось, сервер или Telegram не ответили. Попробуй еще раз."));
   }
@@ -237,9 +260,9 @@ const answer = async (message: Message) => {
     const sent = await say(+to, `Ответ Crystalfy:\n${text}`);
     return say(chat, sent ? "Ответ отправлен." : "Не дошло: человек мог закрыть чат с ботом.");
   }
-  if (!owner()) return say(chat, `Напиши сюда, ответим: ${SUPPORT}`);
+  if (!main) return say(chat, `Напиши сюда, ответим: ${SUPPORT}`);
   const name = [message.from?.first_name, message.from?.username && `(@${message.from.username})`].filter(Boolean).join(" ");
-  const sent = await say(owner(), `#${chat} ${name}\n${text.slice(0, 3500)}`);
+  const sent = await say(main, `#${chat} ${name}\n${text.slice(0, 3500)}`);
   return say(chat, sent ? "Передал, ответ придет сюда." : `Не получилось передать. Напиши сюда: ${SUPPORT}`);
 };
 

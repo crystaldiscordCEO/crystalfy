@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { APP_KEY, ASD, boot, message, OWNER, payment, TOKEN, world } from "./world.ts";
+import { APP_KEY, ASD, boot, DOOR, message, OWNER, payment, TOKEN, world } from "./world.ts";
 
 const opened = async (options?: Parameters<typeof world>[0]) => {
   const it = world(options);
@@ -44,6 +44,15 @@ Deno.test("finds the token inside a whole message from BotFather", async () => {
     assert.equal((await app({ act: "offer" })).body.open, true, pasted);
     assert.equal(it.used("setWebhook").length, 1);
   }
+});
+
+Deno.test("puts the bot's number before a token saved without it", async () => {
+  const half = TOKEN.split(":")[1];
+  const it = world({ bot: half, token: "9154213271:" + half });
+  const { app } = await boot();
+  assert.deepEqual((await app({ act: "offer" })).body, { open: true, month: 100, year: 750, bot: "CrystalfyPlusBot" });
+  assert.equal((await app({ act: "buy", plan: "month" })).status, 200);
+  assert.equal(it.log.length, 0);
 });
 
 Deno.test("tells the owner in the log that the secret holds no token, without showing it", async () => {
@@ -192,14 +201,51 @@ Deno.test("a refund in Telegram ends the paid days", async () => {
 Deno.test("answers the commands Telegram requires", async () => {
   const { it, tell } = await opened();
   for (const text of ["/start", "/help", "/paysupport", "/support"]) await tell(message(500, text));
-  await tell(message(500, "/terms"));
-  await tell(message(500, "/id@CrystalfyPlusBot"));
+  await tell(message(500, "/terms@CrystalfyPlusBot"));
   const said = it.said(500);
-  assert.equal(said.length, 6);
+  assert.equal(said.length, 5);
   assert.ok(said.slice(0, 4).every(t => /верн/i.test(t)));
   assert.match(said[4], /https:\/\/crystaldiscordceo\.github\.io\/crystaldiscord\/plus-terms\.html/);
-  assert.match(said[5], /500/);
   assert.equal(it.said(OWNER).length, 0);
+});
+
+Deno.test("the secret link makes a person the owner, once", async () => {
+  const { it, tell } = await opened({ owner: false });
+  await tell(message(700, "/start own-" + DOOR));
+  assert.match(it.said(700)[0], /владелец[^]*\/codes/);
+  await tell(message(700, "/stats"));
+  assert.match(it.said(700)[1], /950/);
+  await tell(message(800, "/start own-" + DOOR));
+  await tell(message(800, "/stats"));
+  assert.equal(it.said(800).length, 2);
+  assert.ok(it.said(800).every(t => !/\/codes|950/.test(t)));
+  assert.equal(it.owner, "700");
+});
+
+Deno.test("a wrong link is an ordinary start", async () => {
+  const { it, tell } = await opened({ owner: false });
+  for (const text of ["/start own-", "/start own-xyz", "/start own-" + "0".repeat(32), "own-" + DOOR, "/help own-" + DOOR]) await tell(message(700, text));
+  assert.equal(it.said(700).length, 5);
+  assert.ok(it.said(700).every(t => !/\/codes/.test(t)));
+  assert.equal(it.owner, null);
+});
+
+Deno.test("asks the database who the owner is once a minute, not for every message", async () => {
+  const { it, tell } = await opened();
+  for (const text of ["/start", "Привет", "/terms", "/stats"]) await tell(message(OWNER, text));
+  assert.equal(it.ownerAsked, 1);
+});
+
+Deno.test("a payment counts even when the owner can not be found", async () => {
+  const { it, tell } = await opened();
+  it.ownerDown = true;
+  assert.equal((await tell(payment("month:" + ASD, "charge-1"))).status, 200);
+  assert.equal(it.paid.length, 1);
+  assert.equal(it.said(500).length, 1);
+  assert.equal(it.said(OWNER).length, 0);
+  it.ownerDown = false;
+  await tell(payment("month:" + ASD, "charge-2"));
+  assert.equal(it.said(OWNER).length, 1);
 });
 
 Deno.test("carries questions to the owner and answers back", async () => {

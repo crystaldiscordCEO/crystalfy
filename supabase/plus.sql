@@ -50,14 +50,21 @@ create table if not exists public.clouds (
   primary key (id, n)
 );
 
+create table if not exists public.plus_owner (
+  one boolean primary key default true check (one),
+  person text,
+  door text
+);
+
 alter table public.plus enable row level security;
 alter table public.plus_codes enable row level security;
 alter table public.plus_code_uses enable row level security;
 alter table public.plus_payments enable row level security;
 alter table public.looks enable row level security;
 alter table public.clouds enable row level security;
+alter table public.plus_owner enable row level security;
 
-revoke all on table public.plus, public.plus_codes, public.plus_code_uses, public.plus_payments, public.looks, public.clouds from public, anon, authenticated;
+revoke all on table public.plus, public.plus_codes, public.plus_code_uses, public.plus_payments, public.looks, public.clouds, public.plus_owner from public, anon, authenticated;
 grant select on table public.plus to authenticated;
 grant select, insert, update on table public.looks to authenticated;
 grant select, delete on table public.clouds to authenticated;
@@ -242,6 +249,27 @@ as $$
   );
 $$;
 
+create or replace function public.plus_door()
+returns text
+language sql volatile security definer
+set search_path = ''
+as $$
+  insert into public.plus_owner (door) values (replace(gen_random_uuid()::text, '-', ''))
+  on conflict (one) do update set door = excluded.door
+  returning door;
+$$;
+
+create or replace function public.plus_enter(given text, who text)
+returns boolean
+language plpgsql volatile security definer
+set search_path = ''
+as $$
+begin
+  update public.plus_owner o set person = who, door = null where o.door = given;
+  return found;
+end;
+$$;
+
 create or replace function public.looks_of(ids uuid[])
 returns table (id uuid, look jsonb)
 language sql stable security definer
@@ -296,9 +324,12 @@ revoke execute on function
   public.plus_paid(text, uuid, text, text, integer),
   public.plus_refunded(text),
   public.plus_report(),
+  public.plus_enter(text, text),
   public.looks_of(uuid[]),
   public.cloud_save(bigint, text, text)
 from public, anon, authenticated;
+
+revoke execute on function public.plus_door() from public, anon, authenticated, service_role;
 
 grant execute on function
   public.has_plus(),
@@ -313,7 +344,8 @@ grant execute on function
   public.plus_make_codes(integer, integer, integer, text, timestamptz),
   public.plus_paid(text, uuid, text, text, integer),
   public.plus_refunded(text),
-  public.plus_report()
+  public.plus_report(),
+  public.plus_enter(text, text)
 to service_role;
 
 drop policy if exists "plus read own" on public.plus;

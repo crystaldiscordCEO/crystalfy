@@ -3,6 +3,7 @@ export const OWNER = 900;
 export const APP_KEY = "sb_publishable_test";
 export const DB_KEY = "sb_secret_test";
 export const ASD = "11111111-1111-4111-8111-111111111111";
+export const DOOR = "0123456789abcdef0123456789abcdef";
 const SESSION = "session-of-asd";
 
 type Json = Record<string, unknown>;
@@ -10,7 +11,7 @@ type Call = { method: string; body: Json };
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 
-export const world = (options: { bot?: boolean | string; owner?: boolean } = {}) => {
+export const world = (options: { bot?: boolean | string; owner?: boolean; token?: string } = {}) => {
   const it = {
     calls: [] as Call[],
     paid: [] as Json[],
@@ -20,6 +21,10 @@ export const world = (options: { bot?: boolean | string; owner?: boolean } = {})
     people: new Set([ASD]),
     payments: new Map<string, string>(),
     until: "2027-01-21T12:00:00+00:00" as string | null,
+    owner: options.owner === false ? null : String(OWNER) as string | null,
+    door: DOOR as string | null,
+    ownerAsked: 0,
+    ownerDown: false,
     databaseDown: false,
     telegramDown: false,
     log: [] as string[],
@@ -46,7 +51,17 @@ export const world = (options: { bot?: boolean | string; owner?: boolean } = {})
       const payer = it.payments.get(url.searchParams.get("charge")?.slice(3) ?? "");
       return json(payer ? [{ payer }] : []);
     }
+    if (url.pathname === "/rest/v1/plus_owner") {
+      it.ownerAsked++;
+      return it.ownerDown ? json({ message: "down" }, 503) : json(it.owner ? [{ person: it.owner }] : []);
+    }
     const body = await req.json();
+    if (url.pathname.endsWith("/plus_enter")) {
+      if (!it.door || body.given !== it.door) return json(false);
+      it.owner = body.who;
+      it.door = null;
+      return json(true);
+    }
     if (url.pathname.endsWith("/plus_paid")) { it.paid.push(body); return json(it.people.has(body.who) ? it.until : null); }
     if (url.pathname.endsWith("/plus_refunded")) { it.refunded.push(body.receipt); return new Response(null, { status: 204 }); }
     if (url.pathname.endsWith("/plus_make_codes")) { it.codes.push(body); return json(Array.from({ length: body.amount }, (_, n) => `AAAABBBBCCC${n + 2}`)); }
@@ -60,7 +75,7 @@ export const world = (options: { bot?: boolean | string; owner?: boolean } = {})
     const url = new URL(req.url);
     if (url.host === "api.telegram.org") {
       const [, bot, method] = url.pathname.split("/");
-      if (bot !== "bot" + TOKEN) return json({ ok: false }, 404);
+      if (bot !== "bot" + (options.token ?? TOKEN)) return json({ ok: false }, 404);
       return telegram(method, await req.json());
     }
     if (url.host === "db.test" && url.pathname === "/auth/v1/user") return req.headers.get("Authorization") === "Bearer " + SESSION ? json({ id: ASD }) : json({ message: "bad jwt" }, 401);
@@ -74,7 +89,6 @@ export const world = (options: { bot?: boolean | string; owner?: boolean } = {})
   Deno.env.set("SUPABASE_PUBLISHABLE_KEYS", JSON.stringify({ default: APP_KEY }));
   Deno.env.set("SUPABASE_SECRET_KEYS", JSON.stringify({ default: DB_KEY }));
   options.bot === false ? Deno.env.delete("TELEGRAM_BOT_TOKEN") : Deno.env.set("TELEGRAM_BOT_TOKEN", typeof options.bot === "string" ? options.bot : TOKEN);
-  options.owner === false ? Deno.env.delete("TELEGRAM_OWNER_ID") : Deno.env.set("TELEGRAM_OWNER_ID", String(OWNER));
   return it;
 };
 
