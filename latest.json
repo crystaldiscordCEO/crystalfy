@@ -1,7 +1,7 @@
 {
-  "version": "0.9.6",
-  "notes": "Убран поиск по Apple Music, перенос плейлистов по ссылке остался",
-  "size": 5220352,
-  "sha256": "61c71e11c24ad1ec3ede27a32fc1c3c81f3b73bcd34c632879c9f55b8095f2dd",
-  "signature": "52db930421c6cd0bdf38abebd7edf5deeee1dfe8b1f5b0519d659a17c5f74981a53af5426a07c3b6afe12750b2e6d5bc75500949c83b99091ea67fe212a6d107"
+  "version": "0.9.7",
+  "notes": "Поиск по нику и названию на SoundCloud, память найденных песен, в истории теперь каждый трек",
+  "size": 5221888,
+  "sha256": "9c4f12f1522c1d86328601cbd2b89a63c9957d20d0d26c50dbbda4b52b01c828",
+  "signature": "cdd64628c7ab1eeb91603b4ebfaf1c6463593e6107de757a56d158a13cdb9cb67ec4e5e2c82de785c72573b9da2e333d12af16c86ec035379860b80a500c270b"
 }
