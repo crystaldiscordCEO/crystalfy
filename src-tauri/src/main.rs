@@ -2,7 +2,6 @@
 
 mod discord;
 mod level;
-mod site;
 mod update;
 
 use std::{
@@ -171,12 +170,11 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             show_main(app);
         }))
-        .plugin(tauri_plugin_window_state::Builder::default().with_denylist(&[site::LABEL]).build())
+        .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
         .manage(client)
         .manage(discord::Discord::spawn())
         .manage(update::Pending::default())
-        .manage(site::Dock::default())
         .manage(level::Meter::default())
         .manage(CloseToTray(AtomicBool::new(true)))
         .setup(|app| {
@@ -186,9 +184,6 @@ fn main() {
         .on_window_event(|win, event| {
             if win.label() != "main" {
                 return;
-            }
-            if matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. }) {
-                site::follow(win.app_handle());
             }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 if win.state::<CloseToTray>().0.load(Ordering::Relaxed) {
@@ -203,12 +198,8 @@ fn main() {
             discord_state,
             set_close_to_tray,
             set_tray_tooltip,
-            site::site_open,
-            site::site_url,
-            site::site_close,
             level::level_start,
             level::level_stop,
-            site::site_place,
             update::update_check,
             update::update_install
         ])

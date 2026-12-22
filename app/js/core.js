@@ -519,7 +519,7 @@ function refreshBadges(t) {
     $$("tr.row", table).forEach(row => {
       const x = list[+row.dataset.i];
       if (x?.id !== t.id) return;
-      $(".t-album", row).innerHTML = badge(x) + esc(x.album);
+      $(".t-album", row).innerHTML = badge(x) + esc(albumOf(x));
       row.lastElementChild.textContent = lengthOf(x);
     });
   });
@@ -1025,6 +1025,8 @@ function renderPanel() {
 
 const lists = {};
 
+const albumOf = t => badge(t) && t.album === registry.search.get(t.provider)?.name ? "" : t.album;
+
 function badge(t) {
   const p = t.provider && registry.search.get(t.provider);
   if (!p) return "";
@@ -1048,7 +1050,7 @@ function trackTable(list, key = "main") {
       const playing = cur && cur.id === t.id;
       return `<tr class="row ${playing ? "playing" : ""}" data-i="${i}"><td>${rowPlay(t, i, playing)}</td>
         <td><div class="t-main"><div class="cover" style="background:${t.cover.css}"></div><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div></td>
-        <td class="t-album">${badge(t)}${esc(t.album)}</td>
+        <td class="t-album">${badge(t)}${esc(albumOf(t))}</td>
         <td class="like-cell"><button class="row-like ${isLiked(t) ? "on" : ""}" data-like-row="${i}" title="Нравится">${isLiked(t) ? ICONS.heart : ICONS.heartLine}</button><button class="row-like" data-add-row="${i}" title="В плейлист">${ICONS.plus}</button></td><td>${lengthOf(t)}</td></tr>`;
     }).join("") + "</tbody></table>";
 }
@@ -1168,9 +1170,9 @@ const SEARCH_LIMIT = 9000;
 function searchSource(id, wait = 0) {
   const { q, token } = online;
   const p = registry.search.get(id);
-  if (!p || p.picker || online.results.has(id) || p.locked?.()) return;
+  if (!p || online.results.has(id) || p.locked?.()) return;
   let late = false;
-  const ready = items => items.map(t => makeTrack({ ...t, provider: id }));
+  const ready = items => items.map(t => makeTrack({ ...t, provider: p.mixed && t.provider || id }));
   const settle = result => {
     if (token !== online.token) return;
     online.results.set(id, result);
@@ -1191,9 +1193,9 @@ function searchSource(id, wait = 0) {
 function searchSources() {
   const picked = activeSource();
   if (picked === "all") {
-    shownSources().forEach(([id, p]) => searchSource(id, p.pause || 0));
+    shownSources().filter(([, p]) => !p.solo).forEach(([id, p]) => searchSource(id, p.pause || 0));
     if (online.extras && online.versionsFor !== online.token) searchVersions();
-  } else if (!registry.search.get(picked).whole?.()) searchSource(picked);
+  } else searchSource(picked);
   warmUp();
 }
 
@@ -1373,11 +1375,6 @@ function renderOnline() {
     return;
   }
   if (!online.q || !registry.search.size) { box.innerHTML = ""; return; }
-  const whole = provider?.whole?.(online.q);
-  if (whole) {
-    if (box.querySelector("[data-whole]")?.dataset.whole !== picked) box.innerHTML = whole;
-    return;
-  }
   const wanted = [...online.results].filter(([id]) => picked === "all" || picked === id);
   const errors = wanted.filter(([, r]) => r.status === "error").map(([id, r]) => `${esc(registry.search.get(id)?.name)}: ${esc(r.error)}`);
   const loading = wanted.some(([, r]) => r.status === "loading");
@@ -1386,12 +1383,14 @@ function renderOnline() {
   const fresh = list => list.filter(t => !shown.has(songKey(t)) && shown.add(songKey(t)));
   const versions = provider || !online.extras ? [] : fresh(online.versions).slice(0, 30);
   const slow = wanted.some(([, r]) => r.slow);
-  const extra = provider?.extra?.(online.q) || "";
-  const status = loading ? "Ищу..." : slow ? "Площадка отвечает слишком долго. Попробуй еще раз или проверь интернет" : provider?.empty || "Ничего не нашлось";
+  const note = provider?.note?.() || (provider && !loading && items.length && items.every(t => t.loose) ? "Точного совпадения нет, вот другие песни этого артиста" : "");
+  const outside = !loading && items.length < 4 && provider?.outside?.(online.q);
+  const status = slow ? "Площадка отвечает слишком долго. Попробуй еще раз или проверь интернет" : provider?.empty || "Ничего не нашлось";
   box.innerHTML = `<h3>${provider ? esc(provider.name) : "На всех площадках"}</h3>
     ${errors.length ? `<div class="sub" style="font-size:13px">${errors.join("<br>")}</div>` : ""}
-    ${extra}
-    ${items.length ? trackTable(items, "online") : `<div class="empty">${esc(status)}</div>`}
+    ${note ? `<div class="src-note">${esc(note)}</div>` : ""}
+    ${items.length ? trackTable(items, "online") : loading ? `<div class="skel-list" role="status" aria-label="Ищу">${"<i></i>".repeat(7)}</div>` : `<div class="empty">${esc(status)}</div>`}
+    ${outside ? `<a class="chip src-out" href="${esc(outside)}" target="_blank" rel="noopener">Открыть этот поиск на сайте ${esc(provider.name)} ↗</a>` : ""}
     ${versions.length ? `<h3>Ремиксы и другие версии</h3>${trackTable(versions, "versions")}` : ""}`;
   let late = 0;
   $$("tr.row", box).forEach(row => {
@@ -1794,7 +1793,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "0.9.1",
+  version: "0.9.2",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },

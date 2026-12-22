@@ -7,7 +7,10 @@ Crystal.pulse = (() => {
   const tauri = window.__TAURI__?.core;
   const bands = new Float32Array(COUNT);
   const tops = new Float32Array(COUNT).fill(40);
-  const sound = { bands, bass: 0, high: 0, level: 0, real: false };
+  const usual = new Float32Array(COUNT);
+  let burst = 0;
+  let peak = 0;
+  const sound = { bands, bass: 0, high: 0, level: 0, drive: 0, real: false };
   let spectrum = null;
   let native = null;
   let nativeAt = 0;
@@ -53,7 +56,7 @@ Crystal.pulse = (() => {
 
   const fromNative = now => {
     if (!native || now - nativeAt > 400) return false;
-    for (let i = 0; i < COUNT; i++) bands[i] = native[i] / 255;
+    for (let i = 0; i < COUNT; i++) bands[i] = native[i] ? Math.max(0, 1 + Math.log10(native[i] / 255) * .42) ** 1.6 : 0;
     return true;
   };
 
@@ -80,6 +83,15 @@ Crystal.pulse = (() => {
     const hit = Math.max(0, Math.min(1, low * .35 + Math.max(0, low - calm) * 1.8));
     sound.bass += (hit - sound.bass) * Math.min(1, passed / (hit > sound.bass ? 22 : 130));
     sound.high += (high - sound.high) * Math.min(1, passed / (high > sound.high ? 28 : 110));
+    let jump = 0;
+    for (let i = 0; i < COUNT; i++) {
+      jump += Math.max(0, bands[i] - usual[i]) / COUNT;
+      usual[i] += (bands[i] - usual[i]) * Math.min(1, passed / 260);
+    }
+    burst += (jump - burst) * Math.min(1, passed / 1800);
+    peak = Math.max(jump, peak * Math.exp(-passed / 1500));
+    const pace = media.paused ? 0 : sound.real ? Math.min(1, Math.max(0, (burst - .025) * 14 + (peak - .04) * 4)) : .4;
+    sound.drive += (pace - sound.drive) * Math.min(1, passed / 700);
     sound.level = Math.min(1, sound.bass * .75 + sound.high * .35);
     return sound;
   };

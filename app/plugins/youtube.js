@@ -2,7 +2,7 @@ Crystal.plugin({
   id: "youtube",
   name: "YouTube",
   icon: "▶️",
-  description: "Полные треки почти любых артистов. Без ключа ищет на каналах самих артистов и открывает поиск YouTube прямо в плеере, с бесплатным ключом от Google показывает весь YouTube списком. Играет через официальный плеер, который по правилам YouTube должен оставаться видимым",
+  description: "Полные треки почти любых артистов. Без ключа ищет на каналах артистов и лейблов, с бесплатным ключом от Google показывает весь YouTube списком. Играет через официальный плеер, который по правилам YouTube должен оставаться видимым",
   inspired: "YouTube IFrame API",
   tags: ["Поиск"],
   defaultEnabled: true,
@@ -185,7 +185,8 @@ Crystal.plugin({
 
     const channelVideos = async (channel, opts) => {
       if (!channel) return [];
-      const popular = await listOf("UULP" + channel);
+      let popular = await listOf("UULP" + channel);
+      if (!popular.length) popular = await listOf("UULP" + channel);
       return named(popular.length ? popular : await listOf("UU" + channel), opts);
     };
 
@@ -302,23 +303,6 @@ Crystal.plugin({
       return (await mix(track.ref)).filter(t => t.ref !== track.ref);
     };
 
-    const site = Crystal.dock.attach({
-      id: "youtube",
-      name: "YouTube",
-      list: true,
-      off: hasKey,
-      search: q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`,
-      page: url => url.pathname === "/watch" ? url.searchParams.get("v") : null,
-      pick: async id => {
-        api.ui.toast("Включаю трек из YouTube");
-        try {
-          await api.player.playList([api.lib.makeTrack(await oneVideo(id))], 0, { source: "youtube" });
-        } catch (e) {
-          api.ui.toast(`Не получилось включить: ${e.message}`);
-        }
-      }
-    });
-    api.onDispose(site.detach);
 
     api.addSearchProvider({
       id: "youtube",
@@ -330,9 +314,8 @@ Crystal.plugin({
       trust: 2,
       get pause() { return hasKey() ? 900 : 300; },
       pure: true,
-      extra: site.extra,
-      whole: site.whole,
-      empty: "Не нашел на каналах артистов. Нажми «Весь YouTube», там ищет сам YouTube",
+      outside: q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`,
+      empty: "Не нашел такого на YouTube. Если есть ссылка на видео, вставь ее в поиск. С бесплатным ключом Google в настройках плагина поиск идет по всему YouTube",
       more,
       suggest: async q => hasKey() ? searchYouTube(q) : (await channelVideos((await directoryMap()).get(Crystal.artists.norm(q))?.[0], { max: 24 })).slice(0, 12),
       search: async (q, onPart) => {

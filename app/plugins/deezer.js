@@ -36,6 +36,13 @@ Crystal.plugin({
 
     const artistId = async artist => (await jsonp(`search/artist?q=${encodeURIComponent(Crystal.artists.lead(artist))}&limit=1`)).data?.[0]?.id;
     const similar = {
+      mood: async q => {
+        const lists = (await jsonp(`search/playlist?q=${encodeURIComponent(q)}&limit=5`)).data || [];
+        const songs = await Promise.all(lists.map(p => jsonp(`playlist/${p.id}/tracks?limit=60`).then(r => r.data || [], () => [])));
+        const count = new Map();
+        songs.flat().forEach(t => { const name = t.artist?.name; if (name) count.set(name, (count.get(name) || 0) + 1); });
+        return [...count].sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 60);
+      },
       artists: async artist => {
         const id = await artistId(artist);
         return id ? ((await jsonp(`artist/${id}/related?limit=12`)).data || []).map(a => a.name) : [];

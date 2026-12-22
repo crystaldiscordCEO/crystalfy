@@ -45,6 +45,7 @@ Crystal.plugin({
       artist: x.user?.username || "SoundCloud",
       album: x.genre || "SoundCloud",
       genre: x.genre || "",
+      tags: x.tag_list || "",
       art: (x.artwork_url || x.user?.avatar_url || "").replace("-large", "-t500x500"),
       duration: (x.duration || 0) / 1000,
       engine: "soundcloud",
@@ -174,17 +175,7 @@ Crystal.plugin({
       return { id: "sc_" + ref, title: track.title, artist: track.artist, album: "SoundCloud", art: j.thumbnail_url || track.art, duration: track.full || track.duration, engine: "soundcloud", ref, link, source: "soundcloud", provider: "soundcloud", plays: 0 };
     };
 
-    let picks = api.storage.get("picks", []);
-    const remember = (track, url) => {
-      picks = [track, ...picks.filter(t => t.id !== track.id)].slice(0, 300);
-      api.storage.set("picks", picks);
-      const key = norm(track.artist);
-      const page = url.split("/").slice(0, 4).join("/");
-      const urls = [page, ...(profiles[key]?.urls || []).filter(u => u !== page)].slice(0, 2);
-      profiles[key] = { at: Date.now(), urls, picked: true };
-      api.storage.set("profiles", profiles);
-    };
-
+    const picks = api.storage.get("picks", []);
     const LINK = /^https?:\/\/(?:www\.|m\.)?soundcloud\.com\/([\w-]+)(?:\/([\w-]+))?/i;
     const find = finder({
       id: "soundcloud",
@@ -229,35 +220,6 @@ Crystal.plugin({
       return (j.collection || j || []).map(mapTrack);
     };
 
-    const RESERVED = ["search", "discover", "you", "stream", "feed", "upload", "settings", "messages", "notifications", "charts", "pages", "tags", "people", "signin", "logout", "terms-of-use", "imprint", "jobs", "pro", "go", "download", "popular", "company"];
-    const SECTIONS = ["sets", "tracks", "albums", "popular-tracks", "reposts", "likes", "followers", "following", "comments", "spotlight"];
-
-    const pickFrom = async page => {
-      api.ui.toast("Включаю трек из SoundCloud");
-      try {
-        const [sound] = await collect(page, { until: list => list.length > 0 });
-        if (!sound?.engine) throw new Error("автор закрыл этот трек для других плееров");
-        const track = api.lib.makeTrack({ ...sound, link: page });
-        remember({ ...sound, link: page }, page);
-        await api.player.playList([track], 0, { source: "soundcloud" });
-      } catch (e) {
-        api.ui.toast(`Не получилось включить: ${e.message}`);
-      }
-    };
-
-    const site = Crystal.dock.attach({
-      id: "soundcloud",
-      name: "SoundCloud",
-      list: true,
-      off: hasKeys,
-      search: q => `https://soundcloud.com/search/sounds?q=${encodeURIComponent(q)}`,
-      page: url => {
-        const [, user, slug, extra] = url.pathname.split("/");
-        return url.hostname === "soundcloud.com" && user && slug && !extra && !RESERVED.includes(user) && !SECTIONS.includes(slug) ? `https://soundcloud.com/${user}/${slug}` : null;
-      },
-      pick: pickFrom
-    });
-    api.onDispose(site.detach);
     const CLOUD = '<svg viewBox="0 0 24 24"><path d="M2 15.5h1v-4H2zm2 1h1v-6H4zm2 0h1V9H6zm2 0h1V8.5H8zm2 0h1V7.5h-1zm2 0h7.5a3 3 0 0 0 0-6 3.4 3.4 0 0 0-1 .2A5 5 0 0 0 12 6.8z"/></svg>';
 
     api.addSearchProvider({
@@ -266,14 +228,13 @@ Crystal.plugin({
       short: "SoundCloud",
       color: "#ff5500",
       icon: CLOUD,
-      extra: site.extra,
-      whole: site.whole,
+      outside: q => `https://soundcloud.com/search/sounds?q=${encodeURIComponent(q)}`,
       pure: true,
       more,
       priority: 0,
       trust: 2,
       pause: 400,
-      empty: "Не нашел на страницах артистов в SoundCloud. Нажми «Весь SoundCloud», там ищет сам SoundCloud",
+      empty: "Не нашел такого в SoundCloud. Если у тебя есть ссылка на трек, вставь ее в поиск",
       slow: () => !hasKeys(),
       suggest: q => hasKeys() ? searchSC(q) : suggest(q),
       search: (q, onPart) => hasKeys() ? searchSC(q) : searchArtists(q, onPart)

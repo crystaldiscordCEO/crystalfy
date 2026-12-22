@@ -374,7 +374,7 @@ Crystal.plugin({
     const YANDEX = /music\.yandex\.[a-z]{2,3}\//i;
     const yandexApi = async (path, opts) => {
       const r = await api.lib.netFetch(`https://api.music.yandex.net/${path}`, opts);
-      if (r.status === 451) throw new Error("Яндекс Музыка не пускает из твоей страны. Перенос сработает, если она открыта для всего компьютера: расширения в браузере не хватит. Или вставь сюда список строками «Артист - Название»");
+      if (r.status === 451) throw Object.assign(new Error("Яндекс Музыка не пускает из твоей страны. Перенос сработает, если она открыта для всего компьютера: расширения в браузере не хватит. Или вставь сюда список строками «Артист - Название»"), { closed: true });
       if (r.status === 401 || r.status === 403) throw new Error("Этот плейлист закрыт. Открой его в Яндекс Музыке, включи доступ по ссылке и попробуй еще раз");
       if (r.status === 404) throw new Error("Яндекс Музыка не нашла такой плейлист. Проверь ссылку и что доступ по ссылке открыт");
       if (!r.ok) throw new Error(`Яндекс Музыка ответила ошибкой ${r.status}, попробуй чуть позже`);
@@ -391,6 +391,13 @@ Crystal.plugin({
       duration: (t.durationMs || 0) / 1000,
       link: t.albums?.[0]?.id ? `https://music.yandex.ru/album/${t.albums[0].id}/track/${t.id}` : `https://music.yandex.ru/track/${t.id}`
     });
+
+    const yandexItem = t => ({ ...yandexTrack(t), id: "ya_" + t.id, ref: String(t.id), genre: t.albums?.[0]?.genre || "", needsMatch: true, source: "yandex", provider: "yandex" });
+    Crystal.services.yandex = {
+      search: async q => ((await yandexApi(`search?type=track&page=0&nocorrect=false&text=${encodeURIComponent(q)}`))?.tracks?.results || []).filter(t => t?.title).map(yandexItem),
+      similar: async id => ((await yandexApi(`tracks/${id}/similar`))?.similarTracks || []).filter(t => t?.title).map(yandexItem)
+    };
+    api.onDispose(() => { delete Crystal.services.yandex; });
 
     const yandexByIds = async ids => {
       const parts = Array.from({ length: Math.ceil(ids.length / 200) }, (_, i) => ids.slice(i * 200, i * 200 + 200));

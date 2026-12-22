@@ -650,14 +650,11 @@ body.mono .pl-photo:not(.has) i:not([style*="url"]) { filter: grayscale(1); }
 .pl-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--text); animation: pl-spin .9s linear infinite; }
 @keyframes pl-spin { to { transform: rotate(1turn); } }
 
-.src-more { flex: 0 0 auto; }
+.src-more { flex: 0 0 auto; position: sticky; right: 0; background: color-mix(in srgb, var(--bg) 82%, var(--text) 8%); box-shadow: -14px 0 14px -6px var(--bg); }
 .src-more:hover svg { transform: rotate(90deg); }
 .src-more svg { transition: transform .5s var(--spring); }
-.dock-head { display: flex; align-items: center; gap: 14px; margin: 14px 0 12px; animation: rise .4s var(--spring); }
-.dock-head span { color: var(--muted); font-size: 13px; }
-.site-dock { display: grid; place-items: center; height: max(320px, calc(100vh - 330px)); border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
-#view:has([data-dock]) > h1, #view:has([data-dock]) > .sub { display: none; }
-#view:has([data-dock]) .dock-head { margin-top: 2px; }
+.src-note { margin: 2px 0 12px; color: var(--muted); font-size: 13px; }
+.src-out { display: inline-block; margin-top: 14px; text-decoration: none; }
 
 tr.row.fresh { animation: row-in .5s var(--spring) both; animation-delay: var(--late, 0ms); }
 @keyframes row-in { from { opacity: 0; transform: translateY(16px); } }
@@ -678,3 +675,8 @@ tr.row.fresh { animation: row-in .5s var(--spring) both; animation-delay: var(--
 @keyframes like-burst { from { opacity: 1; transform: scale(.2); } 60% { opacity: 1; } to { opacity: 0; transform: scale(1.25) rotate(18deg); } }
 @media (prefers-reduced-motion: reduce) { tr.row.fresh, .np-cover.swap, .np-title.swap, .np-line.swap, .play.beat::after, .like.pop::before { animation: none; } }
 body.eco tr.row.fresh, body.eco .swap, body.eco .play.beat::after, body.eco .like.pop::before { animation: none; }
+.skel-list { display: grid; gap: 8px; }
+.skel-list i { height: 56px; border-radius: 14px; background: linear-gradient(100deg, var(--surface) 30%, var(--surface-2) 50%, var(--surface) 70%) 0 0/200% 100%; animation: skel 1.4s linear infinite; }
+.skel-list i:nth-child(n + 4) { opacity: .6; }
+.skel-list i:nth-child(n + 6) { opacity: .3; }
+body.eco .skel-list i { animation: none; }

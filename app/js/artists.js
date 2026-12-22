@@ -2,6 +2,8 @@
 
 Crystal.artists = (() => {
   const { netFetch, aliasOf, aliases, searchIn } = Crystal.lib;
+  const FEW = 12;
+  const COMMON = ["mix", "микс", "remix", "ремикс", "music", "музыка", "песни", "треки", "song", "songs", "playlist", "плейлист", "для", "the"];
   const MONTH = 30 * 24 * 60 * 60 * 1000;
   const norm = s => (s || "").toLowerCase().replace(/ё/g, "е").replace(/(?<=\p{L})!(?=\p{L})/gu, "i").replace(/\$/g, "s").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const LATIN = { а: "a", б: "b", в: "v", г: "g", ґ: "g", д: "d", е: "e", є: "e", ж: "zh", з: "z", и: "i", і: "i", ї: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya" };
@@ -121,8 +123,21 @@ Crystal.artists = (() => {
       const now = add(list, rest, titles);
       if (now.length) onPart(now);
     }).then(list => add(list, rest, titles)).catch(e => console.warn(source.id, e.message))));
+    const byMood = async () => {
+      const topics = words.filter(w => w.length > 2 && !COMMON.includes(w));
+      const names = await Crystal.services.similar?.mood(topics.join(" ") || q).catch(() => []) || [];
+      const known = (await Promise.all(names.map(source.known))).filter(urls => urls?.length).slice(0, 8);
+      const take = list => {
+        const live = list.filter(t => t.engine && !t.preview);
+        const near = live.filter(t => topics.some(w => ` ${norm(t.title)} ${norm(t.genre)} ${norm(t.tags)}`.includes(" " + w)));
+        (near.length ? near : live).sort((a, b) => b.plays - a.plays).slice(0, 8).forEach((t, i) => { if (!found.has(t.id)) found.set(t.id, { track: t, rank: 200 + i }); });
+        onPart(ranked());
+      };
+      await Promise.all(known.map(urls => source.catalog(urls[0]).then(take, () => {})));
+    };
     const loose = () => ranked().map(t => ({ ...t, loose: true }));
 
+    let owner = null;
     let named = await namedIn(words, source);
     if (named.some(x => x.partial)) {
       const real = await searchIn("deezer", q).catch(() => []);
@@ -137,7 +152,14 @@ Crystal.artists = (() => {
     }
     if (!found.size && words.join("").length > 2) {
       const lists = await Promise.allSettled(["deezer", "apple"].map(id => searchIn(id, q)));
-      const catalog = lists.flatMap(l => l.value || []).filter(t => words.every(w => has(t, w)));
+      const every = lists.flatMap(l => l.value || []);
+      const catalog = every.filter(t => words.every(w => has(t, w)));
+      const topics = words.filter(w => !COMMON.includes(w));
+      const names = [...new Set(every.map(t => lead(t.artist)))].filter(a => {
+        const own = norm(a).split(" ").filter(Boolean);
+        return own.length && own.length < topics.length && ` ${words.join(" ")} `.includes(` ${own.join(" ")} `);
+      });
+      owner = names.sort((a, b) => b.length - a.length)[0] || null;
       const who = [...new Map(catalog.map(t => lead(t.artist)).map(a => [norm(a), a])).values()].slice(0, 10);
       const known = await Promise.all(who.map(async artist => ({ artist, urls: await source.known(artist) })));
       const pullArtist = (artist, urls) => {
@@ -165,8 +187,33 @@ Crystal.artists = (() => {
       await pull(named[0].urls, [], []);
       return loose();
     }
+    if (!found.size && owner) {
+      const urls = await source.resolve(owner).catch(() => []);
+      if (urls.length) await pull(urls.slice(0, 1), [], []);
+      if (found.size) return loose();
+    }
+    if (found.size < FEW && !named.length && !owner && words.join("").length > 2) await byMood();
     return ranked();
   };
 
-  return { norm, latin, lead, links, directory, finder };
+  const releases = async (q, onPart = () => {}) => {
+    const ids = ["deezer", "apple"];
+    const lists = ids.map(() => []);
+    const merged = () => {
+      const seen = new Set();
+      const longest = Math.max(...lists.map(l => l.length));
+      return Array.from({ length: longest }, (_, i) => lists.map(l => l[i])).flat().filter(t => {
+        const key = t && `${norm(t.artist)}|${norm(t.title)}`;
+        return t && !seen.has(key) && seen.add(key);
+      });
+    };
+    const jobs = await Promise.allSettled(ids.map((id, n) => searchIn(id, q).then(list => {
+      lists[n] = list.map(t => ({ ...t, provider: id }));
+      onPart(merged());
+    })));
+    if (jobs.every(j => j.status === "rejected")) throw jobs[0].reason;
+    return merged();
+  };
+
+  return { releases, norm, latin, lead, links, directory, finder };
 })();
