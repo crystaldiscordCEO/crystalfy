@@ -1,7 +1,7 @@
 {
-  "version": "0.8.2",
-  "notes": "Статус в Discord работает без настройки",
-  "size": 4457984,
-  "sha256": "9eef29f8d2296e54711cefcc5aabcd4993a19855124d052243e3d339ed43da25",
-  "signature": "de36925b7e80905930cba0af6faebd7b7963a7b42bed52330f2b6ecb01b4f5592beedc176ba780371558cbdc45386b48a998901d84820b5174ca19c01d9aab02"
+  "version": "0.8.3",
+  "notes": "Песни из перенесенных плейлистов играют целиком, SoundCloud ищет с первых букв и открывается прямо в приложении, кнопка Присоединиться в Discord",
+  "size": 4467200,
+  "sha256": "5a4cf8ce8bae2b7c7e615e6712542af1b906e544140477f37dfa45d98525ab50",
+  "signature": "87ddcd5472722da2430bb10be9928f73d2b1f77fb20dce9b647bedd884a09885c50162f6627c1b7b1bb1c4414416efe50cf4894811014887c3129b00bf326706"
 }
