@@ -1377,7 +1377,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "0.8.1",
+  version: "0.8.2",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) { engines.set(name, engine); return () => { if (media.engine === engine) { engine.stop(); media.engine = null; } engines.delete(name); }; },
