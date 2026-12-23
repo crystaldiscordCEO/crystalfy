@@ -1,0 +1,314 @@
+12:19:26 basic start Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1
+12:19:47 basic ready 4 visual, never touched
+12:19:47 basic ready 0 visual, played in the tap
+12:19:47 basic ready 1 visual, touched
+12:19:47 basic ready 2 plain with seek, touched
+12:19:47 basic ready 3 plain with a refused start, touched
+12:19:48 basic progress 2 0
+12:19:49 basic PLAY 2 only in words
+12:19:49 basic PLAY 3 
+12:19:49 basic PAUSE 3
+12:19:49 basic PAUSE 3
+12:19:49 basic ready
+12:19:56 test miss ["Продолжить", "Continue"]
+12:20:01 test tap Продолжить
+12:20:07 test miss ["Закрыть", "Close"]
+12:20:13 basic TAP 1
+12:20:17 basic PLAY 0 
+12:20:19 basic PLAY 1 
+12:20:21 basic PLAY 2 
+12:20:21 basic PLAY 3 
+12:20:21 basic PAUSE 1
+12:20:21 basic PAUSE 2
+12:20:22 basic PAUSE 3
+12:20:22 basic progress 3 0
+12:20:22 basic PLAY 0 
+12:20:22 basic progress 0 1
+12:20:22 basic progress 0 2
+12:20:22 basic progress 0 0
+12:20:23 basic RESULT 0 visual, played in the tap: SOUND
+12:20:23 basic LATE 1 visual, touched
+12:20:24 basic progress 0 4
+12:20:24 basic PAUSE 0
+12:20:24 basic PLAY 1 
+12:20:25 basic progress 1 0
+12:20:25 basic progress 0 3
+12:20:26 basic PLAY 1 
+12:20:26 basic progress 1 2
+12:20:26 basic progress 1 3
+12:20:26 basic progress 1 1
+12:20:26 basic progress 1 4
+12:20:26 basic progress 1 5
+12:20:26 basic progress 1 6
+12:20:27 basic RESULT 1 visual, touched: SOUND
+12:20:27 basic PAUSE 1
+12:20:27 basic LATE 2 plain with seek, touched
+12:20:27 basic PLAY 2 
+12:20:27 basic PLAY 2 
+12:20:27 basic progress 2 1
+12:20:27 basic progress 2 2
+12:20:28 basic progress 2 3
+12:20:29 basic progress 2 4
+12:20:30 basic progress 2 5
+12:20:32 basic progress 2 6
+12:20:35 basic RESULT 2 plain with seek, touched: SOUND
+12:20:36 basic PAUSE 2
+12:20:37 basic LATE 3 plain with a refused start, touched
+12:20:37 basic PLAY 3 
+12:20:37 basic PLAY 3 
+12:20:37 basic progress 3 1
+12:20:38 basic progress 3 3
+12:20:38 basic progress 3 4
+12:20:38 basic progress 3 5
+12:20:38 basic progress 3 2
+12:20:38 basic progress 3 6
+12:20:39 basic progress 3 7
+12:20:39 basic RESULT 3 plain with a refused start, touched: SOUND
+12:20:39 basic PAUSE 3
+12:20:40 basic LATE 4 visual, never touched
+12:20:40 basic PLAY 4 
+12:20:41 basic PAUSE 4
+12:20:41 basic PAUSE 4
+12:20:47 basic RESULT 4 visual, never touched: silence
+12:20:47 basic part one over
+12:20:58 basic TAP 2
+12:20:58 basic progress 4 0
+12:20:58 basic PLAY 4 
+12:20:58 basic PLAY 4 
+12:20:59 basic progress 4 1
+12:21:00 basic progress 4 2
+12:21:01 basic progress 4 3
+12:21:02 basic progress 4 4
+12:21:03 basic progress 4 5
+12:21:04 basic progress 4 6
+12:21:05 basic RESULT 4 tapped alone: SOUND
+12:21:05 basic part two over
+12:21:05 basic PAUSE 4
+12:22:17 tab start {"agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1","standalone":false,"touch":5,"w":393,"h":659}
+12:22:24 tab found safari=true platform=ios soundcloud=8 audius=8
+12:22:25 tab ready
+12:22:27 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:22:29 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:22:30 test miss ["Продолжить", "Continue"]
+12:22:31 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:22:33 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:22:34 test miss ["Продолжить", "Continue"]
+12:22:35 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:22:37 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:22:39 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:22:40 test miss ["Продолжить", "Continue"]
+12:22:41 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:22:43 test miss ["Закрыть", "Close"]
+12:22:43 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:22:45 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:22:46 test play cloud
+12:22:46 tab tap PROBE CLOUD
+12:22:48 tab ask false  {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:22:48 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:22:50 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:01 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:01 test no button
+12:23:01 tab < ready 2461295964
+12:23:02 tab < ready 2461295964
+12:23:02 tab < ready 1209678019
+12:23:02 tab < ready 1209678019
+12:23:02 tab < ready 2403985545
+12:23:02 tab < ready 2403985545
+12:23:02 tab < ready 946276006
+12:23:02 tab < ready 946276006
+12:23:02 tab < ready 889176826
+12:23:02 tab < ready 869976691
+12:23:02 tab < ready 869976691
+12:23:02 tab < ready 781154188
+12:23:02 tab < ready 781154188
+12:23:03 tab < ready 889176826
+12:23:05 tab event trackchange {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:05 tab ask true spot 196 495 {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:06 tab < play 2461295964
+12:23:06 tab < play 2461295964
+12:23:06 tab > pause 2461295964
+12:23:06 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:06 tab < play 1209678019
+12:23:06 tab < play 1209678019
+12:23:06 tab > pause 1209678019
+12:23:06 tab < play 946276006
+12:23:06 tab < play 946276006
+12:23:06 tab > pause 946276006
+12:23:06 tab < play 2403985545
+12:23:06 tab < play 2403985545
+12:23:06 tab > pause 2403985545
+12:23:06 tab < play 889176826
+12:23:06 tab < play 781154188
+12:23:06 tab < play 889176826
+12:23:06 tab > pause 889176826
+12:23:06 tab < play 781154188
+12:23:06 tab < play 869976691
+12:23:06 tab < play 869976691
+12:23:06 tab > pause 869976691
+12:23:07 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:09 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:11 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:13 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:15 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:16 test home pressed
+12:23:17 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:19 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:21 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:23 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:24 tab visibility hidden
+12:23:25 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:29 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:32 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:35 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:39 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:42 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:44 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:47 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:49 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:52 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:23:57 test locked
+12:23:59 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:12 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:13 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:14 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:26 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:27 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:28 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:28 tab visibility visible
+12:24:28 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:28 test back
+12:24:30 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:32 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:34 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:36 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:38 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:40 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:42 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:44 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:46 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:48 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:50 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:52 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:54 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:56 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:24:58 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:00 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:02 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:04 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:06 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:08 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:10 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:12 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:14 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:16 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:18 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:20 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:22 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:24 tab visibility hidden
+12:25:31 tab start {"agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1","standalone":false,"touch":5,"w":393,"h":659}
+12:25:33 test miss ["Продолжить", "Continue"]
+12:25:35 tab found safari=true platform=ios soundcloud=8 audius=8
+12:25:35 tab ready
+12:25:38 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:39 test miss ["Продолжить", "Continue"]
+12:25:40 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:41 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:43 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:46 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:46 test miss ["Продолжить", "Continue"]
+12:25:48 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:50 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:50 test miss ["Закрыть", "Close"]
+12:25:51 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:53 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:56 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:57 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:25:59 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:01 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:05 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:05 test tap Поделиться
+12:26:06 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:08 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:10 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:11 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:14 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:16 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:18 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:20 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:22 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:23 test miss ["Добавить на экран «Домой»", "На экран «Домой»", "Add to Home Screen"]
+12:26:24 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:26 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:27 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:30 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:32 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:34 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:36 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:37 test tap На экран «Домой»
+12:26:38 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:40 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:42 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:44 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:46 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:48 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:50 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:52 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:26:54 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:00 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:01 test tap Добавить
+12:27:01 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:01 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:02 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:04 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:06 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:08 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:09 tab visibility hidden
+12:27:10 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:15 test miss ["Crystalfy"]
+12:27:30 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:32 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:35 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:38 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:40 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:44 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:46 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:50 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:53 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:56 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:27:59 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:28:03 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:28:05 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:28:05 test home is not ready
+12:28:07 test play cloud
+12:28:18 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:28:22 test press the button at 196.0 495.0
+12:28:23 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:28:23 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:28:24 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:28:47 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:28:51 test home pressed
+12:29:00 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:01 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:02 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:02 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:02 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:05 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:22 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:22 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:22 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:23 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:23 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:25 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:26 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:30 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:31 test locked
+12:29:33 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:50 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:29:51 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:30:09 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:30:09 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:30:10 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:30:12 test miss ["Crystalfy"]
+12:30:12 test back
+12:30:13 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:30:16 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
