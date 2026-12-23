@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "rpm"],
+    "publisher": "Crystal",
+    "homepage": "https://crystaldiscordceo.github.io/crystaldiscord/",
+    "category": "Music",
+    "shortDescription": "Музыкальный плеер",
+    "longDescription": "Поиск песен по площадкам, плейлисты, темы, плагины и комнаты, где друзья слушают вместе.",
+    "linux": {
+      "deb": {
+        "section": "sound",
+        "depends": ["gstreamer1.0-plugins-good"],
+        "recommends": ["gstreamer1.0-libav", "gstreamer1.0-plugins-bad", "policykit-1 | pkexec"]
+      },
+      "rpm": {
+        "recommends": ["gstreamer1-plugins-good", "gstreamer1-plugins-bad-free", "gstreamer1-plugin-libav", "polkit"]
+      }
+    }
+  }
+}
