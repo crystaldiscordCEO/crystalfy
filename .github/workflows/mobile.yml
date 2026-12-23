@@ -79,20 +79,3 @@ jobs:
           path: |
             shots
             ios.log
-  collect:
-    needs: [android, ios]
-    if: "!cancelled()"
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: files
-      - run: |
-          cd files
-          for name in *; do (cd "$name" && zip -qr "../$name.zip" .); done
-          gh release create "build-$GITHUB_RUN_NUMBER" --draft --title "Сборка для телефонов $GITHUB_RUN_NUMBER" --notes "$GITHUB_SHA" *.zip

@@ -10,7 +10,7 @@
 
 ## Сборка
 
-Все собирает GitHub Actions (`.github/workflows/mobile.yml`), Mac для этого не нужен. Готовые файлы складываются в черновик релиза.
+Все собирает GitHub Actions (`.github/workflows/mobile.yml`), Mac для этого не нужен. Готовые файлы лежат внизу страницы запуска, в разделе Artifacts.
 
 APK выходит без подписи. Подписать: `CRYSTALFY_ANDROID_KEY=android.p12 CRYSTALFY_ANDROID_PASSWORD=android-password.txt mobile/release-android.sh app-release-unsigned.apk Crystalfy.apk`. Ключ терять нельзя: с другим ключом новая версия не встанет поверх старой.
 
