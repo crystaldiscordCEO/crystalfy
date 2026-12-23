@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>card</title>
+<body style="margin:0;background:#dde">
+<button id="b" style="width:100%;height:160px;font-size:22px">TAP</button>
+<script>
+const log = t => fetch("/log", { method: "POST", body: "card " + t, keepalive: true }).catch(() => {});
+addEventListener("error", e => log("error " + e.message));
+const hush = new Audio("quiet/quiet.mp3");
+hush.loop = true;
+const card = navigator.mediaSession;
+const from = Date.now();
+const tell = () => {
+  ["play", "pause", "nexttrack", "previoustrack", "seekto"].forEach(name => card.setActionHandler(name, () => { log("button " + name); if (name === "pause") hush.pause(); else hush.play(); card.playbackState = name === "pause" ? "paused" : "playing"; }));
+  card.playbackState = "playing";
+  card.setPositionState({ duration: 200, position: ((Date.now() - from) / 1000) % 200, playbackRate: 1 });
+};
+document.querySelector("#b").onclick = () => {
+  log("TAP");
+  card.metadata = new MediaMetadata({ title: "Only silence", artist: "Crystalfy" });
+  hush.play().then(() => { log("plays"); tell(); }, e => log("refused " + e.name));
+};
+setInterval(() => log(`${document.visibilityState} ${hush.currentTime.toFixed(1)} ${hush.paused ? "off" : "on"} ${card.playbackState}`), 3000);
+log("ready");
+</script>

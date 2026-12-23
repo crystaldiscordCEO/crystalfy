@@ -188,6 +188,30 @@ final class WebTests: XCTestCase {
     shot("loops-2-back")
   }
 
+  func testCard() {
+    XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/card.html")!)
+    _ = safari.wait(for: .runningForeground, timeout: 30)
+    ready("card")
+    clear()
+    press(150, 130)
+    sleep(6)
+    shot("card-1-tap")
+    XCUIDevice.shared.press(.home)
+    note("home pressed")
+    sleep(20)
+    lock()
+    note("locked")
+    sleep(2)
+    lock()
+    sleep(3)
+    shot("card-2-lock", home)
+    card(1, "pause", "card")
+    card(1, "play", "card")
+    card(2, "next", "card")
+    XCUIDevice.shared.press(.home)
+    sleep(2)
+  }
+
   func testMusic() {
     XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/index.html")!)
     _ = safari.wait(for: .runningForeground, timeout: 30)
