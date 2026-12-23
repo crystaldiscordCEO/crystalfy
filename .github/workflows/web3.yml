@@ -1,11 +1,11 @@
-name: web player 2
+name: web player intel
 on:
   push:
     branches: [phone-files]
 permissions:
   contents: write
 concurrency:
-  group: web-player-2
+  group: web-player-intel
   cancel-in-progress: true
 jobs:
   safari:
@@ -13,16 +13,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-26, model: iPhone 17, name: new }
-          - { os: macos-15, model: iPhone 16, name: old }
+          - { os: macos-26-intel, model: iPhone 17, name: new, ios: "26" }
+          - { os: macos-15-intel, model: iPhone 16, name: old, ios: "18" }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - run: brew install -q xcodegen
       - run: |
           mkdir -p /tmp/shots
-          runtime="$(xcrun simctl list runtimes -j | jq -r '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS")))]|sort_by(.version|split(".")|map(tonumber))|last|.identifier')"
+          runtime="$(xcrun simctl list runtimes -j | jq -r '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS ${{ matrix.ios }}")))]|sort_by(.version|split(".")|map(tonumber))|last|.identifier')"
           echo "$runtime" | tee /tmp/shots/runtime.txt
           id="$(xcrun simctl create probe "${{ matrix.model }}" "$runtime")"
           echo "ID=$id" >> "$GITHUB_ENV"
@@ -53,8 +53,8 @@ jobs:
       - run: |
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git checkout --orphan web-shots
+          git checkout --orphan web-shots-intel
           git rm -rq --cached .
           git add -f shots
           git commit -qm "Safari on the iPhone simulator"
-          git push -f origin HEAD:web-shots
+          git push -f origin HEAD:web-shots-intel
