@@ -15,7 +15,6 @@ targets:
     sources:
       - path: Crystalfy
       - path: ../../app
-        name: web
         type: folder
         buildPhase: resources
     settings:

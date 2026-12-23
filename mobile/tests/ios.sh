@@ -4,7 +4,7 @@ app="$1"
 here="$(cd "$(dirname "$0")" && pwd)"
 id=app.crystalfy.player
 mkdir -p shots
-device="$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | test("^iPhone"))] | last | .udid')"
+device="$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | test("^iPhone.*Pro$"))] | last | .udid')"
 xcrun simctl boot "$device" || true
 xcrun simctl bootstatus "$device" -b
 xcrun simctl install "$device" "$app"
@@ -24,7 +24,8 @@ script="$(cat <<JS
 JS
 )"
 SIMCTL_CHILD_CRYSTALFY_EVAL="$script" xcrun simctl launch --console-pty "$device" "$id" > ios.log 2>&1 &
-sleep 12
+for _ in $(seq 180); do grep -q "PAGE {" ios.log && break; sleep 1; done
+sleep 2
 xcrun simctl io "$device" screenshot shots/1-start.png
 for _ in $(seq 60); do grep -q "PAGE song" ios.log && break; sleep 1; done
 xcrun simctl io "$device" screenshot shots/2-search.png

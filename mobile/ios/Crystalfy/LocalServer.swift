@@ -14,7 +14,7 @@ final class LocalServer {
         "webp": "image/webp"
     ]
 
-    private let root = Bundle.main.bundleURL.appendingPathComponent("web").standardizedFileURL
+    private let root = Bundle.main.bundleURL.appendingPathComponent("app").standardizedFileURL
     private let queue = DispatchQueue(label: "crystalfy.server")
     private var listener: NWListener?
 
