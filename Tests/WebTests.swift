@@ -277,6 +277,44 @@ final class WebTests: XCTestCase {
     sleep(3)
   }
 
+  func film(_ name: String) {
+    let done = DispatchSemaphore(value: 0)
+    URLSession.shared.dataTask(with: URL(string: "http://localhost:8099/film?\(name)")!) { _, _, _ in done.signal() }.resume()
+    _ = done.wait(timeout: .now() + 25)
+  }
+
+  func testStart() {
+    for name in ["V0", "V1", "V2"] {
+      for _ in 0..<3 {
+        XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/start/\(name)/index.html")!)
+        _ = safari.wait(for: .runningForeground, timeout: 30)
+        if name == "V0" { clear() }
+        if safari.staticTexts["Поставь Crystalfy на iPhone"].waitForExistence(timeout: 20) { break }
+      }
+      addToHome()
+      XCUIDevice.shared.press(.home)
+      sleep(2)
+      let icon = home.icons[name]
+      for _ in 0..<4 where !icon.isHittable {
+        home.swipeLeft()
+        sleep(1)
+      }
+      note("icon \(name) \(icon.isHittable)")
+      guard icon.isHittable else { shot("start-\(name)-lost", home); continue }
+      for turn in ["cold", "warm"] {
+        film("start-\(name)-\(turn)")
+        icon.tap()
+        sleep(8)
+        film("stop")
+        shot("start-\(name)-\(turn)")
+        XCUIApplication(bundleIdentifier: "com.apple.webapp").terminate()
+        sleep(1)
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+      }
+    }
+  }
+
   func testLive() {
     let page = URL(string: "https://crystaldiscordceo.github.io/crystaldiscord/play/")!
     for _ in 0..<3 {

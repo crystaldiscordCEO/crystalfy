@@ -3,8 +3,12 @@ import http.server
 import io
 import os
 import re
+import signal
+import subprocess
 import sys
 import time
+
+FILMS = []
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -40,6 +44,21 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_response(204)
             self.end_headers()
             return
+        if self.path.startswith("/film?"):
+            name = self.path[6:]
+            if name == "stop":
+                for film in FILMS:
+                    film.send_signal(signal.SIGINT)
+                    film.wait(20)
+                FILMS.clear()
+            else:
+                FILMS.append(subprocess.Popen(["xcrun", "simctl", "io", os.environ["ID"], "recordVideo", "--codec", "h264", "--force", f"/tmp/shots/{name}.mov"], stderr=open("/tmp/shots/film.txt", "a")))
+                time.sleep(2)
+            self.send_response(204)
+            self.end_headers()
+            return
+        if self.path.startswith("/start/") and re.search(r"\.(css|js)(\?|$)", self.path):
+            time.sleep(.15)
         if self.path == "/spot":
             found = re.findall(r" spot (\d+ \d+)", open("/tmp/shots/web.log", encoding="utf-8").read())
             self.send_response(200 if found else 404)

@@ -1,11 +1,11 @@
-name: web player 19
+name: web player 20
 on:
   push:
     branches: [phone-files]
 permissions:
   contents: write
 concurrency:
-  group: web-player-19
+  group: web-player-20
   cancel-in-progress: true
 jobs:
   safari:
@@ -13,9 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: a19, ios: "26", test: testCard, hush: tone, on: macos-15-intel }
-          - { name: b19, ios: "26", test: testCard, hush: cover, on: macos-15-intel }
-          - { name: c19, ios: "26", test: testCard, hush: noise, on: macos-15-intel }
+          - { name: a20, ios: "26", test: testStart, hush: mp3, on: macos-26 }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 45
     steps:
@@ -35,7 +33,7 @@ jobs:
           plutil -insert AppleLocale -string ru_RU "$prefs/.GlobalPreferences.plist"
           xcrun simctl boot "$id"
           echo 'window.HUSH = "${{ matrix.hush }}";' > web/variant.js
-          nohup python3 serve.py web > /tmp/serve.log 2>&1 &
+          ID="$id" nohup python3 serve.py web > /tmp/serve.log 2>&1 &
           /tmp/xcodegen/bin/xcodegen
           xcodebuild build-for-testing -quiet -project Probe.xcodeproj -scheme Probe -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/built CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO 2>&1 | grep -E 'error' | tee /tmp/shots/build.txt || true
           xcrun simctl bootstatus "$id" | tail -1
