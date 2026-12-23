@@ -1,7 +1,7 @@
 {
-  "version": "1.1.4",
-  "notes": "Громкость: 100 % громче, а на 30 % музыка больше не пропадает",
-  "size": 5391872,
-  "sha256": "ed1fc87bc5ffa802544a4d7f88231fb464512f0b0984743b6536476d802a6ab5",
-  "signature": "40b6973d4ead0170fdfd0b0144cfbe8e7016d39d760820d797753f49a2590d0ab869138cd051d5754d8bdd2fd05b46ec20f04ced9cda084afcb2db88f3e5bc0a"
+  "version": "1.1.5",
+  "notes": "Лайки и плейлисты теперь в аккаунте и видны на телефоне",
+  "size": 5393408,
+  "sha256": "d93d5a795cd02d9e336c47fc15c6887ac77ce2aa0a3fd38f0b97d7c9db508d2a",
+  "signature": "b5deb4fafe4f1a2d959d88e239c42927783b67cd5139731d45e9e747314d95b5d417fc67bb78bda56c42ac63aefe2e2103fbfbc46678cb0ad172e6c9336a3a07"
 }
