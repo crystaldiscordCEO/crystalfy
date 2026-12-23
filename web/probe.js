@@ -49,9 +49,6 @@
       }, Widget);
     }
   });
-  const show = document.createElement("style");
-  show.textContent = ".sc-holder { opacity: 1 !important; z-index: 2147483646 !important; top: auto !important; bottom: 0 !important; width: 390px !important; }";
-  document.head.append(show);
   const go = async () => {
     for (let i = 0; i < 80 && !(window.Crystal?.phone && Crystal.registry.search.has("soundcloud") && Crystal.registry.search.has("audius")); i++) await wait(250);
     await wait(1200);

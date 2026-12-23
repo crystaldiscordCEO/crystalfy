@@ -137,13 +137,17 @@ final class WebTests: XCTestCase {
     shot("\(mode)-cloud-1-asked")
     XCUIDevice.shared.press(.home)
     note("home pressed")
-    sleep(50)
+    sleep(12)
     lock()
     note("locked")
-    sleep(2)
+    sleep(3)
     lock()
     sleep(3)
     shot("\(mode)-cloud-2-lock", home)
+    for n in 1...4 {
+      sleep(8)
+      shot("\(mode)-cloud-2-lock-\(n)")
+    }
     card(1, "pause", mode)
     card(1, "play", mode)
     card(2, "next", mode)
@@ -335,10 +339,7 @@ final class WebTests: XCTestCase {
     }
     shot("live-2-icon", home)
     if icon.isHittable { icon.tap() }
-    for n in 1...7 {
-      usleep(n < 4 ? 500_000 : 2_500_000)
-      shot("live-3-start-\(n)")
-    }
+    quick("live-3-start")
     let web = XCUIApplication(bundleIdentifier: "com.apple.webapp")
     sleep(6)
     shot("live-4-open", web)
@@ -380,6 +381,20 @@ final class WebTests: XCTestCase {
     if icon.isHittable { icon.tap() } else { web.activate() }
     sleep(4)
     shot("live-12-back")
+    XCUIDevice.shared.press(.home)
+    web.terminate()
+    sleep(2)
+    if icon.isHittable { icon.tap() }
+    quick("live-13-again")
+    web.terminate()
+  }
+
+  func quick(_ name: String) {
+    var seen: [(Int, UIImage)] = []
+    let from = Date()
+    while Date().timeIntervalSince(from) < 9 { seen.append((Int(Date().timeIntervalSince(from) * 1000), XCUIScreen.main.screenshot().image)) }
+    for (at, image) in seen { try? image.jpegData(compressionQuality: 0.6)?.write(to: URL(fileURLWithPath: "\(folder)/\(name)-\(String(format: "%05d", at)).jpg")) }
+    note("pictures \(name) \(seen.count)")
   }
 
   func testZHome() {
