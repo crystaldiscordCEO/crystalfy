@@ -1,0 +1,132 @@
+13:40:45 tab start {"hush":"bare","agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1","standalone":false,"touch":5,"w":393,"h":695}
+13:41:02 tab < ready page
+13:41:02 tab < ready page
+13:41:14 tab < ready page
+13:41:15 tab < ready page
+13:41:16 tab < ready page
+13:41:16 tab < ready page
+13:41:31 test tab is not ready
+13:41:35 tab found safari=true platform=ios soundcloud=6 audius=8
+13:41:35 tab ready
+13:41:37 tab tick {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+13:41:38 test miss ["Продолжить", "Continue"]
+13:41:39 tab tick {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+13:41:41 tab tick {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+13:41:43 tab tick {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+13:41:46 test tap Продолжить
+13:41:46 tab tick {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+13:41:47 tab tick {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+13:41:49 test tap Закрыть
+13:41:49 tab tick {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+13:41:51 tab tick {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+13:41:53 test play cloud
+13:41:53 tab tick {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+13:41:55 tab tap PROBE CLOUD
+13:41:55 tab ask false  {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"Blinding Lights"}
+13:41:55 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":0,"song":"Blinding Lights"}
+13:41:59 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":0,"song":"Blinding Lights"}
+13:42:02 tab < play 779771125
+13:42:02 tab < play 779771125
+13:42:03 tab > pause 779771125
+13:42:04 tab < play 1455360826
+13:42:04 tab > pause 1455360826
+13:42:04 tab < play 1455360826
+13:42:04 tab < play 891935575
+13:42:04 tab < play 891935575
+13:42:06 tab > pause 891935575
+13:42:06 tab < play 940883497
+13:42:06 tab < play 940883497
+13:42:08 tab > pause 940883497
+13:42:09 tab < ready 1455360826
+13:42:09 tab < ready 779771125
+13:42:09 tab < ready 779771125
+13:42:09 tab < ready 1455360826
+13:42:09 tab < ready 891935575
+13:42:09 tab < ready 891935575
+13:42:09 tab < ready 940883497
+13:42:09 test no button
+13:42:09 tab < ready 940883497
+13:42:09 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":0,"song":"Blinding Lights"}
+13:42:09 tab < ready 798928444
+13:42:09 tab < ready 718846078
+13:42:09 tab < ready 798928444
+13:42:09 tab < ready 718846078
+13:42:09 tab < play 798928444
+13:42:09 tab < play 798928444
+13:42:09 tab > pause 798928444
+13:42:09 tab < play 718846078
+13:42:09 tab < play 718846078
+13:42:09 tab event trackchange {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":0,"song":"Blinding Lights"}
+13:42:09 tab ask true spot 196 531 {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":0,"song":"Blinding Lights"}
+13:42:09 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":0,"song":"Blinding Lights"}
+13:42:09 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":0,"song":"Blinding Lights"}
+13:42:09 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":0,"song":"Blinding Lights"}
+13:42:12 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":0,"song":"Blinding Lights"}
+13:42:15 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":0,"song":"Blinding Lights"}
+13:42:17 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":0,"song":"Blinding Lights"}
+13:42:18 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:42:29 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:42:29 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:42:29 test home pressed
+13:42:31 {"url":"https://www.youtube.com/@TheWeekndVEVO","method":"GET","headers":{},"body":""}
+13:42:31 {"url":"https://www.youtube.com/@gesaffelsteinvevo1582","method":"GET","headers":{},"body":""}
+13:42:31 {"url":"https://www.youtube.com/@TheWeeknd","method":"GET","headers":{},"body":""}
+13:42:32 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:42:32 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:42:33 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:42:33 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:42:37 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:42:37 tab visibility hidden
+13:42:37 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":true,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:42:40 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":true,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:42:43 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":true,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:42:46 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":true,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:42:49 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":true,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:42:52 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":true,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:42:55 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":true,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:43:13 test locked
+13:43:41 test lock screen pause: none
+13:44:05 test lock screen play: none
+13:44:29 test lock screen next: none
+13:45:26 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:26 test back
+13:45:27 tab visibility visible
+13:45:30 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:31 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:32 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:35 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:37 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:38 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:40 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:42 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:44 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:46 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:48 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:50 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:52 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:54 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:56 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:45:58 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:00 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:02 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:04 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:06 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:08 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:10 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:12 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:14 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:16 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:18 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:20 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:22 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:24 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:26 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:28 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:30 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:32 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:34 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:36 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:38 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:40 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:42 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
+13:46:44 tab tick {"hush":"none","time":0,"of":201.6,"paused":true,"hidden":false,"engine":"soundcloud","frames":5,"n":0,"song":"Blinding Lights"}
