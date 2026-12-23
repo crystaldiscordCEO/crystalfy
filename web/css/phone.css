@@ -11,6 +11,9 @@ body.phone {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); }
+}
 body.phone .app, body.phone.panel-shut .app { display: block; height: 100dvh; padding: 0; }
 body.phone .main { position: absolute; inset: 0; padding-top: var(--top); border-radius: 0; background: none; box-shadow: none; }
 body.phone .main::before { display: none; }
