@@ -499,7 +499,7 @@ Crystal.plugin({
         const p = await importAny(text, name);
         draft = "";
         if (p.total > p.tracks.length) {
-          note = `«${p.name}» уже в плейлистах слева, но там ${p.tracks.length} треков из ${p.total}: больше ${SRC[p.source]?.name || "сервис"} по ссылке не показывает.`;
+          note = `«${p.name}» уже в плейлистах, но там ${p.tracks.length} треков из ${p.total}: больше ${SRC[p.source]?.name || "сервис"} по ссылке не показывает.`;
           if (p.source === "spotify") note += " Чтобы добрать остальное, открой плейлист в Spotify на компьютере, нажми Ctrl+A, Ctrl+C и вставь сюда. Плейлист дополнится сам.";
           if (p.source === "apple") note += " Остальное можно забрать файлом: в приложении Apple Music на компьютере выбери Файл, Медиатека, Экспортировать плейлист.";
           api.ui.navigate("page", "import");

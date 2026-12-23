@@ -38,7 +38,7 @@ Crystal.cropper = (() => {
         <h2>${esc(title)}</h2>
         <canvas style="width:${W}px;height:${H}px" tabindex="0" aria-label="Двигай картинку мышкой или стрелками"></canvas>
         <label class="crop-zoom"><span>Масштаб</span><input type="range" min="0" max="1" step="0.001" value="0" style="--p:0%"></label>
-        <p class="hint">${source.moving && !moving ? "Анимация входит в Crystalfy Plus. Без него сохранится первый кадр." : "Двигай картинку мышкой, колесико меняет масштаб."}</p>
+        <p class="hint">${source.moving && !moving ? "Анимация входит в Crystalfy Plus. Без него сохранится первый кадр." : Crystal.phone.any() ? "Двигай картинку пальцем." : "Двигай картинку мышкой, колесико меняет масштаб."}</p>
         <div class="crop-buttons"><button class="btn ghost" data-x>Отмена</button>${source.moving && !moving ? '<button class="btn ghost" data-plus>Включить Plus</button>' : ""}<button class="btn" data-save>Сохранить</button></div></div>`;
       const canvas = modal.querySelector("canvas");
       const range = modal.querySelector("input");

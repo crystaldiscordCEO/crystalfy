@@ -582,7 +582,7 @@ Crystal.plugin({
     this.settings = el => {
       const key = api.storage.get("key", "");
       el.innerHTML = `<div class="key-field"><input class="field" type="password" placeholder="YouTube Data API ключ" value="${esc(key)}"><button class="btn ghost">Сохранить</button></div>
-        <div class="hint">Как получить ключ за 2 минуты: зайди в <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud Console</a>, включи YouTube Data API v3, затем Credentials, Create credentials, API key. Бесплатно хватает примерно на 100 поисков в день. Ключ хранится только у тебя на компьютере.</div>`;
+        <div class="hint">Как получить ключ за 2 минуты: зайди в <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud Console</a>, включи YouTube Data API v3, затем Credentials, Create credentials, API key. Бесплатно хватает примерно на 100 поисков в день. Ключ хранится только на твоем устройстве.</div>`;
       el.querySelector("button").onclick = () => {
         api.storage.set("key", el.querySelector("input").value.trim());
         api.ui.toast("Ключ сохранен");

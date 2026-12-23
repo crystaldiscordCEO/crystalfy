@@ -209,6 +209,9 @@ body.phone .genre-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 body.phone .plus-page { grid-template-columns: minmax(0, 1fr); }
 body.phone .plus-lead { padding: 28px 20px; }
 body.phone .plus-pay { padding: 22px 18px; }
+body.phone #pluginTemplate { display: none; }
+body.phone .view:has(#pluginSearch) .stat-cards, body.phone .plugin-foot > span:not([data-uninstall]) { display: none; }
+body.phone .plugin-foot:not(:has([data-uninstall])) { display: none; }
 body.phone .key-field { flex-wrap: wrap; }
 body.phone .onb .key-field .field { font-family: inherit; font-size: 16px; }
 body.phone .key-field .field { flex: 1 1 180px; min-width: 0; }

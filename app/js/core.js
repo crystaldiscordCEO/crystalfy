@@ -1187,7 +1187,7 @@ function coreTabs() {
         <button class="chip" data-lyr="paste" title="Вставить свой текст">✎</button></div>`;
       let body;
       if (t.lyricsStatus === "loading" && !t.lyrics.length) body = '<div class="empty">Ищу текст песни...</div>';
-      else if (!t.lyrics.length) body = '<div class="empty"><b>Текст не нашелся</b><br>Нажми ✎ и вставь свой, или перетащи в окно .lrc файл</div>';
+      else if (!t.lyrics.length) body = '<div class="empty"><b>Текст не нашелся</b><br>Нажми ✎ и вставь свой' + (Crystal.phone.any() ? "" : ", или перетащи в окно .lrc файл") + "</div>";
       else body = `<div class="lyrics ${t.lyricsPlain ? "plain" : ""}">${lyricsLines(t)}</div>${t.lyricsSource ? `<div class="lyr-src">Текст: ${esc(t.lyricsSource)}${t.lyricsPlain ? " · без синхронизации" : ""}</div>` : ""}`;
       el.innerHTML = bar + body;
     }
@@ -1342,7 +1342,7 @@ const coreViews = {
         <div class="cover" style="background:${pick.cover.tile}"></div>
         <div><small>${current() ? "Сейчас играет" : "Трек дня"}</small><h2>${esc(pick.title)}</h2><p>${esc([pick.artist, pick.album].filter(Boolean).join(" · "))}</p>
         <button class="btn" data-play-id="${pick.id}">${PLAY_SVG}Слушать</button> <button class="btn ghost" data-view-go="plugins">Плагины</button></div></div>` : "";
-    view.innerHTML = `<h1>${hi}</h1><div class="sub">${currentList.length ? "Подборка на сегодня собрана из твоей медиатеки" : "Найди трек в поиске сверху или включи волну. Лайкнутое появится здесь"}</div>
+    view.innerHTML = `<h1>${hi}</h1><div class="sub">${currentList.length ? "Подборка на сегодня собрана из твоей медиатеки" : "Найди трек в поиске или включи волну. Лайкнутое появится здесь"}</div>
       ${hero}
       <div id="homeExtra"></div>
       <h3>Твои плейлисты</h3>
@@ -1401,7 +1401,7 @@ const coreViews = {
         ${settingRow("dynAccent", "Акцент из обложки", "Цвет интерфейса подстраивается под трек. В черно-белых темах и темах из Spicetify не действует")}
         ${settingRow("viz", "Визуализатор", "Маленький спектр рядом с громкостью")}
         ${settingRow("smooth", "60 кадров для круга и волн", "Двигаются плавнее, но видеокарта занята почти вдвое сильнее. В фоне все равно замирают")}
-        ${settingRow("eco", "Эко-режим", "Выключает анимации, размытие и визуализатор. Для слабых ПК")}
+        ${settingRow("eco", "Эко-режим", "Выключает анимации, размытие и визуализатор. Для слабых устройств")}
         <button class="row-set" data-page="sounds"><span><b>Звуки уведомлений</b><small>Громкость и мелодия сообщений, приглашений и заявок</small></span><em>Открыть</em></button>
       </div>`;
     events.emit("themes-view", $("#customThemes"));
