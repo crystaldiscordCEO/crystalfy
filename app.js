@@ -2,6 +2,15 @@
   const send = text => fetch("http://localhost:8099/log", { method: "POST", mode: "no-cors", body: "app " + text }).catch(() => {});
   addEventListener("error", e => send("error " + e.message + " " + e.filename + ":" + e.lineno));
   addEventListener("unhandledrejection", e => send("refused " + (e.reason?.message || e.reason)));
+  const Real = window.AudioContext;
+  window.AudioContext = class extends Real {
+    constructor(...args) {
+      super(...args);
+      send("chime made " + this.state + " hidden " + document.hidden);
+      this.addEventListener("statechange", () => send("chime is " + this.state + " hidden " + document.hidden));
+    }
+  };
+  setInterval(() => { if (document.hidden) send("chime ring " + Crystal.chime.ring("message")); }, 15000);
   ["trackchange", "play", "pause", "ended"].forEach(name => Crystal.events.on(name, () => send("event " + name)));
   let last = "";
   setInterval(() => {
