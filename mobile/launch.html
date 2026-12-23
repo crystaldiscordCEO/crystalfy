@@ -1,0 +1,9 @@
+<div id="launch" style="position: fixed; top: 0; left: 0; z-index: 100; display: grid; place-items: center; width: 100%; height: 100lvh; background: #0a0a0a">
+  <img src="launch/crystal.png" width="132" height="132" alt="">
+  <script>
+    addEventListener("DOMContentLoaded", () => {
+      const launch = document.getElementById("launch");
+      launch.animate({ opacity: 0 }, 200).onfinish = () => launch.remove();
+    });
+  </script>
+</div>

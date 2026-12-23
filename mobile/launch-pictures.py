@@ -14,6 +14,7 @@ here = Path(__file__).resolve().parent
 icon = Image.open(here / "ios/Crystalfy/Assets.xcassets/AppIcon.appiconset/icon.png").convert("L")
 target = Path(sys.argv[1]) if len(sys.argv) > 1 else here / "launch"
 target.mkdir(parents=True, exist_ok=True)
+icon.resize((CRYSTAL * 3, CRYSTAL * 3), Image.LANCZOS).save(target / "crystal.png", optimize=True)
 
 for wide, high, dense in SCREENS:
     size = CRYSTAL * dense
