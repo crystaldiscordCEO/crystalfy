@@ -58,7 +58,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             return
         if self.path.startswith("/start/") and re.search(r"\.(css|js)(\?|$)", self.path):
-            time.sleep(.15)
+            time.sleep(1.2 if ".css" in self.path else .1)
         if self.path == "/spot":
             found = re.findall(r" spot (\d+ \d+)", open("/tmp/shots/web.log", encoding="utf-8").read())
             self.send_response(200 if found else 404)

@@ -277,10 +277,13 @@ final class WebTests: XCTestCase {
     sleep(3)
   }
 
-  func film(_ name: String) {
-    let done = DispatchSemaphore(value: 0)
-    URLSession.shared.dataTask(with: URL(string: "http://localhost:8099/film?\(name)")!) { _, _, _ in done.signal() }.resume()
-    _ = done.wait(timeout: .now() + 25)
+  func find(_ icon: XCUIElement) {
+    XCUIDevice.shared.press(.home)
+    sleep(2)
+    for _ in 0..<5 where !(icon.exists && icon.isHittable) {
+      home.swipeLeft()
+      sleep(1)
+    }
   }
 
   func testStart() {
@@ -292,25 +295,23 @@ final class WebTests: XCTestCase {
         if safari.staticTexts["Поставь Crystalfy на iPhone"].waitForExistence(timeout: 20) { break }
       }
       addToHome()
-      XCUIDevice.shared.press(.home)
-      sleep(2)
       let icon = home.icons[name]
-      for _ in 0..<4 where !icon.isHittable {
-        home.swipeLeft()
-        sleep(1)
-      }
-      note("icon \(name) \(icon.isHittable)")
-      guard icon.isHittable else { shot("start-\(name)-lost", home); continue }
       for turn in ["cold", "warm"] {
-        film("start-\(name)-\(turn)")
+        find(icon)
+        note("icon \(name) \(icon.exists)")
+        guard icon.exists, icon.isHittable else { shot("start-\(name)-lost", home); continue }
+        note("start \(name) \(turn)")
         icon.tap()
-        sleep(8)
-        film("stop")
-        shot("start-\(name)-\(turn)")
+        var seen: [(Int, Data)] = []
+        let from = Date()
+        while Date().timeIntervalSince(from) < 9 {
+          let picture = XCUIScreen.main.screenshot()
+          seen.append((Int(Date().timeIntervalSince(from) * 1000), picture.pngRepresentation))
+        }
+        for (at, data) in seen { try? data.write(to: URL(fileURLWithPath: "\(folder)/start-\(name)-\(turn)-\(String(format: "%05d", at)).png")) }
+        note("pictures \(seen.count)")
         XCUIApplication(bundleIdentifier: "com.apple.webapp").terminate()
         sleep(1)
-        XCUIDevice.shared.press(.home)
-        sleep(2)
       }
     }
   }
