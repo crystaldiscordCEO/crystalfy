@@ -205,7 +205,7 @@ async function netFetch(url, opts = {}) {
   catch (e) {
     if (!location.protocol.startsWith("http") || !proxied) throw new Error("Сервис не отвечает, проверь интернет");
     const r = await fetch("/proxy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, method: opts.method || "GET", headers: opts.headers || {}, body: opts.body || "" }) });
-    if (r.status === 404) throw new Error("Запусти Crystalfy как приложение");
+    if (r.status === 404 || r.status === 405) throw new Error(Crystal.phone?.safari ? "Safari сюда не пускает. Сделай это в Crystalfy на компьютере или Android" : "Запусти Crystalfy как приложение");
     return r;
   }
 }
