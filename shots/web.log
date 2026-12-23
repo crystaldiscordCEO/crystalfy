@@ -1,0 +1,17 @@
+13:45:10 test miss ["Продолжить", "Continue"]
+13:45:10 test tap Закрыть
+13:45:10 test tap Продолжить
+13:45:40 test miss ["Продолжить", "Continue"]
+13:45:45 test miss ["Продолжить", "Continue"]
+13:45:49 test miss ["Продолжить", "Continue"]
+13:45:51 test tap Закрыть
+13:46:19 test miss ["Добавить на экран «Домой»", "На экран «Домой»", "Add to Home Screen"]
+13:46:25 test tap Добавить на экран «Домой»
+13:46:36 test tap Добавить
+13:48:18 test tap *Лоу-фай
+13:48:23 test miss ["Дальше"]
+13:48:32 test miss ["Готово, собрать рекомендации"]
+13:48:44 test tap Поиск
+13:48:48 test no search field
+13:49:05 test miss ["*Blinding Lights"]
+13:49:20 test miss ["Нажми, чтобы включить"]
