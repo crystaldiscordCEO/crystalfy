@@ -13,10 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: a28, ios: "26", hush: still, on: macos-26 }
-          - { name: b28, ios: "26", hush: still, on: macos-15 }
-          - { name: c28, ios: "26", hush: hops, on: macos-26 }
-          - { name: d28, ios: "26", hush: still, on: macos-26-intel }
+          - { name: a29, ios: "26", hush: still, on: macos-26 }
+          - { name: b29, ios: "26", hush: hops, on: macos-26 }
+          - { name: c29, ios: "26", hush: still, on: macos-15 }
+          - { name: d29, ios: "26", hush: hops, on: macos-15 }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 45
     steps:

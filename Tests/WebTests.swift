@@ -187,9 +187,28 @@ final class WebTests: XCTestCase {
   }
 
   func wake(_ name: String) {
-    lock()
-    sleep(3)
+    for _ in 0..<3 {
+      lock()
+      sleep(4)
+      if XCUIScreen.main.screenshot().pngRepresentation.count > 100_000 { break }
+      note("the screen is dark")
+    }
     shot(name, home)
+  }
+
+  func insist(_ index: Int, _ name: String, _ mode: String) {
+    let row = home.descendants(matching: .any).matching(identifier: "UIA.MediaControls.NowPlaying.TransportControlsView").firstMatch
+    for _ in 0..<5 {
+      let button = row.buttons.element(boundBy: index)
+      let before = button.exists ? button.label : "none"
+      note("lock screen \(name): \(before)")
+      if button.exists { button.tap() } else { lock() }
+      sleep(7)
+      let after = button.exists ? button.label : "none"
+      note("lock screen after \(name): \(after)")
+      if after != before && after != "none" && before != "none" { break }
+    }
+    shot("\(mode)-lock-\(name)", home)
   }
 
   func testWait() {
@@ -212,18 +231,18 @@ final class WebTests: XCTestCase {
     note("locked")
     sleep(3)
     wake("wait-1-lock")
-    card(1, "pause", "wait-2")
-    sleep(45)
+    insist(1, "pause", "wait-2")
+    sleep(40)
     wake("wait-3-rest")
-    card(1, "play", "wait-4")
-    sleep(4)
-    card(1, "pause", "wait-5")
-    sleep(100)
-    wake("wait-6-rest")
-    card(1, "play", "wait-7")
-    sleep(4)
-    card(2, "next", "wait-8")
-    sleep(4)
+    insist(1, "play", "wait-4")
+    sleep(10)
+    shot("wait-5-plays", home)
+    insist(1, "pause", "wait-6")
+    sleep(60)
+    wake("wait-7-rest")
+    insist(1, "play", "wait-8")
+    card(2, "next", "wait-9")
+    sleep(12)
     shot("wait-9-song", home)
     note("done")
   }
