@@ -1,9 +1,9 @@
 "use strict";
 
 (() => {
+  const { store, ui, news, knock, phone, version } = Crystal;
+  if (!phone.platform || phone.safari && !navigator.standalone) return;
   const shell = window.CrystalShell;
-  if (shell?.platform !== "ios") return;
-  const { store, ui, news, knock, version } = Crystal;
   const PERIOD = 30 * 60000;
   const SOON = 4000;
   const GUIDE = "https://crystalapps.org/music.html#ipa";
@@ -33,9 +33,10 @@
     });
   };
 
+  document.addEventListener("DOMContentLoaded", greet);
+  if (shell?.platform !== "ios") return;
   document.addEventListener("DOMContentLoaded", () => {
     shell.call("ready").catch(() => {});
-    greet();
     setTimeout(look, SOON);
   });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) look(); });

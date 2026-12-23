@@ -6,7 +6,7 @@ import vm from "node:vm";
 const code = readFileSync(new URL("../app/js/renew.js", import.meta.url), "utf8");
 const settle = async () => { for (let i = 0; i < 8; i++) await null; };
 
-const open = ({ platform = "ios", version = "1.2.0", before = "1.1.8", found = null, news = false, refuse = [] } = {}) => {
+const open = ({ platform = "ios", web = false, added = true, version = "1.2.0", before = "1.1.8", found = null, news = false, refuse = [] } = {}) => {
   const calls = [];
   const cards = [];
   const toasts = [];
@@ -18,6 +18,7 @@ const open = ({ platform = "ios", version = "1.2.0", before = "1.1.8", found = n
   const world = {
     Crystal: {
       version,
+      phone: { platform: platform || (web ? "ios" : null), safari: web },
       store: { get: (k, d) => kept[k] ?? d, set: (k, v) => { kept[k] = v; } },
       ui: { toast: text => toasts.push(text) },
       news: { show: (...args) => { calls.push(["news", ...args]); return news; } },
@@ -31,7 +32,8 @@ const open = ({ platform = "ios", version = "1.2.0", before = "1.1.8", found = n
         return cmd === "fresh" ? answers.found : null;
       }
     },
-    document: { hidden: false, addEventListener: (name, fn) => { on[name] = fn; } },
+    navigator: { standalone: added },
+    document: { hidden: false, addEventListener: (name, fn) => { const before = on[name]; on[name] = () => { before?.(); fn(); }; } },
     setTimeout: fn => timers.push(fn),
     Date: { now: () => now },
     console: { warn() {} }
@@ -46,12 +48,25 @@ const open = ({ platform = "ios", version = "1.2.0", before = "1.1.8", found = n
   };
 };
 
-test("other places have nothing to renew", async () => {
-  for (const platform of [null, "android"]) {
-    const app = open({ platform });
+test("a computer has nothing to do here", async () => {
+  const app = open({ platform: null });
+  await app.load();
+  assert.deepEqual([app.calls, app.toasts, app.kept.appVersion], [[], [], "1.1.8"]);
+});
+
+test("Android and the Home Screen version only tell what is new", async () => {
+  for (const place of [{ platform: "android" }, { platform: null, web: true }]) {
+    const app = open(place);
     await app.load();
-    assert.deepEqual(app.calls, []);
+    assert.deepEqual(app.names(), ["news"]);
+    assert.deepEqual(app.toasts, ["Crystalfy обновлен до 1.2.0"]);
   }
+});
+
+test("the install page in a Safari tab stays quiet", async () => {
+  const app = open({ platform: null, web: true, added: false });
+  await app.load();
+  assert.deepEqual([app.calls, app.toasts, app.kept.appVersion], [[], [], "1.1.8"]);
 });
 
 test("the page says it is alive and tells about the new version once", async () => {
