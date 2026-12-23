@@ -1,7 +1,7 @@
 "use strict";
 
 Crystal.friends = (() => {
-  const { ui, profile, people, knock, chime, pace, friendsView: view } = Crystal;
+  const { ui, profile, people, knock, chime, pace, sparks, friendsView: view } = Crystal;
   const { esc, toast } = ui;
   const { cards, ICON } = view;
   const PAGE = 50;
@@ -69,6 +69,7 @@ Crystal.friends = (() => {
     const desk = document.createElement("section");
     desk.className = "dm glass";
     desk.setAttribute("aria-label", "Личные сообщения");
+    desk.dataset.stage = "";
     let account = null;
     let list = empty();
     let activity = new Map();
@@ -131,7 +132,9 @@ Crystal.friends = (() => {
     const inside = id => !!rooms?.code() && rooms.has(id);
     const talking = id => chat?.id === id && !pace.away();
     const watching = () => visible() || !!chat && !document.hidden;
-    const voiceOf = id => people.of({ id }).look?.voice || "";
+    const lookOf = id => people.of({ id }).look;
+    const voiceOf = id => lookOf(id)?.voice || "";
+    const enliven = (id, body) => { if (lookOf(id)) sparks.burst(desk, sparks.of(body)); };
     const storageKey = a => "shareListening." + a.id;
     const relation = id => {
       if (friendOf(id)) return { kind: "friend" };
@@ -187,7 +190,7 @@ Crystal.friends = (() => {
       const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 70;
       const height = el.scrollHeight;
       const from = el.scrollTop;
-      if (!put("[data-friend-history]", view.history(chat, { me: account.id, room: rooms?.code() || "" })) && !scroll) return;
+      if (!put("[data-friend-history]", view.history(chat, { me: account.id, room: rooms?.code() || "", lookOf })) && !scroll) return;
       if (older) el.scrollTop = from + el.scrollHeight - height;
       else if (scroll || atEnd) el.scrollTop = el.scrollHeight;
     };
@@ -375,7 +378,7 @@ Crystal.friends = (() => {
     };
     const hearWords = (p, m) => {
       chime.ring("message", { voice: voiceOf(p.id), soft: talking(p.id) });
-      if (chat?.id === p.id) { knock.flash(); return; }
+      if (chat?.id === p.id) { knock.flash(); enliven(p.id, m.body); return; }
       knock.show({ key: "msg:" + p.id, who: view.person(p), text: people.clip(m.body, 90), yes: "Ответить", run: () => openChat(p.id), life: BRIEF });
     };
     const hearRequests = (a, before) => {
@@ -419,7 +422,7 @@ Crystal.friends = (() => {
         if (chat && !friendOf(chat.id)) { chat = null; paintChat(); }
         await hearNews(a, before);
         offerSharing();
-        people.load([...list.friends, ...list.incoming, ...list.outgoing].map(view.person)).then(got => { if (got && current(a)) { written.delete(find("[data-friend-list]")); paintList(); } });
+        people.load([...list.friends, ...list.incoming, ...list.outgoing].map(view.person)).then(got => { if (got && current(a)) { written.delete(find("[data-friend-list]")); paintList(); paintHistory(); } });
       } catch (e) {
         if (current(a) && ticket === listTicket) listError = explain(e);
       } finally {
@@ -442,6 +445,7 @@ Crystal.friends = (() => {
       const c = chat;
       if (!a || !c || (older && (!c.more || !c.rows.length))) return;
       const ticket = ++historyTicket;
+      const first = !c.loaded;
       const mine = () => current(a) && chat === c && ticket === historyTicket;
       c.loading = true;
       if (!c.rows.length) paintHistory();
@@ -469,6 +473,8 @@ Crystal.friends = (() => {
       if (!mine()) return;
       c.loading = false;
       paintHistory(scroll, older);
+      const waiting = first && c.rows.findLast(m => m.receiver_id === a.id && !m.read_at);
+      if (waiting) enliven(c.id, waiting.body);
       await markShown(a, c);
     };
     const openChat = async id => {
@@ -616,6 +622,7 @@ Crystal.friends = (() => {
         if (chat !== c) return;
         if (input.value.trim() === body) input.value = "";
         await refreshHistory(false, true);
+        enliven(a.id, body);
       } catch (err) {
         if (current(a) && chat === c) toast(explain(err));
       } finally {

@@ -1395,6 +1395,7 @@ const coreViews = {
         ${settingRow("smooth", "60 кадров для круга и волн", "Двигаются плавнее, но видеокарта занята почти вдвое сильнее. В фоне все равно замирают")}
         ${settingRow("eco", "Эко-режим", "Выключает анимации, размытие и визуализатор. Для слабых ПК")}
         <button class="row-set" data-page="sounds"><span><b>Звуки уведомлений</b><small>Громкость и мелодия сообщений, приглашений и заявок</small></span><em>Открыть</em></button>
+        <button class="row-set" data-page="icon"><span><b>Значок плеера</b><small>Кристалл в меню, на панели задач и возле часов</small></span><em>Открыть</em></button>
       </div>`;
     events.emit("themes-view", $("#customThemes"));
   }

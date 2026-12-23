@@ -7,6 +7,9 @@ Crystal.looks = (() => {
   const FRAMES = { "": RINGS[""], ...Crystal.decor.frames, ...RINGS };
   const EFFECTS = { "": "Без эффекта", ...Crystal.decor.effects };
   const SCENES = { "": "Без движения", ...Object.fromEntries(Crystal.liveThemes.list.map(t => [t.scene, t.name])) };
+  const DOORS = { "": "Без эффекта", ...Crystal.entrance.names };
+  const ROOMS = { ...SCENES, "": "Обычная" };
+  const BUBBLES = { "": "Обычные", chrome: "Хром", gold: "Золото", ice: "Лед", lava: "Лава", aurora: "Сияние", sunset: "Закат", candy: "Сирень", mint: "Мята", neon: "Неон", glass: "Стекло", night: "Ночь" };
   const SHADES = { aurora: "#12a38b", space: "#6b4fd8", rain: "#2a6bd8", lava: "#d8572a", neon: "#8a3ffc" };
   const SETS = [
     ["crystal", "Кристалл", "crystals", "chrome", "snow", "chrome", ""],
@@ -41,8 +44,12 @@ Crystal.looks = (() => {
     mark: kind(look?.mark),
     mv: Number(look?.mv) || 0,
     mt: String(look?.mt || "").slice(0, 24),
-    voice: Crystal.chime.known(look?.voice) ? look.voice : ""
+    voice: Crystal.chime.known(look?.voice) ? look.voice : "",
+    door: own(DOORS, look?.door),
+    room: own(SCENES, look?.room),
+    bubble: own(BUBBLES, look?.bubble)
   });
+  const bubble = look => (own(BUBBLES, look?.bubble) ? ` bub bub-${look.bubble}` : "");
 
   const random = now => {
     const other = (list, part) => {
@@ -100,5 +107,5 @@ Crystal.looks = (() => {
     open: () => Crystal.ui.navigate("page", "account")
   });
 
-  return { nicks: NICKS, rings: FRAMES, effects: EFFECTS, scenes: SCENES, sets: SETS, random, clean, name, styled, frame, fileOf, markOf, set files(url) { files = url; } };
+  return { nicks: NICKS, rings: FRAMES, effects: EFFECTS, scenes: SCENES, doors: DOORS, rooms: ROOMS, bubbles: BUBBLES, sets: SETS, random, clean, bubble, name, styled, frame, fileOf, markOf, set files(url) { files = url; } };
 })();

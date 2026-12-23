@@ -157,10 +157,12 @@ Crystal.plugin({
     };
 
     const ORIGIN = location.protocol.startsWith("http") ? { origin: location.origin } : {};
+    const framed = location.protocol === "tauri:";
+    const makePlayer = (place, options) => (framed ? new Crystal.YouTubeFrame(place, options) : new YT.Player(place, options));
     const hasKey = () => !!api.storage.get("key", "");
     let loading = null;
     const script = () => loading ||= new Promise((resolve, reject) => {
-      if (window.YT?.Player) { resolve(); return; }
+      if (framed || window.YT?.Player) { resolve(); return; }
       const fail = () => { loading = null; reject(new Error("YouTube недоступен")); };
       const timer = setTimeout(fail, 12000);
       const prev = window.onYouTubeIframeAPIReady;
@@ -199,7 +201,7 @@ Crystal.plugin({
           resolve(ids);
         };
         const limit = setTimeout(() => done([]), 9000);
-        reader = new YT.Player(box.firstChild, {
+        reader = makePlayer(box.firstChild, {
           width: "200",
           height: "200",
           playerVars: { listType: "playlist", list, ...ORIGIN },
@@ -483,7 +485,7 @@ Crystal.plugin({
       if (ready) return ready;
       ready = script().then(() => new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error("YouTube не отвечает")), 12000);
-        player = new YT.Player("ytMount", {
+        player = makePlayer("ytMount", {
           width: "316",
           height: "200",
           videoId: active,
