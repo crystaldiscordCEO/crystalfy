@@ -8,15 +8,18 @@
   const LINGER = 20000;
   const AWAKE = 10 * 60000;
   const DRIFT = 1.5;
+  const TURN = 800;
 
   const [awake, hush] = [0, 1].map(() => new Audio("assets/silence.m4a"));
   const silences = [awake, hush];
 
   let told = { at: 0, time: 0, duration: 0 };
   let resting = 0;
+  let turning = 0;
 
   const wanted = () => !media.paused && player.playing()?.engine !== "youtube";
   const length = () => media.duration || player.playing()?.duration || 0;
+  const broken = x => x.error || x.duration < 1;
 
   const buttons = {
     play: player.play,
@@ -38,26 +41,36 @@
   };
 
   const sound = on => {
+    if (turning) return tell();
     silences.forEach(x => {
+      const lost = !x.paused && broken(x);
       x.loop = true;
-      if (x.error) x.load();
+      if (broken(x)) x.load();
+      if (on || lost) x.play().catch(() => {});
     });
-    if (on) silences.forEach(x => x.play().catch(() => {}));
-    else hush.pause();
+    if (!on) hush.pause();
     if (player.playing()?.engine === "youtube") awake.pause();
     tell();
   };
 
   const renew = () => {
     if (hush.paused || !hush.duration) return;
+    if (silences.some(broken)) return sound(wanted());
     hush.loop = false;
     hush.currentTime = hush.duration - .2;
   };
 
-  silences.forEach(x => x.addEventListener("seeked", tell));
-  hush.addEventListener("ended", () => {
-    hush.currentTime = 0;
+  const turned = () => {
+    if (!turning) return;
+    turning = clearTimeout(turning);
     sound(wanted());
+  };
+
+  silences.forEach(x => x.addEventListener("seeked", tell));
+  hush.addEventListener("seeked", () => { if (!hush.seeking) turned(); });
+  hush.addEventListener("ended", () => {
+    turning = setTimeout(turned, TURN);
+    hush.currentTime = 0;
   });
   hush.addEventListener("error", () => { if (!hush.loop) sound(wanted()); });
 

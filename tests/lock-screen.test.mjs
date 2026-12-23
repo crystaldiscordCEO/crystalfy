@@ -14,19 +14,27 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
 
   class Audio {
     constructor(src) {
-      Object.assign(this, { src, loop: false, paused: true, readyState: 0, starts: 0, touched: 0, order: 0, duration: 10, at: 0, error: null, on: {} });
+      Object.assign(this, { src, loop: false, paused: true, readyState: 0, starts: 0, touched: 0, order: 0, duration: 10, at: 0, turning: 0, seeks: 0, error: null, on: [] });
       world.sounds.push(this);
     }
-    addEventListener(name, fn) { this.on[name] = fn; }
+    addEventListener(name, fn) { this.on.push({ name, fn }); }
+    removeEventListener(name, fn) { this.on = this.on.filter(x => x.name !== name || x.fn !== fn); }
+    tell(name) { this.on.filter(x => x.name === name).forEach(x => x.fn()); }
     get currentTime() { return this.at; }
+    get seeking() { return this.seeks > 0; }
     set currentTime(at) { this.jump(at); }
     jump(at) {
-      this.at = at;
-      card.move(at);
-      world.timers.push({ fn: () => this.on.seeked?.(), at: world.now + 50 });
+      const turn = this.duration > 1 && this.at >= this.duration ? ++world.order : 0;
+      if (this.duration < 1) this.duration = 10;
+      this.turning = turn;
+      this.at = Math.max(0, Math.min(at, this.duration));
+      card.move(this.at);
+      this.seeks++;
+      world.timers.push({ fn: () => { this.seeks--; if (this.turning === turn) this.turning = 0; this.tell("seeked"); }, at: world.now + 50 });
     }
-    load() { Object.assign(this, { readyState: 4, error: null, paused: true, at: 0 }); }
-    fail() { Object.assign(this, { error: { code: 2 } }); this.on.error?.(); }
+    load() { Object.assign(this, { readyState: 4, error: null, paused: true, at: 0, turning: 0, duration: 10 }); }
+    fail() { Object.assign(this, { error: { code: 2 } }); this.tell("error"); }
+    lose() { Object.assign(this, { duration: 8e-6, at: 8e-6 }); }
     async play() {
       this.starts++;
       if (!this.readyState || this.error) throw new Error("nothing to play");
@@ -34,6 +42,7 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
       if (!this.paused) return;
       this.paused = false;
       card.turn("playing");
+      if (this.turning) this.lose();
       if (this.at >= this.duration && !this.loop) this.jump(0);
     }
     pause() {
@@ -52,13 +61,13 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
           this.paused = true;
           card.turn("paused");
           world.trusted = world.now + 1000;
-          this.on.ended?.();
+          this.tell("ended");
           return;
         }
         card.turn("playing");
         this.jump(0);
       }
-      this.on.timeupdate?.();
+      this.tell("timeupdate");
     }
   }
 
@@ -396,4 +405,70 @@ test("the silent sound goes on from its start after a change of songs", () => {
   world.play();
   world.pass(4000);
   assert.ok(world.hush.currentTime > 3 && world.hush.currentTime < 5);
+});
+
+test("the silent sound does not start before it is back at its start, because Safari then loses its length", () => {
+  const world = make();
+  world.tap();
+  world.play();
+  world.pass(1000);
+  world.end();
+  world.play();
+  world.play();
+  world.tap();
+  for (let i = 0; i < 60; i++) {
+    world.pass(50);
+    if (i % 7 === 0) world.play();
+    assert.equal(world.hush.duration, 10);
+  }
+  world.pass(2000);
+  assert.equal(world.hush.paused, false);
+  assert.equal(world.hush.loop, true);
+});
+
+test("the card stops at a pause even when Safari has lost the length of the silent sound", () => {
+  const world = make();
+  world.tap();
+  world.play();
+  world.pass(30000);
+  world.hush.lose();
+  world.pause();
+  world.pass(1000);
+  assert.equal(world.hush.paused, true);
+  assert.equal(world.card.state, "paused");
+  world.play();
+  world.pass(3000);
+  assert.equal(world.hush.paused, false);
+  assert.equal(world.hush.duration, 10);
+});
+
+test("the player stays awake after a pause even when Safari has lost the length of that sound", () => {
+  const world = make();
+  world.tap();
+  world.play();
+  world.pass(30000);
+  const [awake] = world.sounds;
+  awake.lose();
+  world.pause();
+  world.pass(5000);
+  assert.equal(awake.paused, false);
+  assert.equal(awake.duration, 10);
+  assert.ok(awake.currentTime > 3);
+});
+
+test("only the way back to the start counts, not a move that began earlier", () => {
+  const world = make();
+  world.tap();
+  world.play();
+  world.pass(1000);
+  world.end();
+  world.play();
+  world.pass(200);
+  world.hush.tell("ended");
+  world.hush.at = 10;
+  world.hush.currentTime = 0;
+  world.hush.tell("seeked");
+  world.pass(3000);
+  assert.equal(world.hush.duration, 10);
+  assert.equal(world.hush.paused, false);
 });
