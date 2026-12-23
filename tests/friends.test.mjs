@@ -3,26 +3,70 @@ import fs from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 
-const source = fs.readFileSync(new URL("../app/js/friends.js", import.meta.url), "utf8");
+const read = name => fs.readFileSync(new URL(`../app/js/${name}.js`, import.meta.url), "utf8");
+const sources = [read("friends-view"), read("friends")];
 const config = () => ({ url: "https://example.supabase.co", key: "public-key" });
-const fake = ({ native = false, response = {}, failure = null } = {}) => {
+const flush = async () => { for (let i = 0; i < 6; i++) await new Promise(done => setImmediate(done)); };
+const plain = value => JSON.parse(JSON.stringify(value));
+
+const decided = { "shareListening.alice": false };
+
+const fake = ({ native = false, response = {}, failure = null, answers = {}, kept = decided } = {}) => {
   const calls = [];
   const hooks = {};
   const rootHooks = {};
-  const root = { innerHTML: "", querySelector: () => null, addEventListener(name, fn) { rootHooks[name] = fn; }, remove() {} };
+  const said = [];
+  const knocks = [];
+  const closed = [];
+  const waits = [];
+  const answer = (name, args) => (name in answers ? (typeof answers[name] === "function" ? answers[name](args) : answers[name]) : response);
+  const root = { innerHTML: "", classList: { remove() {}, toggle() {} }, querySelector: () => null, addEventListener(name, fn) { rootHooks[name] = fn; }, remove() {} };
   const window = { addEventListener() {}, removeEventListener() {} };
-  const document = { createElement: () => root, querySelector: () => null, addEventListener() {}, removeEventListener() {} };
-  const Crystal = { ui: { esc: String, toast() {} }, profile: {}, people: {}, account: null };
+  const document = { hidden: false, createElement: () => root, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {} };
+  const Crystal = {
+    ui: { esc: String, toast: text => said.push(text) },
+    profile: { avatar: () => "", nameOf: p => p.nickname, close() {} },
+    people: { clip: (v, n) => String(v ?? "").slice(0, n), load: async () => false, find: async () => [] },
+    knock: { show: k => knocks.push(k), close: key => closed.push(key), clear() {} },
+    account: null
+  };
   const account = { id: "alice", client: {
     auth: { getSession: async () => ({ data: { session: { user: { id: "alice" }, access_token: "token" } } }) },
-    rpc: async (name, args) => { calls.push({ kind: "web", name, args }); return { data: response, error: failure }; }
+    rpc: async (name, args) => { calls.push({ kind: "web", name, args }); return { data: failure ? null : answer(name, args), error: failure }; }
   } };
-  if (native) window.__TAURI__ = { core: { invoke: async (name, args) => { calls.push({ kind: "native", name, args }); if (failure) throw failure; return response; } } };
-  vm.runInContext(source, vm.createContext({ Crystal, window, document, console }));
-  const settings = new Map();
-  const api = { state: { view: "home" }, storage: { get: (k,d) => settings.get(k) ?? d, set:(k,v) => settings.set(k,v) }, player: { current: () => ({ title: "Test", artist: "Artist" }) }, audio:{ paused:false }, ui: { addPage: () => {} }, on: (name, fn) => { hooks[name] = fn; }, interval() {}, onDispose: fn => { hooks.dispose = fn; } };
-  const flush = () => new Promise(resolve => setImmediate(resolve));
-  return { Crystal, account, calls, api, hooks, root, rootHooks, flush };
+  if (native) window.__TAURI__ = { core: { invoke: async (name, args) => { calls.push({ kind: "native", name, args }); if (failure) throw failure; return answer(name, args.args); } } };
+  const world = vm.createContext({ Crystal, window, document, console, setTimeout, clearTimeout });
+  sources.forEach(code => vm.runInContext(code, world));
+  const settings = new Map(Object.entries(kept));
+  const api = {
+    state: { view: "home" }, storage: { get: (k, d) => (settings.has(k) ? settings.get(k) : d), set: (k, v) => settings.set(k, v) },
+    player: { current: () => ({ title: "Test", artist: "Artist" }) }, audio: { paused: false },
+    ui: { addPage() {}, navigate: async () => {} }, on: (name, fn) => { hooks[name] = fn; }, interval() {}, timeout: (fn, ms) => { waits.push({ fn, ms }); return waits.length; }, onDispose: fn => { hooks.dispose = fn; }
+  };
+  const rooms = {
+    now: "", refuse: false, opened: 0, told: 0, joined: [], nudged: [], guests: new Set(),
+    code: () => rooms.now || null, has: id => rooms.guests.has(id), size: () => rooms.guests.size + 1,
+    open: async () => { rooms.opened++; if (rooms.refuse) return ""; return rooms.now ||= "RMMA2345"; },
+    join: code => { rooms.joined.push(code); rooms.now = code; }, show() {}, listed: () => rooms.told++, nudge: id => rooms.nudged.push(id)
+  };
+  const asked = name => calls.filter(c => c.name === name).map(c => plain(c.kind === "native" ? c.args.args : c.args));
+  const start = () => { Crystal.account = account; return Crystal.friends.start(api, config, rooms); };
+  const later = async () => { waits.splice(0).forEach(w => w.fn()); await flush(); };
+  return { Crystal, account, calls, api, hooks, root, rootHooks, said, knocks, closed, waits, rooms, settings, document, asked, start, later, cards: Crystal.friendsView.cards };
+};
+
+const bob = { id: "bob", nickname: "Боб", avatar_url: null, unread: 0 };
+const crowd = (more = {}) => ({ friends: [bob], incoming: [], outgoing: [], ...more });
+const note = (id, body, minutes = 0, more = {}) => ({ id, sender_id: "bob", receiver_id: "alice", body, created_at: new Date(Date.now() - minutes * 60000).toISOString(), read_at: null, ...more });
+const mail = () => {
+  const box = { rows: [] };
+  box.answers = {
+    friends_list: () => crowd({ friends: [{ ...bob, unread: box.rows.filter(m => m.receiver_id === "alice" && !m.read_at).length }] }),
+    message_history: () => box.rows,
+    message_read: ({ message_ids }) => { box.rows = box.rows.map(m => (message_ids.includes(m.id) ? { ...m, read_at: "now" } : m)); return message_ids.length; },
+    message_send: () => "sent"
+  };
+  return box;
 };
 
 test("Windows sends the current account token to a fixed Tauri RPC", async () => {
@@ -30,8 +74,10 @@ test("Windows sends the current account token to a fixed Tauri RPC", async () =>
   Crystal.account = account;
   assert.equal(await Crystal.friends.rpc(account, config, "message_send", { other_id: "bob", message_body: "Привет" }), "sent");
   const call = calls[0];
-  assert.equal(call.kind, "native"); assert.equal(call.name, "message_send");
-  assert.equal(call.args.session.accessToken, "token"); assert.equal(call.args.session.url, config().url);
+  assert.equal(call.kind, "native");
+  assert.equal(call.name, "message_send");
+  assert.equal(call.args.session.accessToken, "token");
+  assert.equal(call.args.session.url, config().url);
   assert.equal(call.args.args.message_body, "Привет");
 });
 
@@ -40,7 +86,8 @@ test("web or custom Supabase uses the existing JS client, including on mobile", 
     const { Crystal, account, calls } = fake({ native, response: "ok" });
     Crystal.account = account;
     await Crystal.friends.rpc(account, () => ({ url: "https://my-supabase.example", key: "public-key" }), "friends_list");
-    assert.equal(calls[0].kind, "web"); assert.equal(calls[0].name, "friends_list");
+    assert.equal(calls[0].kind, "web");
+    assert.equal(calls[0].name, "friends_list");
   }
 });
 
@@ -56,43 +103,286 @@ test("failed native writes are not silently retried by the web client", async ()
   Crystal.account = account;
   await assert.rejects(() => Crystal.friends.rpc(account, config, "message_send", {}), /friend_network/);
   assert.equal(calls.length, 1);
-  assert.equal(Crystal.friends.explain({ code: "PGRST202" }), "Система друзей пока не настроена на сервере");
+  assert.equal(Crystal.friends.explain({ code: "PGRST202" }), "Друзья пока не настроены на сервере");
 });
 
 test("profile actions follow friendship state and are cleared on logout", async () => {
-  const data = { friends: [{ id: "bob", nickname: "Bob" }], incoming: [{ id: "carol" }], outgoing: [{ id: "dave" }] };
-  const { Crystal, account, api, hooks, flush } = fake({ response: data });
-  Crystal.account = account;
-  Crystal.friends.start(api, config);
+  const w = fake({ answers: { friends_list: crowd({ incoming: [{ id: "carol", request_id: "r1" }], outgoing: [{ id: "dave" }] }) } });
+  w.start();
   await flush();
-  assert.match(Crystal.friends.profileButtons({ id: "bob" }), /Написать сообщение/);
-  assert.match(Crystal.friends.profileButtons({ id: "carol" }), /Входящая заявка/);
-  assert.match(Crystal.friends.profileButtons({ id: "dave" }), /Заявка отправлена/);
-  assert.match(Crystal.friends.profileButtons({ id: "eve" }), /Добавить в друзья/);
-  assert.equal(Crystal.friends.profileButtons({ id: "alice" }), "");
-  Crystal.account = null; hooks.account();
-  assert.equal(Crystal.friends.profileButtons({ id: "bob" }), "");
-  hooks.dispose();
+  const buttons = id => w.Crystal.friends.profileButtons({ id });
+  assert.match(buttons("bob"), /data-friend-profile-chat="bob"/);
+  assert.match(buttons("bob"), /data-friend-profile-call="bob"/);
+  assert.match(buttons("carol"), /data-friend-profile-accept="r1"/);
+  assert.match(buttons("dave"), /Заявка отправлена/);
+  assert.match(buttons("eve"), /data-friend-profile-add="eve"/);
+  assert.equal(buttons("alice"), "");
+  w.Crystal.account = null;
+  w.hooks.account();
+  assert.equal(buttons("bob"), "");
+  w.hooks.dispose();
 });
 
 test("sharing is off until opted in and pause or exit clears the private track/room", async () => {
-  const { Crystal, account, calls, api, hooks, rootHooks, flush } = fake({ response: {} });
-  Crystal.account = account;
-  let code = "ABCD1234";
-  const activity = Crystal.friends.start(api, config, { code: () => code, join() {} });
+  const w = fake();
+  w.rooms.now = "ABCD1234";
+  const activity = w.start();
   await flush();
-  assert.ok(!calls.some(c=>c.name === "friend_activity_update"));
-  await rootHooks.change({ target: { matches: () => true, checked: true } });
-  let published = () => calls.filter(c => c.name === "friend_activity_update").at(-1).args;
-  assert.equal(published().title,"Test");
-  assert.equal(published().live_room,"ABCD1234");
-  api.audio.paused=true; hooks.pause(); await flush();
-  assert.equal(published().title,null);
-  code=null; activity.roomChanged(); await flush();
-  assert.equal(published().live_room,null);
-  await rootHooks.change({ target: { matches: () => true, checked: false } });
-  assert.equal(published().share_activity,false);
-  assert.equal(published().title,null);
-  assert.equal(published().live_room,null);
-  hooks.dispose();
+  assert.equal(w.asked("friend_activity_update").length, 0);
+  const flip = checked => w.rootHooks.change({ target: { matches: () => true, checked } });
+  const published = () => w.asked("friend_activity_update").at(-1);
+  await flip(true);
+  assert.equal(published().title, "Test");
+  assert.equal(published().live_room, "ABCD1234");
+  w.api.audio.paused = true;
+  w.hooks.pause();
+  await flush();
+  assert.equal(published().title, null);
+  w.rooms.now = "";
+  activity.roomChanged();
+  await flush();
+  assert.equal(published().live_room, null);
+  await flip(false);
+  assert.deepEqual(published(), { share_activity: false, title: null, artist: null, live_room: null });
+  w.hooks.dispose();
+});
+
+test("calling a friend opens a room and hands the code only to that friend", async () => {
+  const w = fake({ answers: { friends_list: crowd() } });
+  const it = w.start();
+  await flush();
+  await it.call("bob");
+  assert.equal(w.rooms.opened, 1);
+  assert.deepEqual(w.asked("message_send"), [{ other_id: "bob", message_body: w.cards.invite("RMMA2345") }]);
+  assert.deepEqual(w.rooms.nudged, ["bob"]);
+  await it.call("bob");
+  assert.equal(w.asked("message_send").length, 1);
+  assert.match(w.said.at(-1), /уже/i);
+});
+
+test("nothing is sent when the room did not open", async () => {
+  const w = fake({ answers: { friends_list: crowd() } });
+  w.rooms.refuse = true;
+  const it = w.start();
+  await flush();
+  await it.call("bob");
+  assert.equal(w.asked("message_send").length, 0);
+  assert.match(w.said.at(-1), /Не получилось открыть комнату/);
+});
+
+test("a request works with a hidden status and the answer lets me in at once", async () => {
+  const box = mail();
+  const w = fake({ answers: box.answers });
+  const it = w.start();
+  await flush();
+  await it.ask("bob");
+  assert.deepEqual(w.asked("message_send"), [{ other_id: "bob", message_body: w.cards.ask }]);
+  assert.equal(w.rooms.opened, 0);
+  box.rows = [note("m1", w.cards.invite("BBBB2345"))];
+  it.ping();
+  await w.later();
+  assert.deepEqual(w.rooms.joined, ["BBBB2345"]);
+  assert.equal(w.knocks.length, 0);
+  assert.deepEqual(w.asked("message_read"), [{ other_id: "bob", message_ids: ["m1"] }]);
+});
+
+test("an invitation I did not ask for waits for my yes", async () => {
+  const box = mail();
+  const w = fake({ answers: box.answers });
+  const it = w.start();
+  await flush();
+  box.rows = [note("m1", w.cards.invite("BBBB2345"))];
+  it.ping();
+  await w.later();
+  assert.deepEqual(w.rooms.joined, []);
+  assert.equal(w.knocks.length, 1);
+  assert.equal(w.knocks[0].who.id, "bob");
+  assert.match(w.knocks[0].text, /зовет слушать вместе/);
+  it.ping();
+  await w.later();
+  assert.equal(w.knocks.length, 1);
+  w.knocks[0].run();
+  await flush();
+  assert.deepEqual(w.rooms.joined, ["BBBB2345"]);
+  assert.deepEqual(w.asked("message_read"), [{ other_id: "bob", message_ids: ["m1"] }]);
+});
+
+test("the answer does not pull me out of another room", async () => {
+  const box = mail();
+  const w = fake({ answers: box.answers });
+  const it = w.start();
+  await flush();
+  await it.ask("bob");
+  w.rooms.now = "MMMM2345";
+  box.rows = [note("m1", w.cards.invite("BBBB2345"))];
+  it.ping();
+  await w.later();
+  assert.deepEqual(w.rooms.joined, []);
+  assert.match(w.knocks[0].text, /выйдешь/);
+});
+
+test("a yes to a request opens my room and sends its code back", async () => {
+  const box = mail();
+  const w = fake({ answers: box.answers });
+  const it = w.start();
+  await flush();
+  box.rows = [note("m1", w.cards.ask)];
+  it.ping();
+  await w.later();
+  assert.equal(w.knocks.length, 1);
+  w.knocks[0].run();
+  await flush();
+  assert.equal(w.rooms.opened, 1);
+  assert.deepEqual(w.asked("message_send"), [{ other_id: "bob", message_body: w.cards.invite("RMMA2345") }]);
+  assert.deepEqual(w.asked("message_read"), [{ other_id: "bob", message_ids: ["m1"] }]);
+});
+
+test("after a start only a fresh invitation knocks and old words stay quiet", async () => {
+  const late = mail();
+  const old = fake({ answers: late.answers });
+  late.rows = [note("m1", old.cards.invite("BBBB2345"), 40), note("m2", "привет", 30)];
+  old.start();
+  await flush();
+  assert.equal(old.knocks.length, 0);
+  assert.equal(old.said.length, 0);
+  const just = mail();
+  const now = fake({ answers: just.answers });
+  just.rows = [note("m1", now.cards.invite("BBBB2345"), 2)];
+  now.start();
+  await flush();
+  assert.equal(now.knocks.length, 1);
+});
+
+test("new words are announced once and their code never runs", async () => {
+  const box = mail();
+  const w = fake({ answers: box.answers });
+  const it = w.start();
+  await flush();
+  box.rows = [note("m1", "привет")];
+  it.ping();
+  await w.later();
+  it.ping();
+  await w.later();
+  assert.deepEqual(w.said, ["Боб: привет"]);
+});
+
+test("signals are gathered and work in a minimized window", async () => {
+  const w = fake({ answers: { friends_list: crowd() } });
+  const it = w.start();
+  await flush();
+  w.document.hidden = true;
+  const before = w.asked("friends_list").length;
+  for (let i = 0; i < 20; i++) it.ping();
+  assert.equal(w.waits.length, 1);
+  await w.later();
+  assert.equal(w.asked("friends_list").length, before + 1);
+});
+
+test("the player asks once whether friends may see the song", async () => {
+  const w = fake({ kept: {}, answers: { friends_list: crowd() } });
+  w.start();
+  await flush();
+  assert.deepEqual(w.knocks.map(k => k.key), ["share"]);
+  w.hooks.play();
+  assert.equal(w.knocks.length, 1);
+  w.knocks[0].skip();
+  await flush();
+  assert.equal(w.settings.get("shareListening.alice"), false);
+  assert.equal(w.asked("friend_activity_update").at(-1)?.share_activity ?? false, false);
+  const again = fake({ answers: { friends_list: crowd() } });
+  again.start();
+  await flush();
+  assert.equal(again.knocks.length, 0);
+  const alone = fake({ kept: {}, answers: { friends_list: crowd({ friends: [] }) } });
+  alone.start();
+  await flush();
+  assert.equal(alone.knocks.length, 0);
+});
+
+test("a yes to that question starts sharing", async () => {
+  const w = fake({ kept: {}, answers: { friends_list: crowd() } });
+  w.start();
+  await flush();
+  w.knocks[0].run();
+  await flush();
+  assert.equal(w.settings.get("shareListening.alice"), true);
+  assert.equal(w.asked("friend_activity_update").at(-1).title, "Test");
+});
+
+test("a request from an older player can still be answered", async () => {
+  const incoming = [];
+  const w = fake({ kept: { "shareListening.alice": true }, answers: { friends_list: crowd(), friend_activity_list: () => ({ activity: [], incoming, outgoing: [] }), room_join_respond: true } });
+  w.rooms.now = "ABCD2345";
+  const it = w.start();
+  await flush();
+  incoming.push({ id: "q1", sender_id: "bob", receiver_id: "alice", status: "pending" });
+  it.ping();
+  await w.later();
+  assert.equal(w.knocks.length, 1);
+  w.knocks[0].run();
+  await flush();
+  assert.deepEqual(w.asked("room_join_respond"), [{ request_id: "q1", accept_request: true, live_room: "ABCD2345" }]);
+  incoming.length = 0;
+  it.ping();
+  await w.later();
+  assert.ok(w.closed.includes("door:q1"));
+});
+
+test("a new request to be friends knocks, the ones waiting from before do not", async () => {
+  const incoming = [{ id: "carol", nickname: "Кэрол", request_id: "r1" }];
+  const w = fake({ answers: { friends_list: () => crowd({ incoming: [...incoming] }), friend_respond: true } });
+  const it = w.start();
+  await flush();
+  assert.equal(w.knocks.length, 0);
+  incoming.push({ id: "dave", nickname: "Дэйв", request_id: "r2" });
+  it.ping();
+  await w.later();
+  assert.equal(w.knocks.length, 1);
+  w.knocks[0].run();
+  await flush();
+  assert.deepEqual(w.asked("friend_respond"), [{ request_id: "r2", accept_request: true }]);
+  assert.deepEqual(w.rooms.nudged, ["dave"]);
+});
+
+const press = (w, dataset) => w.rootHooks.click({ target: { closest: () => ({ dataset }) } });
+
+test("on the friends page nothing is announced twice", async () => {
+  const box = mail();
+  const incoming = [];
+  const w = fake({ answers: { ...box.answers, friends_list: () => crowd({ friends: box.answers.friends_list().friends, incoming: [...incoming] }) } });
+  const it = w.start();
+  await flush();
+  box.rows = [note("m1", w.cards.ask)];
+  incoming.push({ id: "carol", nickname: "Кэрол", request_id: "r1" });
+  it.ping();
+  await w.later();
+  assert.equal(w.knocks.length, 2);
+  Object.assign(w.api.state, { view: "page", param: "friends" });
+  press(w, { friendChat: "bob" });
+  await flush();
+  assert.ok(w.closed.includes("room:bob"));
+  assert.ok(!w.closed.includes("friend:carol"));
+  press(w, { friendTab: "add" });
+  assert.ok(w.closed.includes("friend:carol"));
+  incoming.push({ id: "dave", nickname: "Дэйв", request_id: "r2" });
+  box.rows = [...box.rows, note("m2", "привет")];
+  it.ping();
+  await w.later();
+  assert.equal(w.knocks.length, 2);
+  assert.deepEqual(w.said, []);
+});
+
+test("the room page hears about a changed circle of friends and nothing else", async () => {
+  const friends = [bob];
+  const w = fake({ answers: { friends_list: () => crowd({ friends: [...friends] }) } });
+  const it = w.start();
+  await flush();
+  assert.equal(w.rooms.told, 1);
+  it.ping();
+  await w.later();
+  assert.equal(w.rooms.told, 1);
+  friends.push({ id: "eve", nickname: "Ева", unread: 0 });
+  it.ping();
+  await w.later();
+  assert.equal(w.rooms.told, 2);
 });
