@@ -20,6 +20,7 @@ crystalfy-updater = { path = "../updater" }
 
 [target.'cfg(windows)'.dependencies]
 wasapi = "0.28"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 gio = "0.22"

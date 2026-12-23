@@ -7,6 +7,7 @@ Crystal.appIcon = (() => {
   const SOURCE = "assets/crystal.png";
   const USUAL = "assets/crystal-64.png";
   const SIDE = 128;
+  const SMALL = 64;
   const TRIAL = 20000;
   const KINDS = {
     "": { name: "Хром" },
@@ -46,13 +47,14 @@ Crystal.appIcon = (() => {
     img.src = SOURCE;
   });
 
-  const draw = async id => {
+  const draw = async (id, side = SIDE) => {
     const img = await load();
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = SIDE;
+    canvas.width = canvas.height = side;
     const g = canvas.getContext("2d");
-    g.drawImage(img, 0, 0, SIDE, SIDE);
-    const image = g.getImageData(0, 0, SIDE, SIDE);
+    g.imageSmoothingQuality = "high";
+    g.drawImage(img, 0, 0, side, side);
+    const image = g.getImageData(0, 0, side, side);
     if (KINDS[id].colors) paint(image.data, KINDS[id]);
     g.putImageData(image, 0, 0);
     return { src: canvas.toDataURL(), pixels: image.data };
@@ -61,11 +63,11 @@ Crystal.appIcon = (() => {
   const wear = async id => {
     if (shown === id) return;
     shown = id;
-    const made = id ? await draw(id) : { src: USUAL, pixels: [] };
+    const [{ src }, { pixels }] = id ? [await draw(id), await draw(id, SMALL)] : [{ src: USUAL }, { pixels: [] }];
     if (shown !== id) return;
     const logo = document.querySelector(".brand img");
-    if (logo) logo.src = made.src;
-    await invoke?.("set_app_icon", new Uint8Array(made.pixels)).catch(e => console.warn("icon", e));
+    if (logo) logo.src = src;
+    await invoke?.("set_app_icon", new Uint8Array(pixels)).catch(e => console.warn("icon", e));
   };
 
   const kept = () => known(store.get("appIcon", ""));

@@ -3,6 +3,7 @@
 mod discord;
 mod files;
 mod friends;
+mod icon;
 mod level;
 #[cfg(target_os = "linux")]
 mod linux;
@@ -229,6 +230,7 @@ fn main() {
             set_close_to_tray,
             set_tray_tooltip,
             has_tray,
+            icon::set_app_icon,
             files::save_file,
             files::device_name,
             level::level_start,

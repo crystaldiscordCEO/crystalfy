@@ -42,6 +42,9 @@ jobs:
           sudo apt-get install -y ./out/Crystalfy.deb
           mkdir -p shots
           xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- timeout 240 bash tests/linux/play.sh /usr/bin/crystalfy shots \
+            "page-themes|page|themes" \
+            "page-library|page|library" \
+            "page-home|page|home" \
             "tone|tone|" \
             "find-soundcloud|soundcloud|macan" \
             "find-youtube|youtube|imagine dragons believer" \

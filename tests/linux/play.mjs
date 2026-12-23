@@ -112,6 +112,18 @@ const play = track => js(async track => {
   };
 }, track);
 
+const light = async (name, page) => {
+  const spot = await js(async page => {
+    Crystal.ui.navigate(page);
+    await new Promise(done => setTimeout(done, 2500));
+    const { width, height, left, top } = document.querySelector("#view h1").getBoundingClientRect();
+    return `${Math.round(width)}x${Math.round(height)}+${Math.round(screenX + left)}+${Math.round(screenY + top)}`;
+  }, page);
+  await shot(name);
+  const { stdout } = await run("convert", [`${out}/${name}.png`, "-crop", spot, "-format", "%[fx:maxima]", "info:"]);
+  return Number(stdout);
+};
+
 const beat = () => js(async () => {
   const { Channel, invoke } = window.__TAURI__.core;
   const out = new Channel();
@@ -132,6 +144,12 @@ try {
   await js(() => document.querySelector(".onb")?.closest(".modal").remove());
   for (const step of steps) {
     const [name, source, what] = step.split("|");
+    if (source === "page") {
+      const seen = await light(name, what);
+      if (!(seen > 0.6)) failed++;
+      say(name, seen > 0.6 ? "SHOWN" : "EMPTY", seen);
+      continue;
+    }
     let track = { id: `t_${name}`, title: name, artist: "Crystalfy", album: "", duration: 200, source, engine: source, ref: what, link: what };
     if (source === "tone") track = { ...track, source: "audius", engine: undefined, duration: 20, src: `http://127.0.0.1:${TONE}/tone.wav` };
     if (name.startsWith("find")) {
@@ -166,5 +184,5 @@ try {
 await send("DELETE", session).catch(() => {});
 driver.kill();
 server.close();
-say(failed ? `${failed} of ${steps.length} did not play` : `all ${steps.length} play`);
+say(failed ? `${failed} of ${steps.length} are broken` : `all ${steps.length} work`);
 process.exit(failed ? 1 : 0);

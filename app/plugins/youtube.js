@@ -16,6 +16,7 @@ Crystal.plugin({
     let volume = api.audio.volume;
     let timer = 0;
     let pending = null;
+    let wanted = false;
 
     const FOLD = '<svg viewBox="0 0 24 24"><path d="M10.4 12.2H4v-2h3L2.7 5.9l1.4-1.4 4.3 4.3v-3h2zm3.2-.4H20v2h-3l4.3 4.3-1.4 1.4-4.3-4.3v3h-2z"/></svg>';
     const GROW = '<svg viewBox="0 0 24 24"><path d="M20 4h-6.4v2h3l-4.3 4.3 1.4 1.4L18 7.4v3h2zM4 20h6.4v-2h-3l4.3-4.3-1.4-1.4L6 16.6v-3H4z"/></svg>';
@@ -504,8 +505,11 @@ Crystal.plugin({
     const whole = v => (v ? Math.max(1, Math.round(v * 100)) : 0);
     const tick = () => emit("timeupdate");
     const onState = e => {
-      if (e.data === 1) {
-        paused = false;
+      if (e.data === 5 && wanted) {
+        wanted = false;
+        player.playVideo();
+      } else if (e.data === 1) {
+        wanted = paused = false;
         clearInterval(timer);
         timer = setInterval(tick, 250);
         emit("loadedmetadata");
@@ -546,18 +550,24 @@ Crystal.plugin({
         videoBtn.hidden = false;
         show();
         active = t.ref;
+        wanted = false;
         await loadApi();
         paused = true;
         if (active) player.cueVideoById(active);
       },
       play() {
         if (!player) return Promise.resolve();
+        wanted = true;
         player.playVideo();
         return new Promise(r => { pending = r; setTimeout(r, 3000); });
       },
-      pause() { player?.pauseVideo?.(); },
+      pause() {
+        wanted = false;
+        player?.pauseVideo?.();
+      },
       stop() {
         clearInterval(timer);
+        wanted = false;
         paused = true;
         active = null;
         player?.stopVideo?.();

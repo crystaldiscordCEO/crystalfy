@@ -225,6 +225,8 @@ h3 { font-size: 21px; margin: 32px 0 14px; letter-spacing: -.4px; }
 .panel { display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
 .panel-head { display: flex; align-items: flex-start; gap: 6px; padding: 14px; border-bottom: 1px solid var(--line); }
 .tabs { flex: 1; display: flex; gap: 6px; flex-wrap: wrap; }
+.panel-head .tabs { gap: 4px; }
+.panel-head .tab { padding: 8px 12px; }
 #panelFold { width: 34px; height: 34px; }
 #panelFold svg { width: 17px; height: 17px; transition: transform .35s var(--spring); }
 #panelFold:hover svg { transform: translateX(3px); }

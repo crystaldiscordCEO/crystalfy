@@ -1775,6 +1775,9 @@ function render() {
   growRows();
 }
 
+const WEBKIT_GTK = location.protocol === "tauri:" && navigator.userAgent.includes("Linux");
+if (WEBKIT_GTK) document.startViewTransition = undefined;
+
 function navigate(viewName, param = null) {
   const same = state.view === viewName && state.param === param;
   state.view = viewName;
@@ -1783,7 +1786,12 @@ function navigate(viewName, param = null) {
     if (!same) $("#view").scrollTop = 0;
     render();
   };
-  if (same || state.eco || !document.startViewTransition) { turn(); return Promise.resolve(); }
+  if (same || state.eco) { turn(); return Promise.resolve(); }
+  if (!document.startViewTransition) {
+    turn();
+    $("#view").animate({ opacity: [0, 1], transform: ["translateY(8px)", "none"] }, { duration: 280, easing: "cubic-bezier(.2, .8, .2, 1)" });
+    return Promise.resolve();
+  }
   const move = document.startViewTransition(turn);
   move.ready.catch(() => {});
   return move.updateCallbackDone;
