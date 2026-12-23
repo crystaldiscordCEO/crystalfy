@@ -6,13 +6,14 @@
   if (!phone.safari || !card) return;
 
   const LINGER = 20000;
+  const AWAKE = 10 * 60000;
   const DRIFT = 1.5;
 
-  const hush = new Audio("assets/silence.mp3");
+  const [awake, hush] = [0, 1].map(() => new Audio("assets/silence.mp3"));
+  const silences = [awake, hush];
 
   let told = { at: 0, time: 0, duration: 0 };
   let resting = 0;
-  let idle = 0;
 
   const wanted = () => !media.paused && player.playing()?.engine !== "youtube";
   const length = () => media.duration || player.playing()?.duration || 0;
@@ -37,10 +38,13 @@
   };
 
   const sound = on => {
-    hush.loop = true;
-    if (hush.error) hush.load();
-    if (on) hush.play().catch(() => {});
+    silences.forEach(x => {
+      x.loop = true;
+      if (x.error) x.load();
+    });
+    if (on) silences.forEach(x => x.play().catch(() => {}));
     else hush.pause();
+    if (player.playing()?.engine === "youtube") awake.pause();
     tell();
   };
 
@@ -52,14 +56,18 @@
 
   hush.addEventListener("ended", () => sound(wanted()));
   hush.addEventListener("error", () => { if (!hush.loop) sound(wanted()); });
-  hush.addEventListener("timeupdate", () => {
-    if (wanted()) idle = 0;
-    else if (!idle) idle = Date.now();
-    else if (Date.now() - idle > LINGER) hush.pause();
+
+  [[hush, LINGER], [awake, AWAKE]].forEach(([x, limit]) => {
+    let idle = 0;
+    x.addEventListener("timeupdate", () => {
+      if (wanted()) idle = 0;
+      else if (!idle) idle = Date.now();
+      else if (Date.now() - idle > limit) x.pause();
+    });
   });
 
   document.addEventListener("click", () => {
-    if (!hush.readyState) hush.load();
+    silences.forEach(x => { if (!x.readyState) x.load(); });
     [300, 600, 900].forEach(ms => setTimeout(() => sound(wanted() || !hush.paused), ms));
   }, true);
 

@@ -1,11 +1,11 @@
-name: web player 25
+name: web player 26
 on:
   push:
     branches: [phone-files]
 permissions:
   contents: write
 concurrency:
-  group: web-player-25
+  group: web-player-26
   cancel-in-progress: true
 jobs:
   safari:
@@ -13,8 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: a25, ios: "26", hush: mp3, on: macos-26 }
-          - { name: b25, ios: "26", hush: mp3, on: macos-15 }
+          - { name: a26, ios: "26", hush: mp3, on: macos-26 }
+          - { name: b26, ios: "26", hush: mp3, on: macos-15 }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 45
     steps:
@@ -52,7 +52,7 @@ jobs:
           git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:web-shots-$NAME"
           END
       - run: |
-          xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/WebTests/testLive -only-testing:ProbeUITests/WebTests/testTab -only-testing:ProbeUITests/WebTests/testVideo 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log.txt
+          xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/WebTests/testWait 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log.txt
           xcrun simctl spawn "$ID" log show --last 12m --info --style compact --predicate 'subsystem BEGINSWITH "com.apple.WebKit" OR process == "mediaremoted"' 2>/dev/null | grep -iE 'now ?playing|MediaSession|MediaElementSession|HTMLMediaElement' | tail -20000 | gzip > /tmp/shots/webkit.txt.gz || true
           xcrun simctl spawn "$ID" log show --last 7m --info --debug --style compact --predicate '(process == "SpringBoard" AND NOT subsystem CONTAINS "xctest" AND (eventMessage CONTAINS[c] "playing" OR eventMessage CONTAINS[c] "mediacontrols" OR category CONTAINS[c] "media" OR subsystem CONTAINS[c] "media")) OR (process CONTAINS[c] "mediaremote" AND NOT subsystem CONTAINS "runningboard" AND NOT eventMessage CONTAINS "observedProcessStates")' 2>/dev/null | cut -c1-900 | tail -120000 | gzip > /tmp/shots/board.txt.gz || true
           bash /tmp/share.sh
