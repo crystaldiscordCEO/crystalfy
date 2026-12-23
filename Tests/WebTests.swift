@@ -186,6 +186,23 @@ final class WebTests: XCTestCase {
     listen("tab", 60) { safari.activate() }
   }
 
+  func testVideo() {
+    XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/index.html")!)
+    _ = safari.wait(for: .runningForeground, timeout: 30)
+    ready("tab")
+    clear()
+    note("play youtube")
+    press(90, 330)
+    sleep(10)
+    shot("video-1-play")
+    note("toggle youtube")
+    press(250, 330)
+    sleep(16)
+    shot("video-2-toggle")
+    sleep(14)
+    shot("video-3-later")
+  }
+
   func testLoops() {
     XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/loops.html")!)
     _ = safari.wait(for: .runningForeground, timeout: 30)
