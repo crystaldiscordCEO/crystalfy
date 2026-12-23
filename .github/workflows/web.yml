@@ -1,11 +1,11 @@
-name: phone files
+name: web player
 on:
   push:
     branches: [phone-files]
 permissions:
   contents: write
 concurrency:
-  group: phone-files
+  group: web-player
   cancel-in-progress: true
 jobs:
   safari:
@@ -34,7 +34,8 @@ jobs:
           xcrun simctl boot "$id"
           xcrun simctl bootstatus "$id"
       - run: xcodegen
-      - run: xcodebuild test -project Probe.xcodeproj -scheme Probe -destination "id=$ID" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log.txt
+      - run: nohup python3 serve.py web > /tmp/serve.log 2>&1 &
+      - run: xcodebuild test -project Probe.xcodeproj -scheme Probe -destination "id=$ID" CODE_SIGNING_ALLOWED=NO -only-testing:ProbeUITests/WebTests 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log.txt
       - if: always()
         uses: actions/upload-artifact@v4
         with:
