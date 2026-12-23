@@ -1,0 +1,13 @@
+Test Case '-[ProbeUITests.WebTests testABasic]' started.
+2026-12-23 12:06:12.040264+0000 ProbeUITests-Runner[11778:55496] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:06:22.640810+0000 ProbeUITests-Runner[11778:55496] [connection] nw_endpoint_flow_failed_with_error [C5.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:06:23.681123+0000 ProbeUITests-Runner[11778:55496] [connection] nw_endpoint_flow_failed_with_error [C6.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:06:25.665364+0000 ProbeUITests-Runner[11778:55496] [connection] nw_endpoint_flow_failed_with_error [C7.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:06:52.463280+0000 ProbeUITests-Runner[11778:55427] [connection] nw_endpoint_flow_failed_with_error [C11.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:07:15.439379+0000 ProbeUITests-Runner[11778:55427] [connection] nw_endpoint_flow_failed_with_error [C12.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:07:48.237149+0000 ProbeUITests-Runner[11778:56105] [connection] nw_endpoint_flow_failed_with_error [C13.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+/Users/runner/work/crystalfy/crystalfy/Tests/WebTests.swift:31: error: -[ProbeUITests.WebTests testABasic] : Failed to get matching snapshot: No matches found for Descendants matching type Alert from input {(
+Test Case '-[ProbeUITests.WebTests testABasic]' failed (178.654 seconds).
+Test Suite 'WebTests' failed at 2026-12-23 12:08:20.763.
+Test Suite 'ProbeUITests.xctest' failed at 2026-12-23 12:08:20.765.
+Test Suite 'Selected tests' failed at 2026-12-23 12:08:20.766.

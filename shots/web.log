@@ -1,0 +1,347 @@
+12:06:34 basic start Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1
+12:06:36 basic ready
+12:06:39 basic own frame ready
+12:07:00 basic ready 1
+12:07:00 basic ready 0
+12:07:00 basic ready 2
+12:07:00 basic ready 3
+12:07:15 test miss ["Продолжить", "Continue"]
+12:07:48 test tap Продолжить
+12:12:31 tab start {"agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1","standalone":false,"touch":5,"w":402,"h":714}
+12:12:39 tab found safari=true platform=ios soundcloud=8 audius=8
+12:12:39 tab ready
+12:12:40 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:12:42 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:12:44 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:12:46 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:12:46 test miss ["Продолжить", "Continue"]
+12:12:48 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:12:50 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:12:52 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:12:52 test miss ["Продолжить", "Continue"]
+12:12:54 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:12:56 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:12:58 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:12:59 test miss ["Продолжить", "Continue"]
+12:13:00 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:13:02 test miss ["Закрыть", "Close"]
+12:13:02 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:13:04 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:13:05 test play cloud
+12:13:09 tab tap PROBE CLOUD
+12:13:09 tab ask false {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:13:09 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:13:10 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:13:15 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:13:25 tab < ready 946276006
+12:13:25 tab < ready 946276006
+12:13:26 tab > play 946276006 from @/plugins/soundcloud.js:470:24 < forEach@[native code] < touch@/plugins/soundcloud.js:467:24
+12:13:26 tab tap PROBE TOGGLE
+12:13:26 tab toggle {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:13:26 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:13:26 tab < play 946276006
+12:13:26 tab < play 946276006
+12:13:26 tab > pause 946276006
+12:13:26 tab < play 946276006
+12:13:27 tab < ready 2403985545
+12:13:27 tab > pause 946276006
+12:13:27 tab < play 946276006
+12:13:27 tab < ready 2403985545
+12:13:27 tab < ready 869976691
+12:13:27 tab < ready 869976691
+12:13:27 tab < ready 889176826
+12:13:27 tab < ready 889176826
+12:13:27 tab < ready 781154188
+12:13:27 tab < ready 781154188
+12:13:27 tab < ready 1209678019
+12:13:27 tab < ready 1209678019
+12:13:27 tab < ready 2461295964
+12:13:28 tab ask true {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:13:28 tab < ready 2461295964
+12:13:28 tab < play 2461295964
+12:13:28 tab < play 2461295964
+12:13:28 tab > pause 2461295964
+12:13:28 tab < play 1209678019
+12:13:28 tab < play 1209678019
+12:13:28 tab > pause 1209678019
+12:13:28 tab < pause 946276006
+12:13:28 tab < pause 946276006
+12:13:28 tab rejection TypeError null is not an object (evaluating 'i.postMessage')
+12:13:28 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:13:29 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:13:31 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:13:33 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:13:35 test home pressed
+12:13:35 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:13:38 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:13:39 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:13:42 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:13:43 tab visibility hidden
+12:13:43 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:13:46 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:13:49 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:13:52 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:13:56 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:13:59 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:14:01 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:14:07 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:14:12 test locked
+12:15:15 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:15:15 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:15:15 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:15:19 test back
+12:15:19 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:15:21 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:15:22 tab visibility visible
+12:15:22 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:15:22 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:15:23 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:15:23 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:15:23 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:15:24 test play audius
+12:15:28 tab > play 2403985545 from @/plugins/soundcloud.js:470:24 < forEach@[native code] < touch@/plugins/soundcloud.js:467:24
+12:15:28 tab > play 1209678019 from @/plugins/soundcloud.js:470:24 < forEach@[native code] < touch@/plugins/soundcloud.js:467:24
+12:15:28 tab > play 2461295964 from @/plugins/soundcloud.js:470:24 < forEach@[native code] < touch@/plugins/soundcloud.js:467:24
+12:15:28 tab > play 889176826 from @/plugins/soundcloud.js:470:24 < forEach@[native code] < touch@/plugins/soundcloud.js:467:24
+12:15:28 tab > play 869976691 from @/plugins/soundcloud.js:470:24 < forEach@[native code] < touch@/plugins/soundcloud.js:467:24
+12:15:28 tab tap PROBE AUDIUS
+12:15:28 tab > pause 781154188
+12:15:28 tab ask false {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:28 tab rejection TypeError null is not an object (evaluating 'i.postMessage')
+12:15:28 tab < play 2403985545
+12:15:28 tab < play 2403985545
+12:15:28 tab < play 1209678019
+12:15:28 tab < play 1209678019
+12:15:28 tab > pause 1209678019
+12:15:28 tab < play 2461295964
+12:15:28 tab < play 2461295964
+12:15:28 tab > pause 2461295964
+12:15:28 tab < play 889176826
+12:15:28 tab < play 889176826
+12:15:28 tab > pause 889176826
+12:15:28 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:28 tab < play 869976691
+12:15:28 tab < play 869976691
+12:15:28 tab > pause 869976691
+12:15:28 tab < pause 2403985545
+12:15:29 tab < pause 2403985545
+12:15:29 tab < pause 1209678019
+12:15:29 tab < pause 1209678019
+12:15:29 tab < pause 2461295964
+12:15:29 tab < pause 2461295964
+12:15:29 tab > pause 2403985545
+12:15:29 tab < pause 889176826
+12:15:29 tab < pause 889176826
+12:15:29 tab < pause 869976691
+12:15:29 tab < pause 869976691
+12:15:29 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:29 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:31 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:33 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:35 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:37 tab tap PROBE TOGGLE
+12:15:37 tab toggle {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:37 tab > play 781154188 from play@/plugins/soundcloud.js:505:26 < play@/js/core.js:761:25 < @/probe.js:53:86 < @/probe.js:14:48
+12:15:37 tab ask false {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:37 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:39 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:41 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:43 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:45 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:46 test home pressed
+12:15:50 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:50 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:51 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:52 tab visibility hidden
+12:15:53 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:15:56 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:16:00 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:16:02 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:16:05 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:16:08 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:16:11 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:16:14 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:16:17 tab tick {"time":0,"of":159.8,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:16:19 test back
+12:16:21 tab visibility visible
+12:16:22 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:16:22 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:16:23 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:16:24 test play youtube
+12:16:25 tab tap PROBE YOUTUBE
+12:16:25 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:27 tab > pause 781154188
+12:16:27 tab ask false {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:27 tab rejection TypeError null is not an object (evaluating 'i.postMessage')
+12:16:27 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:29 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:31 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:33 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:35 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:37 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:38 tab tap PROBE TOGGLE
+12:16:38 tab toggle {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:38 tab > play 781154188 from play@/plugins/soundcloud.js:505:26 < play@/js/core.js:761:25 < @/probe.js:53:86 < @/probe.js:14:48
+12:16:38 tab ask false {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:39 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:41 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:43 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:45 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:47 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:49 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:51 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:53 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:55 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:57 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:16:59 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:01 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:03 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:05 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:07 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:09 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:11 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:13 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:15 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:17 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:19 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:21 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:23 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:25 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:27 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:29 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:31 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:33 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:36 tab tick {"time":0,"of":159.8,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:17:40 tab visibility hidden
+12:17:51 tab start {"agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1","standalone":false,"touch":5,"w":402,"h":714}
+12:17:53 test miss ["Продолжить", "Continue"]
+12:17:55 tab found safari=true platform=ios soundcloud=8 audius=8
+12:17:55 tab ready
+12:17:57 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:17:58 test miss ["Продолжить", "Continue"]
+12:17:59 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:01 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:03 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:05 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:06 test miss ["Продолжить", "Continue"]
+12:18:07 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:09 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:10 test miss ["Закрыть", "Close"]
+12:18:11 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:13 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:15 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:18 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:19 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:21 test miss ["Поделиться", "Share"]
+12:18:21 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:23 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:26 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:26 test tap Еще
+12:18:27 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:29 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:31 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:33 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:35 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:37 tab error Script error. :0
+12:18:39 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:40 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:42 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:43 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:45 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:47 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:50 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:52 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:54 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:55 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:57 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:18:57 test miss ["*Домой", "*Home Screen"]
+12:18:59 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:02 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:04 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:06 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:07 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:10 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:11 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:14 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:15 test tap *Домой
+12:19:16 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:18 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:21 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:23 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:25 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:27 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:28 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:30 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:32 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:34 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:36 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:38 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:41 test tap Добавить
+12:19:41 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:43 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:45 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:47 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:49 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:51 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:52 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:19:53 tab visibility hidden
+12:19:54 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:19:59 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:02 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:02 test miss ["Crystalfy"]
+12:20:03 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:06 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:09 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:12 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:15 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:18 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:21 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:26 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:27 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:31 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:52 test home is not ready
+12:20:54 test play cloud
+12:21:21 test home pressed
+12:21:28 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:21:30 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:21:30 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:21:31 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:21:31 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:21:31 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:21:35 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:21:37 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:21:40 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:21:43 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:21:46 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:21:49 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:21:52 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:21:57 test locked
+12:22:40 test miss ["Crystalfy"]
+12:22:40 test back
+12:22:45 test play audius
+12:23:09 test home pressed
+12:23:20 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:20 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:20 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:20 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:20 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:20 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:20 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:20 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:20 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:20 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:20 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:20 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:22 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:25 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:28 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:31 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:34 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:37 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:40 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:43 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:46 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:47 test miss ["Crystalfy"]
+12:23:48 test back
+12:23:49 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:23:52 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
