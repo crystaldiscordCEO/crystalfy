@@ -40,8 +40,9 @@ final class WebTests: XCTestCase {
     return false
   }
 
-  func ready(_ mode: String) {
-    for _ in 0..<45 {
+  @discardableResult
+  func ready(_ mode: String, _ limit: Int = 45) -> Bool {
+    for _ in 0..<limit {
       var code = 0
       let done = DispatchSemaphore(value: 0)
       URLSession.shared.dataTask(with: URL(string: "http://localhost:8099/ready?\(mode)")!) { _, answer, _ in
@@ -49,10 +50,20 @@ final class WebTests: XCTestCase {
         done.signal()
       }.resume()
       _ = done.wait(timeout: .now() + 3)
-      if code == 200 { return }
+      if code == 200 { return true }
       sleep(1)
     }
     note("\(mode) is not ready")
+    return false
+  }
+
+  func openPage(_ mode: String) {
+    for _ in 0..<4 {
+      XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/index.html")!)
+      _ = safari.wait(for: .runningForeground, timeout: 30)
+      clear()
+      if ready(mode, 20) { return }
+    }
   }
 
   func clear() {
@@ -200,10 +211,7 @@ final class WebTests: XCTestCase {
   }
 
   func testZHome() {
-    XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/index.html")!)
-    _ = safari.wait(for: .runningForeground, timeout: 30)
-    sleep(4)
-    clear()
+    openPage("tab")
     shot("home-0-page", safari)
     if !tap(safari, ["Поделиться", "Share"], wait: 3) {
       tap(safari, ["Еще", "Ещё", "More", "Меню страницы", "Page Menu"], wait: 3)
@@ -232,7 +240,10 @@ final class WebTests: XCTestCase {
     sleep(2)
     shot("home-5-icon", home)
     openIcon()
+    usleep(400_000)
+    shot("home-6-start")
     sleep(3)
+    shot("home-7-open", home)
     listen("home", 0) { openIcon() }
   }
 }

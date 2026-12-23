@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  if (!Crystal.phone.safari || navigator.standalone) return;
+  if (!Crystal.phone.safari || navigator.standalone || matchMedia("(display-mode: standalone)").matches) return;
 
   const agent = navigator.userAgent;
   const version = +(/Version\/(\d+)/.exec(agent)?.[1] || 0);
@@ -24,14 +24,12 @@
   const sheet = document.createElement("div");
   sheet.className = "modal home-screen";
   sheet.innerHTML = `<div class="modal-card glass" role="dialog" aria-modal="true" aria-label="Crystalfy на экран «Домой»">
-    <img src="assets/icon-180.png" alt="">
-    <h2>${native ? "Поставь Crystalfy на экран «Домой»" : "Открой Crystalfy в Safari"}</h2>
-    <div class="sub">${native ? "Будет открываться как обычное приложение. Файл и компьютер не нужны" : "Только Safari умеет поставить его на экран «Домой» как приложение"}</div>
+    <img src="assets/icon-180.png" width="72" height="72" alt="">
+    <h2>${native ? "Поставь Crystalfy на iPhone" : "Открой эту страницу в Safari"}</h2>
+    <div class="sub">${native ? "Это отдельное приложение: свой значок и свое окно без вкладок. Файл и компьютер не нужны" : "Приложение на iPhone отсюда ставит только Safari"}</div>
     <ol>${steps.map(([icon, text]) => `<li><i>${icon}</i><span>${text}</span></li>`).join("")}</ol>
     ${native ? "" : '<button class="btn" data-copy>Скопировать ссылку</button>'}
-    <button class="btn ghost" data-close>Слушать здесь</button>
   </div>`;
-  sheet.querySelector("[data-close]").addEventListener("click", () => sheet.remove());
   sheet.querySelector("[data-copy]")?.addEventListener("click", e => {
     navigator.clipboard.writeText(location.origin + location.pathname).then(() => { e.target.textContent = "Скопировал"; }, () => Crystal.ui.toast("Не получилось скопировать, возьми ссылку из адресной строки"));
   });
