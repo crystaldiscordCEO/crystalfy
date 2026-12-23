@@ -2,6 +2,7 @@
 
 mod discord;
 mod files;
+mod friends;
 mod level;
 mod update;
 
@@ -195,6 +196,13 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             net_fetch,
+            friends::friend_request,
+            friends::friend_respond,
+            friends::friend_remove,
+            friends::friends_list,
+            friends::message_send,
+            friends::message_history,
+            friends::message_read,
             discord_update,
             discord_state,
             set_close_to_tray,

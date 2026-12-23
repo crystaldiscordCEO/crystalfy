@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+const { deepEqual: assertEquals, rejects: assertRejects } = assert;
+import { closed } from "./base.ts";
+
+Deno.test("friends and private messages are accessible only to participants, with protected writes", async () => {
+  const db = await closed("setup.sql", "friends.sql");
+  try {
+    const alice = await db.user("Alice"), bob = await db.user("Bob"), eve = await db.user("Eve");
+    const request = await alice.sql("select public.friend_request($1) as id", ["bOB"]);
+    const id = request[0].id;
+    await assertRejects(() => db.anon("select * from public.friend_requests"));
+    assertEquals(await eve.sql("select * from public.friend_requests"), []);
+    await assertRejects(() => alice.sql("select public.friend_respond($1, true)", [id]));
+    await assertRejects(() => eve.sql("select public.friend_respond($1, true)", [id]));
+    await assertRejects(() => bob.sql("select public.friend_request($1)", ["Alice"]));
+    await assertRejects(() => alice.sql("select public.friend_request($1)", ["Alice"]));
+    await assertRejects(() => alice.sql("select public.message_send($1, 'hi')", [bob.id]));
+    await assertRejects(() => alice.sql("insert into public.friendships values ($1,$2)", [alice.id, bob.id]));
+    await assertRejects(() => alice.sql("update public.friend_requests set status = 'accepted'"));
+    const list = (await bob.sql("select public.friends_list() as list"))[0].list as {incoming: unknown[]};
+    assertEquals(list.incoming.length, 1);
+    await bob.sql("select public.friend_respond($1, true)", [id]);
+    assertEquals((await alice.sql("select * from public.friendships")).length, 1);
+    assertEquals((await bob.sql("select * from public.friendships")).length, 1);
+    assertEquals(await eve.sql("select * from public.friendships"), []);
+    const first = (await alice.sql("select public.message_send($1,$2) as id", [bob.id, "Привет <script>!"]))[0].id;
+    const second = (await bob.sql("select public.message_send($1,$2) as id", [alice.id, "Ответ"]))[0].id;
+    assertEquals(await eve.sql("select * from public.messages"), []);
+    await assertRejects(() => eve.sql("insert into public.messages(sender_id,receiver_id,body) values ($1,$2,'x')", [alice.id,bob.id]));
+    await assertRejects(() => alice.sql("update public.messages set read_at = now()"));
+    await assertRejects(() => alice.sql("select public.message_send($1, '   ')", [bob.id]));
+    await assertRejects(() => alice.sql("select public.message_send($1, repeat('x', 2001))", [bob.id]));
+    assertEquals((await eve.sql("select public.message_history($1) as history", [alice.id]))[0].history, []);
+    const recent = (await alice.sql("select public.message_history($1,null,1) as history", [bob.id]))[0].history as {id: string}[];
+    assertEquals(recent.map(m=>m.id), [second]);
+    const old = (await alice.sql("select public.message_history($1,$2,1) as history", [bob.id,second]))[0].history as {id: string}[];
+    assertEquals(old.map(m=>m.id), [first]);
+    assertEquals((await alice.sql("select public.message_read($1,$2::uuid[]) as n", [bob.id, [first,second]]))[0].n, 1);
+    assertEquals((await bob.sql("select read_at is not null as read from public.messages where id=$1", [first]))[0].read, false);
+    assertEquals((await bob.sql("select public.message_read($1,$2::uuid[]) as n", [alice.id,[first]]))[0].n, 1);
+    await eve.sql("select public.friend_remove($1)", [bob.id]);
+    assertEquals((await bob.sql("select * from public.friendships")).length, 1);
+    await bob.sql("select public.friend_remove($1)", [alice.id]);
+    await assertRejects(() => alice.sql("select public.message_send($1, 'no')", [bob.id]));
+    assertEquals((await alice.sql("select * from public.messages")).length, 2);
+    const again = (await bob.sql("select public.friend_request(null,$1) as id", [alice.id]))[0].id;
+    await alice.sql("select public.friend_respond($1, false)", [again]);
+    assertEquals(await alice.sql("select * from public.friendships"), []);
+  } finally { await db.close(); }
+});
