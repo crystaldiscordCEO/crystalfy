@@ -205,10 +205,9 @@ test("someone with Plus and no look yet still gets the badge", async db => {
   assert.deepEqual(await friend.sql("select * from public.looks_of($1)", [[asd.id]]), [{ id: asd.id, look: {} }]);
 });
 
-test("the cloud keeps the library private and needs Plus to write", async db => {
+test("the cloud keeps the library private", async db => {
   const [asd, other] = [await db.user("asd"), await db.user("other")];
   const save = (u: User, from: unknown, data: string) => u.sql("select public.cloud_save($1, 'ПК', $2) as n", [from, data]);
-  await fails(save(asd, null, "a"), "plus");
   await give(db, asd, 5);
   const first = (await save(asd, null, "a"))[0].n;
   assert.deepEqual((await asd.sql("select n, device, data from public.clouds")), [{ n: first, device: "ПК", data: "a" }]);
@@ -217,6 +216,40 @@ test("the cloud keeps the library private and needs Plus to write", async db => 
   await denied(asd.sql("insert into public.clouds (id, data) values ($1, 'x')", [asd.id]));
   await denied(asd.sql("update public.clouds set data = 'x'"));
   await fails(save(asd, first, "x".repeat(3_000_001)), /check constraint/);
+});
+
+test("without Plus the account keeps one latest copy up to a megabyte", async db => {
+  const asd = await db.user("asd");
+  const save = async (from: unknown, data: string) => (await asd.sql("select public.cloud_save($1, '', $2) as n", [from, data]))[0].n;
+  let last = await save(null, "day 0");
+  for (let i = 1; i < 4; i++) {
+    await db.root("update public.clouds set made_at = made_at - interval '1 day'");
+    last = await save(last, `day ${i}`);
+  }
+  assert.deepEqual((await asd.sql("select data from public.clouds")).map(r => r.data), ["day 3"]);
+  await fails(save(last, "x".repeat(1_000_001)), "big");
+  last = await save(last, "x".repeat(1_000_000));
+  await give(db, asd, 5);
+  await save(last, "x".repeat(1_000_001));
+  assert.equal((await asd.sql("select * from public.clouds")).length, 1);
+});
+
+test("copies made with Plus stay after it ends", async db => {
+  const asd = await db.user("asd");
+  const save = async (from: unknown, data: string) => (await asd.sql("select public.cloud_save($1, '', $2) as n", [from, data]))[0].n;
+  await give(db, asd, 5);
+  let last: unknown = null;
+  for (let i = 0; i < 12; i++) {
+    last = await save(last, `plus ${i}`);
+    await db.root("update public.clouds set made_at = made_at - interval '1 day'");
+  }
+  last = await save(last, "plus today");
+  await db.root("update public.plus set until = now()");
+  last = await save(last, "free");
+  last = await save(last, "free again");
+  const kept = (await asd.sql("select data from public.clouds order by n desc")).map(r => r.data);
+  assert.equal(kept.length, 10);
+  assert.deepEqual(kept.slice(0, 4), ["free again", "plus today", "plus 11", "plus 10"]);
 });
 
 test("a copy made from an old version does not overwrite a newer one", async db => {
@@ -252,7 +285,7 @@ test("the library can still be taken home after Plus ends", async db => {
   const n = (await asd.sql("select public.cloud_save(null, '', 'mine') as n"))[0].n;
   await db.root("update public.plus set until = now()");
   assert.equal((await asd.sql("select data from public.clouds"))[0].data, "mine");
-  await fails(asd.sql("select public.cloud_save($1, '', 'more')", [n]), "plus");
+  await asd.sql("select public.cloud_save($1, '', 'more')", [n]);
   await asd.sql("delete from public.clouds");
   assert.equal((await asd.sql("select * from public.clouds")).length, 0);
 });

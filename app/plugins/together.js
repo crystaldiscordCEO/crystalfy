@@ -33,6 +33,9 @@ Crystal.plugin({
     let room = null;
     let authMode = "login";
     let busy = false;
+    let returning = false;
+    let missed = false;
+    let retry = 0;
     let found = [];
 
     const accountRoot = document.createElement("div");
@@ -522,16 +525,32 @@ Crystal.plugin({
       };
     };
 
+    const comeBack = async () => {
+      if (me || busy || returning || disposed || !configured() || !localStorage.getItem("cf.auth")) return;
+      returning = true;
+      clearTimeout(retry);
+      try {
+        const { data } = await (await loadClient()).auth.getSession();
+        if (data.session && !disposed && !me) await enter(data.session.user);
+      } catch (err) {
+        if (!missed) api.ui.toast(explain(err));
+        missed = true;
+      } finally {
+        returning = false;
+        if (!me) retry = api.timeout(comeBack, 30000);
+      }
+    };
+    const onShow = () => { if (!document.hidden) comeBack(); };
+    window.addEventListener("online", comeBack);
+    document.addEventListener("visibilitychange", onShow);
+
     paintAll();
-    if (configured() && localStorage.getItem("cf.auth")) {
-      loadClient()
-        .then(c => c.auth.getSession())
-        .then(({ data }) => { if (data.session && !disposed) return enter(data.session.user); })
-        .catch(err => api.ui.toast(explain(err)));
-    }
+    comeBack();
 
     api.onDispose(() => {
       disposed = true;
+      window.removeEventListener("online", comeBack);
+      document.removeEventListener("visibilitychange", onShow);
       Crystal.account = null;
       document.removeEventListener("click", popClick);
       profile.close();

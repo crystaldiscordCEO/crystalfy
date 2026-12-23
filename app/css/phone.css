@@ -137,6 +137,9 @@ body.phone.card-open.video .fs-stage { height: 236px; visibility: hidden; }
 
 body.phone .toasts { bottom: calc(var(--dock) + var(--mini) + var(--low) + 24px); width: calc(100vw - 32px); }
 body.phone .toast { max-width: 100%; }
+body.phone .invite { top: calc(var(--top) + 10px); left: 12px; right: 12px; flex-wrap: wrap; }
+body.phone .invite > div { flex: 1 1 60%; }
+body.phone .invite .btn { flex: 1; justify-content: center; }
 body.phone .modal { padding: calc(var(--top) + 16px) 0 calc(var(--low) + 16px); overflow-y: auto; }
 body.phone .modal-card { max-width: calc(100vw - 24px); }
 body.phone .onb { max-height: calc(100dvh - var(--top) - var(--low) - 32px); padding: 22px 16px 0; }
