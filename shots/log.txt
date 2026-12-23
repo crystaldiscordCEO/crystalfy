@@ -1,0 +1,17 @@
+Test Case '-[ProbeUITests.WebTests testLive]' started.
+2026-12-23 13:25:11.861715+0000 ProbeUITests-Runner[6791:25874] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:25:15.764543+0000 ProbeUITests-Runner[6791:25876] [connection] nw_endpoint_flow_failed_with_error [C2.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:25:21.606585+0000 ProbeUITests-Runner[6791:25874] [connection] nw_endpoint_flow_failed_with_error [C3.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:25:31.663148+0000 ProbeUITests-Runner[6791:25876] [connection] nw_endpoint_flow_failed_with_error [C4.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:25:37.759587+0000 ProbeUITests-Runner[6791:25877] [connection] nw_endpoint_flow_failed_with_error [C5.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:25:44.880331+0000 ProbeUITests-Runner[6791:25883] [connection] nw_endpoint_flow_failed_with_error [C6.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:25:51.541798+0000 ProbeUITests-Runner[6791:25876] [connection] nw_endpoint_flow_failed_with_error [C7.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:25:57.928846+0000 ProbeUITests-Runner[6791:25883] [connection] nw_endpoint_flow_failed_with_error [C8.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:26:00.290521+0000 ProbeUITests-Runner[6791:25883] [connection] nw_endpoint_flow_failed_with_error [C9.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:26:08.379013+0000 ProbeUITests-Runner[6791:27387] [connection] nw_endpoint_flow_failed_with_error [C10.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:26:16.534688+0000 ProbeUITests-Runner[6791:25874] [connection] nw_endpoint_flow_failed_with_error [C11.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+/Users/runner/work/crystalfy/crystalfy/Tests/WebTests.swift:9: error: -[ProbeUITests.WebTests testLive] : Failed to get screenshot: Timed out while requesting screenshot.
+Test Case '-[ProbeUITests.WebTests testLive]' failed (263.387 seconds).
+Test Suite 'WebTests' failed at 2026-12-23 13:29:11.868.
+Test Suite 'ProbeUITests.xctest' failed at 2026-12-23 13:29:11.869.
+Test Suite 'Selected tests' failed at 2026-12-23 13:29:11.870.
