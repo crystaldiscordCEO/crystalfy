@@ -342,7 +342,7 @@ Crystal.plugin({
       if (!configured()) { accountRoot.innerHTML = `<h1>Аккаунт</h1>${setupNote()}`; return; }
       if (!me) {
         const reg = authMode === "register";
-        accountRoot.innerHTML = `<h1>${reg ? "Создать аккаунт" : "Вход"}</h1><div class="sub">Нужен для ника, аватарки и комнат. Слушать музыку можно и без него</div>
+        accountRoot.innerHTML = `<h1>${reg ? "Создать аккаунт" : "Вход"}</h1><div class="sub">С ним лайки и плейлисты есть на всех устройствах, а друзья могут слушать вместе с тобой. Музыка играет и без него</div>
           <form class="soc-card auth">
             <div class="seg"><button type="button" class="${reg ? "" : "active"}" data-auth="login">Вход</button><button type="button" class="${reg ? "active" : ""}" data-auth="register">Регистрация</button></div>
             ${reg ? '<input class="field" name="nickname" placeholder="Ник" maxlength="24" autocomplete="nickname" required>' : ""}
