@@ -75,7 +75,7 @@ final class WebTests: XCTestCase {
     home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)).tap()
   }
 
-  func pressAsk(_ inset: Double) {
+  func spot() -> [Double] {
     var text = ""
     let done = DispatchSemaphore(value: 0)
     URLSession.shared.dataTask(with: URL(string: "http://localhost:8099/spot")!) { data, _, _ in
@@ -83,10 +83,21 @@ final class WebTests: XCTestCase {
       done.signal()
     }.resume()
     _ = done.wait(timeout: .now() + 3)
-    let at = text.split(separator: " ").compactMap { Double($0) }
-    guard at.count == 2 else { note("no button"); return }
-    note("press the button at \(at[0]) \(at[1] + inset)")
-    press(at[0], at[1] + inset)
+    return text.split(separator: " ").compactMap { Double($0) }
+  }
+
+  func pressAsk(_ inset: Double) {
+    for _ in 0..<60 {
+      let at = spot()
+      if at.count == 2 {
+        sleep(2)
+        note("press the button at \(at[0]) \(at[1] + inset)")
+        press(at[0], at[1] + inset)
+        return
+      }
+      sleep(1)
+    }
+    note("no button")
   }
 
   func lock() {
