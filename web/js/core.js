@@ -872,7 +872,7 @@ function updateNowPlaying() {
 function showOutside(t) {
   if (!("mediaSession" in navigator)) return;
   const about = { title: t.title, artist: t.artist, album: t.album };
-  try { navigator.mediaSession.metadata = new MediaMetadata({ ...about, artwork: t.art ? [{ src: t.art }] : [] }); }
+  try { navigator.mediaSession.metadata = new MediaMetadata({ ...about, artwork: t.art && window.HUSH !== "bare" ? [{ src: t.art }] : [] }); }
   catch { navigator.mediaSession.metadata = new MediaMetadata(about); }
 }
 

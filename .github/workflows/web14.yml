@@ -1,11 +1,11 @@
-name: web player 13
+name: web player 14
 on:
   push:
     branches: [phone-files]
 permissions:
   contents: write
 concurrency:
-  group: web-player-13
+  group: web-player-14
   cancel-in-progress: true
 jobs:
   safari:
@@ -13,7 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: a13, ios: "26", test: testLive, hush: mp3 }
+          - { name: a14, ios: "26", test: testTab, hush: bare }
+          - { name: b14, ios: "26", test: testCard, hush: cover }
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -53,6 +54,6 @@ jobs:
       - run: |
           xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/WebTests/${{ matrix.test }} 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log.txt
           xcrun simctl spawn "$ID" log show --last 9m --info --style compact --predicate 'subsystem BEGINSWITH "com.apple.WebKit" OR process == "mediaremoted"' 2>/dev/null | grep -iE 'now ?playing|MediaSession|MediaElementSession|HTMLMediaElement' | tail -20000 | gzip > /tmp/shots/webkit.txt.gz || true
-          xcrun simctl spawn "$ID" log show --last 5m --info --debug --style compact --predicate '(process == "SpringBoard" AND (eventMessage CONTAINS[c] "playing" OR eventMessage CONTAINS[c] "mediacontrols" OR category CONTAINS[c] "media" OR subsystem CONTAINS[c] "media")) OR process CONTAINS[c] "mediaremote"' 2>/dev/null | cut -c1-900 | tail -120000 | gzip > /tmp/shots/board.txt.gz || true
+          xcrun simctl spawn "$ID" log show --last 5m --info --debug --style compact --predicate '(process == "SpringBoard" AND NOT subsystem CONTAINS "xctest" AND (eventMessage CONTAINS[c] "playing" OR eventMessage CONTAINS[c] "mediacontrols" OR category CONTAINS[c] "media" OR subsystem CONTAINS[c] "media")) OR (process CONTAINS[c] "mediaremote" AND NOT subsystem CONTAINS "runningboard" AND NOT eventMessage CONTAINS "observedProcessStates")' 2>/dev/null | cut -c1-900 | tail -120000 | gzip > /tmp/shots/board.txt.gz || true
           bash /tmp/share.sh
         env: { TOKEN: "${{ github.token }}", NAME: "${{ matrix.name }}" }
