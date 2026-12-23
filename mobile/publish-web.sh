@@ -35,4 +35,6 @@ sed -i '/rel="stylesheet"/d' "$page"
 sed -i "/<body/r $first" "$page"
 rm "$first"
 
+"$root/mobile/pack-player.sh" "$root/app" "$site/play"
+
 echo "$site/play is ready, version $mark"

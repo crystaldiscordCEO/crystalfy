@@ -55,7 +55,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
       - run: |
-          export CRYSTALFY_VERSION="$(sed -n 's/^  version: "\(.*\)",/\1/p' app/js/core.js)"
+          export CRYSTALFY_VERSION="$(sed -n 's/^  version: "\(.*\)",/\1/p' app/js/core.js)" CRYSTALFY_MADE="$(date +%s)"
           cd mobile/ios
           xcodegen
           xcodebuild -version

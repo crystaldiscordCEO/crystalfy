@@ -1,6 +1,7 @@
 import plistlib
 import struct
 import sys
+import time
 import zipfile
 from pathlib import Path
 
@@ -42,7 +43,7 @@ def manifest(data):
 def info(data):
     about = plistlib.loads(data)
     was = about["CFBundleShortVersionString"], about["CFBundleVersion"]
-    about.update(CFBundleShortVersionString=version, CFBundleVersion=build)
+    about.update(CFBundleShortVersionString=version, CFBundleVersion=build, CrystalfyMade=str(int(time.time())))
     return plistlib.dumps(about, fmt=plistlib.FMT_BINARY), *was
 
 

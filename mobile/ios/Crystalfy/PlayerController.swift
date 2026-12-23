@@ -7,6 +7,7 @@ final class PlayerView: WKWebView {
 
 final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply {
     private let server = LocalServer()
+    private let renewal = Renewal()
     private var web: WKWebView!
     private let silence = Silence()
     private let cover = UIImageView(image: UIImage(named: "Crystal"))
@@ -38,12 +39,11 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
         web.isInspectable = true
         #endif
         view.addSubview(web)
-        cover.frame = view.bounds
         cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         cover.contentMode = .center
         cover.backgroundColor = UIColor(named: "Night")
-        view.addSubview(cover)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in self?.uncover() }
+        coverUp()
+        server.use(renewal.begin())
         server.start { [weak self] in self?.load() }
         NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
             self?.server.start()
@@ -53,6 +53,31 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
     private func load() {
         guard web.url == nil else { return }
         web.load(URLRequest(url: URL(string: LocalServer.origin + "/index.html")!))
+        watch()
+    }
+
+    private func watch() {
+        guard !renewal.proven else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in
+            guard let self, !self.renewal.proven else { return }
+            self.server.use(self.renewal.fallBack())
+            self.web.reload()
+        }
+    }
+
+    private func renew() {
+        coverUp()
+        silence.hold(false)
+        server.use(renewal.begin())
+        web.reload()
+        watch()
+    }
+
+    private func coverUp() {
+        cover.frame = view.bounds
+        cover.alpha = 1
+        view.addSubview(cover)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in self?.uncover() }
     }
 
     private func uncover() {
@@ -93,6 +118,12 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
             light = args["light"] as? Bool ?? false
             view.backgroundColor = Self.color(args["color"] as? String ?? "")
             setNeedsStatusBarAppearanceUpdate()
+        case "ready":
+            renewal.settle()
+        case "fresh":
+            return try await renewal.check()
+        case "renew":
+            renew()
         case "tap":
             finger.impactOccurred()
         case "leave":

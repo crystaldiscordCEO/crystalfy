@@ -10,13 +10,24 @@ final class LocalServer {
         "js": "text/javascript; charset=utf-8",
         "css": "text/css; charset=utf-8",
         "txt": "text/plain; charset=utf-8",
+        "json": "application/json",
+        "svg": "image/svg+xml",
         "png": "image/png",
-        "webp": "image/webp"
+        "jpg": "image/jpeg",
+        "gif": "image/gif",
+        "webp": "image/webp",
+        "woff2": "font/woff2",
+        "m4a": "audio/mp4",
+        "mp3": "audio/mpeg"
     ]
 
-    private let root = Bundle.main.bundleURL.appendingPathComponent("app").standardizedFileURL
+    private var root = URL(fileURLWithPath: "/nowhere")
     private let queue = DispatchQueue(label: "crystalfy.server")
     private var listener: NWListener?
+
+    func use(_ folder: URL) {
+        queue.sync { root = folder }
+    }
 
     func start(_ ready: @escaping () -> Void = {}) {
         queue.async { self.listen(ready, tries: 20) }

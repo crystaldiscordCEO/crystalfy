@@ -199,6 +199,7 @@ body.phone.card-open .yt-card { inset: calc(var(--top) + 54px) auto auto 50%; wi
 body.phone.card-open .yt-card iframe { width: 316px; margin-left: -158px; transform: none; }
 body.phone.card-open.video .fs-stage { height: 236px; visibility: hidden; }
 
+body.phone .news { inset: auto 8px calc(var(--dock) + var(--mini) + var(--low) + 18px); width: auto; border-radius: 26px; }
 body.phone .toasts { bottom: calc(var(--dock) + var(--mini) + var(--low) + 24px); width: calc(100vw - 32px); }
 body.phone .toast { max-width: 100%; text-wrap: balance; }
 body.phone .knocks { top: calc(var(--top) + 8px); left: 10px; right: 10px; width: auto; }

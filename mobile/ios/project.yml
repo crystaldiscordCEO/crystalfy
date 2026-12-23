@@ -28,6 +28,7 @@ targets:
         CFBundleDisplayName: Crystalfy
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CrystalfyMade: "${CRYSTALFY_MADE}"
         UIBackgroundModes: [audio]
         UILaunchScreen:
           UIColorName: Night
