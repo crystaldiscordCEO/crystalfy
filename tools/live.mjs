@@ -1,0 +1,27 @@
+import { createRequire } from "module";
+const require = createRequire("/opt/node22/lib/node_modules/");
+const { chromium, devices } = require("playwright");
+const site = "https://crystaldiscordceo.github.io/crystaldiscord/";
+const agent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1";
+const blocked = ["playback.media-streaming.soundcloud.cloud", "i1.sndcdn.com", "wave.sndcdn.com", "dwt.soundcloud.com"];
+const browser = await chromium.launch();
+const open = async (name, alone, path) => {
+  const context = await browser.newContext({ ...devices["iPhone 14 Pro"], userAgent: agent, deviceScaleFactor: 1, locale: "ru-RU" });
+  if (alone) await context.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+  await context.route(url => blocked.includes(url.hostname), route => route.abort());
+  const page = await context.newPage();
+  const failed = [];
+  page.on("pageerror", e => console.log(name, "error", e.message));
+  page.on("response", r => { if (r.status() >= 400 && r.url().includes("github.io")) failed.push(r.status() + " " + r.url()); });
+  await page.goto(site + path, { waitUntil: "load" });
+  await page.waitForTimeout(3500);
+  await page.screenshot({ path: `/tmp/t/live-${name}.png` });
+  console.log(name, page.url(), "failed:", failed.join(", ") || "none", "sheet:", await page.locator(".home-screen").count(), "modals:", await page.locator(".modal").count());
+  return page;
+};
+const [, player, page] = await Promise.all([open("sheet", false, "play/"), open("app", true, "play/"), open("site", false, "music.html")]);
+await page.locator(".getit a[data-os=iphone]").first().click();
+await page.waitForSelector(".home-screen", { timeout: 15000 });
+console.log("button leads to", page.url());
+console.log("modal text:", (await player.locator(".modal").allInnerTexts()).join(" | ").slice(0, 300));
+await browser.close();
