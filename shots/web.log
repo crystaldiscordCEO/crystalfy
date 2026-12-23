@@ -1,0 +1,22 @@
+12:44:34 test miss ["Продолжить", "Continue"]
+12:44:36 test tap Продолжить
+12:44:38 test tap Закрыть
+12:44:44 test miss ["Поделиться", "Share"]
+12:44:46 test tap Еще
+12:44:53 test miss ["Поделиться", "Share"]
+12:45:02 test miss ["Добавить на экран «Домой»", "На экран «Домой»", "Add to Home Screen"]
+12:45:08 test miss ["Добавить на экран «Домой»", "На экран «Домой»", "Add to Home Screen"]
+12:45:10 test tap Еще
+12:45:17 test miss ["Добавить на экран «Домой»", "На экран «Домой»", "Add to Home Screen"]
+12:45:25 test miss ["Добавить", "Add"]
+12:45:51 test icon exists false can be pressed false
+12:46:44 test home is not ready
+12:46:45 test play cloud
+12:46:56 test no button
+12:47:06 test home pressed
+12:47:47 test locked
+12:47:54 test lock screen pause: none
+12:48:02 test lock screen play: none
+12:48:11 test lock screen next: none
+12:48:57 test icon exists false can be pressed false
+12:49:00 test back

@@ -1,0 +1,124 @@
+Attributes: Application, 0x105c7bae0, pid: 9911, label: 'Safari'
+Element subtree:
+ →Application, 0x105c7bae0, pid: 9911, label: 'Safari'
+    Window (Main), 0x105b4f200, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x105b389f0, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x105b37c10, {{0.0, 0.0}, {393.0, 852.0}}
+          Other, 0x105b3a550, {{0.0, 0.0}, {393.0, 852.0}}
+            Other, 0x105b4d330, {{0.0, 0.0}, {393.0, 852.0}}
+              Other, 0x105b3af80, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x105b390e0, {{0.0, 0.0}, {393.0, 852.0}}
+                  Other, 0x105b4e7a0, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x105b55c00, {{0.0, 0.0}, {393.0, 852.0}}
+                      Other, 0x105b34190, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'SafariWindow?View=Narrow&BarsKeptMinimized=false&UUID=A6DF7913-C95B-468E-9332-089C9844C841&UsingLoweredBar=true&IsSecure=false&IsTabBarAvailable=false'
+                        Other, 0x105b3ac20, {{0.0, 0.0}, {393.0, 852.0}}
+                          Other, 0x105b55f80, {{0.0, 0.0}, {393.0, 852.0}}
+                            Other, 0x105b54af0, {{0.0, 0.0}, {393.0, 46.0}}
+                              Other, 0x105b41770, {{0.0, 0.0}, {393.0, 46.0}}
+                              Other, 0x105b3b9b0, {{0.0, 0.0}, {393.0, 46.0}}
+                            Other, 0x105b3f930, {{0.0, 0.0}, {393.0, 59.0}}
+                            ScrollView, 0x105b38d70, {{0.0, 0.0}, {393.0, 852.0}}
+                              Other, 0x105b528c0, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'TabDocument?IsLoadedUsingDesktopUserAgent=false&InReaderMode=false&UUID=BD448800-BD3C-45A5-9208-6B37FACCFA2A&IsPrivate=false&IsPageLoaded=false&WebViewProcessID=9926'
+                                WebView, 0x105b53670, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'WebView'
+                                  WebView, 0x105b33a70, {{0.0, 0.0}, {393.0, 852.0}}
+                                    WebView, 0x105b54780, {{0.0, 0.0}, {393.0, 852.0}}
+                                      Other, 0x105b53d20, {{0.0, 0.0}, {158.0, 342.0}}
+                                        Other, 0x105c77cd0, {{0.0, 0.0}, {158.0, 342.0}}
+                                          Other, 0x105cfce80, {{0.0, 59.0}, {158.0, 342.0}}
+                                            Other, 0x105c7d010, {{0.0, 59.0}, {394.0, 695.0}}, Focused
+                                    Other, 0x105c7a5c0, {{360.0, 59.0}, {30.0, 738.0}}, label: 'Вертикальная полоса прокрутки, 1 страница', value: 0 %
+                                      Other, 0x105ccf060, {{387.0, 62.0}, {3.0, 732.0}}
+                                    Other, 0x105cdc250, {{55.0, 819.0}, {283.0, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                                      Other, 0x105cdbe30, {{58.0, 846.0}, {277.0, 3.0}}
+                                    Other, 0x105c67e80, {{360.0, 59.0}, {30.0, 738.0}}, label: 'Вертикальная полоса прокрутки, 1 страница', value: 0 %
+                                      Other, 0x105ca9fc0, {{387.0, 62.0}, {3.0, 732.0}}
+                                    Other, 0x105ccec40, {{55.0, 819.0}, {283.0, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                                      Other, 0x105cce820, {{58.0, 846.0}, {277.0, 3.0}}
+                              Other, 0x105c75a50, {{55.0, 819.0}, {283.0, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                                Other, 0x105c79110, {{52.3, 846.0}, {288.3, 3.0}}
+                              Other, 0x105aca740, {{55.0, 819.0}, {283.0, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                                Other, 0x105a38f90, {{52.3, 846.0}, {288.3, 3.0}}
+                            Other, 0x105a434a0, {{0.0, 0.0}, {393.0, 852.0}}
+                              Other, 0x105a42a50, {{0.0, 0.0}, {393.0, 852.0}}
+                                Other, 0x105a43b80, {{0.0, 0.0}, {393.0, 852.0}}
+                                  Other, 0x105a35d70, {{0.0, 0.0}, {393.0, 852.0}}
+                                    Other, 0x105a43f10, {{0.0, 0.0}, {393.0, 852.0}}
+                                      Other, 0x105a445d0, {{0.0, 0.0}, {393.0, 852.0}}
+                                        Other, 0x105a3f2e0, {{0.0, 0.0}, {393.0, 852.0}}
+                                        CollectionView, 0x105a41940, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'StartPageCollectionView'
+                                          Other, 0x105a44280, {{0.0, 0.0}, {393.0, 852.0}}
+                                          Other, 0x105a43830, {{0.0, 0.0}, {393.0, 852.0}}
+                                          Cell, 0x105a4ebb0, {{16.0, 63.0}, {360.0, 298.7}}, identifier: 'onboardingItemIdentifierContent-CustomizeStartPage'
+                                            Other, 0x105a55070, {{16.0, 63.0}, {360.0, 298.7}}
+                                              Other, 0x105a60ed0, {{16.0, 63.0}, {360.0, 298.7}}
+                                            Other, 0x105afc900, {{16.0, 63.0}, {360.0, 298.7}}
+                                              Other, 0x105a6c7a0, {{36.0, 83.0}, {320.0, 258.7}}
+                                                StaticText, 0x105a6f550, {{110.0, 83.0}, {172.0, 20.3}}, label: 'Начальная страница'
+                                                Other, 0x105a69c60, {{46.0, 115.3}, {300.0, 130.0}}
+                                                  Image, 0x105afc4e0, {{46.0, 115.3}, {300.0, 130.0}}, identifier: 'SafariOnboardingCustomizeStartPage'
+                                                StaticText, 0x105a49720, {{36.0, 257.3}, {320.0, 38.0}}, label: 'Настройте обои и разделы, которые будут отображаться при создании новых вкладок.'
+                                                Button, 0x105a4f620, {{36.0, 307.3}, {320.0, 34.3}}, identifier: 'onboardingButton-CustomizeStartPage', label: 'Настроить'
+                                                  StaticText, 0x105afc0c0, {{151.7, 314.3}, {88.3, 20.3}}, label: 'Настроить'
+                                              Button, 0x105ae9f00, {{337.0, 79.0}, {23.0, 23.0}}, label: 'закрыть'
+                                          Other, 0x105a6ed10, {{16.0, 391.7}, {360.0, 36.3}}, identifier: 'privacyReportIdentifierHeader'
+                                            Other, 0x105a5d2d0, {{16.0, 391.7}, {322.3, 26.3}}
+                                              StaticText, 0x105afbca0, {{16.0, 391.7}, {322.3, 26.3}}, label: 'Отчет о конфиденциальности'
+                                          Cell, 0x105aeeee0, {{16.0, 428.0}, {360.0, 78.0}}, identifier: 'privacyReportIdentifierContent'
+                                            Other, 0x105ad3ba0, {{16.0, 428.0}, {360.0, 78.0}}
+                                              Other, 0x105a6e4d0, {{16.0, 428.0}, {360.0, 78.0}}
+                                            Other, 0x105a67320, {{16.0, 428.0}, {360.0, 78.0}}
+                                              StaticText, 0x105aeac10, {{36.0, 448.0}, {21.0, 38.0}}, label: '0 трекеров заблокированы'
+                                              StaticText, 0x105a60470, {{77.0, 448.0}, {279.0, 38.0}}, identifier: 'TrackersPreventedCount?TrackingPreventionDataExists=false', label: 'За последние 7 дней Safari не позволил создать Ваш профиль 0 трекерам.'
+                                          Cell, 0x105a60590, {{16.0, 536.0}, {360.0, 50.3}}, identifier: 'com.apple.mobilesafari.framework-customization-sectionContent'
+                                            Other, 0x105a606b0, {{16.0, 536.0}, {360.0, 50.3}}
+                                              Other, 0x105a607d0, {{134.7, 544.0}, {122.7, 34.3}}
+                                              Button, 0x105a608f0, {{134.7, 544.0}, {122.7, 34.3}}, identifier: 'customizationsSheetButton', label: 'Изменить'
+                                                StaticText, 0x105af4f00, {{154.7, 551.0}, {82.7, 20.3}}, label: 'Изменить'
+                                          Other, 0x105af5020, {{360.0, 55.0}, {30.0, 699.0}}, label: 'Вертикальная полоса прокрутки, 1 страница', value: 0 %
+                                            Other, 0x105af5140, {{387.0, 195.7}, {3.0, 555.3}}
+                                          Other, 0x105af5260, {{55.0, 721.0}, {283.0, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                                            Other, 0x105af5380, {{58.0, 748.0}, {277.0, 3.0}}
+                                          Other, 0x105aea3d0, {{360.0, 55.0}, {30.0, 699.0}}, label: 'Вертикальная полоса прокрутки, 1 страница', value: 0 %
+                                            Other, 0x105aea4f0, {{387.0, 195.7}, {3.0, 555.3}}
+                                          Other, 0x105aea610, {{55.0, 721.0}, {283.0, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                                            Other, 0x105aea730, {{58.0, 748.0}, {277.0, 3.0}}
+                                  Other, 0x105af5b50, {{0.0, 0.0}, {393.0, 852.0}}
+                                    Other, 0x105af5c70, {{0.0, 0.0}, {393.0, 852.0}}
+                        Other, 0x105af5d90, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'CapsuleViewController'
+                          Other, 0x105af5eb0, {{0.0, 0.0}, {393.0, 59.0}}
+                            Other, 0x105af5fd0, {{0.0, 0.0}, {393.0, 59.0}}
+                          Other, 0x105adb980, {{0.0, 754.0}, {393.0, 98.0}}
+                            Other, 0x105adbaa0, {{0.0, 754.0}, {393.0, 98.0}}
+                              Other, 0x105adbbc0, {{0.0, 754.0}, {393.0, 98.0}}
+                                Other, 0x105adbce0, {{0.0, 754.0}, {393.0, 98.0}}
+                                  Other, 0x105adbe00, {{0.0, 754.0}, {393.0, 98.0}}
+                                    Other, 0x105adbf20, {{0.0, 754.0}, {393.0, 98.0}}
+                                      Other, 0x105adc040, {{0.0, 754.0}, {393.0, 98.0}}
+                                  Other, 0x105adc160, {{0.0, 754.0}, {393.0, 98.0}}
+                                    Other, 0x105adc280, {{0.0, 754.0}, {393.0, 98.0}}
+                            Other, 0x105af82e0, {{34.0, 770.0}, {48.0, 48.0}}
+                              Other, 0x105af8400, {{34.0, 770.0}, {48.0, 48.0}}
+                                Button, 0x105af8520, {{34.0, 770.0}, {48.0, 48.0}}, label: 'Назад', Disabled
+                            Other, 0x105adc620, {{90.0, 770.0}, {213.0, 48.0}}
+                              Other, 0x105adc740, {{90.0, 770.0}, {213.0, 48.0}}
+                                Other, 0x105adc860, {{90.0, 770.0}, {213.0, 48.0}}
+                                  Other, 0x105adc980, {{90.0, 770.0}, {213.0, 48.0}}, identifier: 'CapsuleNavigationBar?isSelected=true&isDistractionControlOverlayUp=false', Selected
+                                    TextField, 0x105a5d6f0, {{136.7, 784.0}, {123.0, 20.3}}, identifier: 'TabBarItemTitle', label: 'Адрес', placeholderValue: 'Запрос или сайт'
+                                    Button, 0x105a5d810, {{272.7, 783.7}, {17.3, 21.0}}, identifier: 'VoiceSearchButton', label: 'Голосовой поиск'
+                            Other, 0x105a5d930, {{311.0, 770.0}, {48.0, 48.0}}
+                              Other, 0x105a5da50, {{311.0, 770.0}, {48.0, 48.0}}
+                                Button, 0x105a5db70, {{311.0, 770.0}, {48.0, 48.0}}, label: 'Еще'
+                  Other, 0x105a5dc90, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x105a5ddb0, {{0.0, 0.0}, {393.0, 852.0}}
+            Other, 0x105a5ded0, {{0.0, 0.0}, {393.0, 852.0}}
+              Other, 0x105a5dff0, {{0.0, 0.0}, {393.0, 852.0}}
+    Window, 0x105a5e110, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x105a5e230, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x105a6f970, {{0.0, 0.0}, {393.0, 852.0}}
+Path to element:
+ →Application, 0x105c7bae0, pid: 9911, label: 'Safari'
+Query chain:
+ →Find: Application 'com.apple.mobilesafari'
+  Output: {
+    Application, 0x105a954e0, pid: 9911, label: 'Safari'
+  }
