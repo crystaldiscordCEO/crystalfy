@@ -1,0 +1,60 @@
+name: phone android
+on:
+  push:
+    branches: [phone-android]
+permissions:
+  contents: write
+concurrency:
+  group: phone-android
+  cancel-in-progress: true
+jobs:
+  android:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: n1, from: iphone-app }
+          - { name: n2, from: iphone-app }
+          - { name: n3, from: mobile }
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p shots
+          git fetch -q --depth 1 origin ${{ matrix.from }}
+          git worktree add -q player FETCH_HEAD
+          git -C player rev-parse HEAD | tee shots/player.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      - run: gradle -p player/mobile/android assembleDebug --console=plain
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: bash run.sh
+      - if: always()
+        run: |
+          mkdir -p /tmp/share && cp -r shots /tmp/share/shots
+          cd /tmp/share
+          git init -q -b out
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -qm "Crystalfy on the Android emulator"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:web-shots-$NAME"
+        env: { TOKEN: "${{ github.token }}", NAME: "${{ matrix.name }}" }
