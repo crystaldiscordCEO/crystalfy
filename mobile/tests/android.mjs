@@ -29,7 +29,13 @@ console.log(page.url);
 const socket = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise(done => { socket.onopen = done; });
 let turn = 0;
+let over = false;
 const jobs = new Map();
+socket.onclose = () => {
+  if (over) return;
+  console.log("FAIL the player went away", text("shell", `pidof ${app} || true`).trim() === pid ? "the app still runs" : "the app died");
+  process.exit(1);
+};
 socket.onmessage = e => {
   const m = JSON.parse(e.data);
   jobs.get(m.id)?.(m);
@@ -104,5 +110,6 @@ check("back closes the card", !(await run("Crystal.card.isOpen()")));
 await run('Crystal.ui.navigate("home")');
 await wait(1500);
 shot("6-home-page");
+over = true;
 socket.close();
 if (results.includes(false)) process.exit(1);
