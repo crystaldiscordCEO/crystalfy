@@ -14,7 +14,7 @@ final class Renewal {
     private static let attempts = 3
     private static let own = Bundle.main.bundleURL.appendingPathComponent("app").standardizedFileURL
     private static let born = Int(Bundle.main.object(forInfoDictionaryKey: "CrystalfyMade") as? String ?? "") ?? 0
-    private static let home = URL.applicationSupportDirectory.appendingPathComponent("player").standardizedFileURL
+    nonisolated private static let home = URL.applicationSupportDirectory.appendingPathComponent("player").standardizedFileURL
     private static let site: URL = {
         #if DEBUG
         if let other = ProcessInfo.processInfo.environment["CRYSTALFY_SITE"].flatMap(URL.init(string:)) { return other }
