@@ -25,8 +25,12 @@ done
 sed -i "s#</head>#$links</head>#" "$page"
 
 first="$(mktemp)"
-cat "$root/mobile/launch.html" > "$first"
-grep 'rel="stylesheet"' "$page" >> "$first"
+{
+  cat "$root/mobile/launch.html"
+  echo "<style>"
+  for sheet in $(sed -nE 's#.*rel="stylesheet" href="([^"?]+).*#\1#p' "$page"); do cat "$site/play/$sheet"; done
+  echo "</style>"
+} > "$first"
 sed -i '/rel="stylesheet"/d' "$page"
 sed -i "/<body/r $first" "$page"
 rm "$first"

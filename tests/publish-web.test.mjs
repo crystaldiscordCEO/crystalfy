@@ -15,12 +15,14 @@ test("the iPhone page shows the crystal before it loads anything else", { skip: 
 
   const page = fs.readFileSync(path.join(site, "play/index.html"), "utf8");
   const [head, body] = page.split(/<body[^>]*>/);
-  assert.doesNotMatch(head, /rel="stylesheet"|<script/);
+  assert.doesNotMatch(page, /rel="stylesheet"/);
+  assert.doesNotMatch(head, /<script/);
   assert.match(body.trimStart(), /^<div id="launch"/);
+  const style = body.slice(body.indexOf("<style>"), body.indexOf("</style>"));
+  for (const name of ["app", "phone"]) assert.ok(style.includes(fs.readFileSync(path.join(root, `app/css/${name}.css`), "utf8").trim()), name);
 
   const files = [...body.matchAll(/(?:src|href)="([^"?#:]+)/g)].map(([, name]) => name);
   assert.equal(files[0], "launch/crystal.png");
-  assert.deepEqual(files.slice(1, 3), ["css/app.css", "css/phone.css"]);
   for (const name of files) assert.ok(fs.existsSync(path.join(site, "play", name)), name);
   assert.equal((head.match(/apple-touch-startup-image/g) || []).length, 12);
 });
