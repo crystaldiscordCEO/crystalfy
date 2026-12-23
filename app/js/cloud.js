@@ -136,6 +136,7 @@ Crystal.cloud = (() => {
   const show = (kind, more = {}) => {
     status = { ...status, ...more, kind };
     paintState();
+    hint();
   };
 
   const songsIn = data => FREE.some(k => data?.[k]?.length);
@@ -226,7 +227,7 @@ Crystal.cloud = (() => {
   const rest = () => {
     clearTimeout(timer);
     timer = 0;
-    show(!Crystal.account ? "guest" : !on ? "off" : !linked(Crystal.account) ? "other" : status.kind);
+    show(!Crystal.account ? (store.raw("auth") ? "enter" : "guest") : !on ? "off" : !linked(Crystal.account) ? "other" : status.kind);
   };
   const connect = () => {
     const me = Crystal.account;
@@ -329,8 +330,10 @@ Crystal.cloud = (() => {
     return min < 1 ? "только что" : min < 60 ? `${min} мин назад` : new Date(at).toLocaleString("ru", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
   };
   const AGAIN = '<button class="btn ghost" data-cloud-now>Повторить</button>';
+  const ENTER = '<button class="btn" data-go-in>Войти</button>';
   const TEXTS = {
-    guest: () => ["Войди в аккаунт", "И твои лайки с плейлистами будут на всех устройствах", '<button class="btn" data-go-in>Войти</button>'],
+    guest: () => ["Войди в аккаунт", "И твои лайки с плейлистами будут на всех устройствах", ENTER],
+    enter: () => ["Вхожу в аккаунт", "Медиатека появится, как только будет интернет"],
     off: () => ["Медиатека только на этом устройстве", "Включи, и она появится везде, где ты вошел в аккаунт"],
     other: () => ["Здесь медиатека другого аккаунта", "Чтобы не смешать ее с твоей, облако ждет", '<button class="btn" data-cloud-join>Объединить с моей</button>'],
     busy: () => ["Сохраняю", "Это пара секунд"],
@@ -338,6 +341,20 @@ Crystal.cloud = (() => {
     wait: () => ["Нет связи с облаком", "Попробую еще раз сам, на этом устройстве все цело", AGAIN],
     disk: () => ["На этом устройстве не хватает места", "Поместилось не все, но в аккаунте все цело", AGAIN],
     big: () => Crystal.plus.active() ? ["Медиатека не помещается в облако", "Обычно место занимают картинки в своих темах", AGAIN] : ["Медиатека не помещается в аккаунт", "С Plus места в три раза больше", '<button class="btn" data-go-plus>Открыть Plus</button>']
+  };
+  const EMPTY = "Найди песню в поиске и лайкни ее.";
+  const HINTS = {
+    guest: () => ["Здесь пока пусто", `${EMPTY} А если песни уже есть в твоем аккаунте, войди, и они появятся здесь`, ENTER],
+    off: () => ["Здесь пока пусто", "Медиатека на этом устройстве отдельная. Включи хранение в аккаунте, и появятся песни с других устройств", '<button class="btn" data-cloud-start>Включить</button>'],
+    busy: () => (status.at ? HINTS.ok() : ["Загружаю твои песни", "Это пара секунд"]),
+    ok: () => ["Здесь пока пусто", `${EMPTY} Песни с других устройств придут сами, когда откроешь там новый Crystalfy`]
+  };
+  const hint = () => {
+    const box = player.view === "library" && !player.tracks.length && document.querySelector("#view .empty");
+    if (!box) return;
+    const [title, text, button = ""] = (HINTS[status.kind] || TEXTS[status.kind])();
+    box.classList.add("cloud-hint");
+    box.innerHTML = `<b>${title}</b><br>${text}${button && `<br><br>${button}`}`;
   };
   const paintState = () => {
     const root = page();
@@ -372,13 +389,14 @@ Crystal.cloud = (() => {
     if (e.target.matches("[data-file-open]") && e.target.files[0]) { openFile(e.target.files[0]); e.target.value = ""; }
   });
   document.addEventListener("click", e => {
-    if (!e.target.closest(".cloud-page")) return;
+    if (!e.target.closest(".cloud-page, .cloud-hint")) return;
     const back = e.target.closest("[data-copy-back]");
     if (back) { if (ui.confirmInline(back, "Нажми еще раз, чтобы вернуть эту копию")) restore(+back.dataset.copyBack); return; }
     const wipe = e.target.closest("[data-cloud-erase]");
     if (wipe) { if (ui.confirmInline(wipe)) erase(); return; }
     if (e.target.closest("[data-file-save]")) saveFile();
     else if (e.target.closest("[data-cloud-now]")) { tight.clear(); sync(); }
+    else if (e.target.closest("[data-cloud-start]")) turnOn(true);
     else if (e.target.closest("[data-cloud-join]")) join();
     else if (e.target.closest("[data-go-in]")) ui.navigate("page", "account");
     else if (e.target.closest("[data-go-plus]")) ui.navigate("page", "plus");
@@ -386,6 +404,7 @@ Crystal.cloud = (() => {
 
   events.on("account", wake);
   events.on("plus", wake);
+  events.on("render", () => { if (ready()) hint(); else if (!running) rest(); });
   window.addEventListener("online", () => { if (ready()) sync(); });
   document.addEventListener("visibilitychange", () => {
     if (!ready()) return;

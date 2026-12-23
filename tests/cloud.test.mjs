@@ -88,9 +88,10 @@ const makeDevice = (server, { library = {}, plus = false, room = Infinity, platf
     emit: (name, data) => (handlers.get(name) || []).forEach(fn => fn(data))
   };
   const ui = { esc: String, toast: text => said.push(text), navigate: async () => {}, render() {}, renderSide() {}, confirmInline: () => true, addCommand() {} };
+  const empty = { innerHTML: "", classList: { add() {} } };
   const document = {
     hidden: false, visibilityState: "visible",
-    querySelector: () => null,
+    querySelector: q => (q === "#view .empty" && Crystal.state.view === "library" && !Crystal.state.tracks.length ? empty : null),
     createElement: () => {
       const card = { className: "", innerHTML: "", remove() { cards.splice(cards.indexOf(card), 1); }, press: name => card.onclick({ target: { closest: q => (q === "button" || q === `[data-${name}]` ? {} : null) } }) };
       return card;
@@ -131,12 +132,15 @@ const makeDevice = (server, { library = {}, plus = false, room = Infinity, platf
   };
   return Object.assign(device, {
     settle,
-    signIn: async id => {
+    signIn: async id => { device.begin(id); await settle(); },
+    begin: id => {
       Crystal.account = { id, client: server.client(id, () => device.plus) };
       events.emit("account", Crystal.account);
-      await settle();
     },
     signOut: async () => { Crystal.account = null; events.emit("account", null); await settle(); },
+    open: view => { Crystal.state.view = view; empty.innerHTML = "old"; events.emit("render", view); },
+    note: () => empty.innerHTML,
+    press: async name => { heard.document.get("click")({ target: { closest: q => (q === `[data-${name}]` || q.includes(".cloud-hint") ? {} : null) } }); await settle(); },
     setPlus: async on => { device.plus = on; events.emit("plus", {}); await settle(); },
     change: (key, value) => Crystal.store.set(key, value),
     pass: async () => { const due = timers; timers = []; due.forEach(t => t.fn()); await settle(); },
@@ -372,4 +376,43 @@ test("copies deleted on one device switch the cloud off on the others", async ()
   await phone.pass();
   assert.equal(phone.state(), "off");
   assert.equal(server.saves, 1);
+});
+
+test("the empty library says where the songs are", async () => {
+  const server = makeServer();
+  const phone = makeDevice(server, { platform: "ios" });
+  phone.open("library");
+  assert.match(phone.note(), /войди/i);
+  assert.match(phone.note(), /data-go-in/);
+  server.down = true;
+  phone.begin("asd");
+  assert.match(phone.note(), /Загружаю/);
+  await phone.settle();
+  assert.match(phone.note(), /Нет связи/);
+  server.down = false;
+  await phone.press("cloud-now");
+  assert.match(phone.note(), /других устройств/);
+  await phone.hide();
+  await phone.show();
+  assert.doesNotMatch(phone.note(), /Загружаю/);
+});
+
+test("a saved account that has not answered yet is not asked to sign in again", () => {
+  const phone = makeDevice(makeServer(), { library: { auth: { access_token: "x" } } });
+  phone.open("library");
+  assert.doesNotMatch(phone.note(), /data-go-in/);
+  assert.match(phone.note(), /Вхожу/);
+});
+
+test("the switched off cloud can be turned on right from the empty library", async () => {
+  const server = makeServer();
+  const pc = makeDevice(server, { library: LIBRARY });
+  await pc.signIn("asd");
+  const phone = makeDevice(server, { library: { "cloud.on": false } });
+  await phone.signIn("asd");
+  phone.open("library");
+  assert.match(phone.note(), /data-cloud-start/);
+  await phone.press("cloud-start");
+  assert.equal(phone.state(), "ok");
+  assert.equal(ids(phone.get("saved")), "1 2");
 });
