@@ -31,6 +31,7 @@ targets:
         UIBackgroundModes: [audio]
         UILaunchScreen:
           UIColorName: Night
+          UIImageName: Crystal
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         ITSAppUsesNonExemptEncryption: false

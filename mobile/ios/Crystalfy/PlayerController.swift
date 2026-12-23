@@ -1,10 +1,16 @@
 import UIKit
 import WebKit
 
+final class PlayerView: WKWebView {
+    override var inputAccessoryView: UIView? { nil }
+}
+
 final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply {
     private let server = LocalServer()
     private var web: WKWebView!
     private let silence = Silence()
+    private let cover = UIImageView(image: UIImage(named: "Crystal"))
+    private let finger = UIImpactFeedbackGenerator(style: .light)
     private var light = false
     private lazy var now = NowPlaying { [weak self] name, value in self?.emit(name, value) }
 
@@ -17,7 +23,7 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
         setup.allowsInlineMediaPlayback = true
         setup.mediaTypesRequiringUserActionForPlayback = []
         setup.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "crystal")
-        web = WKWebView(frame: view.bounds, configuration: setup)
+        web = PlayerView(frame: view.bounds, configuration: setup)
         web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         web.isOpaque = false
         web.backgroundColor = .clear
@@ -32,6 +38,12 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
         web.isInspectable = true
         #endif
         view.addSubview(web)
+        cover.frame = view.bounds
+        cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        cover.contentMode = .center
+        cover.backgroundColor = UIColor(named: "Night")
+        view.addSubview(cover)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in self?.uncover() }
         server.start { [weak self] in self?.load() }
         NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
             self?.server.start()
@@ -41,6 +53,10 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
     private func load() {
         guard web.url == nil else { return }
         web.load(URLRequest(url: URL(string: LocalServer.origin + "/index.html")!))
+    }
+
+    private func uncover() {
+        UIView.animate(withDuration: 0.25) { self.cover.alpha = 0 } completion: { _ in self.cover.removeFromSuperview() }
     }
 
     private func emit(_ name: String, _ value: Double? = nil) {
@@ -77,6 +93,8 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
             light = args["light"] as? Bool ?? false
             view.backgroundColor = Self.color(args["color"] as? String ?? "")
             setNeedsStatusBarAppearanceUpdate()
+        case "tap":
+            finger.impactOccurred()
         case "leave":
             break
         #if DEBUG
@@ -130,10 +148,11 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
         server.start { webView.reload() }
     }
 
-    #if DEBUG
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        uncover()
+        #if DEBUG
         guard let script = ProcessInfo.processInfo.environment["CRYSTALFY_EVAL"] else { return }
         webView.evaluateJavaScript(script) { _, error in if let error { print("PAGE", error) } }
+        #endif
     }
-    #endif
 }

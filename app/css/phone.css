@@ -14,6 +14,11 @@ body.phone {
   touch-action: manipulation;
 }
 body.phone.quiet { --mini: 0px; }
+body.phone.typing .app { height: calc(100dvh - var(--keys)); }
+body.phone.typing .dock, body.phone.typing .player { display: none; }
+body.phone.typing .view { padding-bottom: 24px; }
+body.phone.typing .modal { bottom: var(--keys); }
+body.phone.typing .modal .modal-card:not(.onb) { padding-bottom: 18px !important; }
 @media (display-mode: standalone), (display-mode: fullscreen) {
   html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); }
 }

@@ -149,6 +149,7 @@
 
   if (!shell && !safari) return;
   body.classList.add("shell", Crystal.phone.platform);
+  if (shell || navigator.standalone) $('meta[name="viewport"]').content += ", maximum-scale=1, user-scalable=no";
   audio.level = CRYSTALFY_LOUDNESS.MOST;
   document.addEventListener("contextmenu", e => { if (!e.target.closest("input, textarea, [contenteditable]")) e.preventDefault(); });
   if (!shell) {
@@ -156,6 +157,9 @@
     document.addEventListener("click", () => { if (!sound.getAttribute("src")) sound.load(); }, { capture: true, once: true });
     return;
   }
+
+  const PRESSED = ".dock button, .play, .row-like, .like, .fs-chip, .bar-back, .popover button, input[type=checkbox]";
+  if (shell.platform === "ios") document.addEventListener("click", e => { if (e.target.closest(PRESSED)) shell.call("tap").catch(() => {}); }, true);
 
   const openUrl = url => { if (/^https?:\/\//.test(url)) shell.call("open", { url }).catch(() => {}); };
   window.open = url => { openUrl(String(url)); return null; };

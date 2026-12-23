@@ -120,4 +120,12 @@
   events.on("render", () => { view.style.transition = view.style.transform = view.style.opacity = ""; });
 
   document.addEventListener("gesturestart", e => { if (small()) e.preventDefault(); });
+
+  const settle = rules => {
+    for (const rule of rules) {
+      if (rule.selectorText?.includes(":hover")) rule.selectorText = rule.selectorText.replaceAll(":hover", ":not(*, .hover)");
+      if (rule.cssRules) settle(rule.cssRules);
+    }
+  };
+  if (matchMedia("(hover: none)").matches) addEventListener("load", () => { for (const sheet of document.styleSheets) settle(sheet.cssRules); });
 })();
