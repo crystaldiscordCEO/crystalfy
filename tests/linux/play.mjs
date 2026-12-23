@@ -129,6 +129,7 @@ try {
   await wait(6000);
   say("open", await js(() => [location.href, navigator.userAgent, Crystal.version]));
   await shot("home");
+  await js(() => document.querySelector(".onb")?.closest(".modal").remove());
   for (const step of steps) {
     const [name, source, what] = step.split("|");
     let track = { id: `t_${name}`, title: name, artist: "Crystalfy", album: "", duration: 200, source, engine: source, ref: what, link: what };
