@@ -14,6 +14,14 @@
 
 APK выходит без подписи. Подписать: `CRYSTALFY_ANDROID_KEY=android.p12 CRYSTALFY_ANDROID_PASSWORD=android-password.txt mobile/release-android.sh app-release-unsigned.apk Crystalfy.apk`. Ключ терять нельзя: с другим ключом новая версия не встанет поверх старой.
 
+## Выпуск
+
+Сайт раздает `Crystalfy.apk` и `Crystalfy.ipa` из корня ветки `updates`, их копии лежат там же в папке версии.
+
+1. Дождись зеленой сборки и забери оба файла из Artifacts.
+2. Подпиши APK и прогони на эмуляторе `node mobile/tests/android.mjs Crystalfy.apk`. В Actions проверяется отладочная сборка, а людям уходит сжатая.
+3. Положи файлы в корень `updates` и в папку версии. Ссылки на сайте менять не нужно.
+
 ## Что умеют телефоны
 
 - SoundCloud и Audius играют в фоне и с выключенным экраном
