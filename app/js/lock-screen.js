@@ -9,7 +9,7 @@
   const AWAKE = 10 * 60000;
   const DRIFT = 1.5;
 
-  const [awake, hush] = [0, 1].map(() => new Audio("assets/silence.mp3"));
+  const [awake, hush] = [0, 1].map(() => new Audio("assets/silence.m4a"));
   const silences = [awake, hush];
 
   let told = { at: 0, time: 0, duration: 0 };
@@ -54,6 +54,7 @@
     hush.currentTime = hush.duration - .2;
   };
 
+  silences.forEach(x => x.addEventListener("seeked", tell));
   hush.addEventListener("ended", () => sound(wanted()));
   hush.addEventListener("error", () => { if (!hush.loop) sound(wanted()); });
 
