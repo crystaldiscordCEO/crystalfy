@@ -1,0 +1,13 @@
+13:02:11 test tab is not ready
+13:02:16 test miss ["Продолжить", "Continue"]
+13:02:19 test tap Продолжить
+13:02:21 test tap Закрыть
+13:03:09 test tab is not ready
+13:03:10 test play cloud
+13:03:20 test no button
+13:03:31 test home pressed
+13:04:22 test locked
+13:04:30 test lock screen pause: none
+13:04:37 test lock screen play: none
+13:04:45 test lock screen next: none
+13:05:09 test back
