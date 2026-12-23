@@ -14,14 +14,15 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
 
   class Audio {
     constructor(src) {
-      Object.assign(this, { src, loop: false, paused: true, readyState: 0, starts: 0, touched: 0, duration: 10, currentTime: 0, on: {} });
+      Object.assign(this, { src, loop: false, paused: true, readyState: 0, starts: 0, touched: 0, duration: 10, currentTime: 0, error: null, on: {} });
       world.sounds.push(this);
     }
     addEventListener(name, fn) { this.on[name] = fn; }
-    load() { this.readyState = 4; }
+    load() { Object.assign(this, { readyState: 4, error: null, paused: true, currentTime: 0 }); }
+    fail() { Object.assign(this, { error: { code: 2 } }); this.on.error?.(); }
     async play() {
       this.starts++;
-      if (!this.readyState) throw new Error("no tap yet");
+      if (!this.readyState || this.error) throw new Error("nothing to play");
       this.touch();
       this.paused = false;
     }
@@ -31,7 +32,7 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
     }
     touch() { if (world.now < world.trusted) this.touched = world.now; }
     run(ms) {
-      if (this.paused) return;
+      if (this.paused || this.error) return;
       this.currentTime += ms / 1000;
       if (this.currentTime >= this.duration) {
         this.currentTime = 0;
@@ -223,4 +224,35 @@ test("outside Safari on a phone nothing changes", () => {
   const world = make({ safari: false });
   assert.deepEqual(world.sounds, []);
   assert.equal(world.buttons.size, 0);
+});
+
+test("a silent sound that breaks at a change of songs is loaded again at once", () => {
+  const world = make();
+  world.tap();
+  world.play();
+  world.pass(30000);
+  world.end();
+  world.play();
+  world.hush.fail();
+  world.pass(1000);
+  assert.equal(world.hush.error, null);
+  assert.equal(world.hush.paused, false);
+  assert.equal(world.hush.loop, true);
+});
+
+test("a silent sound that cannot be loaded waits for the next song", () => {
+  const world = make();
+  world.tap();
+  world.play();
+  world.pass(1000);
+  const before = world.hush.starts;
+  world.hush.fail();
+  world.pass(30000);
+  assert.equal(world.hush.starts, before);
+  world.end();
+  world.play();
+  world.pass(1000);
+  assert.equal(world.hush.error, null);
+  assert.equal(world.hush.paused, false);
+  assert.equal(world.hush.loop, true);
 });
