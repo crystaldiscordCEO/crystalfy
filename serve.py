@@ -1,6 +1,7 @@
 import datetime
 import http.server
 import sys
+import time
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -12,6 +13,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        if self.path.startswith("/slow?ms="):
+            time.sleep(int(self.path[9:]) / 1000)
+            self.send_response(204)
+            self.end_headers()
+            return
         if not self.path.startswith("/ready?"):
             return super().do_GET()
         try:
@@ -25,5 +31,5 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-Handler.extensions_map[".webmanifest"] = "application/manifest+json"
+Handler.extensions_map.update({".webmanifest": "application/manifest+json", ".m3u8": "application/vnd.apple.mpegurl", ".m4s": "video/iso.segment"})
 http.server.ThreadingHTTPServer(("127.0.0.1", 8099), lambda *a: Handler(*a, directory=sys.argv[1])).serve_forever()

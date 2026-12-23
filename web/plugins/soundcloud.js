@@ -19,14 +19,15 @@ Crystal.plugin({
     const holder = api.ui.element('<div class="sc-holder" aria-hidden="true"></div>');
     api.ui.css(".sc-holder { position: fixed; left: 0; top: 0; width: 300px; height: 166px; opacity: 0; pointer-events: none; z-index: -1; }");
 
+    const { supabaseUrl, supabaseKey } = window.CRYSTALFY_CONFIG || {};
+    const server = body => api.lib.netFetch(`${supabaseUrl}/functions/v1/soundcloud`, { method: "POST", headers: { apikey: supabaseKey, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(9000) });
     const SERVER_WAIT = 60;
     let serverRests = 0;
     const askServer = async body => {
-      const { supabaseUrl, supabaseKey } = window.CRYSTALFY_CONFIG || {};
       if (!supabaseUrl || Date.now() < serverRests) return null;
       let wait = SERVER_WAIT;
       try {
-        const r = await api.lib.netFetch(`${supabaseUrl}/functions/v1/soundcloud`, { method: "POST", headers: { apikey: supabaseKey, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(9000) });
+        const r = await server(body);
         const answer = await r.json();
         if (r.ok) return { list: answer.tracks.map(mapTrack), next: answer.next };
         wait = answer.wait || SERVER_WAIT;
@@ -390,7 +391,72 @@ Crystal.plugin({
       widget.bind(E.ERROR, () => emit("error"));
     };
 
-    const engine = {
+    const FRESH = 10 * 60 * 1000;
+    const AHEAD = 45;
+    const streams = new Map();
+    const fresh = ref => streams.get(ref)?.until > Date.now();
+    const streamOf = ref => {
+      if (fresh(ref)) return streams.get(ref).job;
+      const job = server({ play: ref }).then(async r => {
+        const answer = await r.json();
+        if (!r.ok) throw new Error(`SoundCloud не отдал песню: ${answer.error}`);
+        return answer.url;
+      });
+      streams.set(ref, { job, until: Date.now() + FRESH });
+      job.catch(() => streams.delete(ref));
+      return job;
+    };
+
+    const pageEngine = () => {
+      const el = new Audio();
+      let ref = "";
+      let length = 0;
+      const nextRef = () => {
+        const { ids, index } = api.player.queue();
+        const t = api.lib.byId(ids[index + 1]);
+        return t?.engine === "soundcloud" ? t.ref : "";
+      };
+      const unlock = () => { if (!el.src) el.load(); };
+      ["play", "pause", "ended", "seeked", "loadedmetadata", "error"].forEach(name => el.addEventListener(name, () => emit(name)));
+      el.addEventListener("timeupdate", () => {
+        emit("timeupdate");
+        const next = el.duration - el.currentTime < AHEAD && nextRef();
+        if (next && !streams.has(next)) streamOf(next).catch(() => {});
+      });
+      document.addEventListener("click", unlock, { capture: true, once: true });
+      api.onDispose(() => { document.removeEventListener("click", unlock, true); el.pause(); });
+      return {
+        get currentTime() { return el.currentTime; },
+        set currentTime(v) { el.currentTime = v; },
+        get duration() { return Number.isFinite(el.duration) ? el.duration : length; },
+        get paused() { return el.paused; },
+        get volume() { return el.volume; },
+        set volume(v) { el.volume = v; },
+        async load(t) {
+          el.pause();
+          length = t.duration || 0;
+          const url = await streamOf(ref = t.ref);
+          if (ref === t.ref) el.src = url;
+        },
+        async play() {
+          if (el.paused && el.currentTime && !fresh(ref)) {
+            const at = el.currentTime;
+            el.src = await streamOf(ref);
+            el.currentTime = at;
+          }
+          return el.play();
+        },
+        pause() { el.pause(); },
+        stop() {
+          ref = "";
+          el.pause();
+          el.removeAttribute("src");
+          el.load();
+        }
+      };
+    };
+
+    const widgetEngine = {
       get currentTime() { return cur; },
       set currentTime(v) { cur = v; widget?.seekTo(v * 1000); },
       get duration() { return dur; },
@@ -426,6 +492,6 @@ Crystal.plugin({
       }
     };
 
-    const emit = api.addEngine("soundcloud", engine);
+    const emit = api.addEngine("soundcloud", Crystal.phone.safari ? pageEngine() : widgetEngine);
   }
 });

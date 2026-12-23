@@ -7,9 +7,9 @@
   const body = document.body;
   const small = matchMedia("(max-width: 760px), (max-height: 520px) and (pointer: coarse)");
 
-  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const safari = !shell && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
 
-  Crystal.phone = { small: () => small.matches, platform: shell?.platform || (apple ? "ios" : null), any: () => small.matches || apple || !!shell };
+  Crystal.phone = { small: () => small.matches, safari, platform: shell?.platform || (safari ? "ios" : null), any: () => small.matches || safari || !!shell };
 
   const HOME = '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>';
   const FIND = '<svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6.3 10.9 4.4 4.4-1.4 1.4-4.4-4.4z"/></svg>';
@@ -120,10 +120,11 @@
   events.on("time", () => { if (small.matches) paintLine(); });
   events.on("trackchange", paintLine);
 
-  if (!shell) return;
-  body.classList.add("shell", shell.platform);
+  if (!shell && !safari) return;
+  body.classList.add("shell", Crystal.phone.platform);
   audio.level = CRYSTALFY_LOUDNESS.MOST;
   document.addEventListener("contextmenu", e => { if (!e.target.closest("input, textarea, [contenteditable]")) e.preventDefault(); });
+  if (!shell) return;
 
   const openUrl = url => { if (/^https?:\/\//.test(url)) shell.call("open", { url }).catch(() => {}); };
   window.open = url => { openUrl(String(url)); return null; };

@@ -1,11 +1,11 @@
-name: web player
+name: web player 2
 on:
   push:
     branches: [phone-files]
 permissions:
   contents: write
 concurrency:
-  group: web-player
+  group: web-player-2
   cancel-in-progress: true
 jobs:
   safari:
@@ -53,8 +53,8 @@ jobs:
       - run: |
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git checkout --orphan phone-shots
+          git checkout --orphan web-shots
           git rm -rq --cached .
           git add -f shots
           git commit -qm "Safari on the iPhone simulator"
-          git push -f origin HEAD:phone-shots
+          git push -f origin HEAD:web-shots

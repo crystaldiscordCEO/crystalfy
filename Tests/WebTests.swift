@@ -58,6 +58,11 @@ final class WebTests: XCTestCase {
     home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 150, dy: y)).tap()
   }
 
+  func lock() {
+    let press = NSSelectorFromString("pressLockButton")
+    if XCUIDevice.shared.responds(to: press) { XCUIDevice.shared.perform(press) } else { note("no lock button") }
+  }
+
   func listen(_ mode: String, _ back: () -> Void) {
     ready(mode)
     sleep(1)
@@ -65,18 +70,29 @@ final class WebTests: XCTestCase {
     for (source, y) in [("cloud", 240.0), ("audius", 380.0)] {
       note("play \(source)")
       press(y)
-      sleep(12)
+      sleep(10)
       shot("\(mode)-\(source)-1-play")
       press(520)
-      sleep(7)
-      shot("\(mode)-\(source)-2-again")
+      sleep(4)
       XCUIDevice.shared.press(.home)
       note("home pressed")
-      sleep(26)
+      sleep(34)
+      if source == "cloud" {
+        lock()
+        note("locked")
+        sleep(2)
+        lock()
+        sleep(3)
+        shot("\(mode)-\(source)-2-lock", home)
+        sleep(14)
+        shot("\(mode)-\(source)-3-lock")
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+      }
       back()
       note("back")
       sleep(4)
-      shot("\(mode)-\(source)-3-back")
+      shot("\(mode)-\(source)-4-back")
     }
   }
 
