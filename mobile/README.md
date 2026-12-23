@@ -14,6 +14,8 @@
 
 APK выходит без подписи. Подписать: `CRYSTALFY_ANDROID_KEY=android.p12 CRYSTALFY_ANDROID_PASSWORD=android-password.txt mobile/release-android.sh app-release-unsigned.apk Crystalfy.apk`. Ключ терять нельзя: с другим ключом новая версия не встанет поверх старой.
 
+Если оболочка в `mobile/android` или `mobile/ios` не менялась, собирать заново не нужно: `mobile/swap-player.py Crystalfy.apk app new.apk 1.1.5 1010509` кладет свежий `app/` в готовый файл и меняет номер версии. С `.ipa` так же. У Android последнее число считается как в `build.gradle`, у iPhone это номер сборки, и оба должны расти. APK потом подпиши.
+
 ## Выпуск
 
 Сайт раздает `Crystalfy.apk` и `Crystalfy.ipa` из корня ветки `updates`, их копии лежат там же в папке версии.
