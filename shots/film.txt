@@ -1,0 +1,4 @@
+Note: No display specified. Defaulting to display: 60284FE5-78F9-4139-9871-82ADCB6BB754 (screenID: 1, name: LCD)
+Recording started
+Note: No display specified. Defaulting to display: 60284FE5-78F9-4139-9871-82ADCB6BB754 (screenID: 1, name: LCD)
+Recording started

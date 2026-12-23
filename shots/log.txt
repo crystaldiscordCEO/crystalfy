@@ -1,0 +1,19 @@
+Test Case '-[ProbeUITests.WebTests testStart]' started.
+2026-12-23 14:06:29.145470+0000 ProbeUITests-Runner[6981:26630] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 14:06:36.440785+0000 ProbeUITests-Runner[6981:26625] [connection] nw_endpoint_flow_failed_with_error [C3.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 14:07:03.294918+0000 ProbeUITests-Runner[6981:26633] [connection] nw_endpoint_flow_failed_with_error [C4.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 14:07:08.883258+0000 ProbeUITests-Runner[6981:26633] [connection] nw_endpoint_flow_failed_with_error [C5.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 14:07:13.943603+0000 ProbeUITests-Runner[6981:26630] [connection] nw_endpoint_flow_failed_with_error [C6.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 14:07:15.071353+0000 ProbeUITests-Runner[6981:27112] [connection] nw_endpoint_flow_failed_with_error [C7.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 14:08:40.837254+0000 ProbeUITests-Runner[6981:27112] [connection] nw_endpoint_flow_failed_with_error [C8.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 14:08:46.605930+0000 ProbeUITests-Runner[6981:37866] [connection] nw_endpoint_flow_failed_with_error [C9.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 14:08:58.591843+0000 ProbeUITests-Runner[6981:37866] [connection] nw_endpoint_flow_failed_with_error [C10.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 14:09:07.866019+0000 ProbeUITests-Runner[6981:37866] [connection] nw_endpoint_flow_failed_with_error [C11.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 14:09:08.149287+0000 ProbeUITests-Runner[6981:38083] [connection] nw_endpoint_flow_failed_with_error [C12.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 14:10:29.585911+0000 ProbeUITests-Runner[6981:27112] [connection] nw_endpoint_flow_failed_with_error [C13.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 14:10:44.136965+0000 ProbeUITests-Runner[6981:37866] [connection] nw_endpoint_flow_failed_with_error [C14.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+/Users/runner/work/crystalfy/crystalfy/Tests/WebTests.swift:306: error: -[ProbeUITests.WebTests testStart] : Failed to not hittable: Icon, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'V0', label: 'V0'
+Test Case '-[ProbeUITests.WebTests testStart]' failed (301.545 seconds).
+Test Suite 'WebTests' failed at 2026-12-23 14:11:13.139.
+Test Suite 'ProbeUITests.xctest' failed at 2026-12-23 14:11:13.140.
+Test Suite 'Selected tests' failed at 2026-12-23 14:11:13.140.

@@ -1,0 +1,11 @@
+14:06:34 test miss ["Продолжить", "Continue"]
+14:06:34 test tap Продолжить
+14:06:36 test tap Закрыть
+14:07:03 test miss ["Продолжить", "Continue"]
+14:07:08 test miss ["Продолжить", "Continue"]
+14:07:13 test miss ["Продолжить", "Continue"]
+14:07:15 test tap Закрыть
+14:08:40 test miss ["Добавить на экран «Домой»", "На экран «Домой»", "Add to Home Screen"]
+14:08:46 test tap Добавить на экран «Домой»
+14:08:58 test tap Добавить
+14:09:08 test icon V0 true
