@@ -8,7 +8,8 @@ const config = () => ({ url: "https://example.supabase.co", key: "public-key" })
 const fake = ({ native = false, response = {}, failure = null } = {}) => {
   const calls = [];
   const hooks = {};
-  const root = { innerHTML: "", classList: { remove() {}, toggle() {} }, querySelector: () => null, addEventListener() {}, remove() {} };
+  const rootHooks = {};
+  const root = { innerHTML: "", classList: { remove() {}, toggle() {} }, querySelector: () => null, addEventListener(name, fn) { rootHooks[name] = fn; }, remove() {} };
   const window = { addEventListener() {}, removeEventListener() {} };
   const document = { createElement: () => root, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {} };
   const Crystal = { ui: { esc: String, toast() {} }, profile: {}, people: {}, account: null };
@@ -18,9 +19,10 @@ const fake = ({ native = false, response = {}, failure = null } = {}) => {
   } };
   if (native) window.__TAURI__ = { core: { invoke: async (name, args) => { calls.push({ kind: "native", name, args }); if (failure) throw failure; return response; } } };
   vm.runInContext(source, vm.createContext({ Crystal, window, document, console }));
-  const api = { state: { view: "home" }, ui: { addPage: () => {} }, on: (name, fn) => { hooks[name] = fn; }, interval() {}, onDispose: fn => { hooks.dispose = fn; } };
+  const settings = new Map();
+  const api = { state: { view: "home" }, storage: { get: (k,d) => settings.get(k) ?? d, set:(k,v) => settings.set(k,v) }, player: { current: () => ({ title: "Test", artist: "Artist" }) }, audio:{ paused:false }, ui: { addPage: () => {} }, on: (name, fn) => { hooks[name] = fn; }, interval() {}, onDispose: fn => { hooks.dispose = fn; } };
   const flush = () => new Promise(resolve => setImmediate(resolve));
-  return { Crystal, account, calls, api, hooks, root, flush };
+  return { Crystal, account, calls, api, hooks, root, rootHooks, flush };
 };
 
 test("Windows sends the current account token to a fixed Tauri RPC", async () => {
@@ -70,5 +72,27 @@ test("profile actions follow friendship state and are cleared on logout", async 
   assert.equal(Crystal.friends.profileButtons({ id: "alice" }), "");
   Crystal.account = null; hooks.account();
   assert.equal(Crystal.friends.profileButtons({ id: "bob" }), "");
+  hooks.dispose();
+});
+
+test("sharing is off until opted in and pause or exit clears the private track/room", async () => {
+  const { Crystal, account, calls, api, hooks, rootHooks, flush } = fake({ response: {} });
+  Crystal.account = account;
+  let code = "ABCD1234";
+  const activity = Crystal.friends.start(api, config, { code: () => code, join() {} });
+  await flush();
+  assert.ok(!calls.some(c=>c.name === "friend_activity_update"));
+  await rootHooks.change({ target: { matches: () => true, checked: true } });
+  let published = () => calls.filter(c => c.name === "friend_activity_update").at(-1).args;
+  assert.equal(published().title,"Test");
+  assert.equal(published().live_room,"ABCD1234");
+  api.audio.paused=true; hooks.pause(); await flush();
+  assert.equal(published().title,null);
+  code=null; activity.roomChanged(); await flush();
+  assert.equal(published().live_room,null);
+  await rootHooks.change({ target: { matches: () => true, checked: false } });
+  assert.equal(published().share_activity,false);
+  assert.equal(published().title,null);
+  assert.equal(published().live_room,null);
   hooks.dispose();
 });
