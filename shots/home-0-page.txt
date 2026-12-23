@@ -1,0 +1,124 @@
+Attributes: Application, 0x107a36160, pid: 13881, label: 'Safari'
+Element subtree:
+ →Application, 0x107a36160, pid: 13881, label: 'Safari'
+    Window (Main), 0x107a34c50, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x107a38770, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x107a38890, {{0.0, 0.0}, {393.0, 852.0}}
+          Other, 0x107a38620, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'SafariWindow?View=Narrow&BarsKeptMinimized=false&UUID=5AB75D94-726A-4203-8655-6DCA509A7CDF&UsingLoweredBar=true&IsSecure=false'
+            Other, 0x107a36ee0, {{0.0, 0.0}, {393.0, 852.0}}
+              Other, 0x107a389b0, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x107a38ad0, {{0.0, 0.0}, {393.0, 59.0}}
+                  Other, 0x107a38bf0, {{0.0, 0.0}, {393.0, 59.0}}
+                    Other, 0x107a38d10, {{0.0, 0.0}, {393.0, 59.0}}
+                Other, 0x107a38e30, {{0.0, 0.0}, {393.0, 59.0}}
+                ScrollView, 0x107a38f50, {{0.0, 0.0}, {393.0, 852.0}}
+                  Other, 0x107a39070, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'TabDocument?IsLoadedUsingDesktopUserAgent=false&InReaderMode=false&UUID=A389D9DB-F4D6-49DA-B137-E0E9C3B569A2&IsPrivate=false&IsPageLoaded=true&WebViewProcessID=14038'
+                    WebView, 0x107a39190, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'WebView'
+                      WebView, 0x107c38cc0, {{0.0, 0.0}, {393.0, 852.0}}
+                        WebView, 0x107c2d0a0, {{0.0, 0.0}, {393.0, 852.0}}
+                          Other, 0x107c2fa90, {{0.0, 0.0}, {393.0, 852.0}}
+                            Other, 0x107a392b0, {{0.0, 0.0}, {393.0, 852.0}}
+                              Other, 0x107a393d0, {{0.0, 59.0}, {393.0, 852.0}}
+                                Other, 0x107a394f0, {{0.0, 59.0}, {393.0, 659.0}}, label: 'Crystalfy', Focused
+                                  Other, 0x107a39610, {{0.0, 59.0}, {393.0, 659.0}}, label: 'основная часть', Focused
+                                    Other, 0x107a39730, {{16.0, 73.0}, {361.0, 37.0}}, label: 'Добрый день', value: 1, Focused
+                                      StaticText, 0x107a39850, {{16.0, 73.0}, {190.0, 37.0}}, label: 'Добрый день', value: Добрый день, Focused
+                                    Other, 0x107a39970, {{16.0, 116.0}, {361.0, 36.0}}, Focused
+                                      StaticText, 0x107a39a90, {{16.0, 116.0}, {320.0, 36.0}}, label: 'Найди трек в поиске сверху или включи волну. Лайкнутое появится здесь', value: Найди трек в поиск..., Focused
+                                    Button, 0x107a39bb0, {{322.0, 185.0}, {38.0, 38.0}}, label: 'Настроить волну', Focused
+                                    Button, 0x107a39cd0, {{158.0, 212.0}, {77.0, 77.0}}, Focused
+                                    Other, 0x107d06f00, {{85.0, 302.0}, {223.0, 33.0}}, label: 'Моя волна', value: 2, Focused
+                                      StaticText, 0x107d2ecd0, {{133.0, 302.0}, {127.0, 33.0}}, label: 'Моя волна', value: Моя волна, Focused
+                                    Other, 0x107d13d60, {{85.0, 338.0}, {223.0, 18.0}}, Focused
+                                      StaticText, 0x107d30a80, {{85.0, 338.0}, {223.0, 18.0}}, label: 'Музыка по твоему вкусу без конца', value: Музыка по твоему в..., Focused
+                                    Other, 0x107d30ba0, {{159.0, 379.0}, {75.0, 14.0}}, Focused
+                                      StaticText, 0x107d30cc0, {{159.0, 379.0}, {75.0, 14.0}}, label: 'ХАРАКТЕР', Focused
+                                    Button, 0x107d30de0, {{46.0, 406.0}, {87.0, 27.0}}, label: 'Всё сразу', Focused
+                                    Button, 0x107d30f00, {{134.0, 406.0}, {84.0, 27.0}}, label: 'Любимое', Focused
+                                    Button, 0x107d31020, {{219.0, 406.0}, {103.0, 27.0}}, label: 'Незнакомое', Focused
+                                    Button, 0x107d31140, {{46.0, 435.0}, {101.0, 27.0}}, label: 'Популярное', Focused
+                                    Other, 0x107d31260, {{118.0, 481.0}, {157.0, 14.0}}, Focused
+                                      StaticText, 0x107d31380, {{118.0, 481.0}, {157.0, 14.0}}, label: 'ОТКУДА БРАТЬ ТРЕКИ', Focused
+                                    Button, 0x107d314a0, {{89.0, 505.0}, {121.0, 33.0}}, label: 'SoundCloud', Focused
+                                    Button, 0x107c366a0, {{217.0, 505.0}, {87.0, 33.0}}, label: 'Audius', Focused
+                                    Button, 0x107c34ee0, {{50.0, 546.0}, {89.0, 33.0}}, label: 'Deezer', Focused
+                                    Button, 0x107c30be0, {{146.0, 546.0}, {92.0, 33.0}}, label: 'Last.fm', Focused
+                                    Button, 0x107c2e590, {{245.0, 546.0}, {98.0, 33.0}}, label: 'YouTube', Focused
+                                    Other, 0x107c3a820, {{16.0, 430.0}, {361.0, 169.0}}, Focused
+                                      StaticText, 0x107c2cd40, {{102.0, 462.0}, {189.0, 19.0}}, label: 'Расскажи, что ты любишь', value: Расскажи, что ты л..., Focused
+                                      StaticText, 0x107c2fe00, {{91.0, 483.0}, {211.0, 19.0}}, label: 'Подберу музыку под твой вкус', value: Подберу музыку под..., Focused
+                                      Button, 0x107c2ecb0, {{129.0, 524.0}, {135.0, 44.0}}, label: 'Выбрать вкус', Focused
+                                    Other, 0x107c2b0c0, {{16.0, 622.0}, {361.0, 25.0}}, label: 'Твои плейлисты', value: 3, Focused
+                                      StaticText, 0x107c3ce40, {{16.0, 622.0}, {149.0, 25.0}}, label: 'Твои плейлисты', value: Твои плейлисты, Focused
+                                    Button, 0x107c3c010, {{16.0, 658.0}, {177.0, 61.0}}, label: 'Любимые треки', Focused
+                                    Button, 0x107c3af00, {{200.0, 658.0}, {178.0, 61.0}}, label: 'На повторе', Focused
+                                    Button, 0x107c3b5d0, {{16.0, 726.0}, {177.0, 61.0}}, label: 'Недавно слушал', Focused
+                                  Other, 0x107c2c670, {{0.0, 59.0}, {393.0, 10.0}}, label: 'дополнительная', Focused
+                                  Other, 0x107d315c0, {{8.0, 588.0}, {377.0, 64.0}}, label: 'информация контента', Focused
+                                    Button, 0x107d316e0, {{16.0, 596.0}, {48.0, 48.0}}, label: 'Карточка трека (F)', Focused
+                                    Button, 0x107d31800, {{74.0, 603.0}, {125.0, 18.0}}, label: 'Ничего не играет', Focused
+                                    Other, 0x107d31920, {{74.0, 622.0}, {76.0, 15.0}}, Focused
+                                      StaticText, 0x107d31a40, {{74.0, 622.0}, {77.0, 15.0}}, label: 'Выбери трек', value: Выбери трек, Focused
+                                    Button, 0x107d31b60, {{243.0, 600.0}, {40.0, 40.0}}, label: 'Нравится и в медиатеку', Focused
+                                    Button, 0x107a39df0, {{291.0, 599.0}, {42.0, 42.0}}, label: 'Пробел', Focused
+                                    Button, 0x107b2e970, {{335.0, 600.0}, {40.0, 40.0}}, label: 'Вперед', Focused
+                                  Other, 0x107b3d830, {{0.0, 660.0}, {393.0, 58.0}}, label: 'Разделы, навигация', Focused
+                                    Button, 0x107b3ae70, {{6.0, 665.0}, {96.0, 53.0}}, label: 'Главная', Focused
+                                    Button, 0x107b2f3b0, {{101.0, 665.0}, {96.0, 53.0}}, label: 'Поиск', Focused
+                                    Button, 0x107b2d340, {{196.0, 665.0}, {96.0, 53.0}}, label: 'Медиатека', Focused
+                                    Button, 0x107b3fb80, {{291.0, 665.0}, {97.0, 53.0}}, label: 'Еще', Focused
+                                  Button, 0x107b3ab10, {{20.0, 209.0}, {280.0, 120.0}}, label: 'PROBE CLOUD', Focused
+                                  Button, 0x107b2d6d0, {{20.0, 349.0}, {280.0, 120.0}}, label: 'PROBE AUDIUS', Focused
+                                  Button, 0x107b39d60, {{20.0, 629.0}, {280.0, 120.0}}, label: 'PROBE YOUTUBE', Focused
+                                  Button, 0x107b3ed20, {{20.0, 489.0}, {280.0, 120.0}}, label: 'PROBE TOGGLE', Focused
+                        Other, 0x107b3f070, {{360.0, 59.0}, {30.0, 659.0}}, label: 'Вертикальная полоса прокрутки, 1 страница', value: 0 %
+                          Other, 0x107b35530, {{387.0, 62.0}, {3.0, 653.0}}
+                        Other, 0x107b2e620, {{0.0, 685.0}, {393.0, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                          Other, 0x107b31e90, {{3.0, 712.0}, {387.0, 3.0}}
+                        Other, 0x107a39f10, {{360.0, 59.0}, {30.0, 659.0}}, label: 'Вертикальная полоса прокрутки, 1 страница', value: 0 %
+                          Other, 0x107a3a030, {{387.0, 62.0}, {3.0, 653.0}}
+                        Other, 0x107a3a150, {{0.0, 685.0}, {393.0, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                          Other, 0x107a3a270, {{3.0, 712.0}, {387.0, 3.0}}
+                  Other, 0x107a3a390, {{49.3, 819.0}, {294.3, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                    Other, 0x107a3a4b0, {{333.7, 846.0}, {7.0, 3.0}}
+                  Other, 0x107a3a5d0, {{49.3, 819.0}, {294.3, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                    Other, 0x107a3a6f0, {{333.7, 846.0}, {7.0, 3.0}}
+            Other, 0x107a3a810, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'CapsuleViewController'
+              Other, 0x107a3a930, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x107a3aa50, {{0.0, 0.0}, {393.0, 852.0}}
+                  Image, 0x107a3ab70, {{-375.0, 667.0}, {453.0, 163.0}}, identifier: 'capsule_with_toolbar_shadow'
+                  Image, 0x107a3ac90, {{-30.0, 667.0}, {453.0, 163.0}}, identifier: 'capsule_with_toolbar_shadow'
+                  Other, 0x107a3adb0, {{0.0, 718.0}, {393.0, 134.0}}
+                    Other, 0x107a3aed0, {{0.0, 718.0}, {393.0, 134.0}}
+                    Other, 0x107a3aff0, {{0.0, 718.0}, {393.0, 134.0}}
+                      Other, 0x107a3b110, {{0.0, 718.0}, {393.0, 0.3}}
+                  Other, 0x107a3b230, {{28.0, 726.0}, {337.0, 45.0}}
+                    Other, 0x107a3b350, {{28.0, 726.0}, {337.0, 45.0}}
+                      Other, 0x107a3b470, {{28.0, 726.0}, {337.0, 45.0}}
+                      Other, 0x107a3b590, {{28.0, 726.0}, {337.0, 45.0}}
+                      Other, 0x107a3b6b0, {{28.0, 726.0}, {337.0, 45.0}}
+                    Other, 0x107a3b7d0, {{28.0, 726.0}, {337.0, 45.0}}
+                      Other, 0x107a3b8f0, {{28.0, 726.0}, {337.0, 45.0}}, identifier: 'CapsuleNavigationBar?isSelected=true&isDistractionControlOverlayUp=false', Selected
+                        Button, 0x107a3ba10, {{28.0, 726.0}, {50.3, 45.0}}, identifier: 'PageFormatMenuButton', label: 'Меню страницы'
+                          StaticText, 0x107c3b270, {{28.0, 726.0}, {0.0, 0.0}}
+                        TextField, 0x107c2e920, {{162.0, 738.3}, {69.0, 20.3}}, identifier: 'TabBarItemTitle', label: 'Адрес', value: ‎localhost
+                        Button, 0x107c2e230, {{334.3, 738.3}, {17.3, 20.3}}, identifier: 'ReloadButton', label: 'обновить'
+                  Toolbar, 0x107c3cac0, {{0.0, 774.0}, {393.0, 44.0}}, identifier: 'BottomBrowserToolbar', label: 'Панель инструментов'
+                    Other, 0x107c304e0, {{0.0, 774.0}, {393.0, 44.0}}
+                      Other, 0x107c2f040, {{0.0, 774.0}, {393.0, 44.0}}
+                        Button, 0x107c2dec0, {{0.0, 774.0}, {60.0, 44.0}}, identifier: 'BackButton', label: 'Назад', Disabled
+                        Button, 0x107c33ce0, {{83.3, 774.0}, {60.0, 44.0}}, identifier: 'ForwardButton', label: 'Вперед', Disabled
+                        Button, 0x107c3ab90, {{166.7, 774.0}, {60.0, 44.0}}, identifier: 'ShareButton', label: 'Поделиться'
+                        Button, 0x107c2d430, {{249.3, 774.0}, {61.0, 44.0}}, identifier: 'SidebarButton', label: 'Показать закладки'
+                        Button, 0x107c36350, {{333.0, 774.0}, {60.0, 44.0}}, identifier: 'TabOverviewButton', label: 'Вкладки'
+                Other, 0x107a3bb30, {{0.0, 726.0}, {393.0, 126.0}}
+    Window, 0x107a3bc50, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x107a3bd70, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x107a3be90, {{0.0, 0.0}, {393.0, 852.0}}
+Path to element:
+ →Application, 0x107a36160, pid: 13881, label: 'Safari'
+Query chain:
+ →Find: Application 'com.apple.mobilesafari'
+  Output: {
+    Application, 0x107b39690, pid: 13881, label: 'Safari'
+  }

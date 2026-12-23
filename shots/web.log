@@ -1,0 +1,509 @@
+12:01:08 basic start Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1
+12:01:14 basic ready
+12:01:14 basic ready 2
+12:01:14 basic ready 0
+12:01:14 basic own frame ready
+12:01:14 basic ready 1
+12:01:14 basic ready 3
+12:01:22 test miss ["Продолжить", "Continue"]
+12:01:26 test tap Продолжить
+12:01:32 test miss ["Закрыть", "Close"]
+12:01:40 basic TAP 1
+12:01:40 basic PLAY 0
+12:01:40 basic PLAY 2
+12:01:40 basic PLAY 1
+12:01:40 basic PAUSE 0
+12:01:41 basic PAUSE 0
+12:01:41 basic PAUSE 2
+12:01:41 basic PAUSE 1
+12:01:41 basic own tap plays
+12:01:48 basic LATE 1, touched
+12:01:48 basic PLAY 1
+12:01:48 basic PAUSE 1
+12:01:48 basic PAUSE 1
+12:01:56 basic LATE 3, never touched
+12:01:56 basic PLAY 3
+12:01:58 basic PAUSE 3
+12:01:58 basic PAUSE 3
+12:02:02 basic own new element refused NotAllowedError
+12:02:04 basic first part over
+12:02:08 basic own same element, new file plays
+12:02:23 basic TAP 2
+12:02:23 basic PLAY 3
+12:02:23 basic only one window in this tap
+12:02:23 basic progress 3 0
+12:02:23 basic PLAY 3
+12:02:24 basic progress 3 1
+12:02:25 basic progress 3 2
+12:02:26 basic progress 3 3
+12:02:27 basic progress 3 4
+12:02:28 basic progress 3 5
+12:02:29 basic progress 3 6
+12:02:30 basic progress 3 7
+12:02:31 basic second part over
+12:02:31 basic progress 3 8
+12:02:32 basic progress 3 9
+12:02:33 basic progress 3 10
+12:02:34 basic progress 3 11
+12:02:35 basic progress 3 12
+12:02:36 basic progress 3 13
+12:02:37 basic progress 3 14
+12:02:38 basic progress 3 15
+12:02:39 basic progress 3 16
+12:02:40 basic progress 3 17
+12:02:41 basic progress 3 18
+12:02:42 basic progress 3 19
+12:02:43 basic progress 3 20
+12:02:44 basic progress 3 21
+12:02:45 basic progress 3 22
+12:02:46 basic progress 3 23
+12:02:47 basic progress 3 24
+12:02:48 basic progress 3 25
+12:02:49 basic progress 3 26
+12:02:50 basic progress 3 27
+12:02:51 basic progress 3 28
+12:02:52 basic progress 3 29
+12:02:53 basic progress 3 30
+12:02:54 basic progress 3 31
+12:02:55 basic progress 3 32
+12:02:56 basic progress 3 33
+12:02:57 basic progress 3 34
+12:02:58 basic progress 3 35
+12:02:59 basic progress 3 36
+12:03:00 basic progress 3 37
+12:03:01 basic progress 3 38
+12:03:02 basic progress 3 39
+12:03:03 basic progress 3 40
+12:03:04 basic progress 3 41
+12:03:05 basic progress 3 42
+12:03:06 basic progress 3 43
+12:03:07 basic progress 3 44
+12:03:08 basic progress 3 45
+12:03:09 basic progress 3 46
+12:03:10 basic progress 3 47
+12:03:11 basic progress 3 48
+12:03:12 basic progress 3 49
+12:03:13 basic progress 3 50
+12:03:14 basic progress 3 51
+12:03:15 basic progress 3 52
+12:03:16 basic progress 3 53
+12:03:17 basic progress 3 54
+12:03:18 basic progress 3 55
+12:03:19 basic progress 3 56
+12:03:20 basic progress 3 57
+12:03:21 basic progress 3 58
+12:03:22 basic progress 3 59
+12:03:23 basic progress 3 60
+12:03:24 basic progress 3 61
+12:03:25 basic progress 3 62
+12:03:26 basic progress 3 63
+12:03:27 basic progress 3 64
+12:03:28 basic progress 3 65
+12:03:29 basic progress 3 66
+12:03:30 basic progress 3 67
+12:03:31 basic progress 3 68
+12:03:32 basic progress 3 69
+12:03:33 basic progress 3 70
+12:03:34 basic progress 3 71
+12:03:35 basic progress 3 72
+12:03:36 basic progress 3 73
+12:03:37 basic progress 3 74
+12:03:38 basic progress 3 75
+12:03:39 basic progress 3 76
+12:03:40 basic progress 3 77
+12:03:41 basic progress 3 78
+12:03:42 basic progress 3 79
+12:03:43 basic progress 3 80
+12:03:44 basic progress 3 81
+12:03:45 basic progress 3 82
+12:03:46 basic progress 3 83
+12:03:47 basic progress 3 84
+12:03:48 basic progress 3 85
+12:03:49 basic progress 3 86
+12:03:50 basic progress 3 87
+12:03:51 basic progress 3 88
+12:03:52 basic progress 3 89
+12:03:53 basic progress 3 90
+12:03:54 basic progress 3 91
+12:03:55 basic progress 3 92
+12:03:56 basic progress 3 93
+12:03:57 basic progress 3 94
+12:03:58 basic progress 3 95
+12:03:59 basic progress 3 96
+12:04:00 basic progress 3 97
+12:04:01 basic progress 3 98
+12:04:02 basic progress 3 99
+12:04:03 basic progress 3 100
+12:04:04 basic progress 3 101
+12:04:05 basic progress 3 102
+12:04:06 basic progress 3 103
+12:04:07 basic progress 3 104
+12:04:08 basic progress 3 105
+12:04:09 basic progress 3 106
+12:04:10 basic progress 3 107
+12:04:11 basic progress 3 108
+12:04:12 basic progress 3 109
+12:04:13 basic progress 3 110
+12:04:14 basic progress 3 111
+12:04:15 basic progress 3 112
+12:04:16 basic progress 3 113
+12:04:17 basic progress 3 114
+12:04:18 basic progress 3 115
+12:04:19 basic progress 3 116
+12:04:20 basic progress 3 117
+12:04:21 basic progress 3 118
+12:04:22 basic progress 3 119
+12:04:23 basic progress 3 120
+12:04:24 basic progress 3 121
+12:04:25 basic progress 3 122
+12:04:26 basic progress 3 123
+12:04:27 basic progress 3 124
+12:04:28 basic progress 3 125
+12:04:29 basic progress 3 126
+12:04:30 basic progress 3 127
+12:04:31 basic progress 3 128
+12:04:32 basic progress 3 129
+12:04:33 basic progress 3 130
+12:04:34 basic progress 3 131
+12:04:35 basic progress 3 132
+12:04:36 basic progress 3 133
+12:04:37 basic progress 3 134
+12:04:38 basic progress 3 135
+12:04:39 basic progress 3 136
+12:04:40 basic progress 3 137
+12:04:41 basic progress 3 138
+12:04:42 basic progress 3 139
+12:04:43 basic progress 3 140
+12:04:44 basic progress 3 141
+12:04:45 basic progress 3 142
+12:04:46 basic progress 3 143
+12:04:47 basic progress 3 144
+12:04:48 basic progress 3 145
+12:04:49 basic progress 3 146
+12:04:50 basic progress 3 147
+12:04:51 basic progress 3 148
+12:04:52 basic progress 3 149
+12:04:54 basic progress 3 150
+12:04:54 basic progress 3 151
+12:04:55 basic progress 3 152
+12:04:56 basic progress 3 153
+12:04:57 basic progress 3 154
+12:04:58 basic progress 3 155
+12:04:59 basic progress 3 156
+12:05:00 basic progress 3 157
+12:05:01 basic progress 3 158
+12:05:02 basic progress 3 159
+12:05:03 basic progress 3 160
+12:05:04 basic progress 3 161
+12:05:05 basic progress 3 162
+12:05:06 basic progress 3 163
+12:05:07 basic progress 3 164
+12:05:08 basic progress 3 165
+12:05:09 basic progress 3 166
+12:05:10 basic progress 3 167
+12:05:11 basic progress 3 168
+12:05:12 basic progress 3 169
+12:05:13 basic progress 3 170
+12:05:14 basic progress 3 171
+12:05:15 basic progress 3 172
+12:05:16 basic progress 3 173
+12:05:17 basic progress 3 174
+12:05:18 basic progress 3 175
+12:05:18 basic PAUSE 3
+12:05:18 basic FINISH 3
+12:05:18 basic progress 3 0
+12:08:29 test tab is not ready
+12:09:17 tab start {"agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1","standalone":false,"touch":5,"w":393,"h":659}
+12:09:29 tab found safari=true platform=ios soundcloud=8 audius=8
+12:09:31 tab ready
+12:09:31 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:09:31 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:09:32 test miss ["Продолжить", "Continue"]
+12:09:33 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:09:35 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:09:37 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:09:39 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:09:40 test miss ["Продолжить", "Continue"]
+12:09:41 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:09:43 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:09:45 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:09:45 test miss ["Продолжить", "Continue"]
+12:09:47 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:09:49 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:09:51 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:09:51 test miss ["Закрыть", "Close"]
+12:09:53 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:09:53 test play cloud
+12:09:54 tab tap PROBE CLOUD
+12:10:00 tab ask false {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:10:00 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:10:17 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:10:18 tab tap PROBE TOGGLE
+12:10:18 tab toggle {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":0,"song":"The Weeknd - Blinding lights ("}
+12:10:18 tab ask false {"time":0,"of":0,"paused":true,"hidden":false,"engine":"soundcloud","frames":0,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:10:22 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:10:28 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:10:32 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"soundcloud","frames":7,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:10:33 test home pressed
+12:10:43 tab tick {"time":0,"of":301,"paused":true,"hidden":true,"engine":"soundcloud","frames":6,"n":1,"song":"The Weeknd - Blinding Lights ("}
+12:11:06 test locked
+12:11:47 test back
+12:11:50 tab visibility visible
+12:11:50 tab visibility visible
+12:11:51 tab < ready 2403985545
+12:11:51 tab < ready 2403985545
+12:11:52 tab < ready 1209679102
+12:11:52 tab < ready 1209679102
+12:11:52 tab < ready 889176826
+12:11:52 tab < ready 2461295964
+12:11:52 tab < ready 2461295964
+12:11:52 test play audius
+12:11:52 tab < ready 946276006
+12:11:52 tab < ready 869976691
+12:11:52 tab < ready 869976691
+12:11:52 tab < ready 1209678019
+12:11:52 tab < ready 1209678019
+12:11:52 tab rejection TypeError null is not an object (evaluating 'i.postMessage')
+12:11:52 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":2,"song":"The Weeknd - Blinding Lights ("}
+12:11:52 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":2,"song":"The Weeknd - Blinding Lights ("}
+12:11:52 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"soundcloud","frames":6,"n":2,"song":"The Weeknd - Blinding Lights ("}
+12:11:53 tab < ready 889176826
+12:11:55 tab < ready 946276006
+12:11:55 tab > play 1209678019 from @/plugins/soundcloud.js:470:24 < forEach@[native code] < touch@/plugins/soundcloud.js:467:24
+12:11:55 tab > play 2461295964 from @/plugins/soundcloud.js:470:24 < forEach@[native code] < touch@/plugins/soundcloud.js:467:24
+12:11:55 tab > play 889176826 from @/plugins/soundcloud.js:470:24 < forEach@[native code] < touch@/plugins/soundcloud.js:467:24
+12:11:55 tab > play 946276006 from @/plugins/soundcloud.js:470:24 < forEach@[native code] < touch@/plugins/soundcloud.js:467:24
+12:11:55 tab > play 869976691 from @/plugins/soundcloud.js:470:24 < forEach@[native code] < touch@/plugins/soundcloud.js:467:24
+12:11:55 tab > play 1209679102 from @/plugins/soundcloud.js:470:24 < forEach@[native code] < touch@/plugins/soundcloud.js:467:24
+12:11:57 tab rejection TypeError null is not an object (evaluating 'i.postMessage')
+12:11:57 tab < play 1209678019
+12:11:57 tab tap PROBE AUDIUS
+12:11:57 tab ask false {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:11:57 tab > pause 2403985545
+12:11:57 tab < play 1209678019
+12:11:57 tab > pause 1209678019
+12:11:57 tab < play 2461295964
+12:11:57 tab < play 2461295964
+12:11:58 tab > pause 2461295964
+12:11:58 tab < play 889176826
+12:11:58 tab < play 889176826
+12:11:58 tab > pause 889176826
+12:11:58 tab < play 946276006
+12:11:58 tab < play 946276006
+12:11:58 tab > pause 946276006
+12:11:58 tab < play 869976691
+12:11:59 tab < play 869976691
+12:11:59 tab > pause 869976691
+12:12:00 tab < play 1209679102
+12:12:00 tab < play 1209679102
+12:12:00 tab > pause 1209679102
+12:12:00 tab < pause 1209678019
+12:12:00 tab < pause 1209678019
+12:12:00 tab < pause 2461295964
+12:12:00 tab < pause 2461295964
+12:12:00 tab < pause 889176826
+12:12:00 tab < pause 889176826
+12:12:00 tab < pause 946276006
+12:12:00 tab < pause 946276006
+12:12:00 tab < pause 869976691
+12:12:00 tab < pause 869976691
+12:12:00 tab < pause 1209679102
+12:12:00 tab < pause 1209679102
+12:12:01 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:01 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:01 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:01 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:04 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:05 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:06 tab tap PROBE TOGGLE
+12:12:06 tab toggle {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:06 tab > play 2403985545 from @/plugins/soundcloud.js:505:26 < play@/plugins/soundcloud.js:500:28 < @/js/core.js:761:25 < play@/js/core.js:745:21
+12:12:06 tab ask false {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:07 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:09 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:11 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:13 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:14 test home pressed
+12:12:17 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:17 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:19 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:21 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:22 tab visibility hidden
+12:12:23 tab tick {"time":0,"of":301,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:29 tab tick {"time":0,"of":301,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:33 tab tick {"time":0,"of":301,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:35 tab tick {"time":0,"of":301,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:38 tab tick {"time":0,"of":301,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:43 tab tick {"time":0,"of":301,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:46 test back
+12:12:46 tab tick {"time":0,"of":301,"paused":true,"hidden":true,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:46 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:47 tab visibility visible
+12:12:49 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:50 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"page","frames":6,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:12:50 test play youtube
+12:12:51 tab tap PROBE YOUTUBE
+12:12:52 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:12:52 tab > pause 2403985545
+12:12:53 tab ask false {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:12:53 tab rejection TypeError null is not an object (evaluating 'i.postMessage')
+12:12:54 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:12:56 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:12:58 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:00 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:02 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:04 tab tap PROBE TOGGLE
+12:13:04 tab toggle {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:04 tab > play 2403985545 from @/plugins/soundcloud.js:505:26 < play@/plugins/soundcloud.js:500:28 < @/js/core.js:761:25 < play@/js/core.js:745:21
+12:13:04 tab ask false {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:04 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:06 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:08 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:10 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:12 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:14 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:16 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:18 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:20 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:22 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:24 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:26 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:28 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:30 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:32 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:34 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:36 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:38 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:40 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:42 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:44 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:46 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:48 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:50 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:52 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:54 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:57 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:13:58 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:14:00 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:14:02 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:14:05 tab tick {"time":0,"of":301,"paused":true,"hidden":false,"engine":"youtube","frames":6,"n":0,"song":"Never Gonna Give You Up"}
+12:14:08 tab visibility hidden
+12:14:17 test miss ["Продолжить", "Continue"]
+12:14:20 tab start {"agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1","standalone":false,"touch":5,"w":393,"h":659}
+12:14:24 tab found safari=true platform=ios soundcloud=8 audius=8
+12:14:24 tab ready
+12:14:26 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:27 test miss ["Продолжить", "Continue"]
+12:14:28 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:30 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:32 test miss ["Продолжить", "Continue"]
+12:14:32 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:34 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:36 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:36 test miss ["Закрыть", "Close"]
+12:14:38 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:40 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:42 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:44 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:47 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:47 test tap Поделиться
+12:14:48 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:50 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:52 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:54 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:56 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:14:58 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:00 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:02 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:04 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:05 test miss ["*Домой", "*Home Screen"]
+12:15:06 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:08 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:10 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:12 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:14 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:16 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:19 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:19 test tap *Домой
+12:15:20 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:22 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:27 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:27 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:29 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:30 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:33 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:35 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:37 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:41 test tap Добавить
+12:15:44 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:44 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:44 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:45 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:47 tab tick {"time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:15:48 tab visibility hidden
+12:15:49 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:01 test miss ["Crystalfy"]
+12:16:04 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:05 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:09 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:12 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:15 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:20 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:21 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:24 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:28 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:34 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:41 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:42 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:42 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:43 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:46 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:49 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:52 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:16:52 test home is not ready
+12:16:54 test play cloud
+12:17:01 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:03 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:04 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:05 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:08 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:10 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:13 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:17 test home pressed
+12:17:18 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:20 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:23 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:25 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:28 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:31 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:34 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:38 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:40 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:43 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:46 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:49 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:17:50 test locked
+12:18:13 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:18:37 test miss ["Crystalfy"]
+12:18:37 test back
+12:18:39 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:18:40 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:18:40 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:18:40 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:18:40 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:18:41 test play audius
+12:19:26 test home pressed
+12:19:45 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:19:46 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:19:47 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:19:47 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:19:47 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:19:49 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:19:52 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:19:57 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:01 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:01 test miss ["Crystalfy"]
+12:20:01 test back
+12:20:01 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:04 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
+12:20:08 tab tick {"time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":-1}
