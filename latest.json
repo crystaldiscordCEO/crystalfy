@@ -1,7 +1,7 @@
 {
-  "version": "1.1.5",
-  "notes": "Лайки и плейлисты теперь в аккаунте и видны на телефоне",
-  "size": 5393408,
-  "sha256": "d93d5a795cd02d9e336c47fc15c6887ac77ce2aa0a3fd38f0b97d7c9db508d2a",
-  "signature": "b5deb4fafe4f1a2d959d88e239c42927783b67cd5139731d45e9e747314d95b5d417fc67bb78bda56c42ac63aefe2e2103fbfbc46678cb0ad172e6c9336a3a07"
+  "version": "1.1.6",
+  "size": 5444096,
+  "sha256": "6e64ff8c3ed841e4643e3a43c0a3539f17bb2b9fdfa79c6a34d254ee7c971e70",
+  "signature": "f05bae42d5715d65b19589c198b3e767637fa4284436cb3e681915bad5f548352e4fef612ceb1b40d13d5bbd924e99d6e59a8c1681d248cd2a64ba6bb4ea700c",
+  "notes": "Друзья и личные сообщения"
 }
