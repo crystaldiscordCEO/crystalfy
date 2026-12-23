@@ -25,7 +25,8 @@ final class WebTests: XCTestCase {
     while Date() < end {
       for name in names {
         for kind in [app.buttons, app.cells, app.icons, app.staticTexts, app.otherElements] {
-          let hit = kind.matching(NSPredicate(format: "label ==[c] %@", name)).firstMatch
+          let rule = name.hasPrefix("*") ? NSPredicate(format: "label CONTAINS[c] %@", String(name.dropFirst())) : NSPredicate(format: "label ==[c] %@", name)
+          let hit = kind.matching(rule).firstMatch
           if hit.exists && hit.isHittable {
             hit.tap()
             note("tap \(name)")
@@ -79,7 +80,8 @@ final class WebTests: XCTestCase {
       sleep(10)
       shot("\(mode)-\(source)-1-play")
       press(520)
-      sleep(4)
+      sleep(8)
+      shot("\(mode)-\(source)-1-toggle")
       XCUIDevice.shared.press(.home)
       note("home pressed")
       sleep(32)
@@ -100,6 +102,27 @@ final class WebTests: XCTestCase {
       sleep(4)
       shot("\(mode)-\(source)-4-back")
     }
+  }
+
+  func testABasic() {
+    XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/basic.html")!)
+    _ = safari.wait(for: .runningForeground, timeout: 30)
+    ready("basic")
+    clear()
+    sleep(4)
+    shot("basic-0-page")
+    press(110)
+    sleep(4)
+    shot("basic-1-tap")
+    sleep(9)
+    shot("basic-2-late")
+    sleep(9)
+    shot("basic-3-never")
+    sleep(8)
+    press(110)
+    sleep(5)
+    shot("basic-4-single")
+    sleep(5)
   }
 
   func testTab() {
@@ -131,15 +154,15 @@ final class WebTests: XCTestCase {
     }
     sleep(2)
     shot("home-2-share", safari)
-    if !tap(safari, ["Добавить на экран «Домой»", "На экран «Домой»", "Add to Home Screen"], wait: 3) {
+    if !tap(safari, ["*Домой", "*Home Screen"], wait: 3) {
       safari.swipeUp()
       sleep(1)
       shot("home-3-more", safari)
-      if !tap(safari, ["Добавить на экран «Домой»", "На экран «Домой»", "Add to Home Screen"], wait: 2) {
+      if !tap(safari, ["*Домой", "*Home Screen"], wait: 2) {
         tap(safari, ["Еще", "Ещё", "View More", "More"], wait: 2)
         sleep(1)
         safari.swipeUp()
-        tap(safari, ["Добавить на экран «Домой»", "На экран «Домой»", "Add to Home Screen"], wait: 4)
+        tap(safari, ["*Домой", "*Home Screen"], wait: 4)
       }
     }
     sleep(2)

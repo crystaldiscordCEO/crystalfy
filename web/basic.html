@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>basic</title>
+<body style="margin:0;font:16px sans-serif;background:#fff">
+<button id="b" style="position:fixed;left:0;top:0;width:100%;height:110px;font-size:22px;z-index:9">TAP</button>
+<div id="h" style="padding-top:115px"></div>
+<script src="https://w.soundcloud.com/player/api.js"></script>
+<script>
+const log = t => fetch("/log", { method: "POST", body: "basic " + t, keepalive: true }).catch(() => {});
+const wait = ms => new Promise(done => setTimeout(done, ms));
+const other = location.origin.replace("localhost", "127.0.0.1");
+addEventListener("error", e => log("error " + e.message));
+log("start " + navigator.userAgent);
+const refs = ["781154188", "2094050781", "2403985545", "2086800306"];
+const list = refs.map((ref, i) => {
+  const f = document.createElement("iframe");
+  f.allow = "autoplay; encrypted-media";
+  f.style.cssText = "width:100%;height:116px;border:0;display:block";
+  f.src = "https://w.soundcloud.com/player/?url=" + encodeURIComponent("https://api.soundcloud.com/tracks/" + ref) + "&auto_play=false&show_teaser=false&hide_related=true&single_active=false";
+  document.querySelector("#h").append(f);
+  const w = SC.Widget(f), E = SC.Widget.Events, e = { w, at: -1 };
+  w.bind(E.READY, () => log(`ready ${i}`));
+  w.bind(E.PLAY, () => { log(`PLAY ${i}`); e.onplay?.(); });
+  w.bind(E.PAUSE, () => log(`PAUSE ${i}`));
+  w.bind(E.FINISH, () => log(`FINISH ${i}`));
+  w.bind(E.ERROR, () => log(`ERROR ${i}`));
+  w.bind(E.PLAY_PROGRESS, x => { const n = Math.floor(x.currentPosition / 1000); if (n !== e.at) { e.at = n; log(`progress ${i} ${n}`); } });
+  return e;
+});
+const own = document.createElement("iframe");
+own.allow = "autoplay";
+own.style.cssText = "width:10px;height:10px;border:0";
+own.src = other + ":8099/own.html".replace(":8099", "");
+document.body.append(own);
+addEventListener("message", e => { if (e.data?.own) log("own " + e.data.own); });
+let turn = 0;
+document.querySelector("#b").addEventListener("click", async () => {
+  turn++;
+  log("TAP " + turn);
+  if (turn === 1) {
+    own.contentWindow.postMessage("play", "*");
+    list[0].w.play();
+    [1, 2].forEach(i => { list[i].onplay = () => { list[i].onplay = null; list[i].w.pause(); }; list[i].w.play(); });
+    await wait(9000);
+    log("LATE 1, touched");
+    list[0].w.pause();
+    list[1].w.play();
+    await wait(9000);
+    log("LATE 3, never touched");
+    list[1].w.pause();
+    list[3].w.play();
+    await wait(6000);
+    own.contentWindow.postMessage("again", "*");
+    own.contentWindow.postMessage("fresh", "*");
+    await wait(1500);
+    log("first part over");
+  }
+  if (turn === 2) {
+    log("only one window in this tap");
+    list[3].w.play();
+    await wait(8000);
+    log("second part over");
+  }
+});
+wait(1000).then(() => log("ready"));
+</script>

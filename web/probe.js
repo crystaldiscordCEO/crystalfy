@@ -15,6 +15,25 @@
     document.body.append(b);
   };
   let near = 6;
+  let real;
+  window.SC = Object.defineProperty({}, "Widget", {
+    configurable: true,
+    get: () => real,
+    set(Widget) {
+      real = Object.assign(frame => {
+        const w = Widget(frame);
+        const ref = decodeURIComponent(frame.src).match(/tracks\/(\d+)/)?.[1] || "page";
+        const { play, pause, bind } = w;
+        w.play = () => { log(`> play ${ref} from ${new Error().stack.split("\n").slice(1, 5).map(l => l.replace(location.origin, "").trim()).join(" < ")}`); return play.call(w); };
+        w.pause = () => { log(`> pause ${ref}`); return pause.call(w); };
+        w.bind = (name, fn) => bind.call(w, name, e => { if (!/progress/i.test(name)) log(`< ${name} ${ref}`); fn(e); });
+        return w;
+      }, Widget);
+    }
+  });
+  const show = document.createElement("style");
+  show.textContent = ".sc-holder { opacity: 1 !important; z-index: 2147483646 !important; top: auto !important; bottom: 0 !important; width: 390px !important; }";
+  document.head.append(show);
   const go = async () => {
     for (let i = 0; i < 80 && !(window.Crystal?.phone && Crystal.registry.search.has("soundcloud") && Crystal.registry.search.has("audius")); i++) await wait(250);
     await wait(1200);
@@ -31,7 +50,7 @@
     button("PROBE AUDIUS", 290, () => Crystal.player.playList(audius, 0));
     const tube = [["dQw4w9WgXcQ", "Never Gonna Give You Up"], ["9bZkp7q19f0", "Gangnam Style"], ["kJQP7kiw5Fk", "Despacito"]].map(([ref, title]) => Crystal.lib.makeTrack({ id: "yt_" + ref, title, artist: "Probe", engine: "youtube", ref, source: "youtube", provider: "youtube", duration: 200, remote: true }));
     button("PROBE YOUTUBE", 570, () => Crystal.player.playList(tube, 0));
-    button("PROBE TOGGLE", 430, () => (Crystal.audio.paused ? Crystal.player.play() : log("already playing")));
+    button("PROBE TOGGLE", 430, () => { log(`toggle ${state()}`); Crystal.player.play(); });
     await wait(400);
     log("ready");
     setInterval(() => log("tick " + state()), 2000);

@@ -163,3 +163,4 @@ body.phone .popover { max-width: calc(100vw - 24px); }
 .home-screen li b svg { width: 20px; height: 20px; vertical-align: -5px; }
 body:has(.home-screen) .modal:not(.home-screen) { display: none; }
 .home-screen .btn { width: 100%; justify-content: center; }
+.home-screen .btn + .btn { margin-top: 8px; }

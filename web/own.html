@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><script>
+const say = own => parent.postMessage({ own }, "*");
+const one = new Audio("/tone/1.m3u8");
+const start = (el, name) => el.play().then(() => say(name + " plays"), e => say(name + " refused " + e.name));
+addEventListener("message", e => {
+  if (e.data === "play") start(one, "tap");
+  if (e.data === "again") { one.src = "/tone/2.m3u8"; start(one, "same element, new file"); }
+  if (e.data === "fresh") start(new Audio("/tone/3.m3u8"), "new element");
+});
+say("frame ready");
+</script>

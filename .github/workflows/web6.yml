@@ -1,11 +1,11 @@
-name: web player 5
+name: web player 6
 on:
   push:
     branches: [phone-files]
 permissions:
   contents: write
 concurrency:
-  group: web-player-5
+  group: web-player-6
   cancel-in-progress: true
 jobs:
   safari:
@@ -14,7 +14,6 @@ jobs:
       matrix:
         include:
           - { os: macos-15, model: iPhone 16, name: a, ios: "26" }
-          - { os: macos-26, model: iPhone 17, name: b, ios: "26" }
           - { os: macos-15-intel, model: iPhone 16, name: c, ios: "18" }
           - { os: macos-26-intel, model: iPhone 17, name: d, ios: "26" }
     runs-on: ${{ matrix.os }}
@@ -40,14 +39,21 @@ jobs:
           xcodebuild build-for-testing -quiet -project Probe.xcodeproj -scheme Probe -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/built CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO 2>&1 | grep -E 'error' | tee /tmp/shots/build.txt || true
           xcrun simctl bootstatus "$id" | tail -1
           date
-      - run: xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/WebTests 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log.txt
-      - if: always()
-        run: |
+      - run: |
+          cat > /tmp/share.sh <<'END'
+          set -e
+          rm -rf /tmp/share && mkdir -p /tmp/share && cp -r /tmp/shots /tmp/share/shots
+          cd /tmp/share
+          git init -q -b out
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git checkout -q --orphan "web-shots-${{ matrix.name }}"
-          git rm -rq --cached .
-          rm -rf shots && cp -r /tmp/shots shots
-          git add -f shots
+          git add -A
           git commit -qm "Safari on the iPhone simulator"
-          git push -f origin "HEAD:web-shots-${{ matrix.name }}"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:web-shots-$NAME"
+          END
+      - run: xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/WebTests/testABasic 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log1.txt; bash /tmp/share.sh
+        env: { TOKEN: "${{ github.token }}", NAME: "${{ matrix.name }}" }
+      - run: xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/WebTests/testTab 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log2.txt; bash /tmp/share.sh
+        env: { TOKEN: "${{ github.token }}", NAME: "${{ matrix.name }}" }
+      - run: xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/WebTests/testZHome 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log3.txt; bash /tmp/share.sh
+        env: { TOKEN: "${{ github.token }}", NAME: "${{ matrix.name }}" }
