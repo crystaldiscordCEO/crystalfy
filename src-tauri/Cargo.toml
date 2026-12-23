@@ -1,6 +1,6 @@
 [package]
 name = "crystalfy"
-version = "1.1.5"
+version = "1.1.6"
 description = "Crystalfy music player"
 edition = "2021"
 
@@ -13,6 +13,7 @@ tauri-plugin-single-instance = "2"
 tauri-plugin-window-state = "2"
 tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 reqwest = { version = "0.12", default-features = false, features = ["native-tls"] }
 discord-rich-presence = "1.2"
 crystalfy-updater = { path = "../updater" }
