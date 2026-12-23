@@ -87,3 +87,21 @@ test("a card without a person has its own title", () => {
   assert.match(shown()[0].innerHTML, /Показать друзьям/);
   assert.match(shown()[0].innerHTML, /Не надо/);
 });
+
+test("a message leaves sooner than an invitation", () => {
+  const { knock, shown, pass } = world();
+  knock.show({ ...guest, key: "msg", life: 12 });
+  knock.show(guest);
+  pass(13);
+  assert.equal(shown().length, 1);
+  assert.match(shown()[0].innerHTML, /зовет слушать вместе/);
+});
+
+test("the taskbar calls only when nobody looks", () => {
+  const { knock, leave, flashes } = world();
+  knock.flash();
+  assert.equal(flashes.length, 0);
+  leave(true);
+  knock.flash();
+  assert.deepEqual(flashes, [2]);
+});

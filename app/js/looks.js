@@ -40,7 +40,8 @@ Crystal.looks = (() => {
     bv: Number(look?.bv) || 0,
     mark: kind(look?.mark),
     mv: Number(look?.mv) || 0,
-    mt: String(look?.mt || "").slice(0, 24)
+    mt: String(look?.mt || "").slice(0, 24),
+    voice: Crystal.chime.known(look?.voice) ? look.voice : ""
   });
 
   const random = now => {
