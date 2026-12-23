@@ -6,63 +6,57 @@
 <script>
 const log = t => fetch("/log", { method: "POST", body: "basic " + t, keepalive: true }).catch(() => {});
 const wait = ms => new Promise(done => setTimeout(done, ms));
-const other = location.origin.replace("localhost", "127.0.0.1");
 addEventListener("error", e => log("error " + e.message));
 log("start " + navigator.userAgent);
-const refs = ["781154188", "2094050781", "2403985545", "2086800306", "889176826"];
-const list = refs.map((ref, i) => {
+const plan = [["781154188", true, "visual, played in the tap"], ["2094050781", true, "visual, touched"], ["2403985545", false, "plain with seek, touched"], ["2086800306", false, "plain with a refused start, touched"], ["889176826", true, "visual, never touched"]];
+const list = plan.map(([ref, visual, name], i) => {
   const f = document.createElement("iframe");
   f.allow = "autoplay; encrypted-media";
   f.style.cssText = "width:100%;height:116px;border:0;display:block";
-  f.src = "https://w.soundcloud.com/player/?url=" + encodeURIComponent("https://api.soundcloud.com/tracks/" + ref) + "&auto_play=false&show_teaser=false&hide_related=true&single_active=false";
+  f.src = "https://w.soundcloud.com/player/?url=" + encodeURIComponent("https://api.soundcloud.com/tracks/" + ref) + `&auto_play=false&visual=${visual}&show_teaser=false&hide_related=true&single_active=false`;
   document.querySelector("#h").append(f);
-  const w = SC.Widget(f), E = SC.Widget.Events, e = { w, at: -1 };
-  w.bind(E.READY, () => log(`ready ${i}`));
-  w.bind(E.PLAY, () => { log(`PLAY ${i}`); e.onplay?.(); });
+  const w = SC.Widget(f), E = SC.Widget.Events, e = { w, name, at: -1, heard: 0 };
+  w.bind(E.READY, () => { if (e.ready) return; e.ready = true; log(`ready ${i} ${name}`); if (i === 2) w.seekTo(0); if (i === 3) w.play(); });
+  w.bind(E.PLAY, () => w.isPaused(idle => { log(`PLAY ${i} ${idle ? "only in words" : ""}`); e.onplay?.(); }));
   w.bind(E.PAUSE, () => log(`PAUSE ${i}`));
   w.bind(E.FINISH, () => log(`FINISH ${i}`));
   w.bind(E.ERROR, () => log(`ERROR ${i}`));
-  w.bind(E.PLAY_PROGRESS, x => { const n = Math.floor(x.currentPosition / 1000); if (n !== e.at) { e.at = n; log(`progress ${i} ${n}`); } });
+  w.bind(E.PLAY_PROGRESS, x => { const n = Math.floor(x.currentPosition / 1000); if (n !== e.at) { e.at = n; if (n) e.heard++; log(`progress ${i} ${n}`); } });
   return e;
 });
-const own = document.createElement("iframe");
-own.allow = "autoplay";
-own.style.cssText = "width:10px;height:10px;border:0";
-own.src = other + ":8099/own.html".replace(":8099", "");
-document.body.append(own);
-addEventListener("message", e => { if (e.data?.own) log("own " + e.data.own); });
-const top1 = new Audio("/tone/1.m3u8");
-top1.addEventListener("timeupdate", () => { const n = Math.floor(top1.currentTime); if (n !== top1.at) { top1.at = n; log(`page sound ${n}`); } });
 let turn = 0;
+const listen = async (i, how) => {
+  log(`LATE ${i} ${list[i].name}`);
+  const before = list[i].heard;
+  list[i].w.play();
+  await wait(7000);
+  log(`RESULT ${i} ${list[i].name}: ${list[i].heard > before ? "SOUND" : "silence"}`);
+  list[i].w.pause();
+  await wait(700);
+};
 document.querySelector("#b").addEventListener("click", async () => {
   turn++;
   log("TAP " + turn);
   if (turn === 1) {
-    own.contentWindow.postMessage("play", "*");
-    top1.play().then(() => log("page sound plays"), e => log("page sound refused " + e.name));
     list[0].w.play();
-    [1, 2].forEach(i => { list[i].onplay = () => { list[i].onplay = null; list[i].w.pause(); }; list[i].w.play(); });
-    await wait(9000);
-    log("LATE 1, touched");
+    [1, 2, 3].forEach(i => { list[i].onplay = () => { list[i].onplay = null; list[i].w.pause(); }; list[i].w.play(); });
+    await wait(7000);
+    log(`RESULT 0 ${list[0].name}: ${list[0].heard ? "SOUND" : "silence"}`);
     list[0].w.pause();
-    list[1].w.play();
-    await wait(9000);
-    log("LATE 3, never touched");
-    list[1].w.pause();
-    list[3].w.play();
-    await wait(6000);
-    own.contentWindow.postMessage("again", "*");
-    own.contentWindow.postMessage("fresh", "*");
-    await wait(1500);
-    log("first part over");
+    for (const i of [1, 2, 3, 4]) await listen(i);
+    log("part one over");
   }
   if (turn === 2) {
-    log("only one window in this tap");
-    list[3].w.play();
-    await wait(8000);
-    list[3].w.pause();
-    log("second part over");
+    list[4].w.play();
+    await wait(7000);
+    log(`RESULT 4 tapped alone: ${list[4].heard ? "SOUND" : "silence"}`);
+    list[4].w.pause();
+    log("part two over");
   }
 });
-wait(1000).then(() => log("ready"));
+(async () => {
+  for (let i = 0; i < 40 && !list.every(e => e.ready); i++) await wait(500);
+  await wait(6000);
+  log("ready");
+})();
 </script>

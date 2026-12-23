@@ -23,7 +23,8 @@
       real = Object.assign(frame => {
         const w = Widget(frame);
         const ref = decodeURIComponent(frame.src).match(/tracks\/(\d+)/)?.[1] || "page";
-        const { play, pause, bind } = w;
+        const { play, pause, bind, seekTo } = w;
+        w.seekTo = ms => { log(`> seek ${ref} ${ms} from ${new Error().stack.split("\n").slice(1, 6).map(l => l.replace(location.origin, "").trim()).join(" < ")}`); return seekTo.call(w, ms); };
         w.play = () => { log(`> play ${ref} from ${new Error().stack.split("\n").slice(1, 5).map(l => l.replace(location.origin, "").trim()).join(" < ")}`); return play.call(w); };
         w.pause = () => { log(`> pause ${ref}`); return pause.call(w); };
         w.bind = (name, fn) => bind.call(w, name, e => { if (!/progress/i.test(name)) log(`< ${name} ${ref}`); fn(e); });
