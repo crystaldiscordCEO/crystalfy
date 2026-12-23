@@ -38,11 +38,10 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
     player: { playing: () => song, play() {}, pause() {}, next() {}, prev() {}, seek: at => { world.sought.push(at); media.currentTime = at; } }
   };
   vm.runInContext(fs.readFileSync(file, "utf8"), vm.createContext({
-    Crystal, Audio, Blob,
+    Crystal, Audio,
     window: { Crystal },
     navigator: { mediaSession },
     document: { addEventListener: (name, fn) => { world.tap = fn; } },
-    URL: { createObjectURL: blob => { world.blob = blob; return "blob:silence"; } },
     Date: { now: () => world.now },
     setTimeout: (fn, ms = 0) => world.timers.push({ fn, at: world.now + ms }),
     clearTimeout: id => { if (id) world.timers[id - 1].fn = () => {}; }
@@ -76,17 +75,11 @@ test("the lock screen keeps a silent sound only while a song plays", () => {
   assert.equal(world.hush.paused, true);
 });
 
-test("the silent sound is a valid file longer than a second", async () => {
-  const world = make();
-  const bytes = Buffer.from(await world.blob.arrayBuffer());
-  assert.equal(bytes.toString("latin1", 0, 4) + bytes.toString("latin1", 8, 16) + bytes.toString("latin1", 36, 40), "RIFFWAVEfmt data");
-  assert.equal(bytes.readUInt32LE(4), bytes.length - 8);
-  assert.equal(bytes.readUInt32LE(40), bytes.length - 44);
-  assert.equal(bytes.readUInt16LE(20), 1);
-  assert.equal(bytes.readUInt16LE(22), 1);
-  assert.equal(bytes.readUInt16LE(34), 8);
-  assert.ok((bytes.length - 44) / bytes.readUInt32LE(28) > 1);
-  assert.ok(bytes.subarray(44).every(x => x === 128));
+test("the silent sound is a small file, because Safari stops a sound made in memory after one round", () => {
+  const { hush } = make();
+  assert.match(hush.src, /^assets\/[\w-]+\.mp3$/);
+  const { size } = fs.statSync(new URL(`../app/${hush.src}`, import.meta.url));
+  assert.ok(size > 10000 && size < 50000);
 });
 
 test("after every tap the lock screen goes back to the song that plays", () => {

@@ -8,18 +8,7 @@
   const LINGER = 20000;
   const DRIFT = 1.5;
 
-  const silence = () => {
-    const rate = 8000;
-    const size = rate * 10;
-    const head = new DataView(new ArrayBuffer(44));
-    ["RIFF", 36 + size, "WAVE", "fmt ", 16, 0x00010001, rate, rate, 0x00080001, "data", size].forEach((part, i) => {
-      if (typeof part === "number") head.setUint32(i * 4, part, true);
-      else [...part].forEach((c, n) => head.setUint8(i * 4 + n, c.charCodeAt(0)));
-    });
-    return URL.createObjectURL(new Blob([head, new Uint8Array(size).fill(128)], { type: "audio/wav" }));
-  };
-
-  const hush = new Audio(silence());
+  const hush = new Audio("assets/silence.mp3");
   hush.loop = true;
 
   let told = { at: 0, time: 0, duration: 0 };
