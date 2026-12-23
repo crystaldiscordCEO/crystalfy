@@ -3,52 +3,57 @@ on:
   push:
     branches: [phone-files]
 permissions:
-  actions: read
   contents: write
+concurrency:
+  group: phone-files
+  cancel-in-progress: true
 jobs:
-  ipa:
+  safari:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-26, model: iPhone 17, name: new }
+          - { os: macos-15, model: iPhone 16, name: old }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install -q xcodegen
+      - run: |
+          mkdir -p /tmp/shots
+          runtime="$(xcrun simctl list runtimes -j | jq -r '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS")))]|sort_by(.version|split(".")|map(tonumber))|last|.identifier')"
+          echo "$runtime" | tee /tmp/shots/runtime.txt
+          id="$(xcrun simctl create probe "${{ matrix.model }}" "$runtime")"
+          echo "ID=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id"
+          xcrun simctl spawn "$id" defaults write .GlobalPreferences AppleLanguages -array ru-RU
+          xcrun simctl spawn "$id" defaults write .GlobalPreferences AppleLocale -string ru_RU
+          xcrun simctl shutdown "$id"
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id"
+      - run: xcodegen
+      - run: xcodebuild test -project Probe.xcodeproj -scheme Probe -destination "id=$ID" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.name }}
+          path: /tmp/shots
+  share:
+    needs: safari
+    if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: ios
-          run-id: 51220713342
-          github-token: ${{ github.token }}
-          path: files
+          path: shots
       - run: |
-          sha256sum files/*
-          git config user.name github-actions
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add -f files/Crystalfy.ipa
-          git commit -m "Crystalfy.ipa from run 51220713342"
-          git push origin HEAD:phone-files
-  apk:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_7
-          script: node mobile/tests/android.mjs files/Crystalfy.apk
-      - if: always()
-        run: |
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git checkout --orphan phone-shots
           git rm -rq --cached .
           git add -f shots
-          git commit -qm "Screens of the signed APK"
+          git commit -qm "Safari on the iPhone simulator"
           git push -f origin HEAD:phone-shots
