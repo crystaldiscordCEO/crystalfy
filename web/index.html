@@ -27,6 +27,13 @@
 </div>
 
 <div class="app">
+  <header class="topbar">
+    <button class="search-box" id="searchOpen">
+      <svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6.3 10.9 4.4 4.4-1.4 1.4-4.4-4.4z"/></svg>
+      <input id="search" placeholder="Артист, название или слова из песни" autocomplete="off">
+    </button>
+    <div class="topbar-right"><div class="stats" id="stats"></div><div class="social-top" id="socialTop"></div></div>
+  </header>
   <aside class="sidebar">
     <div class="brand">
       <img src="assets/crystal-64.png" alt="">
@@ -51,13 +58,6 @@
   </aside>
 
   <main class="main glass" id="main">
-    <header class="topbar">
-      <button class="search-box" id="searchOpen">
-        <svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6.3 10.9 4.4 4.4-1.4 1.4-4.4-4.4z"/></svg>
-        <input id="search" placeholder="Артист, название или слова из песни" autocomplete="off">
-      </button>
-      <div class="stats" id="stats"></div>
-    </header>
     <div class="sources" id="sources" role="group" aria-label="Где искать"></div>
     <section class="view" id="view"></section>
   </main>
@@ -84,7 +84,7 @@
       <div class="controls">
         <button class="icon" id="shuffleBtn" title="Перемешать"><svg viewBox="0 0 24 24"><path d="M17 4l4 4-4 4V9h-2.6l-7 9H3v-2h3.4l7-9H17zM3 7h4.4l2 2.6-1.3 1.6L6.4 9H3zm12.4 8H17v-3l4 4-4 4v-3h-2.6l-2.1-2.7 1.3-1.6z"/></svg></button>
         <button class="icon" id="prevBtn" title="Назад"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3.5 7L19 5v14z"/></svg></button>
-        <button class="play" id="playBtn" title="Пробел"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+        <button class="play" id="playBtn" title="Играть или пауза (Пробел)"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 4.5v15l13-7.5z"/></svg></button>
         <button class="icon" id="nextBtn" title="Вперед"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg></button>
         <button class="icon" id="repeatBtn" title="Повтор"><svg viewBox="0 0 24 24"><path d="M7 7h10V4l4 4-4 4V9H7v3H5V9a2 2 0 0 1 2-2zm10 10H7v3l-4-4 4-4v3h10v-3h2v3a2 2 0 0 1-2 2z"/></svg></button>
       </div>
@@ -139,6 +139,9 @@
 <div class="toasts" id="toasts"></div>
 <div class="drop" id="drop"><div><img src="assets/crystal.png" alt=""><b>Отпусти, чтобы добавить</b><span>Плагин, тема, .lrc с текстом или файл плейлиста</span></div></div>
 
+<script src="variant.js"></script>
+<script src="chimes.js"></script>
+<script src="silent.js"></script>
 <script src="js/config.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/art.js"></script>
@@ -151,22 +154,29 @@
 <script src="js/playlists.js"></script>
 <script src="js/card.js"></script>
 <script src="js/panel.js"></script>
+<script src="js/trail.js"></script>
 <script src="js/phone.js"></script>
-<script src="variant.js"></script>
-<script src="silent.js"></script>
+<script src="js/gestures.js"></script>
+<script src="js/keyboard.js"></script>
 <script src="js/lock-screen.js"></script>
 <script src="js/plugin-host.js"></script>
 <script src="js/pulse.js"></script>
 <script src="js/scenes.js"></script>
 <script src="js/plus.js"></script>
+<script src="js/chime.js"></script>
 <script src="js/live-themes.js"></script>
 <script src="js/motion.js"></script>
 <script src="js/cropper.js"></script>
 <script src="js/decor.js"></script>
 <script src="js/looks.js"></script>
 <script src="js/badges.js"></script>
+<script src="js/tips.js"></script>
 <script src="js/people.js"></script>
 <script src="js/profile.js"></script>
+<script src="js/chime-page.js"></script>
+<script src="js/knock.js"></script>
+<script src="js/friends-view.js"></script>
+<script src="js/friends.js"></script>
 <script src="js/profile-editor.js"></script>
 <script src="js/smart-lists.js"></script>
 <script src="js/files.js"></script>
@@ -217,6 +227,7 @@
 <script src="plugins/volume-percent.js"></script>
 <script src="js/native.js"></script>
 <script src="js/updater.js"></script>
+<script src="js/renew.js"></script>
 <script src="js/home-screen.js"></script>
 <script src="js/boot.js"></script>
 <script src="probe.js"></script>

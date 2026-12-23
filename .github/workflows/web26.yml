@@ -13,9 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: a31, ios: "26", hush: still, on: macos-26, test: testMoved }
-          - { name: b31, ios: "26", hush: still, on: macos-15, test: testMoved }
-          - { name: c31, ios: "18", hush: still, on: macos-15, test: testMoved }
+          - { name: a32, ios: "26", hush: still, on: macos-26, test: testWait }
+          - { name: c32, ios: "18", hush: still, on: macos-15, test: testWait }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 45
     steps:

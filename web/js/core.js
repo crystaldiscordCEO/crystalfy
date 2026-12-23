@@ -1402,6 +1402,7 @@ const coreViews = {
         ${settingRow("viz", "Визуализатор", "Маленький спектр рядом с громкостью")}
         ${settingRow("smooth", "60 кадров для круга и волн", "Двигаются плавнее, но видеокарта занята почти вдвое сильнее. В фоне все равно замирают")}
         ${settingRow("eco", "Эко-режим", "Выключает анимации, размытие и визуализатор. Для слабых ПК")}
+        <button class="row-set" data-page="sounds"><span><b>Звуки уведомлений</b><small>Громкость и мелодия сообщений, приглашений и заявок</small></span><em>Открыть</em></button>
       </div>`;
     events.emit("themes-view", $("#customThemes"));
   }
@@ -1813,7 +1814,7 @@ function popover(anchor, items, title) {
   const r = anchor.getBoundingClientRect();
   const pr = el.getBoundingClientRect();
   el.style.left = Math.min(window.innerWidth - pr.width - 12, Math.max(12, r.left + r.width / 2 - pr.width / 2)) + "px";
-  el.style.top = (r.top - pr.height - 10 < 12 ? Math.min(r.bottom + 10, window.innerHeight - pr.height - 12) : r.top - pr.height - 10) + "px";
+  el.style.top = (r.top < window.innerHeight / 2 || r.top - pr.height - 10 < 12 ? Math.min(r.bottom + 10, window.innerHeight - pr.height - 12) : r.top - pr.height - 10) + "px";
   el.addEventListener("click", e => {
     const b = e.target.closest("button[data-i]");
     if (!b) return;
@@ -2197,7 +2198,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "1.1.5",
+  version: "1.1.9",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) {
