@@ -43,6 +43,16 @@
     tell();
   };
 
+  const renew = () => {
+    if (hush.paused || !hush.duration) return;
+    hush.loop = false;
+    hush.currentTime = hush.duration - .2;
+  };
+
+  hush.addEventListener("ended", () => {
+    hush.loop = true;
+    sound(wanted());
+  });
   hush.addEventListener("timeupdate", () => {
     if (wanted()) idle = 0;
     else if (!idle) idle = Date.now();
@@ -54,8 +64,12 @@
     [300, 600, 900].forEach(ms => setTimeout(() => sound(wanted() || !hush.paused), ms));
   }, true);
 
-  events.on("play", () => { clearTimeout(resting); sound(wanted()); });
-  events.on("pause", () => { tell(); clearTimeout(resting); resting = setTimeout(() => hush.pause(), 300); });
+  events.on("play", () => {
+    clearTimeout(resting);
+    if (hush.paused || !wanted()) sound(wanted());
+    else { tell(); renew(); }
+  });
+  events.on("pause", () => { tell(); clearTimeout(resting); resting = setTimeout(renew, 300); });
   events.on("ended", () => clearTimeout(resting));
   events.on("time", time => {
     const passed = media.paused ? 0 : (Date.now() - told.at) / 1000;

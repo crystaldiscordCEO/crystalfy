@@ -8,13 +8,13 @@ const file = new URL("../app/js/lock-screen.js", import.meta.url);
 const make = ({ safari = true, engine = "soundcloud" } = {}) => {
   const heard = new Map();
   const buttons = new Map();
-  const world = { sounds: [], places: [], sought: [], now: 0, timers: [], tap: null };
+  const world = { sounds: [], places: [], sought: [], now: 0, trusted: 0, timers: [], tap: null };
   const song = { id: "1", engine };
   const media = { engine: engine === "audius" ? null : {}, paused: true, currentTime: 0, duration: 200, playbackRate: 1 };
 
   class Audio {
     constructor(src) {
-      Object.assign(this, { src, loop: false, paused: true, readyState: 0, starts: 0, on: {} });
+      Object.assign(this, { src, loop: false, paused: true, readyState: 0, starts: 0, touched: 0, duration: 10, currentTime: 0, on: {} });
       world.sounds.push(this);
     }
     addEventListener(name, fn) { this.on[name] = fn; }
@@ -22,9 +22,28 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
     async play() {
       this.starts++;
       if (!this.readyState) throw new Error("no tap yet");
+      this.touch();
       this.paused = false;
     }
-    pause() { this.paused = true; }
+    pause() {
+      this.touch();
+      this.paused = true;
+    }
+    touch() { if (world.now < world.trusted) this.touched = world.now; }
+    run(ms) {
+      if (this.paused) return;
+      this.currentTime += ms / 1000;
+      if (this.currentTime >= this.duration) {
+        this.currentTime = 0;
+        if (!this.loop) {
+          this.paused = true;
+          world.trusted = world.now + 1000;
+          this.on.ended?.();
+          return;
+        }
+      }
+      this.on.timeupdate();
+    }
   }
 
   const mediaSession = {
@@ -41,7 +60,7 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
     Crystal, Audio,
     window: { Crystal },
     navigator: { mediaSession },
-    document: { addEventListener: (name, fn) => { world.tap = fn; } },
+    document: { addEventListener: (name, fn) => { world.tap = () => { world.trusted = world.now + 1000; fn(); }; } },
     Date: { now: () => world.now },
     setTimeout: (fn, ms = 0) => world.timers.push({ fn, at: world.now + ms }),
     clearTimeout: id => { if (id) world.timers[id - 1].fn = () => {}; }
@@ -55,10 +74,11 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
     end() { media.paused = true; tell("pause"); tell("ended"); },
     time(at) { media.currentTime = at; tell("time", at); },
     pass(ms) {
-      world.now += ms;
-      world.timers.forEach(t => { if (t.at <= world.now) { t.fn(); t.fn = () => {}; } });
-      const { hush } = this;
-      if (hush && !hush.paused) hush.on.timeupdate();
+      for (let left = ms; left > 0; left -= 50) {
+        world.now += Math.min(left, 50);
+        world.timers.forEach(t => { if (t.at <= world.now) { t.fn(); t.fn = () => {}; } });
+        this.hush?.run(Math.min(left, 50));
+      }
     }
   });
 };
@@ -71,7 +91,7 @@ test("the lock screen keeps a silent sound only while a song plays", () => {
   assert.equal(world.hush.paused, false);
   assert.equal(world.hush.loop, true);
   world.pause();
-  world.pass(400);
+  world.pass(600);
   assert.equal(world.hush.paused, true);
 });
 
@@ -104,6 +124,34 @@ test("the silent sound lives through a change of songs", () => {
   world.play();
   world.pass(30000);
   assert.equal(world.hush.paused, false);
+});
+
+test("when a song starts without a tap, the silent sound becomes the newest one again", () => {
+  const world = make();
+  world.tap();
+  world.play();
+  world.pass(30000);
+  world.end();
+  const ended = world.now;
+  world.pass(400);
+  world.play();
+  world.pass(1000);
+  assert.ok(world.hush.touched > ended);
+  assert.equal(world.hush.paused, false);
+  assert.equal(world.hush.loop, true);
+});
+
+test("after a pause from the lock screen the card stays with the player", () => {
+  const world = make();
+  world.tap();
+  world.play();
+  world.pass(30000);
+  world.pause();
+  const paused = world.now;
+  world.pass(1000);
+  assert.ok(world.hush.touched > paused);
+  assert.equal(world.hush.paused, true);
+  assert.equal(world.hush.loop, true);
 });
 
 test("the silent sound stops when the next song does not start", () => {
