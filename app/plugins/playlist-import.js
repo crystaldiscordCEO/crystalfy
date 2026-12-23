@@ -540,7 +540,7 @@ Crystal.plugin({
       title: "Перенос плейлистов",
       icon: '<svg viewBox="0 0 24 24"><path d="M11 4h2v9l3.5-3.5 1.4 1.4L12 16.8l-5.9-5.9 1.4-1.4L11 13zM5 18h14v2H5z"/></svg>',
       render(view) {
-        view.innerHTML = `<h1>Перенос плейлистов</h1><div class="sub">Вставь ссылку, остальное сделаю сам. Входить в аккаунт не нужно</div>
+        view.innerHTML = `<h1>Перенос плейлистов</h1><div class="sub">${Crystal.phone.safari ? "Safari не дает читать плейлисты по ссылке. Перенеси их в Crystalfy на компьютере или Android, там открой «Облако», нажми «Сохранить файл», а здесь в том же разделе открой этот файл" : "Вставь ссылку, остальное сделаю сам. Входить в аккаунт не нужно"}</div>
           <div class="imp-box">
             <div class="imp-line">
               <span class="imp-ico idle"></span>

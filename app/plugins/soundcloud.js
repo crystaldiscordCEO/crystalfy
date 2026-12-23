@@ -390,7 +390,155 @@ Crystal.plugin({
       widget.bind(E.ERROR, () => emit("error"));
     };
 
-    const engine = {
+    const safariEngine = () => {
+      const AHEAD = 6;
+      const WARM_UP = 1500;
+      const PATIENCE = 2500;
+      const SILENCE = 15000;
+      const QUIET = 10000;
+      const windows = new Map();
+      const ask = api.ui.element('<button class="btn sc-ask" hidden>Нажми, чтобы включить</button>');
+      let now = null;
+      let tap = false;
+      api.ui.css(`
+        .sc-ask { position: fixed; left: 50%; bottom: calc(var(--dock, 0px) + var(--mini, 96px) + var(--low, 0px) + 22px); transform: translateX(-50%); z-index: 58; white-space: nowrap; background: var(--accent); box-shadow: 0 14px 40px -10px #000; }
+        .sc-ask[hidden], body.card-open .sc-ask { display: none; }
+      `);
+
+      const open = ref => {
+        if (windows.has(ref)) return windows.get(ref);
+        const { READY, PLAY, PAUSE, FINISH, PLAY_PROGRESS, ERROR } = SC.Widget.Events;
+        const frame = document.createElement("iframe");
+        frame.allow = "autoplay; encrypted-media";
+        frame.src = `${trackUrl(ref)}&single_active=false`;
+        frame.tabIndex = -1;
+        frame.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:0";
+        holder.append(frame);
+        const widget = SC.Widget(frame);
+        const w = { frame, widget, ready: false, free: false, starting: false, paused: true, at: 0, length: 0 };
+        const mine = fn => e => { if (w === now) fn(e); };
+        w.loaded = new Promise(done => { w.warm = () => { w.ready = true; done(); }; });
+        widget.bind(READY, () => setTimeout(w.warm, WARM_UP));
+        widget.bind(PLAY, () => {
+          if (w !== now) { widget.pause(); return; }
+          widget.isPaused(mine(idle => {
+            if (idle) return;
+            w.paused = false;
+            widget.getDuration(mine(ms => { w.length = ms / 1000; emit("loadedmetadata"); }));
+            emit("play");
+          }));
+        });
+        widget.bind(PAUSE, mine(() => {
+          if (w.starting) { refuse(w); return; }
+          w.paused = true;
+          emit("pause");
+        }));
+        widget.bind(PLAY_PROGRESS, e => {
+          w.warm();
+          if (w !== now) return;
+          w.at = e.currentPosition / 1000;
+          if (w.at) w.starting = false;
+          emit("timeupdate");
+        });
+        widget.bind(FINISH, mine(() => { w.paused = true; emit("ended"); }));
+        widget.bind(ERROR, mine(() => emit("error")));
+        windows.set(ref, w);
+        return w;
+      };
+
+      const close = ref => {
+        const w = windows.get(ref);
+        if (!w) return;
+        if (w === now) now = null;
+        w.frame.remove();
+        windows.delete(ref);
+      };
+
+      const arrange = () => {
+        const { ids, index } = api.player.queue();
+        const refs = (from, to) => ids.slice(Math.max(0, from), to).map(api.lib.byId).filter(t => t?.engine === "soundcloud").map(t => t.ref);
+        const next = refs(index + 1, index + 1 + AHEAD * 2).slice(0, AHEAD);
+        const keep = [...refs(index - 1, index), ...next];
+        [...windows.keys()].filter(ref => windows.get(ref) !== now && !keep.includes(ref)).forEach(close);
+        next.forEach(open);
+      };
+
+      const invite = async () => {
+        const w = now;
+        await Promise.race([Promise.all([...windows.values()].map(x => x.loaded)), new Promise(done => setTimeout(done, PATIENCE))]);
+        if (w && w === now && w.paused) ask.hidden = false;
+      };
+
+      const refuse = w => {
+        w.starting = w.free = false;
+        w.paused = true;
+        emit("pause");
+        invite();
+      };
+
+      const halt = () => {
+        ask.hidden = true;
+        if (!now) return;
+        now.starting = false;
+        now.widget.pause();
+      };
+
+      const touch = () => {
+        tap = true;
+        setTimeout(() => { tap = false; });
+        windows.forEach(w => {
+          if (w === now || w.free || !w.ready) return;
+          w.free = true;
+          w.widget.play();
+        });
+      };
+
+      const prepare = () => loadScript().then(arrange, e => console.warn("[soundcloud]", e.message));
+
+      ask.addEventListener("click", () => api.player.play());
+      document.addEventListener("click", touch, true);
+      api.onDispose(() => document.removeEventListener("click", touch, true));
+      api.on("trackchange", prepare);
+      api.on("matched", prepare);
+
+      return {
+        get currentTime() { return now?.at || 0; },
+        set currentTime(v) { if (now) { now.at = v; now.widget.seekTo(v * 1000); } },
+        get duration() { return now?.length || 0; },
+        get paused() { return now?.paused ?? true; },
+        get volume() { return volume; },
+        set volume(v) { volume = v; now?.widget.setVolume(v * 100); },
+        async load(t) {
+          halt();
+          now = null;
+          await loadScript();
+          const w = now = open(t.ref);
+          if (w.at) w.widget.seekTo(0);
+          Object.assign(w, { at: 0, paused: true, length: t.duration || w.length });
+          arrange();
+          const ready = await Promise.race([w.loaded.then(() => true), new Promise(done => setTimeout(done, SILENCE))]);
+          if (!ready) { close(t.ref); throw new Error("SoundCloud не отвечает"); }
+        },
+        async play() {
+          if (!now) return;
+          if (!now.ready || !now.free && !tap) { invite(); return; }
+          const w = now;
+          ask.hidden = true;
+          w.free = w.starting = true;
+          w.widget.play();
+          setTimeout(() => {
+            if (w !== now || !w.starting) return;
+            w.widget.pause();
+            refuse(w);
+          }, QUIET);
+        },
+        pause: halt,
+        stop() { halt(); now = null; },
+        rest() { [...windows.keys()].forEach(close); }
+      };
+    };
+
+    const widgetEngine = {
       get currentTime() { return cur; },
       set currentTime(v) { cur = v; widget?.seekTo(v * 1000); },
       get duration() { return dur; },
@@ -426,6 +574,6 @@ Crystal.plugin({
       }
     };
 
-    const emit = api.addEngine("soundcloud", engine);
+    const emit = api.addEngine("soundcloud", Crystal.phone.safari ? safariEngine() : widgetEngine);
   }
 });

@@ -568,6 +568,13 @@ Crystal.plugin({
       }
     };
 
+    if (Crystal.phone.safari) {
+      const prepare = () => loadApi().catch(e => console.warn("youtube", e.message));
+      delete engine.rest;
+      document.addEventListener("click", prepare, { capture: true, once: true });
+      api.onDispose(() => document.removeEventListener("click", prepare, true));
+    }
+
     const emit = api.addEngine("youtube", engine);
     shape();
     api.onDispose(() => { clearInterval(timer); clearTimeout(settling); player?.destroy?.(); document.body.classList.remove("video"); });

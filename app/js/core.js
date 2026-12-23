@@ -205,7 +205,7 @@ async function netFetch(url, opts = {}) {
   catch (e) {
     if (!location.protocol.startsWith("http") || !proxied) throw new Error("Сервис не отвечает, проверь интернет");
     const r = await fetch("/proxy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, method: opts.method || "GET", headers: opts.headers || {}, body: opts.body || "" }) });
-    if (r.status === 404) throw new Error("Запусти Crystalfy как приложение");
+    if (r.status === 404 || r.status === 405) throw new Error(Crystal.phone?.safari ? "Safari сюда не пускает. Сделай это в Crystalfy на компьютере или Android" : "Запусти Crystalfy как приложение");
     return r;
   }
 }
@@ -339,8 +339,8 @@ const admit = list => {
 };
 
 function matchAhead() {
-  const ahead = byId(state.queue[state.index + 1]);
-  if (ahead && worthMatching(ahead, true)) matchTrack(ahead, true);
+  const reach = Crystal.phone?.safari ? 6 : 1;
+  state.queue.slice(state.index + 1, state.index + 1 + reach).map(byId).forEach(t => { if (t && worthMatching(t, true)) matchTrack(t, true); });
 }
 
 const IDLE = 180000;
@@ -751,7 +751,7 @@ async function play() {
     $("#search").focus();
     return toast("Сначала найди трек в поиске");
   }
-  if (!media.engine && window.CrystalShell?.platform !== "ios") {
+  if (!media.engine && Crystal.phone?.platform !== "ios") {
     const ctx = graph.ensure();
     if (ctx.state === "suspended") await ctx.resume();
   }
@@ -866,7 +866,14 @@ function updateNowPlaying() {
   renderPanel();
   renderFsLyrics();
   events.emit("nowplaying", t);
-  if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: t.album });
+  showOutside(t);
+}
+
+function showOutside(t) {
+  if (!("mediaSession" in navigator)) return;
+  const about = { title: t.title, artist: t.artist, album: t.album };
+  try { navigator.mediaSession.metadata = new MediaMetadata({ ...about, artwork: t.art ? [{ src: t.art }] : [] }); }
+  catch { navigator.mediaSession.metadata = new MediaMetadata(about); }
 }
 
 function setPlayIcon() {

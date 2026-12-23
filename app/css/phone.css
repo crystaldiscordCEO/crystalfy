@@ -149,3 +149,18 @@ body.phone .popover { max-width: calc(100vw - 24px); }
   body.phone.card-open .yt-card { inset: auto auto 8px 12px; transform: none; }
   body.phone.card-open.video .fs-stage { height: 110px; visibility: visible; }
 }
+
+.home-screen { place-items: center; padding-top: 0; z-index: 61; }
+.home-screen .modal-card { width: min(420px, calc(100vw - 24px)); padding: 26px 22px 20px; text-align: center; }
+.home-screen img { width: 72px; border-radius: 17px; }
+.home-screen h2 { margin-top: 14px; font-size: 24px; line-height: 1.15; letter-spacing: -.6px; text-wrap: balance; }
+.home-screen .sub { margin: 8px 0 18px; font-size: 14px; }
+.home-screen ol { display: grid; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; text-align: left; }
+.home-screen li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--surface); font-size: 15px; line-height: 1.35; }
+.home-screen li i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: var(--surface-2); }
+.home-screen svg { width: 22px; height: 22px; fill: currentColor; }
+.home-screen li b { font-weight: inherit; white-space: nowrap; }
+.home-screen li b svg { width: 20px; height: 20px; vertical-align: -5px; }
+body:has(.home-screen) .modal:not(.home-screen) { display: none; }
+.home-screen .btn { width: 100%; justify-content: center; }
+.home-screen .btn + .btn { margin-top: 8px; }

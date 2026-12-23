@@ -1,0 +1,250 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+import vm from "node:vm";
+
+const code = fs.readFileSync(new URL("../app/plugins/soundcloud.js", import.meta.url), "utf8");
+const Events = { READY: "ready", PLAY: "play", PAUSE: "pause", FINISH: "finish", PLAY_PROGRESS: "progress", ERROR: "error" };
+const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(done => setImmediate(done)); };
+const anything = new Proxy(function () {}, { get: (_, key) => (key === Symbol.toPrimitive ? () => "" : anything), apply: () => anything });
+
+const make = count => {
+  const windows = new Map();
+  const heard = new Map();
+  const silent = new Set();
+  const cold = new Set();
+  const said = [];
+  const songs = Array.from({ length: count }, (_, i) => ({ id: `sc_${i + 1}`, ref: String(i + 1), engine: "soundcloud", duration: 200 }));
+  const queue = { ids: songs.map(t => t.id), index: 0 };
+  let engine = null;
+  let ask = null;
+  let tapping = false;
+  let slow = [];
+
+  const Widget = frame => {
+    const on = {};
+    const ref = decodeURIComponent(frame.src).match(/tracks\/(\d+)/)[1];
+    const reach = () => { if (windows.get(ref) !== w) throw new TypeError("the window is gone"); };
+    const w = {
+      frame, on, free: false, playing: false, stuck: false, warm: false,
+      bind(name, fn) {
+        on[name] = fn;
+        if (name !== Events.READY || silent.has(ref)) return;
+        setImmediate(() => { fn(); if (!cold.has(ref)) setImmediate(w.warmUp); });
+      },
+      warmUp() {
+        w.warm = true;
+        on.play();
+        on.progress({ currentPosition: 0 });
+      },
+      play() {
+        reach();
+        w.free ||= tapping && w.warm;
+        const allowed = w.free;
+        setImmediate(() => {
+          w.playing = allowed || w.stuck;
+          on.play();
+          if (w.stuck) return;
+          if (!allowed) { w.playing = false; on.pause(); }
+          else if (w.playing) on.progress({ currentPosition: 500 });
+        });
+      },
+      pause() { reach(); if (w.playing) { w.playing = false; setImmediate(on.pause); } },
+      seekTo: reach, setVolume: reach,
+      getDuration: fn => fn(200000),
+      isPaused: fn => fn(!w.playing)
+    };
+    windows.set(ref, w);
+    return w;
+  };
+  Widget.Events = Events;
+
+  const element = html => {
+    const el = { hidden: / hidden/.test(html), append() {}, addEventListener: (name, fn) => { el.press = fn; } };
+    if (html.includes("sc-ask")) ask = el;
+    return el;
+  };
+  const document = {
+    head: anything, body: anything,
+    createElement: () => ({ style: {}, remove() { windows.delete(decodeURIComponent(this.src).match(/tracks\/(\d+)/)[1]); } }),
+    addEventListener: (name, fn) => heard.set(name, fn),
+    removeEventListener() {}
+  };
+  const api = {
+    audio: { volume: 1 },
+    player: { queue: () => queue, play: () => engine.play() },
+    lib: { byId: id => songs.find(t => t.id === id), netFetch: anything },
+    storage: { get: (_, value) => value, set() {} },
+    ui: { element, css() {}, toast() {}, navigate() {} },
+    on: (name, fn) => heard.set(name, fn),
+    onDispose() {}, addSearchProvider() {}, addUpgrader() {},
+    addEngine: (_, given) => { engine = given; return name => said.push(name); }
+  };
+  const Crystal = { phone: { safari: true }, services: {}, artists: anything, plugin: def => def.start(api) };
+  const window = { SC: { Widget }, CRYSTALFY_CONFIG: {} };
+  const later = (fn, ms = 0) => { if (ms) slow.push(fn); else setImmediate(fn); };
+  vm.runInContext(code, vm.createContext({ Crystal, window, SC: window.SC, document, localStorage: { removeItem() {} }, console, setTimeout: later, clearTimeout() {}, AbortSignal, URL }));
+
+  return {
+    said, windows, silent, cold, songs, engine, ask,
+    song: async i => { queue.index = i; await engine.load(songs[i]); await engine.play(); await settle(); },
+    tap: async (fn = () => {}) => { tapping = true; heard.get("click")(); await fn(); tapping = false; await settle(); },
+    wait: async () => { const due = slow; slow = []; due.forEach(fn => fn()); await settle(); },
+    playing: () => [...windows].filter(([, w]) => w.playing).map(([ref]) => +ref),
+    free: () => [...windows].filter(([, w]) => w.free).map(([ref]) => +ref)
+  };
+};
+
+test("in Safari a new song waits for a tap while the next six open", async () => {
+  const world = make(10);
+  await world.song(0);
+  assert.deepEqual([...world.windows.keys()], ["1", "2", "3", "4", "5", "6", "7"]);
+  assert.ok([...world.windows.values()].every(w => w.frame.src.includes("single_active=false")));
+  assert.deepEqual(world.playing(), []);
+  assert.equal(world.engine.paused, true);
+  assert.equal(world.ask.hidden, false);
+});
+
+test("one tap starts the song and lets the next six play later", async () => {
+  const world = make(10);
+  await world.song(0);
+  await world.tap(() => world.ask.press());
+  assert.deepEqual(world.playing(), [1]);
+  assert.deepEqual(world.free(), [1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(world.engine.paused, false);
+  assert.equal(world.ask.hidden, true);
+});
+
+test("songs go one after another without taps until the open ones run out", async () => {
+  const world = make(10);
+  await world.song(0);
+  await world.tap(() => world.ask.press());
+  for (let i = 1; i <= 6; i++) {
+    await world.song(i);
+    assert.deepEqual(world.playing(), [i + 1]);
+    assert.equal(world.ask.hidden, true);
+  }
+  await world.song(7);
+  assert.deepEqual(world.playing(), []);
+  assert.equal(world.ask.hidden, false);
+});
+
+test("any later tap lets more songs play", async () => {
+  const world = make(12);
+  await world.song(0);
+  await world.tap(() => world.ask.press());
+  await world.song(1);
+  await world.song(2);
+  await world.tap();
+  assert.deepEqual(world.playing(), [3]);
+  assert.deepEqual(world.free(), [2, 3, 4, 5, 6, 7, 8, 9]);
+});
+
+test("windows of songs that are gone from the queue are closed", async () => {
+  const world = make(20);
+  await world.song(0);
+  await world.tap(() => world.ask.press());
+  await world.song(12);
+  assert.deepEqual([...world.windows.keys()], ["13", "14", "15", "16", "17", "18", "19"]);
+});
+
+test("going back to the previous song needs no new tap", async () => {
+  const world = make(12);
+  await world.song(0);
+  await world.tap(() => world.ask.press());
+  await world.song(1);
+  await world.song(2);
+  assert.deepEqual([...world.windows.keys()], ["2", "3", "4", "5", "6", "7", "8", "9"]);
+  await world.song(1);
+  assert.deepEqual(world.playing(), [2]);
+  assert.equal(world.ask.hidden, true);
+});
+
+test("when Safari refuses anyway, the player asks for a tap again", async () => {
+  const world = make(3);
+  await world.song(0);
+  await world.tap(() => world.ask.press());
+  world.windows.get("2").free = false;
+  await world.song(1);
+  assert.equal(world.engine.paused, true);
+  assert.equal(world.ask.hidden, false);
+  await world.tap(() => world.ask.press());
+  assert.deepEqual(world.playing(), [2]);
+});
+
+test("a start that the window only reports is not taken for music", async () => {
+  const world = make(3);
+  await world.song(0);
+  assert.ok(world.windows.get("1").warm);
+  assert.equal(world.engine.paused, true);
+  assert.equal(world.said.includes("play"), false);
+  assert.equal(world.ask.hidden, false);
+});
+
+test("a tap does not count for a window that is not ready for it yet", async () => {
+  const world = make(3);
+  world.cold.add("2");
+  await world.song(0);
+  await world.tap(() => world.engine.play());
+  assert.deepEqual(world.playing(), [1]);
+  assert.deepEqual(world.free(), [1, 3]);
+  world.windows.get("2").warm = true;
+  await world.wait();
+  await world.tap();
+  assert.deepEqual(world.free(), [1, 2, 3]);
+  await world.song(1);
+  assert.deepEqual(world.playing(), [2]);
+});
+
+test("when a started song stays silent, the player asks for a tap again", async () => {
+  const world = make(3);
+  await world.song(0);
+  world.windows.get("1").stuck = true;
+  await world.tap(() => world.ask.press());
+  assert.equal(world.engine.paused, false);
+  assert.equal(world.ask.hidden, true);
+  await world.wait();
+  assert.equal(world.engine.paused, true);
+  assert.equal(world.ask.hidden, false);
+  world.windows.get("1").stuck = false;
+  await world.tap(() => world.ask.press());
+  assert.deepEqual(world.playing(), [1]);
+  assert.equal(world.engine.paused, false);
+  assert.equal(world.ask.hidden, true);
+  await world.wait();
+  assert.equal(world.engine.paused, false);
+});
+
+test("when SoundCloud does not answer, the next song still plays", async () => {
+  const world = make(3);
+  world.silent.add("1");
+  const failed = assert.rejects(world.engine.load(world.songs[0]), /не отвечает/);
+  await settle();
+  await world.wait();
+  await failed;
+  world.engine.volume = 0.5;
+  world.engine.stop();
+  await world.song(1);
+  await world.tap(() => world.ask.press());
+  assert.deepEqual(world.playing(), [2]);
+});
+
+test("a song tapped after its window opened starts at once", async () => {
+  const world = make(5);
+  await world.song(0);
+  await world.tap(() => world.song(1));
+  assert.deepEqual(world.playing(), [2]);
+  assert.equal(world.ask.hidden, true);
+});
+
+test("the player hears only the current song", async () => {
+  const world = make(5);
+  await world.song(0);
+  await world.tap(() => world.ask.press());
+  world.said.length = 0;
+  world.windows.get("3").on.pause();
+  world.windows.get("3").on.finish();
+  assert.deepEqual(world.said, []);
+  world.windows.get("1").on.finish();
+  assert.deepEqual(world.said, ["ended"]);
+});
