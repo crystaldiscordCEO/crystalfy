@@ -1,0 +1,25 @@
+Test Case '-[ProbeUITests.WebTests testLive]' started.
+2026-12-23 13:37:42.315676+0000 ProbeUITests-Runner[10346:36391] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:37:46.478736+0000 ProbeUITests-Runner[10346:37156] [connection] nw_endpoint_flow_failed_with_error [C2.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:37:50.235149+0000 ProbeUITests-Runner[10346:36391] [connection] nw_endpoint_flow_failed_with_error [C3.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:38:50.782889+0000 ProbeUITests-Runner[10346:39517] [connection] nw_endpoint_flow_failed_with_error [C4.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:38:58.457164+0000 ProbeUITests-Runner[10346:45390] [connection] nw_endpoint_flow_failed_with_error [C5.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:39:04.397987+0000 ProbeUITests-Runner[10346:36391] [connection] nw_endpoint_flow_failed_with_error [C6.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:39:06.370113+0000 ProbeUITests-Runner[10346:36391] [connection] nw_endpoint_flow_failed_with_error [C7.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:39:17.335499+0000 ProbeUITests-Runner[10346:36347] [connection] nw_endpoint_flow_failed_with_error [C8.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:39:21.734962+0000 ProbeUITests-Runner[10346:36347] [connection] nw_endpoint_flow_failed_with_error [C9.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:39:32.276892+0000 ProbeUITests-Runner[10346:36391] [connection] nw_endpoint_flow_failed_with_error [C10.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:39:49.050255+0000 ProbeUITests-Runner[10346:36347] [connection] nw_endpoint_flow_failed_with_error [C11.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:40:04.493329+0000 ProbeUITests-Runner[10346:39517] [connection] nw_endpoint_flow_failed_with_error [C12.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:40:28.925797+0000 ProbeUITests-Runner[10346:36347] [connection] nw_endpoint_flow_failed_with_error [C13.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:41:16.616824+0000 ProbeUITests-Runner[10346:46081] [connection] nw_endpoint_flow_failed_with_error [C14.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:41:28.502874+0000 ProbeUITests-Runner[10346:45706] [connection] nw_endpoint_flow_failed_with_error [C15.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:41:37.802779+0000 ProbeUITests-Runner[10346:45706] [connection] nw_endpoint_flow_failed_with_error [C16.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:41:50.420254+0000 ProbeUITests-Runner[10346:45390] [connection] nw_endpoint_flow_failed_with_error [C17.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:41:55.649771+0000 ProbeUITests-Runner[10346:46081] [connection] nw_endpoint_flow_failed_with_error [C18.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:42:13.269817+0000 ProbeUITests-Runner[10346:46081] [connection] nw_endpoint_flow_failed_with_error [C19.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 13:42:31.655485+0000 ProbeUITests-Runner[10346:46081] [connection] nw_endpoint_flow_failed_with_error [C20.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[ProbeUITests.WebTests testLive]' passed (393.840 seconds).
+Test Suite 'WebTests' passed at 2026-12-23 13:43:30.598.
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-23 13:43:30.601.
+Test Suite 'Selected tests' passed at 2026-12-23 13:43:30.603.
