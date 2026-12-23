@@ -1,11 +1,11 @@
-name: web player 15
+name: web player 16
 on:
   push:
     branches: [phone-files]
 permissions:
   contents: write
 concurrency:
-  group: web-player-15
+  group: web-player-16
   cancel-in-progress: true
 jobs:
   safari:
@@ -13,11 +13,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: a15, ios: "26", test: testLive, hush: mp3 }
-          - { name: b15, ios: "26", test: testTab, hush: mp3 }
-          - { name: c15, ios: "26", test: testTab, hush: bare }
-          - { name: d15, ios: "26", test: testCard, hush: cover }
-    runs-on: macos-26
+          - { name: a16, ios: "26", test: testLive, hush: mp3, on: macos-15-intel }
+          - { name: b16, ios: "26", test: testTab, hush: mp3, on: macos-15-intel }
+          - { name: c16, ios: "26", test: testTab, hush: bare, on: macos-26-intel }
+          - { name: d16, ios: "26", test: testCard, hush: cover, on: macos-26-intel }
+    runs-on: ${{ matrix.on }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
