@@ -3,18 +3,10 @@
   const plain = window.fetch;
   const log = text => plain("/log", { method: "POST", body: `${mode} ${text}`, keepalive: true }).catch(() => {});
   const wait = ms => new Promise(done => setTimeout(done, ms));
-  let turn = 0;
-  window.fetch = async (url, options) => {
-    const asked = String(url).endsWith("/functions/v1/soundcloud") && JSON.parse(options.body).play;
-    if (!asked) return plain(url, options);
-    await plain("/slow?ms=700");
-    log(`stream for ${asked}`);
-    return Response.json({ url: `${location.origin}/tone/${turn++ % 3 + 1}.m3u8` });
-  };
   addEventListener("error", e => log(`error ${e.message} ${e.filename}:${e.lineno}`));
   addEventListener("unhandledrejection", e => log(`rejection ${e.reason?.name} ${e.reason?.message || e.reason}`));
   log("start " + JSON.stringify({ agent: navigator.userAgent, standalone: navigator.standalone, touch: navigator.maxTouchPoints, w: innerWidth, h: innerHeight }));
-  const state = () => JSON.stringify({ time: +Crystal.audio.currentTime.toFixed(1), of: +(Crystal.audio.duration || 0).toFixed(1), paused: Crystal.audio.paused, hidden: document.hidden, engine: Crystal.player.current()?.engine || "page", n: Crystal.state.index, song: Crystal.player.current()?.title?.slice(0, 30) });
+  const state = () => JSON.stringify({ time: +Crystal.audio.currentTime.toFixed(1), of: +(Crystal.audio.duration || 0).toFixed(1), paused: Crystal.audio.paused, hidden: document.hidden, engine: Crystal.player.current()?.engine || "page", frames: document.querySelectorAll(".sc-holder iframe").length, n: Crystal.state.index, song: Crystal.player.current()?.title?.slice(0, 30) });
   const button = (name, top, run) => {
     const b = document.createElement("button");
     b.textContent = name;
@@ -26,7 +18,8 @@
   const go = async () => {
     for (let i = 0; i < 80 && !(window.Crystal?.phone && Crystal.registry.search.has("soundcloud") && Crystal.registry.search.has("audius")); i++) await wait(250);
     await wait(1200);
-    document.querySelectorAll(".modal").forEach(m => m.remove());
+    setInterval(() => document.querySelectorAll(".modal").forEach(m => m.remove()), 400);
+    new MutationObserver(() => log(`ask ${!document.querySelector(".sc-ask").hidden} ${state()}`)).observe(document.querySelector(".sc-ask"), { attributes: true, attributeFilter: ["hidden"] });
     ["trackchange", "play", "pause", "ended"].forEach(name => Crystal.events.on(name, () => log(`event ${name} ${state()}`)));
     const find = async (id, words) => {
       const list = await Crystal.registry.search.get(id).search(words).catch(e => { log(`search ${id} ${e.message}`); return []; });

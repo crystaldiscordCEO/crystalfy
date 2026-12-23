@@ -124,7 +124,11 @@
   body.classList.add("shell", Crystal.phone.platform);
   audio.level = CRYSTALFY_LOUDNESS.MOST;
   document.addEventListener("contextmenu", e => { if (!e.target.closest("input, textarea, [contenteditable]")) e.preventDefault(); });
-  if (!shell) return;
+  if (!shell) {
+    const sound = Crystal.audioElement;
+    document.addEventListener("click", () => { if (!sound.getAttribute("src")) sound.load(); }, { capture: true, once: true });
+    return;
+  }
 
   const openUrl = url => { if (/^https?:\/\//.test(url)) shell.call("open", { url }).catch(() => {}); };
   window.open = url => { openUrl(String(url)); return null; };

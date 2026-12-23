@@ -1,11 +1,11 @@
-name: web player 4
+name: web player 5
 on:
   push:
     branches: [phone-files]
 permissions:
   contents: write
 concurrency:
-  group: web-player-4
+  group: web-player-5
   cancel-in-progress: true
 jobs:
   safari:
@@ -13,8 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-26, model: iPhone 17, name: new, ios: "26" }
-          - { os: macos-15, model: iPhone 16, name: old, ios: "18" }
+          - { os: macos-15, model: iPhone 16, name: a, ios: "26" }
+          - { os: macos-26, model: iPhone 17, name: b, ios: "26" }
+          - { os: macos-15-intel, model: iPhone 16, name: c, ios: "18" }
+          - { os: macos-26-intel, model: iPhone 17, name: d, ios: "26" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -22,26 +24,25 @@ jobs:
       - run: |
           curl -sSfL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
           unzip -q /tmp/xcodegen.zip -d /tmp
-          echo /tmp/xcodegen/bin >> "$GITHUB_PATH"
-      - run: |
           mkdir -p /tmp/shots
           runtime="$(xcrun simctl list runtimes -j | jq -r '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS ${{ matrix.ios }}")))]|sort_by(.version|split(".")|map(tonumber))|last|.identifier')"
           echo "$runtime" | tee /tmp/shots/runtime.txt
           id="$(xcrun simctl create probe "${{ matrix.model }}" "$runtime")"
           echo "ID=$id" >> "$GITHUB_ENV"
+          prefs="$HOME/Library/Developer/CoreSimulator/Devices/$id/data/Library/Preferences"
+          mkdir -p "$prefs"
+          plutil -create xml1 "$prefs/.GlobalPreferences.plist"
+          plutil -insert AppleLanguages -json '["ru-RU"]' "$prefs/.GlobalPreferences.plist"
+          plutil -insert AppleLocale -string ru_RU "$prefs/.GlobalPreferences.plist"
           xcrun simctl boot "$id"
-          xcrun simctl bootstatus "$id"
-          xcrun simctl spawn "$id" defaults write .GlobalPreferences AppleLanguages -array ru-RU
-          xcrun simctl spawn "$id" defaults write .GlobalPreferences AppleLocale -string ru_RU
-          xcrun simctl shutdown "$id"
-          xcrun simctl boot "$id"
-          xcrun simctl bootstatus "$id"
-      - run: xcodegen
-      - run: nohup python3 serve.py web > /tmp/serve.log 2>&1 &
-      - run: xcodebuild test -project Probe.xcodeproj -scheme Probe -destination "id=$ID" CODE_SIGNING_ALLOWED=NO -only-testing:ProbeUITests/WebTests 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log.txt
+          nohup python3 serve.py web > /tmp/serve.log 2>&1 &
+          /tmp/xcodegen/bin/xcodegen
+          xcodebuild build-for-testing -quiet -project Probe.xcodeproj -scheme Probe -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/built CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO 2>&1 | grep -E 'error' | tee /tmp/shots/build.txt || true
+          xcrun simctl bootstatus "$id" | tail -1
+          date
+      - run: xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/WebTests 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log.txt
       - if: always()
         run: |
-          cat /tmp/shots/web.log || true
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git checkout -q --orphan "web-shots-${{ matrix.name }}"

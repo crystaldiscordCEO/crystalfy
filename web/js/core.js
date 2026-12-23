@@ -339,8 +339,8 @@ const admit = list => {
 };
 
 function matchAhead() {
-  const ahead = byId(state.queue[state.index + 1]);
-  if (ahead && worthMatching(ahead, true)) matchTrack(ahead, true);
+  const reach = Crystal.phone?.safari ? 6 : 1;
+  state.queue.slice(state.index + 1, state.index + 1 + reach).map(byId).forEach(t => { if (t && worthMatching(t, true)) matchTrack(t, true); });
 }
 
 const IDLE = 180000;

@@ -54,6 +54,12 @@ final class WebTests: XCTestCase {
     note("\(mode) is not ready")
   }
 
+  func clear() {
+    for app in [safari, home, safari] where tap(app, ["Продолжить", "Continue"], wait: 4) { break }
+    tap(safari, ["Закрыть", "Close"], wait: 2)
+    sleep(1)
+  }
+
   func press(_ y: Double) {
     home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 150, dy: y)).tap()
   }
@@ -76,7 +82,7 @@ final class WebTests: XCTestCase {
       sleep(4)
       XCUIDevice.shared.press(.home)
       note("home pressed")
-      sleep(34)
+      sleep(32)
       if source == "cloud" {
         lock()
         note("locked")
@@ -99,6 +105,8 @@ final class WebTests: XCTestCase {
   func testTab() {
     XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/index.html")!)
     _ = safari.wait(for: .runningForeground, timeout: 30)
+    ready("tab")
+    clear()
     listen("tab") { safari.activate() }
     note("play youtube")
     press(660)
@@ -113,6 +121,7 @@ final class WebTests: XCTestCase {
     XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/index.html")!)
     _ = safari.wait(for: .runningForeground, timeout: 30)
     sleep(4)
+    clear()
     shot("home-0-page", safari)
     if !tap(safari, ["Поделиться", "Share"], wait: 3) {
       tap(safari, ["Еще", "Ещё", "More", "Меню страницы", "Page Menu"], wait: 3)
@@ -122,15 +131,15 @@ final class WebTests: XCTestCase {
     }
     sleep(2)
     shot("home-2-share", safari)
-    if !tap(safari, ["На экран «Домой»", "Add to Home Screen"], wait: 3) {
+    if !tap(safari, ["Добавить на экран «Домой»", "На экран «Домой»", "Add to Home Screen"], wait: 3) {
       safari.swipeUp()
       sleep(1)
       shot("home-3-more", safari)
-      if !tap(safari, ["На экран «Домой»", "Add to Home Screen"], wait: 2) {
+      if !tap(safari, ["Добавить на экран «Домой»", "На экран «Домой»", "Add to Home Screen"], wait: 2) {
         tap(safari, ["Еще", "Ещё", "View More", "More"], wait: 2)
         sleep(1)
         safari.swipeUp()
-        tap(safari, ["На экран «Домой»", "Add to Home Screen"], wait: 4)
+        tap(safari, ["Добавить на экран «Домой»", "На экран «Домой»", "Add to Home Screen"], wait: 4)
       }
     }
     sleep(2)
