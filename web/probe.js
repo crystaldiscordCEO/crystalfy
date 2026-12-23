@@ -85,7 +85,7 @@
       clearInterval(hop);
       if (document.hidden) hop = setInterval(() => {
         const { currentTime, duration, paused } = Crystal.audio;
-        if (Crystal.state.index < 3 && !paused && currentTime > 4 && duration - currentTime > near + 2) { log("near the end"); Crystal.player.seek(duration - near); }
+        if (Crystal.state.index < 6 && !paused && currentTime > 4 && duration - currentTime > near + 2) { log("near the end"); Crystal.player.seek(duration - near); }
       }, 3000);
     });
   };

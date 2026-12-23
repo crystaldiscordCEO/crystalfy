@@ -16,7 +16,10 @@ const tell = () => {
 };
 document.querySelector("#b").onclick = () => {
   log("TAP");
-  card.metadata = new MediaMetadata({ title: "Only silence", artist: "Crystalfy", artwork: window.HUSH === "bare" ? [] : [{ src: "quiet/cover.jpg" }] });
+  let n = 0;
+  const name = () => { card.metadata = new MediaMetadata({ title: `Silence ${++n}`, artist: "Crystalfy", artwork: window.HUSH === "bare" ? [] : [{ src: "quiet/cover.jpg" }] }); log(`title ${n}`); };
+  name();
+  setInterval(() => { name(); tell(); }, 7000);
   hush.play().then(() => { log("plays"); tell(); }, e => log("refused " + e.name));
 };
 setInterval(() => log(`${document.visibilityState} ${hush.currentTime.toFixed(1)} ${hush.paused ? "off" : "on"} ${card.playbackState}`), 3000);
