@@ -1,11 +1,11 @@
-name: web player 9
+name: web player 10
 on:
   push:
     branches: [phone-files]
 permissions:
   contents: write
 concurrency:
-  group: web-player-9
+  group: web-player-10
   cancel-in-progress: true
 jobs:
   safari:
@@ -13,11 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: a9, ios: "26", test: testTab }
-          - { name: b9, ios: "26", test: testZHome }
-          - { name: c9, ios: "26", test: testMusic }
-          - { name: d9, ios: "18", test: testTab }
-          - { name: e9, ios: "26", test: testTube }
+          - { name: a10, ios: "26", test: testLoops, hush: mp3 }
+          - { name: b10, ios: "26", test: testTab, hush: mp3 }
+          - { name: c10, ios: "26", test: testZHome, hush: mp3 }
+          - { name: d10, ios: "26", test: testTab, hush: again }
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -36,6 +35,7 @@ jobs:
           plutil -insert AppleLanguages -json '["ru-RU"]' "$prefs/.GlobalPreferences.plist"
           plutil -insert AppleLocale -string ru_RU "$prefs/.GlobalPreferences.plist"
           xcrun simctl boot "$id"
+          echo 'window.HUSH = "${{ matrix.hush }}";' > web/variant.js
           nohup python3 serve.py web > /tmp/serve.log 2>&1 &
           /tmp/xcodegen/bin/xcodegen
           xcodebuild build-for-testing -quiet -project Probe.xcodeproj -scheme Probe -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/built CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO 2>&1 | grep -E 'error' | tee /tmp/shots/build.txt || true
@@ -53,5 +53,8 @@ jobs:
           git commit -qm "Safari on the iPhone simulator"
           git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:web-shots-$NAME"
           END
-      - run: xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/WebTests/${{ matrix.test }} 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log.txt; bash /tmp/share.sh
+      - run: |
+          xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/WebTests/${{ matrix.test }} 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log.txt
+          xcrun simctl spawn "$ID" log show --last 9m --info --style compact --predicate 'subsystem BEGINSWITH "com.apple.WebKit" OR process == "mediaremoted"' 2>/dev/null | grep -iE 'now ?playing|MediaSession|MediaElementSession|HTMLMediaElement' | tail -20000 | gzip > /tmp/shots/webkit.txt.gz || true
+          bash /tmp/share.sh
         env: { TOKEN: "${{ github.token }}", NAME: "${{ matrix.name }}" }

@@ -19,8 +19,10 @@
     return URL.createObjectURL(new Blob([head, new Uint8Array(size).fill(128)], { type: "audio/wav" }));
   };
 
-  const hush = new Audio(silence());
-  hush.loop = true;
+  const files = { mp3: "quiet/quiet.mp3", m4a: "quiet/quiet.m4a" };
+  const hush = window.HUSH_ELEMENT = new Audio(files[window.HUSH] || silence());
+  hush.loop = window.HUSH !== "again";
+  if (window.HUSH === "again") hush.addEventListener("ended", () => { hush.currentTime = 0; hush.play().catch(() => {}); });
 
   let told = { at: 0, time: 0, duration: 0 };
   let resting = 0;

@@ -116,7 +116,7 @@ final class WebTests: XCTestCase {
     shot("\(mode)-cloud-1-asked")
     XCUIDevice.shared.press(.home)
     note("home pressed")
-    sleep(40)
+    sleep(50)
     lock()
     note("locked")
     sleep(2)
@@ -159,6 +159,22 @@ final class WebTests: XCTestCase {
     ready("tab")
     clear()
     listen("tab", 60) { safari.activate() }
+  }
+
+  func testLoops() {
+    XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/loops.html")!)
+    _ = safari.wait(for: .runningForeground, timeout: 30)
+    ready("loops")
+    clear()
+    press(150, 130)
+    sleep(36)
+    shot("loops-1-seen")
+    XCUIDevice.shared.press(.home)
+    note("home pressed")
+    sleep(32)
+    safari.activate()
+    sleep(6)
+    shot("loops-2-back")
   }
 
   func testMusic() {

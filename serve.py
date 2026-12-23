@@ -1,5 +1,7 @@
 import datetime
 import http.server
+import io
+import os
 import re
 import sys
 import time
@@ -12,6 +14,25 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             out.write(f"{datetime.datetime.now():%H:%M:%S} {text}\n")
         self.send_response(204)
         self.end_headers()
+
+    def send_head(self):
+        path = self.translate_path(self.path)
+        span = re.match(r"bytes=(\d+)-(\d*)$", self.headers.get("Range", ""))
+        if not span or not os.path.isfile(path):
+            return super().send_head()
+        size = os.path.getsize(path)
+        begin = int(span[1])
+        end = min(int(span[2] or size - 1), size - 1)
+        with open(path, "rb") as source:
+            source.seek(begin)
+            part = source.read(end - begin + 1)
+        self.send_response(206)
+        self.send_header("Content-Type", self.guess_type(path))
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Range", f"bytes {begin}-{end}/{size}")
+        self.send_header("Content-Length", str(len(part)))
+        self.end_headers()
+        return io.BytesIO(part)
 
     def do_GET(self):
         if self.path.startswith("/slow?ms="):

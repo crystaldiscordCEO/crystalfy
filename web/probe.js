@@ -5,10 +5,10 @@
   const wait = ms => new Promise(done => setTimeout(done, ms));
   addEventListener("error", e => log(`error ${e.message} ${e.filename}:${e.lineno}`));
   addEventListener("unhandledrejection", e => log(`rejection ${e.reason?.name} ${e.reason?.message || e.reason}`));
-  log("start " + JSON.stringify({ agent: navigator.userAgent, standalone: navigator.standalone, touch: navigator.maxTouchPoints, w: innerWidth, h: innerHeight }));
+  log("start " + JSON.stringify({ hush: window.HUSH, agent: navigator.userAgent, standalone: navigator.standalone, touch: navigator.maxTouchPoints, w: innerWidth, h: innerHeight }));
   let hushed;
   const { play, pause } = HTMLMediaElement.prototype;
-  const isHush = el => el.loop && el.src.startsWith("blob:");
+  const isHush = el => el === window.HUSH_ELEMENT;
   HTMLMediaElement.prototype.play = function () {
     const done = play.call(this);
     if (isHush(this)) {
@@ -85,7 +85,7 @@
       clearInterval(hop);
       if (document.hidden) hop = setInterval(() => {
         const { currentTime, duration, paused } = Crystal.audio;
-        if (!paused && currentTime > 4 && duration - currentTime > near + 2) { log("near the end"); Crystal.player.seek(duration - near); }
+        if (Crystal.state.index < 3 && !paused && currentTime > 4 && duration - currentTime > near + 2) { log("near the end"); Crystal.player.seek(duration - near); }
       }, 3000);
     });
   };
