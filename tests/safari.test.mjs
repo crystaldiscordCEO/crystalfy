@@ -65,7 +65,7 @@ const make = count => {
     return el;
   };
   const document = {
-    head: anything, body: anything,
+    hidden: false, head: anything, body: anything,
     createElement: () => ({ style: {}, remove() { windows.delete(decodeURIComponent(this.src).match(/tracks\/(\d+)/)[1]); } }),
     addEventListener: (name, fn) => heard.set(name, fn),
     removeEventListener() {}
@@ -86,7 +86,7 @@ const make = count => {
   vm.runInContext(code, vm.createContext({ Crystal, window, SC: window.SC, document, localStorage: { removeItem() {} }, console, setTimeout: later, clearTimeout() {}, AbortSignal, URL }));
 
   return {
-    said, windows, silent, cold, songs, engine, ask,
+    said, windows, silent, cold, songs, engine, ask, document,
     song: async i => { queue.index = i; await engine.load(songs[i]); await engine.play(); await settle(); },
     tap: async (fn = () => {}) => { tapping = true; heard.get("click")(); await fn(); tapping = false; await settle(); },
     wait: async () => { const due = slow; slow = []; due.forEach(fn => fn()); await settle(); },
@@ -213,6 +213,29 @@ test("when a started song stays silent, the player asks for a tap again", async 
   assert.equal(world.ask.hidden, true);
   await world.wait();
   assert.equal(world.engine.paused, false);
+});
+
+test("on a locked phone a slow song is waited for until it can be tapped", async () => {
+  const world = make(5);
+  await world.song(0);
+  await world.tap(() => world.ask.press());
+  world.document.hidden = true;
+  world.windows.get("2").stuck = true;
+  await world.song(1);
+  await world.wait();
+  await world.wait();
+  assert.equal(world.engine.paused, false);
+  assert.equal(world.ask.hidden, true);
+  world.windows.get("2").on.progress({ currentPosition: 500 });
+  await world.wait();
+  assert.equal(world.engine.paused, false);
+  world.windows.get("3").stuck = true;
+  await world.song(2);
+  await world.wait();
+  world.document.hidden = false;
+  await world.wait();
+  assert.equal(world.engine.paused, true);
+  assert.equal(world.ask.hidden, false);
 });
 
 test("when SoundCloud does not answer, the next song still plays", async () => {
