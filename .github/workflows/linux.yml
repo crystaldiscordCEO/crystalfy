@@ -4,7 +4,7 @@ on:
   push:
     branches: [linux-build]
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: linux-${{ github.ref }}
   cancel-in-progress: true
@@ -42,11 +42,17 @@ jobs:
           sudo apt-get install -y ./out/Crystalfy.deb
           mkdir -p shots
           xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash -c 'crystalfy & sleep 25; import -window root shots/first.png; kill %1' || true
-      - uses: actions/upload-artifact@v4
-        with:
-          name: linux
-          path: out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: linux-shots
-          path: shots
+      - env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p share
+          cp out/* share/
+          cp -r shots share/
+          cp src-tauri/Cargo.toml share/made-from.toml
+          cd share
+          git init -q -b out
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -qm "Crystalfy for Linux, build $GITHUB_RUN_NUMBER of $GITHUB_SHA"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/linux-files
