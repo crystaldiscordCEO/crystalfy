@@ -284,11 +284,11 @@ final class WebTests: XCTestCase {
   }
 
   func testStart() {
-    for name in ["V0", "V1", "V2"] {
+    for name in ["V3", "V0"] {
       for _ in 0..<3 {
         XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/start/\(name)/index.html")!)
         _ = safari.wait(for: .runningForeground, timeout: 30)
-        if name == "V0" { clear() }
+        if name == "V3" { clear() }
         if safari.staticTexts["Поставь Crystalfy на iPhone"].waitForExistence(timeout: 20) { break }
       }
       addToHome()
