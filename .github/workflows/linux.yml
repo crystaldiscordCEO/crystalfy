@@ -1,0 +1,58 @@
+name: linux
+on:
+  workflow_dispatch:
+  push:
+    branches: [linux-build]
+permissions:
+  contents: write
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev patchelf xdg-utils rpm xvfb dbus-x11 imagemagick gstreamer1.0-plugins-good gstreamer1.0-libav
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: linux-${{ hashFiles('Cargo.lock') }}-${{ github.run_id }}
+          restore-keys: linux-${{ hashFiles('Cargo.lock') }}-
+      - run: rustup show
+      - run: cargo test --release -p crystalfy -p crystalfy-updater
+      - working-directory: src-tauri
+        run: npx --yes @tauri-apps/cli@2.13.1 build
+      - run: |
+          mkdir -p out
+          cp target/release/bundle/deb/*.deb out/Crystalfy.deb
+          cp target/release/bundle/rpm/*.rpm out/Crystalfy.rpm
+          cp target/release/crystalfy out/crystalfy
+          dpkg -I out/Crystalfy.deb
+          dpkg -c out/Crystalfy.deb
+          rpm -qpR out/Crystalfy.rpm
+          ls -la out
+      - run: |
+          sudo apt-get install -y ./out/Crystalfy.deb
+          mkdir -p shots
+          xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash -c 'crystalfy & sleep 25; import -window root shots/first.png; kill %1' || true
+      - env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p share
+          cp out/* share/
+          cp -r shots share/
+          cp src-tauri/Cargo.toml share/made-from.toml
+          cd share
+          git init -q -b out
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -qm "Crystalfy for Linux, build $GITHUB_RUN_NUMBER of $GITHUB_SHA"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/linux-files

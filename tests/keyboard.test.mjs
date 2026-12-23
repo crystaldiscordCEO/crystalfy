@@ -5,7 +5,7 @@ import vm from "node:vm";
 
 const code = fs.readFileSync(new URL("../app/js/keyboard.js", import.meta.url), "utf8");
 
-const phone = ({ tall = 852, inner = tall, small = true } = {}) => {
+const phone = ({ tall = 852, inner = tall, small = true, talk = null } = {}) => {
   const style = {};
   const classes = new Set();
   const calls = [];
@@ -20,6 +20,7 @@ const phone = ({ tall = 852, inner = tall, small = true } = {}) => {
     document: {
       documentElement: { clientHeight: tall, style: { setProperty: (name, value) => { style[name] = value; } } },
       body: { classList: { toggle: (name, on) => { on ? classes.add(name) : classes.delete(name); return on; } } },
+      querySelector: name => (name === ".friend-history" ? talk : null),
       activeElement: { scrollIntoView: how => calls.push(`show ${how.block}`) }
     }
   };
@@ -59,4 +60,13 @@ test("a wide window is left alone", () => {
   const it = phone({ small: false });
   it.set(516);
   assert.deepEqual(it.calls, []);
+});
+
+test("an open chat stays at its last message", () => {
+  const low = { scrollHeight: 1200, clientHeight: 600, scrollTop: 600 };
+  phone({ talk: low }).set(516);
+  assert.equal(low.scrollTop, 1200);
+  const high = { scrollHeight: 1200, clientHeight: 600, scrollTop: 100 };
+  phone({ talk: high }).set(516);
+  assert.equal(high.scrollTop, 100);
 });

@@ -11,7 +11,8 @@ const plain = value => JSON.parse(JSON.stringify(value));
 
 const decided = { "shareListening.alice": false };
 
-const fake = ({ native = false, response = {}, failure = null, answers = {}, kept = decided } = {}) => {
+const fake = ({ native = false, response = {}, failure = null, answers = {}, kept = decided, voices = {} } = {}) => {
+  const flashes = { count: 0 };
   const calls = [];
   const hooks = {};
   const rootHooks = {};
@@ -20,14 +21,25 @@ const fake = ({ native = false, response = {}, failure = null, answers = {}, kep
   const closed = [];
   const waits = [];
   const answer = (name, args) => (name in answers ? (typeof answers[name] === "function" ? answers[name](args) : answers[name]) : response);
-  const root = { innerHTML: "", classList: { remove() {}, toggle() {} }, querySelector: () => null, addEventListener(name, fn) { rootHooks[name] = fn; }, remove() {} };
+  const rang = [];
+  const opened = [];
+  const boxes = [];
+  let away = false;
+  const make = () => {
+    const el = { hooks: boxes.length ? {} : rootHooks, innerHTML: "", className: "", dataset: {}, isConnected: false, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, querySelector: () => null, querySelectorAll: () => [], setAttribute() {}, append() {}, focus() {}, addEventListener(name, fn) { el.hooks[name] = fn; }, remove() { el.isConnected = false; } };
+    boxes.push(el);
+    return el;
+  };
   const window = { addEventListener() {}, removeEventListener() {} };
-  const document = { hidden: false, createElement: () => root, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {} };
+  const outside = {};
+  const document = { hidden: false, body: { append(el) { el.isConnected = true; } }, createElement: make, querySelector: () => null, querySelectorAll: () => [], addEventListener(name, fn) { outside[name] = fn; }, removeEventListener() {} };
   const Crystal = {
     ui: { esc: String, toast: text => said.push(text) },
-    profile: { avatar: () => "", nameOf: p => p.nickname, close() {} },
-    people: { clip: (v, n) => String(v ?? "").slice(0, n), load: async () => false, find: async () => [] },
-    knock: { show: k => knocks.push(k), close: key => closed.push(key), clear() {} },
+    profile: { avatar: () => "", nameOf: p => p.nickname, close() {}, open: p => opened.push(["mini", p.id]), whole: p => opened.push(["whole", p.id]) },
+    people: { clip: (v, n) => String(v ?? "").slice(0, n), load: async () => false, find: async () => [], of: p => ({ ...p, look: voices[p.id] ? { voice: voices[p.id] } : null }) },
+    knock: { show: k => knocks.push(k), close: key => closed.push(key), clear() {}, flash() { flashes.count++; } },
+    chime: { ring: (kind, how = {}) => { rang.push([kind, how.voice || "", !!how.soft]); return true; }, settings: () => ({ on: true }) },
+    pace: { away: () => away },
     account: null
   };
   const account = { id: "alice", client: {
@@ -52,7 +64,13 @@ const fake = ({ native = false, response = {}, failure = null, answers = {}, kep
   const asked = name => calls.filter(c => c.name === name).map(c => plain(c.kind === "native" ? c.args.args : c.args));
   const start = () => { Crystal.account = account; return Crystal.friends.start(api, config, rooms); };
   const later = async () => { waits.splice(0).forEach(w => w.fn()); await flush(); };
-  return { Crystal, account, calls, api, hooks, root, rootHooks, said, knocks, closed, waits, rooms, settings, document, asked, start, later, cards: Crystal.friendsView.cards };
+  const press = async (name, value) => {
+    const data = { [name]: value };
+    const button = { dataset: data, closest: sel => (/button$/.test(sel) ? button : null) };
+    outside.click?.({ target: button });
+    await flush();
+  };
+  return { Crystal, account, calls, api, hooks, rootHooks, said, knocks, closed, waits, rooms, settings, document, asked, start, later, rang, opened, flashes, press, leave: v => { away = v; hooks.seen?.(!v); }, cards: Crystal.friendsView.cards };
 };
 
 const bob = { id: "bob", nickname: "Боб", avatar_url: null, unread: 0 };
@@ -111,11 +129,12 @@ test("profile actions follow friendship state and are cleared on logout", async 
   w.start();
   await flush();
   const buttons = id => w.Crystal.friends.profileButtons({ id });
-  assert.match(buttons("bob"), /data-friend-profile-chat="bob"/);
-  assert.match(buttons("bob"), /data-friend-profile-call="bob"/);
+  for (const what of ["chat", "call", "ask"]) assert.match(buttons("bob"), new RegExp(`data-friend-profile-${what}="bob"`));
   assert.match(buttons("carol"), /data-friend-profile-accept="r1"/);
   assert.match(buttons("dave"), /Заявка отправлена/);
-  assert.match(buttons("eve"), /data-friend-profile-add="eve"/);
+  assert.match(buttons("eve"), /data-pro-look[^]*data-friend-profile-add="eve"/);
+  assert.match(buttons("carol"), /data-pro-look/);
+  assert.doesNotMatch(w.Crystal.friends.profileButtons({ id: "eve" }, true), /data-pro-look/);
   assert.equal(buttons("alice"), "");
   w.Crystal.account = null;
   w.hooks.account();
@@ -245,6 +264,7 @@ test("after a start only a fresh invitation knocks and old words stay quiet", as
   await flush();
   assert.equal(old.knocks.length, 0);
   assert.equal(old.said.length, 0);
+  assert.equal(old.rang.length, 0);
   const just = mail();
   const now = fake({ answers: just.answers });
   just.rows = [note("m1", now.cards.invite("BBBB2345"), 2)];
@@ -253,9 +273,9 @@ test("after a start only a fresh invitation knocks and old words stay quiet", as
   assert.equal(now.knocks.length, 1);
 });
 
-test("new words are announced once and their code never runs", async () => {
+test("new words are heard and shown once, with a way to answer", async () => {
   const box = mail();
-  const w = fake({ answers: box.answers });
+  const w = fake({ answers: box.answers, voices: { bob: "harp" } });
   const it = w.start();
   await flush();
   box.rows = [note("m1", "привет")];
@@ -263,7 +283,82 @@ test("new words are announced once and their code never runs", async () => {
   await w.later();
   it.ping();
   await w.later();
-  assert.deepEqual(w.said, ["Боб: привет"]);
+  assert.deepEqual(w.rang, [["message", "harp", false]]);
+  assert.equal(w.knocks.length, 1);
+  assert.equal(w.knocks[0].text, "привет");
+  assert.equal(w.knocks[0].yes, "Ответить");
+  assert.ok(w.knocks[0].life < 30);
+  w.knocks[0].run();
+  await flush();
+  assert.ok(w.closed.includes("msg:bob"));
+  assert.deepEqual(w.asked("message_read").at(-1), { other_id: "bob", message_ids: ["m1"] });
+});
+
+test("words in the chat I am looking at are quiet and get no card", async () => {
+  const box = mail();
+  const w = fake({ answers: box.answers });
+  const it = w.start();
+  await flush();
+  await w.press("friendProfileChat", "bob");
+  box.rows = [note("m1", "привет")];
+  it.ping();
+  await w.later();
+  assert.deepEqual(w.rang, [["message", "", true]]);
+  assert.equal(w.knocks.length, 0);
+  assert.equal(w.asked("message_read").length, 1);
+});
+
+test("words wait unread while another window is in front", async () => {
+  const box = mail();
+  const w = fake({ answers: box.answers });
+  const it = w.start();
+  await flush();
+  await w.press("friendProfileChat", "bob");
+  w.leave(true);
+  box.rows = [note("m1", "привет")];
+  it.ping();
+  await w.later();
+  assert.deepEqual(w.rang, [["message", "", false]]);
+  assert.equal(w.knocks.length, 0);
+  assert.equal(w.flashes.count, 1);
+  assert.equal(w.asked("message_read").length, 0);
+  w.leave(false);
+  await flush();
+  assert.equal(w.asked("message_read").length, 1);
+  assert.equal(w.rang.length, 1);
+});
+
+test("the chat opens only from the card and stays when the page changes", async () => {
+  const w = fake({ answers: { friends_list: crowd(), message_history: [] } });
+  w.start();
+  await flush();
+  const { closeChat } = w.Crystal.friends;
+  assert.equal(closeChat(), false);
+  w.rootHooks.click({ target: { closest: () => ({ dataset: { friendPerson: "bob" } }) } });
+  assert.deepEqual(w.opened, [["mini", "bob"]]);
+  assert.equal(closeChat(), false);
+  await w.press("friendProfileChat", "bob");
+  w.api.state.view = "home";
+  w.hooks.render();
+  assert.equal(closeChat(), true);
+  assert.equal(closeChat(), false);
+});
+
+test("an invitation, a request and a new friend have their own sounds", async () => {
+  const box = mail();
+  let incoming = [];
+  const w = fake({ answers: { ...box.answers, friends_list: () => ({ ...box.answers.friends_list(), incoming }) } });
+  const it = w.start();
+  await flush();
+  box.rows = [note("m1", w.cards.invite("BBBB2345"))];
+  it.ping();
+  await w.later();
+  assert.deepEqual(w.rang, [["call", "", false]]);
+  incoming = [{ id: "carol", nickname: "Кэрол", request_id: "r1" }];
+  it.ping();
+  await w.later();
+  assert.deepEqual(w.rang.at(-1), ["friend", "", false]);
+  assert.equal(w.rang.length, 2);
 });
 
 test("signals are gathered and work in a minimized window", async () => {

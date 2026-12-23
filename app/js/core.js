@@ -1402,6 +1402,7 @@ const coreViews = {
         ${settingRow("viz", "Визуализатор", "Маленький спектр рядом с громкостью")}
         ${settingRow("smooth", "60 кадров для круга и волн", "Двигаются плавнее, но видеокарта занята почти вдвое сильнее. В фоне все равно замирают")}
         ${settingRow("eco", "Эко-режим", "Выключает анимации, размытие и визуализатор. Для слабых ПК")}
+        <button class="row-set" data-page="sounds"><span><b>Звуки уведомлений</b><small>Громкость и мелодия сообщений, приглашений и заявок</small></span><em>Открыть</em></button>
       </div>`;
     events.emit("themes-view", $("#customThemes"));
   }
@@ -2197,7 +2198,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "1.1.8",
+  version: "1.1.9",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) {

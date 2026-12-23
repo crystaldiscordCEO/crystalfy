@@ -29,12 +29,12 @@ Crystal.knock = (() => {
     }
   };
 
-  const call = () => {
+  const flash = () => {
     if (!frame || !pace.away()) return;
     frame.getCurrentWindow().requestUserAttention(frame.UserAttentionType.Informational).catch(() => {});
   };
 
-  const show = ({ key, who = null, icon = "", title = "", text, yes, no = "Потом", run, skip }) => {
+  const show = ({ key, who = null, icon = "", title = "", text, yes, no = "Потом", run, skip, life = LIFE }) => {
     open.get(key)?.el.remove();
     open.delete(key);
     while (open.size >= MOST) {
@@ -61,13 +61,13 @@ Crystal.knock = (() => {
       (agreed ? run : skip)?.();
     });
     box.prepend(el);
-    open.set(key, { el, at: Date.now(), left: LIFE });
+    open.set(key, { el, at: Date.now(), left: life });
     clock ||= setInterval(tick, 1000);
     if (who) people.load([who]).then(got => { if (got && open.get(key)?.el === el) draw(); });
-    call();
+    flash();
   };
 
   const clear = () => [...open.keys()].forEach(close);
 
-  return { show, close, clear };
+  return { show, close, clear, flash };
 })();

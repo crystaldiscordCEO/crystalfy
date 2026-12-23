@@ -107,6 +107,11 @@
         document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true }));
       });
     }
+    const drawer = target.closest?.(".dm, .pro-pop, .pro-whole > .pro");
+    if (drawer) {
+      if (way !== "down" || !resting(target, drawer)) return null;
+      return lower(drawer, drawer.matches(".dm") ? Crystal.friends.closeChat : Crystal.profile.close);
+    }
     if (way !== "right" || x > EDGE || document.body.dataset.place !== "deep") return null;
     if (target.closest?.(".player, .dock, .popover, .modal") || Crystal.card.isOpen() || Crystal.panel.isOpen()) return null;
     return {

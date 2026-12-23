@@ -125,11 +125,12 @@
   const back = () => {
     const modal = [...document.querySelectorAll(".modal")].at(-1);
     if (document.querySelector(".popover")) ui.closePopover();
+    else if (document.querySelector(".pro-pop, .pro-whole")) Crystal.profile.close();
     else if (modal) document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true }));
+    else if (Crystal.friends?.closeChat()) return true;
     else if (Crystal.card.isOpen()) Crystal.card.close();
     else if (sheetOpen()) sheet(false);
     else if (small.matches && Crystal.panel.isOpen()) Crystal.panel.leave();
-    else if (state.view === "page" && state.param === "friends" && Crystal.friends?.closeChat()) {}
     else if (trail.deep()) {
       const to = trail.back();
       ui.navigate(to.view, to.param);

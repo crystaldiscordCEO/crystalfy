@@ -57,7 +57,7 @@ body.phone h1 { font-size: 30px; line-height: 36px; letter-spacing: -1px; }
 body.phone .view > h1 { padding-right: 92px; }
 body.phone[data-place="deep"] .view > h1 { padding-right: 0; }
 body.phone .chip.back { display: none; }
-body.phone h3 { font-size: 19px; margin: 24px 0 12px; }
+:where(body.phone) h3 { font-size: 19px; margin: 24px 0 12px; }
 body.phone .sub { font-size: 14px; margin-bottom: 16px; }
 body.phone .hero { grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 16px; }
 body.phone .hero .cover { width: 96px; height: 96px; border-radius: 14px; }
@@ -73,16 +73,13 @@ body.phone .pl-hero h2, body.phone .pl-hero h2.long { font-size: 26px; line-heig
 body.phone .pl-hero p { margin-bottom: 14px; font-size: 14px; }
 body.phone .pl-actions { justify-content: center; }
 body.phone .friends-page { min-height: 0; }
-body.phone .fr-box { margin: 0 -8px; border: 0; border-radius: 0; background: none; }
-body.phone .fr-list { padding: 0; }
-body.phone .fr-open { min-height: 56px; }
-body.phone .fr-back, body.phone .friend-chat-open .fr-head { display: none; }
-body.phone .friend-chat-open .fr-box { position: relative; z-index: 32; margin-top: calc(-4px - var(--bar)); }
-body.phone .friend-chat-open .fr-top { min-height: 44px; padding: 0 0 6px 38px; }
-body.phone .fr-top .chip { justify-content: center; flex: none; width: 40px; height: 40px; padding: 0; }
-body.phone .fr-top .chip span { display: none; }
-body.phone .fr-top .chip svg { display: block; width: 20px; height: 20px; }
-body.phone.typing .view:has(> .friend-chat-open) { padding-bottom: 8px; }
+body.phone .fr-box { overflow: visible; padding: 0; border: 0; border-radius: 0; background: none; }
+body.phone .dm { inset: calc(var(--top) + 10px) 0 0; z-index: 62; width: auto; height: auto; padding: 16px 0 var(--low); border-radius: 26px 26px 0 0; background: color-mix(in srgb, var(--bg) 92%, var(--text)); box-shadow: 0 0 0 100vmax #0009; animation: phone-up .4s var(--slide); transition: transform .3s var(--slide); }
+body.phone .dm.out { opacity: 1; transform: translateY(110%); transition: transform .22s var(--slide); }
+body.phone .dm::before { content: ""; position: absolute; top: 9px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 5px; background: var(--surface-2); }
+body.phone .fr-top { padding: 4px 10px 8px; }
+body.phone .fr-top .icon { width: 44px; height: 44px; }
+body.phone.typing .dm { bottom: var(--keys); padding-bottom: 0; }
 body.phone .pl-actions > .btn:nth-child(-n + 2) { flex: 1 1 40%; justify-content: center; }
 body.phone .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 body.phone .quick-item { gap: 10px; font-size: 13px; min-width: 0; text-align: left; }
@@ -213,10 +210,21 @@ body.phone .plus-page { grid-template-columns: minmax(0, 1fr); }
 body.phone .plus-lead { padding: 28px 20px; }
 body.phone .plus-pay { padding: 22px 18px; }
 body.phone .key-field { flex-wrap: wrap; }
+body.phone .onb .key-field .field { font-family: inherit; font-size: 16px; }
 body.phone .key-field .field { flex: 1 1 180px; min-width: 0; }
 body.phone .recap-looks { flex-wrap: wrap; }
 body.phone .genre { display: flex; align-items: flex-start; height: 76px; }
 body.phone .popover { inset: auto 8px calc(var(--low) + 8px) !important; width: auto; max-width: none; max-height: 62dvh; padding: 8px; border-radius: 22px; background: color-mix(in srgb, var(--bg) 90%, var(--text)); box-shadow: 0 0 0 100vmax #0009; animation: phone-up .34s var(--slide); }
+body.phone .pro-pop { inset: auto 0 0 !important; z-index: 63; border-radius: 26px 26px 0 0; box-shadow: 0 0 0 100vmax #0009; animation: phone-up .34s var(--slide); }
+body.phone .pro-pop .pro { width: 100%; padding-bottom: var(--low); border: 0; border-radius: inherit; }
+body.phone .pro-pop .btn:has(svg) { padding: 14px 6px 12px; font-size: 14px; }
+body.phone .pro-whole { z-index: 63; place-items: end stretch; padding: calc(var(--top) + 10px) 0 0; }
+body.phone .pro-whole .pro { padding-bottom: var(--low); border: 0; border-radius: 26px 26px 0 0; animation: phone-up .4s var(--slide); }
+body.phone .pro-whole .pro-top { flex-wrap: wrap; margin-inline: 18px; }
+body.phone .pro-whole .pro-buttons { flex: 1 1 100%; gap: 8px; margin: 0; }
+body.phone .pro-whole .pro-buttons .btn { flex: 1 1 44%; justify-content: center; padding: 13px 10px; font-size: 14px; }
+body.phone .pro-whole .pro-buttons .icon { flex: 0 0 46px; height: 46px; }
+body.phone .pro-whole .pro-body { padding: 14px 18px 18px; }
 body.phone .popover button { padding: 15px 14px; font-size: 16px; border-radius: 14px; }
 body.phone .popover .pop-title { padding: 10px 14px 6px; text-align: center; }
 body.phone button:active, body.phone tr.row:active { opacity: .72; }

@@ -77,11 +77,12 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
         cover.frame = view.bounds
         cover.alpha = 1
         view.addSubview(cover)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in self?.uncover() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in self?.uncover() }
     }
 
     private func uncover() {
-        UIView.animate(withDuration: 0.25) { self.cover.alpha = 0 } completion: { _ in self.cover.removeFromSuperview() }
+        guard cover.superview != nil, cover.alpha == 1 else { return }
+        UIView.animate(withDuration: 0.25) { self.cover.alpha = 0 } completion: { done in if done { self.cover.removeFromSuperview() } }
     }
 
     private func emit(_ name: String, _ value: Double? = nil) {
@@ -120,6 +121,7 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
             setNeedsStatusBarAppearanceUpdate()
         case "ready":
             renewal.settle()
+            uncover()
         case "fresh":
             return try await renewal.check()
         case "renew":

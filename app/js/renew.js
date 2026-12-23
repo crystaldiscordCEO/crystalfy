@@ -33,7 +33,7 @@
     });
   };
 
-  addEventListener("load", () => {
+  document.addEventListener("DOMContentLoaded", () => {
     shell.call("ready").catch(() => {});
     greet();
     setTimeout(look, SOON);

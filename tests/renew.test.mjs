@@ -32,7 +32,6 @@ const open = ({ platform = "ios", version = "1.2.0", before = "1.1.8", found = n
       }
     },
     document: { hidden: false, addEventListener: (name, fn) => { on[name] = fn; } },
-    addEventListener: (name, fn) => { on[name] = fn; },
     setTimeout: fn => timers.push(fn),
     Date: { now: () => now },
     console: { warn() {} }
@@ -42,7 +41,7 @@ const open = ({ platform = "ios", version = "1.2.0", before = "1.1.8", found = n
   return {
     calls, cards, toasts, kept, answers,
     names: () => calls.map(c => c[0]),
-    load: async () => { on.load?.(); await settle(); while (timers.length) timers.shift()(); await settle(); },
+    load: async () => { on.DOMContentLoaded?.(); await settle(); while (timers.length) timers.shift()(); await settle(); },
     show: async minutes => { now += minutes * 60000; on.visibilitychange?.(); await settle(); }
   };
 };
