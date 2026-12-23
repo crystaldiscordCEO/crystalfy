@@ -13,8 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: a26, ios: "26", hush: mp3, on: macos-26 }
-          - { name: b26, ios: "26", hush: mp3, on: macos-15 }
+          - { name: a27, ios: "26", hush: still, on: macos-26 }
+          - { name: b27, ios: "26", hush: hops, on: macos-26 }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 45
     steps:

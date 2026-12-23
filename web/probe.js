@@ -23,7 +23,7 @@
     if (isHush(this) && this.quiet === false) { this.quiet = true; log("hush pause"); }
     return pause.call(this);
   };
-  const state = () => JSON.stringify({ hush: hushed ? `${hushed.paused ? "off" : "on"} ${hushed.currentTime.toFixed(1)}` : "none", time: +Crystal.audio.currentTime.toFixed(1), of: +(Crystal.audio.duration || 0).toFixed(1), paused: Crystal.audio.paused, hidden: document.hidden, engine: Crystal.player.current()?.engine || "page", frames: document.querySelectorAll(".sc-holder iframe").length, n: Crystal.state.index, song: Crystal.player.current()?.title?.slice(0, 30) });
+  const state = () => JSON.stringify({ silent: (window.SILENT || []).map(x => `${x.paused ? "off" : "on"} ${x.currentTime.toFixed(1)}`).join(", "), card: navigator.mediaSession.playbackState, time: +Crystal.audio.currentTime.toFixed(1), of: +(Crystal.audio.duration || 0).toFixed(1), paused: Crystal.audio.paused, hidden: document.hidden, engine: Crystal.player.current()?.engine || "page", frames: document.querySelectorAll(".sc-holder iframe").length, n: Crystal.state.index, song: Crystal.player.current()?.title?.slice(0, 30) });
   const button = (name, left, top, run) => {
     const b = document.createElement("button");
     b.textContent = name;
@@ -80,7 +80,7 @@
     document.addEventListener("visibilitychange", () => {
       log("visibility " + document.visibilityState);
       clearInterval(hop);
-      if (document.hidden) hop = setInterval(() => {
+      if (document.hidden && window.HUSH !== "still") hop = setInterval(() => {
         const { currentTime, duration, paused } = Crystal.audio;
         if (Crystal.state.index < 6 && !paused && currentTime > 4 && duration - currentTime > near + 2) { log("near the end"); Crystal.player.seek(duration - near); }
       }, 3000);

@@ -186,7 +186,14 @@ final class WebTests: XCTestCase {
     listen("tab", 60) { safari.activate() }
   }
 
+  func wake(_ name: String) {
+    lock()
+    sleep(3)
+    shot(name, home)
+  }
+
   func testWait() {
+    continueAfterFailure = true
     XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/index.html")!)
     _ = safari.wait(for: .runningForeground, timeout: 30)
     ready("tab")
@@ -200,26 +207,23 @@ final class WebTests: XCTestCase {
     sleep(9)
     XCUIDevice.shared.press(.home)
     note("home pressed")
-    sleep(6)
+    sleep(24)
     lock()
     note("locked")
     sleep(3)
-    lock()
-    sleep(3)
-    shot("wait-1-lock", home)
+    wake("wait-1-lock")
     card(1, "pause", "wait-2")
     sleep(45)
-    shot("wait-3-rest", home)
+    wake("wait-3-rest")
     card(1, "play", "wait-4")
-    sleep(8)
+    sleep(4)
     card(1, "pause", "wait-5")
-    sleep(150)
-    shot("wait-6-rest", home)
+    sleep(100)
+    wake("wait-6-rest")
     card(1, "play", "wait-7")
-    sleep(8)
-    shot("wait-8-end", home)
-    card(2, "next", "wait-9")
-    sleep(12)
+    sleep(4)
+    card(2, "next", "wait-8")
+    sleep(4)
     shot("wait-9-song", home)
     note("done")
   }
