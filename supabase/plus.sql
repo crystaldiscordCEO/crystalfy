@@ -51,6 +51,9 @@ create table if not exists public.clouds (
 );
 
 alter table public.clouds add column if not exists paid boolean not null default true;
+alter table public.plus_payments add column if not exists giver uuid references auth.users on delete set null;
+alter table public.plus_payments add column if not exists gift boolean not null default false;
+alter table public.plus_payments add column if not exists seen_at timestamptz;
 
 create table if not exists public.plus_owner (
   one boolean primary key default true check (one),
@@ -235,7 +238,7 @@ begin
     where y.charge = receipt and y.refunded_at is null
     returning * into back;
   update public.plus p
-    set until = p.until - make_interval(days => back.days), renews = false, updated_at = now()
+    set until = p.until - make_interval(days => back.days), renews = p.renews and back.gift, updated_at = now()
     where p.id = back.id;
 end;
 $$;
@@ -248,7 +251,8 @@ as $$
   select json_build_object(
     'active', (select count(*) from public.plus p where public.plus_holds(p.id)),
     'trials', (select count(*) from public.plus p where p.source = 'trial' and public.plus_holds(p.id)),
-    'paying', (select count(distinct y.id) from public.plus_payments y where y.refunded_at is null and public.plus_holds(y.id)),
+    'paying', (select count(distinct y.id) from public.plus_payments y where y.refunded_at is null and not y.gift and public.plus_holds(y.id)),
+    'gifts', (select count(*) from public.plus_payments y where y.refunded_at is null and y.gift),
     'stars_month', (select coalesce(sum(y.stars), 0) from public.plus_payments y where y.refunded_at is null and y.paid_at > now() - interval '30 days'),
     'stars_all', (select coalesce(sum(y.stars), 0) from public.plus_payments y where y.refunded_at is null)
   );

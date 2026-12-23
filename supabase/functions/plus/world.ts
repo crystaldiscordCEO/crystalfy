@@ -3,6 +3,7 @@ export const OWNER = 900;
 export const APP_KEY = "sb_publishable_test";
 export const DB_KEY = "sb_secret_test";
 export const ASD = "11111111-1111-4111-8111-111111111111";
+export const MIRA = "33333333-3333-4333-8333-333333333333";
 export const DOOR = "0123456789abcdef0123456789abcdef";
 const SESSION = "session-of-asd";
 
@@ -15,10 +16,14 @@ export const world = (options: { bot?: boolean | string; owner?: boolean; token?
   const it = {
     calls: [] as Call[],
     paid: [] as Json[],
+    gifted: [] as Json[],
+    told: [] as Json[],
+    radioDown: false,
+    friends: new Map([[MIRA, "mira"]]),
     refunded: [] as string[],
     codes: [] as Json[],
     honors: [] as Json[],
-    people: new Set([ASD]),
+    people: new Set([ASD, MIRA]),
     payments: new Map<string, string>(),
     until: "2027-01-21T12:00:00+00:00" as string | null,
     owner: options.owner === false ? null : String(OWNER) as string | null,
@@ -63,10 +68,12 @@ export const world = (options: { bot?: boolean | string; owner?: boolean; token?
       return json(true);
     }
     if (url.pathname.endsWith("/plus_paid")) { it.paid.push(body); return json(it.people.has(body.who) ? it.until : null); }
+    if (url.pathname.endsWith("/plus_gift_to")) return json(body.giver === ASD ? it.friends.get(body.who) ?? null : null);
+    if (url.pathname.endsWith("/plus_gifted")) { it.gifted.push(body); return json(it.people.has(body.who) ? { until: it.until, name: "mira" } : null); }
     if (url.pathname.endsWith("/plus_refunded")) { it.refunded.push(body.receipt); return new Response(null, { status: 204 }); }
     if (url.pathname.endsWith("/plus_make_codes")) { it.codes.push(body); return json(Array.from({ length: body.amount }, (_, n) => `AAAABBBBCCC${n + 2}`)); }
     if (url.pathname.endsWith("/honor_give")) { it.honors.push(body); return json(body.nick.toLowerCase() === "ночной кай" ? "Ночной Кай" : null); }
-    if (url.pathname.endsWith("/plus_report")) return json({ active: 7, trials: 4, paying: 3, stars_month: 950, stars_all: 1800 });
+    if (url.pathname.endsWith("/plus_report")) return json({ active: 7, trials: 4, paying: 3, gifts: 2, stars_month: 950, stars_all: 1800 });
     throw new Error("unexpected " + url.pathname);
   };
 
@@ -79,6 +86,12 @@ export const world = (options: { bot?: boolean | string; owner?: boolean; token?
       return telegram(method, await req.json());
     }
     if (url.host === "db.test" && url.pathname === "/auth/v1/user") return req.headers.get("Authorization") === "Bearer " + SESSION ? json({ id: ASD }) : json({ message: "bad jwt" }, 401);
+    if (url.host === "db.test" && url.pathname === "/realtime/v1/api/broadcast") {
+      if (it.radioDown) return json({ message: "down" }, 503);
+      if (!req.headers.get("apikey")) return json({ message: "Invalid API key" }, 401);
+      it.told.push(...(await req.json()).messages);
+      return new Response(null, { status: 202 });
+    }
     if (url.host === "db.test" && url.pathname.startsWith("/rest/v1/")) return await database(req, url);
     throw new Error(`unexpected request to ${url.origin}${url.pathname}`);
   };

@@ -10,12 +10,14 @@ type Message = {
   refunded_payment?: Payment;
 };
 type Update = { message?: Message; pre_checkout_query?: { id: string; invoice_payload: string } };
-type Report = { active: number; trials: number; paying: number; stars_month: number; stars_all: number };
+type Report = { active: number; trials: number; paying: number; gifts: number; stars_month: number; stars_all: number };
+type Order = { kind: Plan; who: string; to?: string };
 
 const PLANS: Record<Plan, { stars: number; title: string; description: string; renews: boolean }> = {
-  month: { stars: 100, title: "Crystalfy Plus на месяц", description: "Живые темы, облако для плейлистов, умные плейлисты, итоги месяца и оформление профиля. Продлевается каждые 30 дней, отключить можно в Telegram в любой момент.", renews: true },
-  year: { stars: 750, title: "Crystalfy Plus на год", description: "Живые темы, облако для плейлистов, умные плейлисты, итоги месяца и оформление профиля. Один платеж на 365 дней, сам не продлевается.", renews: false }
+  month: { stars: 100, title: "Crystalfy Plus на месяц", description: "Живой профиль, VIP-вход в комнату и своя комната, стили сообщений, звуки, живые темы, умные плейлисты и копии медиатеки. Продлевается каждые 30 дней, отключить можно в Telegram в любой момент.", renews: true },
+  year: { stars: 750, title: "Crystalfy Plus на год", description: "Живой профиль, VIP-вход в комнату и своя комната, стили сообщений, звуки, живые темы, умные плейлисты и копии медиатеки. Один платеж на 365 дней, сам не продлевается.", renews: false }
 };
+const GIFT = "Подарок: Crystalfy Plus";
 const BOT_NUMBER = "9154213271";
 const PERIOD = 2_592_000;
 const STAR = 0.013;
@@ -147,34 +149,56 @@ const admit = (who: string) => {
   visits.set(who, { until: Date.now() + MINUTE, count: 1 });
 };
 
-const buy = async (req: Request, kind: Plan) => {
+const buyer = async (req: Request) => {
   if (!token()) throw new Refusal(503, "closed");
   const who = await accountOf(req);
   admit(who);
-  await connect();
-  const plan = PLANS[kind];
-  const url = await telegram("createInvoiceLink", {
-    title: plan.title,
-    description: plan.description,
-    payload: `${kind}:${who}`,
-    provider_token: "",
-    currency: "XTR",
-    prices: [{ label: "Crystalfy Plus", amount: plan.stars }],
-    ...(plan.renews ? { subscription_period: PERIOD } : {})
-  });
-  return { url };
+  return who;
 };
 
-const orderOf = (payload: string) => {
-  const [, kind, who] = /^(month|year):([0-9a-f-]{36})$/.exec(payload) ?? [];
-  return who ? { kind: kind as Plan, who } : null;
+const invoice = async (kind: Plan, words: { title: string; description: string; payload: string; renews: boolean }) => {
+  await connect();
+  return await telegram("createInvoiceLink", {
+    title: words.title,
+    description: words.description,
+    payload: words.payload,
+    provider_token: "",
+    currency: "XTR",
+    prices: [{ label: "Crystalfy Plus", amount: PLANS[kind].stars }],
+    ...(words.renews ? { subscription_period: PERIOD } : {})
+  });
+};
+
+const buy = async (req: Request, kind: Plan) => {
+  const who = await buyer(req);
+  return { url: await invoice(kind, { ...PLANS[kind], payload: `${kind}:${who}` }) };
+};
+
+const friendOf = (order: Order): Promise<string | null> => database("rpc/plus_gift_to", { giver: order.who, who: order.to });
+
+const give = async (req: Request, kind: Plan, to: string) => {
+  const who = await buyer(req);
+  if (to === who) throw new Refusal(400, "question");
+  const name = await friendOf({ kind, who, to });
+  if (!name) throw new Refusal(404, "friend");
+  const description = `Crystalfy Plus на ${kind === "year" ? "год" : "30 дней"} для ${name}. Один платеж, сам не продлевается. Подарок включится сразу после оплаты.`;
+  return { url: await invoice(kind, { title: GIFT, description, payload: `gift-${kind}:${who}:${to}`, renews: false }), name };
+};
+
+const orderOf = (payload: string): Order | null => {
+  const [, gift, kind, who, to] = /^(gift-)?(month|year):([0-9a-f-]{36})(?::([0-9a-f-]{36}))?$/.exec(payload) ?? [];
+  return who && !!gift === !!to ? { kind: kind as Plan, who, ...(to ? { to } : {}) } : null;
+};
+
+const doubt = async (order: Order | null) => {
+  if (!order) return "Этот счет устарел. Открой страницу Plus в плеере и нажми оплату еще раз";
+  const known = order.to ? await friendOf(order) : (await database(`profiles?id=eq.${order.who}&select=id`)).length;
+  if (known) return "";
+  return order.to ? "Этого друга больше нет в твоем списке. Открой его профиль в плеере и попробуй еще раз" : "Аккаунт Crystalfy не найден. Войди в него в плеере и нажми оплату еще раз";
 };
 
 const checkout = async (query: NonNullable<Update["pre_checkout_query"]>) => {
-  const order = orderOf(query.invoice_payload);
-  const refusal = !order
-    ? "Этот счет устарел. Открой страницу Plus в плеере и нажми оплату еще раз"
-    : await database(`profiles?id=eq.${order.who}&select=id`).then(rows => rows.length ? "" : "Аккаунт Crystalfy не найден. Войди в него в плеере и нажми оплату еще раз", () => "Сервер не отвечает. Попробуй через пару минут, звезды не списаны");
+  const refusal = await doubt(orderOf(query.invoice_payload)).catch(() => "Сервер не отвечает. Попробуй через пару минут, звезды не списаны");
   await telegram("answerPreCheckoutQuery", { pre_checkout_query_id: query.id, ok: !refusal, ...(refusal ? { error_message: refusal } : {}) }).catch(() => null);
 };
 
@@ -185,6 +209,32 @@ const giveBack = async (person: number, receipt: string) => {
   await database("rpc/plus_refunded", { receipt });
 };
 
+const goneBack = async (message: Message, person: number, receipt: string, text: string) => {
+  await giveBack(person, receipt).catch(() => null);
+  await say(message.chat.id, text);
+};
+
+const ring = async (people: string[]) => {
+  const r = await fetch(`${env("SUPABASE_URL")}/realtime/v1/api/broadcast`, {
+    method: "POST",
+    headers: { apikey: keysOf("SUPABASE_SECRET_KEYS")[0], "Content-Type": "application/json" },
+    body: JSON.stringify({ messages: people.map(id => ({ topic: `inbox:${id}`, event: "gift", payload: {}, private: false })) }),
+    signal: AbortSignal.timeout(5000)
+  }).catch(() => null);
+  if (!r?.ok) console.error("broadcast", r?.status ?? "no answer");
+};
+
+const gifted = async (message: Message, payment: Payment, order: Order) => {
+  const person = message.from?.id ?? message.chat.id;
+  const receipt = payment.telegram_payment_charge_id;
+  const got = await database("rpc/plus_gifted", { receipt, giver: order.who, who: order.to, payer_id: String(person), kind: order.kind, price: payment.total_amount });
+  if (!got) return await goneBack(message, person, receipt, "Аккаунта твоего друга больше нет, поэтому я вернул звезды.");
+  await ring([order.to!, order.who]);
+  await say(message.chat.id, `Подарок у ${got.name}! Crystalfy Plus включен до ${dayOf(got.until)}. Друг увидит его в плеере.`);
+  const main = await owner();
+  if (main) await say(main, `Подарок: ${payment.total_amount} звезд, ${order.kind === "year" ? "год" : "месяц"}\nНомер платежа: ${receipt}`);
+};
+
 const paid = async (message: Message, payment: Payment) => {
   const person = message.from?.id ?? message.chat.id;
   const receipt = payment.telegram_payment_charge_id;
@@ -193,12 +243,11 @@ const paid = async (message: Message, payment: Payment) => {
     console.error("payment without an order", receipt);
     return;
   }
+  if (order.to) return await gifted(message, payment, order);
   const until = await database("rpc/plus_paid", { receipt, who: order.who, payer_id: String(person), kind: order.kind, price: payment.total_amount });
   if (!until) {
     if (payment.is_recurring) await telegram("editUserStarSubscription", { user_id: person, telegram_payment_charge_id: receipt, is_canceled: true }).catch(() => null);
-    await giveBack(person, receipt).catch(() => null);
-    await say(message.chat.id, "Этого аккаунта Crystalfy больше нет, поэтому я вернул звезды и отключил продление.");
-    return;
+    return await goneBack(message, person, receipt, "Этого аккаунта Crystalfy больше нет, поэтому я вернул звезды и отключил продление.");
   }
   const again = payment.is_recurring && !payment.is_first_recurring;
   await say(message.chat.id, again ? `Crystalfy Plus продлен до ${dayOf(until)}.` : `Спасибо! Crystalfy Plus включен до ${dayOf(until)}. Вернись в плеер, он увидит подписку сам.`);
@@ -211,7 +260,7 @@ const codeText = (code: string) => code.replace(/(.{4})(?=.)/g, "$1-");
 const manage = async (command: string, rest: string): Promise<string> => {
   if (command === "/stats") {
     const r: Report = await database("rpc/plus_report", {});
-    return `Plus сейчас у ${r.active}: платят ${r.paying}, пробуют бесплатно ${r.trials}.\nЗвезд за 30 дней: ${r.stars_month}, это около ${(r.stars_month * STAR).toFixed(2)} $.\nЗвезд за все время: ${r.stars_all}.`;
+    return `Plus сейчас у ${r.active}: платят ${r.paying}, пробуют бесплатно ${r.trials}, подарков ${r.gifts}.\nЗвезд за 30 дней: ${r.stars_month}, это около ${(r.stars_month * STAR).toFixed(2)} $.\nЗвезд за все время: ${r.stars_all}.`;
   }
   if (command === "/codes") {
     const [, days, amount, about = ""] = /^(\d{1,4})\s+(\d{1,3})(?:\s+(.+))?$/s.exec(rest) ?? [];
@@ -289,6 +338,7 @@ Deno.serve(async req => {
     const body = await req.json().catch(() => null);
     if (body?.act === "offer") return reply(200, await offer());
     if (body?.act === "buy" && Object.hasOwn(PLANS, body.plan ?? "")) return reply(200, await buy(req, body.plan));
+    if (body?.act === "gift" && Object.hasOwn(PLANS, body.plan ?? "") && /^[0-9a-f-]{36}$/.test(String(body.to))) return reply(200, await give(req, body.plan, body.to));
     throw new Refusal(400, "question");
   } catch (e) {
     if (e instanceof Refusal) return reply(e.status, { error: e.reason });

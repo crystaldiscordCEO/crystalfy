@@ -178,7 +178,7 @@ test("the owner sees how many people pay", async db => {
   await db.server("select public.plus_paid('1', $1, '1', 'month', 100)", [b.id]);
   await db.server("select public.plus_paid('2', $1, '2', 'year', 750)", [c.id]);
   await db.server("select public.plus_refunded('2')");
-  assert.deepEqual((await db.server("select public.plus_report() as r"))[0].r, { active: 2, trials: 1, paying: 1, stars_month: 100, stars_all: 100 });
+  assert.deepEqual((await db.server("select public.plus_report() as r"))[0].r, { active: 2, trials: 1, paying: 1, gifts: 0, stars_month: 100, stars_all: 100 });
 });
 
 test("profile looks need Plus and are shown only while it lasts", async db => {
