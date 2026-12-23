@@ -1,0 +1,233 @@
+Attributes: Application, 0x101c5ee00, pid: 9134, label: 'Safari'
+Element subtree:
+ →Application, 0x101c5ee00, pid: 9134, label: 'Safari'
+    Window (Main), 0x101c5e370, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x101c616c0, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x101c61a50, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x101c638e0, {{0.0, 0.0}, {393.0, 852.0}}
+          Other, 0x101c63220, {{0.0, 0.0}, {393.0, 852.0}}
+            Other, 0x101c63570, {{0.0, 0.0}, {393.0, 852.0}}
+              Other, 0x101c61da0, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x101c62120, {{0.0, 0.0}, {393.0, 852.0}}
+                  Other, 0x101c62b50, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x101c62800, {{0.0, 0.0}, {393.0, 852.0}}
+                      Other, 0x101c4ac80, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'SafariWindow?View=Narrow&BarsKeptMinimized=false&UUID=18240785-BA7D-411F-86A5-A11B6AAD2856&UsingLoweredBar=true&IsSecure=false&IsTabBarAvailable=false'
+                        Other, 0x101c57290, {{0.0, 0.0}, {393.0, 852.0}}
+                          Other, 0x101c4d2f0, {{0.0, 0.0}, {393.0, 852.0}}
+                            Other, 0x101c64a50, {{0.0, 0.0}, {393.0, 46.0}}
+                              Other, 0x101c64da0, {{0.0, 0.0}, {393.0, 46.0}}
+                              Other, 0x101c4a920, {{0.0, 0.0}, {393.0, 46.0}}
+                            Other, 0x101c650f0, {{0.0, 0.0}, {393.0, 59.0}}
+                            ScrollView, 0x101c4a5c0, {{0.0, 0.0}, {393.0, 852.0}}
+                              Other, 0x101c624a0, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'TabDocument?IsLoadedUsingDesktopUserAgent=false&InReaderMode=false&UUID=5A0293EE-678F-40A4-906E-87215222083E&IsPrivate=false&IsPageLoaded=true&WebViewProcessID=9280'
+                                WebView, 0x101c4be30, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'WebView'
+                                  WebView, 0x101c62ed0, {{0.0, 0.0}, {393.0, 852.0}}
+                                    Other, 0x101c60cb0, {{0.0, 0.0}, {393.0, 59.0}}
+                                    Other, 0x101c61000, {{0.0, 0.0}, {393.0, 852.0}}
+                                    WebView, 0x101c5f150, {{0.0, 0.0}, {393.0, 852.0}}
+                                      Other, 0x101c5f4e0, {{0.0, 0.0}, {393.0, 852.0}}
+                                        Other, 0x101c5f850, {{0.0, 0.0}, {393.0, 852.0}}
+                                          Other, 0x101c61360, {{0.0, 59.0}, {393.0, 852.0}}
+                                            Other, 0x101c60950, {{0.0, 59.0}, {393.0, 695.0}}, label: 'Crystalfy', Focused
+                                              Other, 0x101c605e0, {{0.0, 59.0}, {393.0, 695.0}}, label: 'основная часть', Focused
+                                                Other, 0x101c5fbc0, {{16.0, 73.0}, {361.0, 37.0}}, label: 'Добрый день', value: 1, Focused
+                                                  StaticText, 0x101c5ff00, {{16.0, 73.0}, {190.0, 37.0}}, label: 'Добрый день', value: Добрый день, Focused
+                                                Other, 0x101c60270, {{16.0, 116.0}, {361.0, 36.0}}, Focused
+                                                  StaticText, 0x101c5ea70, {{16.0, 116.0}, {320.0, 36.0}}, label: 'Найди трек в поиске сверху или включи волну. Лайкнутое появится здесь', value: Найди трек в поиск..., Focused
+                                                Button, 0x101c4f930, {{322.0, 185.0}, {38.0, 38.0}}, label: 'Настроить волну', Focused
+                                                Button, 0x101c5e6f0, {{158.0, 212.0}, {77.0, 77.0}}, Focused
+                                                Other, 0x101c48e20, {{85.0, 302.0}, {223.0, 33.0}}, label: 'Моя волна', value: 2, Focused
+                                                  StaticText, 0x101c5a940, {{133.0, 302.0}, {127.0, 33.0}}, label: 'Моя волна', value: Моя волна, Focused
+                                                Other, 0x101c5dcb0, {{85.0, 338.0}, {223.0, 18.0}}, Focused
+                                                  StaticText, 0x101c5d270, {{85.0, 338.0}, {223.0, 18.0}}, label: 'Музыка по твоему вкусу без конца', value: Музыка по твоему в..., Focused
+                                                Other, 0x101c5d5e0, {{159.0, 379.0}, {75.0, 14.0}}, Focused
+                                                  StaticText, 0x101c4b020, {{159.0, 379.0}, {75.0, 14.0}}, label: 'ХАРАКТЕР', Focused
+                                                Button, 0x101c5e010, {{46.0, 406.0}, {87.0, 27.0}}, label: 'Всё сразу', Focused
+                                                Button, 0x101c55aa0, {{134.0, 406.0}, {84.0, 27.0}}, label: 'Любимое', Focused
+                                                Button, 0x101c4fca0, {{219.0, 406.0}, {103.0, 27.0}}, label: 'Незнакомое', Focused
+                                                Button, 0x101c5cb70, {{46.0, 435.0}, {101.0, 27.0}}, label: 'Популярное', Focused
+                                                Other, 0x101c5cef0, {{118.0, 481.0}, {157.0, 14.0}}, Focused
+                                                  StaticText, 0x101c5ba80, {{118.0, 481.0}, {157.0, 14.0}}, label: 'ОТКУДА БРАТЬ ТРЕКИ', Focused
+                                                Button, 0x101c5c810, {{89.0, 505.0}, {121.0, 33.0}}, label: 'SoundCloud', Focused
+                                                Button, 0x101c5b010, {{217.0, 505.0}, {87.0, 33.0}}, label: 'Audius', Focused
+                                                Button, 0x101c5b3b0, {{50.0, 546.0}, {89.0, 33.0}}, label: 'Deezer', Focused
+                                                Button, 0x101c590f0, {{146.0, 546.0}, {92.0, 33.0}}, label: 'Last.fm', Focused
+                                                Button, 0x101c52620, {{245.0, 546.0}, {98.0, 33.0}}, label: 'YouTube', Focused
+                                                Other, 0x101c4c1d0, {{16.0, 430.0}, {361.0, 169.0}}, Focused
+                                                  StaticText, 0x101c50d90, {{102.0, 462.0}, {189.0, 19.0}}, label: 'Расскажи, что ты любишь', value: Расскажи, что ты л..., Focused
+                                                  StaticText, 0x101c57cf0, {{91.0, 483.0}, {211.0, 19.0}}, label: 'Подберу музыку под твой вкус', value: Подберу музыку под..., Focused
+                                                  Button, 0x101c4e470, {{129.0, 524.0}, {135.0, 44.0}}, label: 'Выбрать вкус', Focused
+                                                Other, 0x101c49850, {{16.0, 622.0}, {361.0, 25.0}}, label: 'Твои плейлисты', value: 3, Focused
+                                                  StaticText, 0x101c59b60, {{16.0, 622.0}, {149.0, 25.0}}, label: 'Твои плейлисты', value: Твои плейлисты, Focused
+                                                Button, 0x101c517a0, {{16.0, 658.0}, {177.0, 61.0}}, label: 'Любимые треки', Focused
+                                                Button, 0x101c57990, {{200.0, 658.0}, {178.0, 61.0}}, label: 'На повторе', Focused
+                                                Button, 0x101c59450, {{16.0, 726.0}, {177.0, 61.0}}, label: 'Недавно слушал', Focused
+                                              Other, 0x101c583a0, {{8.0, 624.0}, {377.0, 64.0}}, label: 'информация контента', Focused
+                                                Button, 0x101c59ec0, {{16.0, 632.0}, {48.0, 48.0}}, label: 'Карточка трека (F)', Focused
+                                                Button, 0x101c54fe0, {{74.0, 639.0}, {125.0, 18.0}}, label: 'Ничего не играет', Focused
+                                                Other, 0x101c58a40, {{74.0, 658.0}, {76.0, 15.0}}, Focused
+                                                  StaticText, 0x101c54580, {{74.0, 658.0}, {77.0, 15.0}}, label: 'Выбери трек', value: Выбери трек, Focused
+                                                Button, 0x101c53040, {{243.0, 636.0}, {40.0, 40.0}}, label: 'Нравится и в медиатеку', Focused
+                                                Button, 0x101c55e20, {{291.0, 635.0}, {42.0, 42.0}}, label: 'Пробел', Focused
+                                                Button, 0x101c4cf70, {{335.0, 636.0}, {40.0, 40.0}}, label: 'Вперед', Focused
+                                              Other, 0x101c4b3c0, {{0.0, 696.0}, {393.0, 58.0}}, label: 'Разделы, навигация', Focused
+                                                Button, 0x101c586f0, {{6.0, 701.0}, {96.0, 53.0}}, label: 'Главная', Focused
+                                                Button, 0x101c56be0, {{101.0, 701.0}, {96.0, 53.0}}, label: 'Поиск', Focused
+                                                Button, 0x101c46ee0, {{196.0, 701.0}, {96.0, 53.0}}, label: 'Медиатека', Focused
+                                                Button, 0x101c4cc00, {{291.0, 701.0}, {97.0, 53.0}}, label: 'Еще', Focused
+                                              Other, 0x101c5a5b0, {{0.0, 59.0}, {393.0, 10.0}}, label: 'Карточка трека, веб-окно диалога', Focused
+                                              Button, 0x101c56f30, {{20.0, 159.0}, {140.0, 120.0}}, label: 'PROBE CLOUD', Focused
+                                              Button, 0x101c49f00, {{180.0, 159.0}, {140.0, 120.0}}, label: 'PROBE AUDIUS', Focused
+                                              Button, 0x101c5a260, {{20.0, 289.0}, {140.0, 120.0}}, label: 'PROBE YOUTUBE', Focused
+                                              Button, 0x101c5acc0, {{180.0, 289.0}, {140.0, 120.0}}, label: 'PROBE TOGGLE', Focused
+                                    Other, 0x101c506b0, {{0.0, 0.0}, {393.0, 852.0}}
+                                    Other, 0x101c4bac0, {{360.0, 59.0}, {30.0, 738.0}}, label: 'Вертикальная полоса прокрутки, 1 страница', value: 0 %
+                                      Other, 0x101c52970, {{387.0, 62.0}, {3.0, 732.0}}
+                                    Other, 0x101c4f250, {{55.0, 819.0}, {283.0, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                                      Other, 0x101c597d0, {{58.0, 846.0}, {277.0, 3.0}}
+                                    Other, 0x101c4c8a0, {{360.0, 59.0}, {30.0, 738.0}}, label: 'Вертикальная полоса прокрутки, 1 страница', value: 0 %
+                                      Other, 0x101c564e0, {{387.0, 62.0}, {3.0, 732.0}}
+                                    Other, 0x101c4f5b0, {{55.0, 819.0}, {283.0, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                                      Other, 0x101c57620, {{58.0, 846.0}, {277.0, 3.0}}
+                              Other, 0x101c4e0f0, {{55.0, 819.0}, {283.0, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                                Other, 0x101c56170, {{52.3, 846.0}, {288.3, 3.0}}
+                              Other, 0x101c55360, {{55.0, 819.0}, {283.0, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                                Other, 0x101c522a0, {{52.3, 846.0}, {288.3, 3.0}}
+                        Other, 0x101c5bde0, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'CapsuleViewController'
+                          Other, 0x101c4dd70, {{0.0, 0.0}, {393.0, 59.0}}
+                            Other, 0x101c5d950, {{0.0, 0.0}, {393.0, 59.0}}
+                          Other, 0x101c4eb60, {{0.0, 754.0}, {393.0, 98.0}}
+                            Other, 0x101c4e7e0, {{0.0, 754.0}, {393.0, 98.0}}
+                              Other, 0x101c5b730, {{0.0, 754.0}, {393.0, 98.0}}
+                                Other, 0x101c53710, {{0.0, 754.0}, {393.0, 98.0}}
+                                  Other, 0x101c49170, {{0.0, 754.0}, {393.0, 98.0}}
+                                    Other, 0x101c533b0, {{0.0, 754.0}, {393.0, 98.0}}
+                                      Other, 0x101c4d680, {{0.0, 754.0}, {393.0, 98.0}}
+                                  Other, 0x101c50360, {{0.0, 754.0}, {393.0, 98.0}}
+                                    Other, 0x101c50a30, {{0.0, 754.0}, {393.0, 98.0}}
+                            Other, 0x101c4ef00, {{34.0, 770.0}, {48.0, 48.0}}
+                              Other, 0x101c52cd0, {{34.0, 770.0}, {48.0, 48.0}}
+                                Button, 0x101c58d90, {{34.0, 770.0}, {48.0, 48.0}}, label: 'Назад', Disabled
+                            Other, 0x101c5c4c0, {{90.0, 770.0}, {213.0, 48.0}}
+                              Other, 0x101c53a70, {{90.0, 770.0}, {213.0, 48.0}}
+                                Other, 0x101c4a260, {{90.0, 770.0}, {213.0, 48.0}}
+                                  Other, 0x101c494e0, {{90.0, 770.0}, {213.0, 48.0}}, identifier: 'CapsuleNavigationBar?isSelected=true&isDistractionControlOverlayUp=false', Selected
+                                    Button, 0x101c4da00, {{94.0, 774.0}, {40.0, 40.0}}, identifier: 'PageFormatMenuButton', label: 'Меню страницы'
+                                      StaticText, 0x101c4b740, {{94.0, 774.0}, {0.0, 0.0}}
+                                    TextField, 0x101c5c160, {{161.0, 784.0}, {71.0, 20.3}}, identifier: 'TabBarItemTitle', label: 'Адрес', value: ‎localhost
+                                    Button, 0x101c510f0, {{270.3, 783.7}, {17.7, 21.0}}, identifier: 'ReloadButton', label: 'обновить'
+                            Other, 0x101c70b30, {{311.0, 770.0}, {48.0, 48.0}}
+                              Other, 0x101c711e0, {{311.0, 770.0}, {48.0, 48.0}}
+                                Button, 0x101c70460, {{311.0, 770.0}, {48.0, 48.0}}, label: 'Еще'
+                  Other, 0x101c707b0, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x101c6fd80, {{0.0, 0.0}, {393.0, 852.0}}
+            Other, 0x101c6f9f0, {{0.0, 0.0}, {393.0, 852.0}}
+              Other, 0x101c700f0, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x101c6a400, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x101c6f2f0, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'PopoverDismissRegion', label: 'закрыть всплывающее меню'
+        Popover, 0x101c6aaf0, {{9.0, 443.0}, {375.0, 399.7}}
+          Image, 0x101c6f650, {{-141.0, 293.0}, {675.0, 699.7}}
+          Other, 0x101c6d420, {{9.0, 443.0}, {375.0, 399.7}}
+            Other, 0x101c6d7a0, {{9.0, 443.0}, {375.0, 399.7}}
+              Other, 0x101c6db10, {{9.0, 443.0}, {375.0, 399.7}}
+                Other, 0x101c6ef70, {{9.0, 443.0}, {375.0, 399.7}}
+                  Other, 0x101c6de80, {{9.0, 443.0}, {375.0, 399.7}}
+                    Other, 0x101c6e550, {{9.0, 443.0}, {375.0, 399.7}}
+                      Other, 0x101c6ec20, {{9.0, 443.0}, {0.0, 0.0}}
+                        Other, 0x101c6e8c0, {{9.0, 443.0}, {375.0, 399.7}}
+                          Other, 0x101c6e1e0, {{9.0, 443.0}, {375.0, 399.7}}
+                            Other, 0x101c6c650, {{9.0, 443.0}, {375.0, 399.7}}
+                              Other, 0x101c6d0b0, {{9.0, 443.0}, {375.0, 399.7}}
+            Other, 0x101c6b1c0, {{9.0, 443.0}, {375.0, 399.7}}
+              Other, 0x101c6ae50, {{9.0, 443.0}, {375.0, 399.7}}, identifier: 'ActivityListView'
+                Other, 0x101c6b510, {{9.0, 443.0}, {375.0, 399.7}}, identifier: 'ShareSheet.RemoteContainerView'
+                  Other, 0x101c6b880, {{9.0, 443.0}, {375.0, 399.7}}
+                    Other, 0x101c6bbe0, {{9.0, 443.0}, {375.0, 399.7}}
+                      Other, 0x101c6cd40, {{9.0, 443.0}, {375.0, 399.7}}
+                        Other, 0x101c6bf50, {{9.0, 443.0}, {375.0, 399.7}}
+                          Other, 0x101c6c2b0, {{9.0, 443.0}, {375.0, 399.7}}
+                            Other, 0x101c6c9c0, {{9.0, 443.0}, {375.0, 399.7}}
+                              Other, 0x101c699f0, {{9.0, 443.0}, {375.0, 399.7}}
+                                Other, 0x101c69d50, {{9.0, 443.0}, {375.0, 399.7}}
+                                  NavigationBar, 0x101c6a0a0, {{9.0, 443.0}, {375.0, 125.3}}, identifier: 'Crystalfy'
+                                    Image, 0x101c6a770, {{49.3, 483.3}, {32.0, 32.0}}
+                                    Other, 0x101c69670, {{112.3, 467.3}, {247.3, 18.0}}, identifier: 'LP.CaptionBar.TopCaption', label: 'Crystalfy'
+                                    Other, 0x101c69310, {{112.3, 485.3}, {247.3, 20.0}}, identifier: 'LP.CaptionBar.BottomCaption', label: 'localhost'
+                                    Button, 0x101c68fc0, {{112.3, 516.3}, {120.3, 36.0}}, label: 'Параметры '
+                                      StaticText, 0x101c68c40, {{124.3, 524.0}, {96.3, 20.3}}, label: 'Параметры '
+                                  Other, 0x101c68570, {{9.0, 443.0}, {375.0, 399.7}}
+                                    Other, 0x101c67730, {{9.0, 443.0}, {375.0, 399.7}}
+                                      Other, 0x101c688f0, {{9.0, 443.0}, {375.0, 399.7}}, identifier: 'shareSheet.activity.contentView'
+                                        CollectionView, 0x101c67a90, {{9.0, 443.0}, {375.0, 399.7}}, identifier: 'activityCollectionView'
+                                          Other, 0x101c67020, {{9.0, 443.0}, {375.0, 399.7}}
+                                            Other, 0x101c67390, {{9.0, 443.0}, {375.0, 180.1}}
+                                          Other, 0x101c66cc0, {{9.0, 443.0}, {375.0, 399.7}}
+                                          ScrollView, 0x101c66950, {{26.3, 568.3}, {340.3, 121.0}}
+                                            Cell, 0x101c665f0, {{26.3, 568.3}, {82.0, 120.3}}, identifier: 'shareCell', label: 'News'
+                                              Other, 0x101c66270, {{26.3, 568.3}, {82.0, 120.3}}
+                                                Other, 0x101c65460, {{26.3, 658.3}, {82.0, 14.3}}
+                                                  StaticText, 0x101c65b90, {{26.3, 658.3}, {82.0, 14.3}}, identifier: 'cellTitleLabel', label: 'News'
+                                                  StaticText, 0x101c65ef0, {{26.3, 658.3}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                  Other, 0x101c657f0, {{26.3, 658.3}, {82.0, 14.3}}
+                                                Image, 0x101c71f70, {{34.3, 584.3}, {66.0, 66.0}}, identifier: 'activityImageView'
+                                            Cell, 0x101c77810, {{112.7, 568.3}, {82.0, 120.3}}, identifier: 'shareCell', label: 'Напоминания'
+                                              Other, 0x101c73dc0, {{112.7, 568.3}, {82.0, 120.3}}
+                                                Other, 0x101c7a490, {{112.7, 658.3}, {82.0, 14.3}}
+                                                  StaticText, 0x101c7bfd0, {{112.7, 658.3}, {82.0, 14.3}}, identifier: 'cellTitleLabel', label: 'Напоминания'
+                                                  StaticText, 0x101c79a40, {{112.7, 658.3}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                  Other, 0x101c733a0, {{112.7, 658.3}, {82.0, 14.3}}
+                                                Image, 0x101c7b250, {{120.7, 584.3}, {66.0, 66.0}}, identifier: 'activityImageView'
+                                            Cell, 0x101c729a0, {{199.0, 568.3}, {82.0, 120.3}}, identifier: 'shareCell', label: 'Еще'
+                                              Other, 0x101c74110, {{199.0, 568.3}, {82.0, 120.3}}
+                                                Other, 0x101c73030, {{199.0, 658.3}, {82.0, 14.3}}
+                                                  StaticText, 0x101c7d0f0, {{199.0, 658.3}, {82.0, 14.3}}, identifier: 'cellTitleLabel', label: 'Еще'
+                                                  StaticText, 0x101c71530, {{199.0, 658.3}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                  Other, 0x101c76360, {{199.0, 658.3}, {82.0, 14.3}}
+                                                Image, 0x101c815a0, {{207.0, 584.3}, {66.0, 66.0}}, identifier: 'activityImageView'
+                                          ScrollView, 0x101c76a20, {{26.3, 690.3}, {340.3, 152.3}}
+                                            Cell, 0x101c79340, {{26.3, 690.3}, {82.0, 136.3}}, identifier: 'actionGroupCell', label: 'Скопировать'
+                                              Other, 0x101c7a130, {{26.3, 690.3}, {82.0, 136.3}}
+                                                Other, 0x101c72cf0, {{26.3, 780.3}, {82.0, 14.3}}
+                                                  StaticText, 0x101c81220, {{26.3, 780.3}, {82.0, 14.3}}, identifier: 'cellTitleLabel', label: 'Скопировать'
+                                                  StaticText, 0x101c79dc0, {{26.3, 780.3}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                  Other, 0x101c74b40, {{26.3, 780.3}, {82.0, 14.3}}
+                                                Other, 0x101c82da0, {{33.3, 706.3}, {68.0, 68.0}}
+                                                Image, 0x101c7e560, {{51.3, 722.0}, {32.0, 36.7}}, identifier: 'activityImageView', label: 'копия'
+                                            Cell, 0x101c82350, {{112.7, 690.3}, {82.0, 136.3}}, identifier: 'actionGroupCell', label: 'Добавить в: Закладки'
+                                              Other, 0x101c7c340, {{112.7, 690.3}, {82.0, 136.3}}
+                                                Other, 0x101c7d450, {{112.7, 780.3}, {82.0, 30.3}}
+                                                  StaticText, 0x101c7c6a0, {{112.7, 780.3}, {82.0, 30.3}}, identifier: 'cellTitleLabel', label: 'Добавить в: Закладки'
+                                                  StaticText, 0x101c73710, {{112.7, 780.3}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                  Other, 0x101c7ca10, {{112.7, 780.3}, {82.0, 30.3}}
+                                                Other, 0x101c7db00, {{119.7, 706.3}, {68.0, 68.0}}
+                                                Image, 0x101c774a0, {{137.7, 724.3}, {32.0, 32.0}}, identifier: 'activityImageView', label: 'закладка'
+                                            Cell, 0x101c77ef0, {{199.0, 690.3}, {82.0, 152.3}}, identifier: 'actionGroupCell', label: 'Добавить в список для чтения'
+                                              Other, 0x101c80710, {{199.0, 690.3}, {82.0, 152.3}}
+                                                Other, 0x101c747c0, {{199.0, 780.3}, {82.0, 46.3}}
+                                                  StaticText, 0x101c78900, {{199.0, 780.3}, {82.0, 46.3}}, identifier: 'cellTitleLabel', label: 'Добавить в список для чтения'
+                                                  StaticText, 0x101c75210, {{199.0, 780.3}, {32.7, 46.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                  Other, 0x101c785a0, {{199.0, 780.3}, {82.0, 46.3}}
+                                                Other, 0x101c76dc0, {{206.0, 706.3}, {68.0, 68.0}}
+                                                Image, 0x101c766d0, {{224.0, 729.7}, {32.0, 21.0}}, identifier: 'activityImageView', label: 'список для чтения'
+                                            Cell, 0x101c7d7b0, {{285.3, 690.3}, {82.0, 136.3}}, identifier: 'actionGroupCell', label: 'Еще'
+                                              Other, 0x101c83110, {{285.3, 690.3}, {82.0, 136.3}}
+                                                Other, 0x101c71c20, {{285.3, 780.3}, {82.0, 14.3}}
+                                                  StaticText, 0x101c81fe0, {{285.3, 780.3}, {82.0, 14.3}}, identifier: 'cellTitleLabel', label: 'Еще'
+                                                  StaticText, 0x101c803c0, {{285.3, 780.3}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                  Other, 0x101c7f600, {{285.3, 780.3}, {82.0, 14.3}}
+                                                Other, 0x101c74ea0, {{292.3, 706.3}, {68.0, 68.0}}
+                                                Image, 0x101c7f950, {{310.3, 735.0}, {32.0, 10.3}}, identifier: 'activityImageView', label: 'Еще'
+                                          Other, 0x101c7ab70, {{33.3, 689.3}, {326.3, 1.0}}, identifier: 'collectionView.footerView'
+                                        Other, 0x101c73a60, {{33.3, 568.3}, {326.3, 1.0}}
+                                  Other, 0x101c78fe0, {{9.0, 443.0}, {375.0, 399.7}}
+                                    Other, 0x101c7f2c0, {{9.0, 443.0}, {375.0, 399.7}}
+    Window, 0x101c7ef70, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x101c74470, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x101c75c40, {{0.0, 0.0}, {393.0, 852.0}}
+Path to element:
+ →Application, 0x101c5ee00, pid: 9134, label: 'Safari'
+Query chain:
+ →Find: Application 'com.apple.mobilesafari'
+  Output: {
+    Application, 0x112e5eb70, pid: 9134, label: 'Safari'
+  }
