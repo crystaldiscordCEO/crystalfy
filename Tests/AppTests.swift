@@ -58,6 +58,8 @@ final class AppTests: XCTestCase {
     sleep(1)
     see("app-04-home-down")
     tools.tap(app, ["Поиск"])
+    sleep(1)
+    at(200, 89).tap()
     sleep(3)
     see("app-05-search-keys", tree: true)
     app.typeText("Blinding Lights")
@@ -122,5 +124,46 @@ final class AppTests: XCTestCase {
     sleep(10)
     tools.shot("lock-9", home)
     tools.note("done")
+  }
+
+  func open(_ site: String) {
+    app.terminate()
+    app.launchEnvironment["CRYSTALFY_EVAL"] = (try? String(contentsOfFile: "/tmp/app.js", encoding: .utf8)) ?? ""
+    app.launchEnvironment["CRYSTALFY_SITE"] = "http://localhost:8099/\(site)/"
+    app.launch()
+  }
+
+  func version(_ name: String, _ wanted: String, _ limit: Int = 30) {
+    for _ in 0..<limit {
+      if last()["version"] as? String == wanted { break }
+      sleep(1)
+    }
+    tools.shot(name)
+    let now = last()["version"] as? String ?? "none"
+    tools.note("\(name) version \(now)")
+    XCTAssertEqual(now, wanted, name)
+  }
+
+  func testRenew() {
+    continueAfterFailure = true
+    open("fresh")
+    sleep(8)
+    let own = last()["version"] as? String ?? ""
+    tools.note("own version \(own)")
+    tools.shot("renew-1-offer", app)
+    if !tools.tap(app, ["Обновить"], wait: 20) { XCTFail("nothing was offered") }
+    version("renew-2-new", "9.9.9")
+    open("broken")
+    sleep(3)
+    version("renew-3-kept", "9.9.9")
+    if !tools.tap(app, ["Обновить"], wait: 20) { XCTFail("the second version was not offered") }
+    sleep(6)
+    tools.shot("renew-4-broken")
+    version("renew-5-back", own)
+    for turn in 1...3 {
+      open("fresh")
+      sleep(turn == 3 ? 6 : 3)
+    }
+    version("renew-6-own", own)
   }
 }
