@@ -26,8 +26,7 @@ final class WebTests: XCTestCase {
       for name in names {
         for kind in [app.buttons, app.cells, app.icons, app.staticTexts, app.otherElements] {
           let rule = name.hasPrefix("*") ? NSPredicate(format: "label CONTAINS[c] %@", String(name.dropFirst())) : NSPredicate(format: "label ==[c] %@", name)
-          let hit = kind.matching(rule).firstMatch
-          if hit.exists && hit.isHittable {
+          for hit in kind.matching(rule).allElementsBoundByIndex.prefix(5) where hit.exists && hit.isHittable {
             hit.tap()
             note("tap \(name)")
             return true
@@ -234,9 +233,7 @@ final class WebTests: XCTestCase {
     shot("tube-2-inside")
   }
 
-  func testZHome() {
-    openPage("tab")
-    shot("home-0-page", safari)
+  func addToHome() {
     if !tap(safari, ["Поделиться", "Share"], wait: 3) {
       tap(safari, ["Еще", "Ещё", "More", "Меню страницы", "Page Menu"], wait: 3)
       sleep(1)
@@ -260,6 +257,54 @@ final class WebTests: XCTestCase {
     shot("home-4-add", safari)
     tap(safari, ["Добавить", "Add"], wait: 4)
     sleep(2)
+  }
+
+  func testLive() {
+    let page = URL(string: "https://crystaldiscordceo.github.io/crystaldiscord/play/")!
+    for _ in 0..<3 {
+      XCUIDevice.shared.system.open(page)
+      _ = safari.wait(for: .runningForeground, timeout: 30)
+      clear()
+      if safari.staticTexts["Поставь Crystalfy на iPhone"].waitForExistence(timeout: 20) { break }
+    }
+    shot("live-1-sheet", safari)
+    addToHome()
+    XCUIDevice.shared.press(.home)
+    sleep(2)
+    let icon = home.icons["Crystalfy"]
+    for _ in 0..<4 where !icon.isHittable {
+      home.swipeLeft()
+      sleep(1)
+    }
+    shot("live-2-icon", home)
+    if icon.isHittable { icon.tap() }
+    for n in 1...7 {
+      usleep(n < 4 ? 500_000 : 2_500_000)
+      shot("live-3-start-\(n)")
+    }
+    let web = XCUIApplication(bundleIdentifier: "com.apple.webapp")
+    sleep(6)
+    shot("live-4-open", web)
+    tap(web, ["Закрыть", "Пропустить", "Позже"], wait: 3)
+    shot("live-5-main", web)
+    tap(web, ["Поиск"], wait: 5)
+    sleep(2)
+    shot("live-6-search", web)
+    let field = web.searchFields.firstMatch.exists ? web.searchFields.firstMatch : web.textFields.firstMatch
+    if field.exists {
+      field.tap()
+      sleep(1)
+      shot("live-7-keys")
+      field.typeText("The Weeknd Blinding Lights\n")
+    } else { note("no search field") }
+    sleep(10)
+    shot("live-8-found", web)
+  }
+
+  func testZHome() {
+    openPage("tab")
+    shot("home-0-page", safari)
+    addToHome()
     XCUIDevice.shared.press(.home)
     sleep(2)
     shot("home-5-icon", home)
