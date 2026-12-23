@@ -100,6 +100,13 @@ final class WebTests: XCTestCase {
     XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/index.html")!)
     _ = safari.wait(for: .runningForeground, timeout: 30)
     listen("tab") { safari.activate() }
+    note("play youtube")
+    press(660)
+    sleep(12)
+    shot("tab-youtube-1-play")
+    press(520)
+    sleep(14)
+    shot("tab-youtube-2-next")
   }
 
   func testZHome() {

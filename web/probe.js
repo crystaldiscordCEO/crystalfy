@@ -36,11 +36,17 @@
     log(`found safari=${Crystal.phone.safari} platform=${Crystal.phone.platform} soundcloud=${cloud.length} audius=${audius.length}`);
     button("PROBE CLOUD", 150, () => Crystal.player.playList(cloud, 0));
     button("PROBE AUDIUS", 290, () => Crystal.player.playList(audius, 0));
+    const tube = [["dQw4w9WgXcQ", "Never Gonna Give You Up"], ["9bZkp7q19f0", "Gangnam Style"], ["kJQP7kiw5Fk", "Despacito"]].map(([ref, title]) => Crystal.lib.makeTrack({ id: "yt_" + ref, title, artist: "Probe", engine: "youtube", ref, source: "youtube", provider: "youtube", duration: 200, remote: true }));
+    button("PROBE YOUTUBE", 570, () => Crystal.player.playList(tube, 0));
     button("PROBE TOGGLE", 430, () => (Crystal.audio.paused ? Crystal.player.play() : log("already playing")));
     await wait(400);
     log("ready");
     setInterval(() => log("tick " + state()), 2000);
     let hop = 0;
+    setInterval(() => {
+      const { currentTime, duration, paused } = Crystal.audio;
+      if (Crystal.player.current()?.engine === "youtube" && !paused && currentTime > 4 && duration - currentTime > near + 2) { log("near the end of the video"); Crystal.player.seek(duration - near); }
+    }, 3000);
     document.addEventListener("visibilitychange", () => {
       log("visibility " + document.visibilityState);
       clearInterval(hop);

@@ -1,11 +1,11 @@
-name: web player intel
+name: web player 4
 on:
   push:
     branches: [phone-files]
 permissions:
   contents: write
 concurrency:
-  group: web-player-intel
+  group: web-player-4
   cancel-in-progress: true
 jobs:
   safari:
@@ -13,8 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-26-intel, model: iPhone 17, name: new, ios: "26" }
-          - { os: macos-15-intel, model: iPhone 16, name: old, ios: "18" }
+          - { os: macos-26, model: iPhone 17, name: new, ios: "26" }
+          - { os: macos-15, model: iPhone 16, name: old, ios: "18" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -40,24 +40,13 @@ jobs:
       - run: nohup python3 serve.py web > /tmp/serve.log 2>&1 &
       - run: xcodebuild test -project Probe.xcodeproj -scheme Probe -destination "id=$ID" CODE_SIGNING_ALLOWED=NO -only-testing:ProbeUITests/WebTests 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log.txt
       - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: shots-${{ matrix.name }}
-          path: /tmp/shots
-  share:
-    needs: safari
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          path: shots
-      - run: |
+        run: |
+          cat /tmp/shots/web.log || true
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git checkout --orphan web-shots-intel
+          git checkout -q --orphan "web-shots-${{ matrix.name }}"
           git rm -rq --cached .
+          rm -rf shots && cp -r /tmp/shots shots
           git add -f shots
           git commit -qm "Safari on the iPhone simulator"
-          git push -f origin HEAD:web-shots-intel
+          git push -f origin "HEAD:web-shots-${{ matrix.name }}"
