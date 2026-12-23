@@ -234,29 +234,36 @@ final class WebTests: XCTestCase {
   }
 
   func addToHome() {
-    if !tap(safari, ["Поделиться", "Share"], wait: 3) {
-      tap(safari, ["Еще", "Ещё", "More", "Меню страницы", "Page Menu"], wait: 3)
+    let tip = safari.buttons["xmark.circle.fill"]
+    if tip.waitForExistence(timeout: 5) {
+      tip.tap()
+      note("closed the tip")
       sleep(1)
-      shot("home-1-menu", safari)
-      tap(safari, ["Поделиться", "Share"], wait: 4)
     }
+    let more = safari.buttons["MoreMenuButton"]
+    if more.waitForExistence(timeout: 3) { more.tap() } else { tap(safari, ["Меню страницы", "Page Menu", "More"], wait: 3) }
     sleep(2)
+    shot("home-1-menu", safari)
+    let share = safari.buttons["ShareButton"]
+    if share.waitForExistence(timeout: 4) { share.tap() } else { tap(safari, ["Поделиться", "Share"], wait: 4) }
+    sleep(3)
     shot("home-2-share", safari)
-    if !tap(safari, ["Добавить на\u{a0}экран «Домой»", "На\u{a0}экран «Домой»", "Add to Home Screen"], wait: 3) {
+    let names = ["Добавить на\u{a0}экран «Домой»", "На\u{a0}экран «Домой»", "Add to Home Screen"]
+    if !tap(safari, names, wait: 3) {
       safari.swipeUp()
       sleep(1)
       shot("home-3-more", safari)
-      if !tap(safari, ["Добавить на\u{a0}экран «Домой»", "На\u{a0}экран «Домой»", "Add to Home Screen"], wait: 2) {
+      if !tap(safari, names, wait: 2) {
         tap(safari, ["Еще", "Ещё", "View More", "More"], wait: 2)
         sleep(1)
         safari.swipeUp()
-        tap(safari, ["Добавить на\u{a0}экран «Домой»", "На\u{a0}экран «Домой»", "Add to Home Screen"], wait: 4)
+        tap(safari, names, wait: 4)
       }
     }
-    sleep(2)
+    sleep(3)
     shot("home-4-add", safari)
     tap(safari, ["Добавить", "Add"], wait: 4)
-    sleep(2)
+    sleep(3)
   }
 
   func testLive() {
