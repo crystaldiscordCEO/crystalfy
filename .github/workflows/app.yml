@@ -1,0 +1,75 @@
+name: phone app
+on:
+  push:
+    branches: [phone-app]
+permissions:
+  contents: write
+concurrency:
+  group: phone-app
+  cancel-in-progress: true
+jobs:
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: p1, ios: "26", on: macos-26, ipa: "yes" }
+          - { name: p2, ios: "26", on: macos-15, ipa: "yes" }
+          - { name: p3, ios: "18", on: macos-15, ipa: "no" }
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sSfL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d /tmp
+          mkdir -p /tmp/shots
+          cp app.js /tmp/app.js
+          git fetch -q --depth 1 origin iphone-app
+          git worktree add -q /tmp/player FETCH_HEAD
+          git -C /tmp/player rev-parse HEAD | tee /tmp/shots/player.txt
+          runtime="$(xcrun simctl list runtimes -j | jq -r '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS ${{ matrix.ios }}")))]|sort_by(.version|split(".")|map(tonumber))|last|.identifier')"
+          echo "$runtime" | tee /tmp/shots/runtime.txt
+          id="$(xcrun simctl create probe "iPhone 16" "$runtime")"
+          echo "ID=$id" >> "$GITHUB_ENV"
+          prefs="$HOME/Library/Developer/CoreSimulator/Devices/$id/data/Library/Preferences"
+          mkdir -p "$prefs"
+          plutil -create xml1 "$prefs/.GlobalPreferences.plist"
+          plutil -insert AppleLanguages -json '["ru-RU"]' "$prefs/.GlobalPreferences.plist"
+          plutil -insert AppleLocale -string ru_RU "$prefs/.GlobalPreferences.plist"
+          xcrun simctl boot "$id"
+          ID="$id" nohup python3 serve.py web > /tmp/serve.log 2>&1 &
+          /tmp/xcodegen/bin/xcodegen
+          xcodebuild build-for-testing -quiet -project Probe.xcodeproj -scheme Probe -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/built CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO 2>&1 | grep -E 'error' | tee /tmp/shots/build.txt || true
+          cd /tmp/player/mobile/ios
+          export CRYSTALFY_VERSION="$(sed -n 's/^  version: "\(.*\)",/\1/p' ../../app/js/core.js)" CRYSTALFY_BUILD="${{ github.run_number }}"
+          /tmp/xcodegen/bin/xcodegen
+          xcodebuild -quiet -project Crystalfy.xcodeproj -scheme Crystalfy -configuration Debug -sdk iphonesimulator -derivedDataPath /tmp/sim CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error|warning: .*\.swift' | tee -a /tmp/shots/build.txt || true
+          if [ "${{ matrix.ipa }}" = yes ]; then
+            xcodebuild -quiet -project Crystalfy.xcodeproj -scheme Crystalfy -configuration Release -sdk iphoneos -derivedDataPath /tmp/device CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error' | tee -a /tmp/shots/build.txt || true
+            mkdir -p /tmp/ipa/Payload
+            cp -R /tmp/device/Build/Products/Release-iphoneos/Crystalfy.app /tmp/ipa/Payload/
+            (cd /tmp/ipa && zip -qry /tmp/shots/Crystalfy.ipa Payload)
+          fi
+          xcrun simctl bootstatus "$id" | tail -1
+          xcrun simctl install "$id" /tmp/sim/Build/Products/Debug-iphonesimulator/Crystalfy.app
+          sleep 15
+          date
+      - run: |
+          cat > /tmp/share.sh <<'END'
+          set -e
+          rm -rf /tmp/share && mkdir -p /tmp/share && cp -r /tmp/shots /tmp/share/shots
+          cd /tmp/share
+          git init -q -b out
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -qm "Crystalfy on the iPhone simulator"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:web-shots-$NAME"
+          END
+          bash /tmp/share.sh
+        env: { TOKEN: "${{ github.token }}", NAME: "${{ matrix.name }}" }
+      - run: |
+          xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/AppTests/testApp 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log.txt
+          bash /tmp/share.sh
+        env: { TOKEN: "${{ github.token }}", NAME: "${{ matrix.name }}" }
