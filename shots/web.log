@@ -1,0 +1,240 @@
+14:16:07 card ready
+14:16:08 card visible 0.0 off none
+14:16:11 card visible 0.0 off none
+14:16:14 card visible 0.0 off none
+14:16:19 card visible 0.0 off none
+14:16:20 card visible 0.0 off none
+14:16:21 test miss ["Продолжить", "Continue"]
+14:16:23 card visible 0.0 off none
+14:16:25 test tap Продолжить
+14:16:26 card visible 0.0 off none
+14:16:28 test tap Закрыть
+14:16:29 card visible 0.0 off none
+14:16:31 card TAP
+14:16:31 card title 1
+14:16:31 card plays
+14:16:32 card visible 0.6 on playing
+14:16:35 card visible 3.6 on playing
+14:16:38 card title 2
+14:16:38 test home pressed
+14:16:38 card visible 6.6 on playing
+14:16:42 card visible 9.6 on playing
+14:16:44 card visible 2.4 on playing
+14:16:44 card title 3
+14:16:47 card hidden 5.4 on playing
+14:16:50 card hidden 8.6 on playing
+14:16:51 card title 4
+14:16:54 card hidden 2.4 on playing
+14:16:58 card hidden 6.4 on playing
+14:16:58 card title 5
+14:17:00 test locked
+14:17:02 card hidden 0.2 on playing
+14:17:05 card title 6
+14:17:06 card hidden 4.2 on playing
+14:17:10 card hidden 8.2 on playing
+14:17:12 card title 7
+14:17:14 card hidden 2.0 on playing
+14:17:18 card hidden 6.0 on playing
+14:17:20 card title 8
+14:17:22 card hidden 10.0 on playing
+14:17:26 card hidden 3.8 on playing
+14:17:28 card title 9
+14:17:30 card hidden 7.8 on playing
+14:17:34 card hidden 1.6 on playing
+14:17:36 card title 10
+14:17:38 card hidden 5.6 on playing
+14:17:42 card hidden 9.6 on playing
+14:17:44 card title 11
+14:17:46 card hidden 3.4 on playing
+14:17:50 card hidden 7.4 on playing
+14:18:06 card title 12
+14:18:09 card hidden 0.4 on playing
+14:18:09 card hidden 4.4 on playing
+14:18:09 card title 13
+14:18:09 card hidden 8.4 on playing
+14:18:10 card hidden 2.2 on playing
+14:18:10 card title 14
+14:18:10 card hidden 6.2 on playing
+14:18:14 card hidden 0.0 on playing
+14:18:16 card title 15
+14:18:18 card hidden 3.9 on playing
+14:18:22 card hidden 7.9 on playing
+14:18:24 card title 16
+14:18:26 card hidden 1.7 on playing
+14:18:30 card hidden 5.7 on playing
+14:18:32 card title 17
+14:18:34 card hidden 9.7 on playing
+14:18:38 card hidden 3.5 on playing
+14:18:40 card title 18
+14:18:42 card hidden 7.5 on playing
+14:18:46 card hidden 1.3 on playing
+14:18:48 card title 19
+14:18:50 card hidden 5.3 on playing
+14:18:54 card hidden 9.3 on playing
+14:18:56 card title 20
+14:18:58 card hidden 3.1 on playing
+14:19:02 card hidden 7.1 on playing
+14:19:04 card title 21
+14:19:06 card hidden 0.9 on playing
+14:19:10 card hidden 4.9 on playing
+14:19:12 card title 22
+14:19:14 card hidden 8.9 on playing
+14:19:18 card hidden 2.7 on playing
+14:19:20 card title 23
+14:19:22 card hidden 6.7 on playing
+14:19:26 card hidden 0.5 on playing
+14:19:28 card title 24
+14:19:30 card hidden 4.5 on playing
+14:19:34 card hidden 8.5 on playing
+14:19:36 card title 25
+14:19:38 card hidden 2.2 on playing
+14:19:42 card hidden 6.2 on playing
+14:19:44 card title 26
+14:19:46 card hidden 0.0 on playing
+14:19:50 card hidden 4.0 on playing
+14:19:52 card title 27
+14:19:54 card hidden 8.0 on playing
+14:19:58 card hidden 1.8 on playing
+14:20:00 card title 28
+14:20:02 card hidden 5.8 on playing
+14:20:06 card hidden 9.8 on playing
+14:20:08 card title 29
+14:20:10 card hidden 3.5 on playing
+14:20:14 card hidden 7.5 on playing
+14:20:16 card title 30
+14:20:18 card hidden 1.4 on playing
+14:20:22 card hidden 5.4 on playing
+14:20:24 card title 31
+14:20:26 card hidden 9.4 on playing
+14:20:30 card hidden 3.1 on playing
+14:20:32 card title 32
+14:20:34 card hidden 7.1 on playing
+14:20:38 card hidden 0.9 on playing
+14:20:40 card title 33
+14:20:42 card hidden 4.9 on playing
+14:20:46 card hidden 8.9 on playing
+14:20:48 card title 34
+14:20:50 card hidden 2.7 on playing
+14:20:54 card hidden 6.7 on playing
+14:20:56 card title 35
+14:20:58 card hidden 0.4 on playing
+14:21:02 card hidden 4.4 on playing
+14:21:04 card title 36
+14:21:06 card hidden 8.4 on playing
+14:21:10 card hidden 2.2 on playing
+14:21:12 card title 37
+14:21:14 card hidden 6.2 on playing
+14:21:18 card hidden 0.1 on playing
+14:21:20 card title 38
+14:21:22 card hidden 4.0 on playing
+14:21:26 card hidden 8.0 on playing
+14:21:28 card title 39
+14:21:30 card hidden 1.8 on playing
+14:21:34 card hidden 5.8 on playing
+14:21:36 card title 40
+14:21:39 card hidden 9.8 on playing
+14:21:42 card hidden 3.5 on playing
+14:21:44 card title 41
+14:21:46 card hidden 7.5 on playing
+14:21:50 card hidden 1.3 on playing
+14:21:52 card title 42
+14:21:54 card hidden 5.3 on playing
+14:21:58 card hidden 9.3 on playing
+14:22:00 card title 43
+14:22:02 card hidden 3.1 on playing
+14:22:06 card hidden 7.1 on playing
+14:22:08 card title 44
+14:22:10 card hidden 0.9 on playing
+14:22:14 card hidden 4.9 on playing
+14:22:16 card title 45
+14:22:18 card hidden 8.9 on playing
+14:22:22 card hidden 2.7 on playing
+14:22:24 card title 46
+14:22:26 card hidden 6.7 on playing
+14:22:30 card hidden 0.4 on playing
+14:22:32 card title 47
+14:22:34 card hidden 4.4 on playing
+14:22:38 card hidden 8.4 on playing
+14:22:40 card title 48
+14:22:42 card hidden 2.2 on playing
+14:22:46 card hidden 6.2 on playing
+14:22:48 card title 49
+14:22:50 card hidden 0.0 on playing
+14:22:54 card hidden 4.0 on playing
+14:22:56 card title 50
+14:22:58 card hidden 8.0 on playing
+14:23:02 card hidden 1.4 on playing
+14:23:04 card title 51
+14:23:06 card hidden 5.4 on playing
+14:23:10 card hidden 9.4 on playing
+14:23:12 card title 52
+14:23:14 card hidden 3.2 on playing
+14:23:18 card hidden 7.2 on playing
+14:23:20 card title 53
+14:23:22 card hidden 1.0 on playing
+14:23:26 card hidden 5.0 on playing
+14:23:28 card title 54
+14:23:30 card hidden 9.0 on playing
+14:23:34 card hidden 2.8 on playing
+14:23:36 card title 55
+14:23:38 card hidden 6.8 on playing
+14:23:42 card hidden 0.4 on playing
+14:23:44 card title 56
+14:23:46 card hidden 4.4 on playing
+14:23:50 card hidden 8.4 on playing
+14:23:52 card title 57
+14:23:54 card hidden 2.2 on playing
+14:23:58 card hidden 6.2 on playing
+14:24:00 card title 58
+14:24:02 card hidden 0.0 on playing
+14:24:06 card hidden 3.9 on playing
+14:24:08 card title 59
+14:24:10 card hidden 7.9 on playing
+14:24:14 card hidden 1.7 on playing
+14:24:16 card title 60
+14:24:18 card hidden 5.7 on playing
+14:24:22 card hidden 9.7 on playing
+14:24:24 card title 61
+14:24:26 card hidden 3.5 on playing
+14:24:30 card hidden 7.5 on playing
+14:24:32 card title 62
+14:24:34 card hidden 1.3 on playing
+14:24:38 card hidden 5.3 on playing
+14:24:40 card title 63
+14:24:42 card hidden 9.3 on playing
+14:24:46 card hidden 3.1 on playing
+14:24:48 card title 64
+14:24:50 card hidden 7.1 on playing
+14:24:54 card hidden 0.9 on playing
+14:24:56 card title 65
+14:24:58 card hidden 4.9 on playing
+14:25:02 card hidden 8.9 on playing
+14:25:04 card title 66
+14:25:06 card hidden 2.5 on playing
+14:25:10 card hidden 6.5 on playing
+14:25:12 card title 67
+14:25:14 card hidden 0.3 on playing
+14:25:18 card hidden 4.3 on playing
+14:25:20 card title 68
+14:25:22 card hidden 8.3 on playing
+14:25:26 card hidden 2.0 on playing
+14:25:28 card title 69
+14:25:30 card hidden 6.0 on playing
+14:25:34 card hidden 10.0 on playing
+14:25:36 card title 70
+14:25:38 card hidden 3.8 on playing
+14:25:42 card hidden 7.8 on playing
+14:25:44 card title 71
+14:25:46 card hidden 1.6 on playing
+14:25:50 card hidden 5.6 on playing
+14:25:52 card title 72
+14:25:54 card hidden 9.6 on playing
+14:25:58 card hidden 3.4 on playing
+14:26:00 card title 73
+14:26:02 card hidden 7.4 on playing
+14:26:06 card hidden 1.2 on playing
+14:26:08 card title 74
+14:26:10 card hidden 5.2 on playing
+14:26:14 card hidden 9.2 on playing
+14:26:16 card title 75
+14:26:18 card hidden 2.9 on playing
