@@ -1,0 +1,102 @@
+12:40:46 tab start {"agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1","standalone":false,"touch":5,"w":393,"h":695}
+12:40:49 tab found safari=true platform=ios soundcloud=8 audius=8
+12:40:49 tab ready
+12:40:51 tab tick {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:40:53 tab tick {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:40:54 test miss ["Продолжить", "Continue"]
+12:40:55 tab tick {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:40:56 test tap Продолжить
+12:40:57 tab tick {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:40:58 test tap Закрыть
+12:40:59 tab tick {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":-1}
+12:41:00 test play audius
+12:41:03 tab tap PROBE AUDIUS
+12:41:03 tab event trackchange {"hush":"none","time":0,"of":0,"paused":true,"hidden":false,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:03 tab hush play
+12:41:03 tab event play {"hush":"on 0.0","time":0,"of":0,"paused":false,"hidden":false,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:03 tab tick {"hush":"on 0.0","time":0,"of":0,"paused":false,"hidden":false,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:03 tab tick {"hush":"on 1.8","time":0.2,"of":1690.4,"paused":false,"hidden":false,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:05 tab tick {"hush":"on 3.8","time":2.2,"of":1690.4,"paused":false,"hidden":false,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:07 tab tick {"hush":"on 5.8","time":4.2,"of":1690.4,"paused":false,"hidden":false,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:09 tab tick {"hush":"on 7.8","time":6.2,"of":1690.4,"paused":false,"hidden":false,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:11 tab tick {"hush":"on 9.8","time":8.2,"of":1690.4,"paused":false,"hidden":false,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:13 tab tick {"hush":"on 0.0","time":10.2,"of":1690.4,"paused":false,"hidden":false,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:15 tab tick {"hush":"on 0.0","time":12.2,"of":1690.4,"paused":false,"hidden":false,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:17 tab tick {"hush":"on 0.0","time":14.2,"of":1690.4,"paused":false,"hidden":false,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:19 tab tick {"hush":"on 0.0","time":16.2,"of":1690.4,"paused":false,"hidden":false,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:20 test home pressed
+12:41:21 tab tick {"hush":"on 0.0","time":18.2,"of":1690.4,"paused":false,"hidden":false,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:23 tab tick {"hush":"on 0.0","time":20.2,"of":1690.4,"paused":false,"hidden":false,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:25 tab visibility hidden
+12:41:25 tab tick {"hush":"on 0.0","time":22.2,"of":1690.4,"paused":false,"hidden":true,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:27 tab tick {"hush":"on 0.0","time":24.4,"of":1690.4,"paused":false,"hidden":true,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:28 tab near the end
+12:41:30 tab tick {"hush":"on 0.0","time":1686.7,"of":1690.4,"paused":false,"hidden":true,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:33 tab tick {"hush":"on 0.0","time":1689.7,"of":1690.4,"paused":false,"hidden":true,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:35 tab event pause {"hush":"on 0.0","time":1690.4,"of":1690.4,"paused":true,"hidden":true,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:35 tab event ended {"hush":"on 0.0","time":1690.4,"of":1690.4,"paused":true,"hidden":true,"engine":"page","frames":0,"n":0,"song":"kirbytape mix vol. 13 - lofi h"}
+12:41:35 tab event trackchange {"hush":"on 0.0","time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":1,"song":"Lofi"}
+12:41:35 tab event play {"hush":"on 0.0","time":0,"of":0,"paused":false,"hidden":true,"engine":"page","frames":0,"n":1,"song":"Lofi"}
+12:41:37 tab tick {"hush":"on 0.0","time":0.8,"of":45.4,"paused":false,"hidden":true,"engine":"page","frames":0,"n":1,"song":"Lofi"}
+12:41:39 tab tick {"hush":"on 0.0","time":3.8,"of":45.4,"paused":false,"hidden":true,"engine":"page","frames":0,"n":1,"song":"Lofi"}
+12:41:40 tab near the end
+12:41:42 tab tick {"hush":"on 0.0","time":42,"of":45.4,"paused":false,"hidden":true,"engine":"page","frames":0,"n":1,"song":"Lofi"}
+12:41:45 tab tick {"hush":"on 0.0","time":45,"of":45.4,"paused":false,"hidden":true,"engine":"page","frames":0,"n":1,"song":"Lofi"}
+12:41:46 tab event pause {"hush":"on 0.0","time":45.3,"of":45.3,"paused":true,"hidden":true,"engine":"page","frames":0,"n":1,"song":"Lofi"}
+12:41:46 tab event ended {"hush":"on 0.0","time":45.3,"of":45.3,"paused":true,"hidden":true,"engine":"page","frames":0,"n":1,"song":"Lofi"}
+12:41:46 tab event play {"hush":"on 0.0","time":0,"of":0,"paused":false,"hidden":true,"engine":"page","frames":0,"n":2,"song":"lofi type beat"}
+12:41:46 tab event trackchange {"hush":"on 0.0","time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":2,"song":"lofi type beat"}
+12:41:48 tab tick {"hush":"on 0.0","time":1.6,"of":333.6,"paused":false,"hidden":true,"engine":"page","frames":0,"n":2,"song":"lofi type beat"}
+12:41:51 tab tick {"hush":"on 0.0","time":4.6,"of":333.6,"paused":false,"hidden":true,"engine":"page","frames":0,"n":2,"song":"lofi type beat"}
+12:41:54 tab near the end
+12:41:54 tab tick {"hush":"on 0.0","time":327.6,"of":333.6,"paused":false,"hidden":true,"engine":"page","frames":0,"n":2,"song":"lofi type beat"}
+12:41:57 tab tick {"hush":"on 0.0","time":330.5,"of":333.6,"paused":false,"hidden":true,"engine":"page","frames":0,"n":2,"song":"lofi type beat"}
+12:42:01 tab tick {"hush":"on 0.0","time":333.5,"of":333.6,"paused":false,"hidden":true,"engine":"page","frames":0,"n":2,"song":"lofi type beat"}
+12:42:02 tab event play {"hush":"on 0.0","time":0,"of":0,"paused":false,"hidden":true,"engine":"page","frames":0,"n":3,"song":"Lofi Type Beat  Love me"}
+12:42:02 tab event pause {"hush":"on 0.0","time":333.6,"of":333.6,"paused":true,"hidden":true,"engine":"page","frames":0,"n":2,"song":"lofi type beat"}
+12:42:02 tab event ended {"hush":"on 0.0","time":333.6,"of":333.6,"paused":true,"hidden":true,"engine":"page","frames":0,"n":2,"song":"lofi type beat"}
+12:42:02 tab event trackchange {"hush":"on 0.0","time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":3,"song":"Lofi Type Beat  Love me"}
+12:42:02 test locked
+12:42:03 tab tick {"hush":"on 0.0","time":0.7,"of":191.4,"paused":false,"hidden":true,"engine":"page","frames":0,"n":3,"song":"Lofi Type Beat  Love me"}
+12:42:08 tab tick {"hush":"on 0.0","time":3.8,"of":191.4,"paused":false,"hidden":true,"engine":"page","frames":0,"n":3,"song":"Lofi Type Beat  Love me"}
+12:42:10 tab tick {"hush":"on 0.0","time":6.7,"of":191.4,"paused":false,"hidden":true,"engine":"page","frames":0,"n":3,"song":"Lofi Type Beat  Love me"}
+12:42:11 tab near the end
+12:42:13 tab tick {"hush":"on 0.0","time":187.3,"of":191.4,"paused":false,"hidden":true,"engine":"page","frames":0,"n":3,"song":"Lofi Type Beat  Love me"}
+12:42:16 tab tick {"hush":"on 0.0","time":190.3,"of":191.4,"paused":false,"hidden":true,"engine":"page","frames":0,"n":3,"song":"Lofi Type Beat  Love me"}
+12:42:18 tab event pause {"hush":"on 0.0","time":191.4,"of":191.4,"paused":true,"hidden":true,"engine":"page","frames":0,"n":3,"song":"Lofi Type Beat  Love me"}
+12:42:20 tab event ended {"hush":"on 0.0","time":191.4,"of":191.4,"paused":true,"hidden":true,"engine":"page","frames":0,"n":3,"song":"Lofi Type Beat  Love me"}
+12:42:23 tab event trackchange {"hush":"on 0.0","time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":4,"song":"Lofi Spring Has Sprung"}
+12:42:27 tab event play {"hush":"on 0.0","time":0,"of":0,"paused":false,"hidden":true,"engine":"page","frames":0,"n":4,"song":"Lofi Spring Has Sprung"}
+12:42:28 tab tick {"hush":"on 0.0","time":0,"of":0,"paused":false,"hidden":true,"engine":"page","frames":0,"n":4,"song":"Lofi Spring Has Sprung"}
+12:42:30 tab tick {"hush":"on 0.0","time":2.5,"of":1860.5,"paused":false,"hidden":true,"engine":"page","frames":0,"n":4,"song":"Lofi Spring Has Sprung"}
+12:42:31 tab tick {"hush":"on 0.0","time":5.5,"of":1860.5,"paused":false,"hidden":true,"engine":"page","frames":0,"n":4,"song":"Lofi Spring Has Sprung"}
+12:42:33 test lock screen pause: Приостановить
+12:42:35 tab near the end
+12:42:38 tab tick {"hush":"on 0.0","time":1855,"of":1860.5,"paused":false,"hidden":true,"engine":"page","frames":0,"n":4,"song":"Lofi Spring Has Sprung"}
+12:42:38 tab tick {"hush":"on 0.0","time":1858,"of":1860.5,"paused":false,"hidden":true,"engine":"page","frames":0,"n":4,"song":"Lofi Spring Has Sprung"}
+12:42:39 tab event pause {"hush":"on 0.0","time":1860.5,"of":1860.5,"paused":true,"hidden":true,"engine":"page","frames":0,"n":4,"song":"Lofi Spring Has Sprung"}
+12:42:39 tab event ended {"hush":"on 0.0","time":1860.5,"of":1860.5,"paused":true,"hidden":true,"engine":"page","frames":0,"n":4,"song":"Lofi Spring Has Sprung"}
+12:42:40 tab event trackchange {"hush":"on 0.0","time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":5,"song":"LoFi-Jazz-III"}
+12:42:42 tab event play {"hush":"on 0.0","time":0,"of":0,"paused":false,"hidden":true,"engine":"page","frames":0,"n":5,"song":"LoFi-Jazz-III"}
+12:42:43 tab tick {"hush":"on 0.0","time":0,"of":0,"paused":false,"hidden":true,"engine":"page","frames":0,"n":5,"song":"LoFi-Jazz-III"}
+12:42:44 tab event pause {"hush":"on 0.0","time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":5,"song":"LoFi-Jazz-III"}
+12:42:44 tab hush pause
+12:42:45 tab tick {"hush":"off 0.0","time":0,"of":169,"paused":true,"hidden":true,"engine":"page","frames":0,"n":5,"song":"LoFi-Jazz-III"}
+12:42:45 tab tick {"hush":"off 0.0","time":0,"of":169,"paused":true,"hidden":true,"engine":"page","frames":0,"n":5,"song":"LoFi-Jazz-III"}
+12:42:45 tab tick {"hush":"off 0.0","time":0,"of":169,"paused":true,"hidden":true,"engine":"page","frames":0,"n":5,"song":"LoFi-Jazz-III"}
+12:42:46 tab tick {"hush":"off 0.0","time":0,"of":169,"paused":true,"hidden":true,"engine":"page","frames":0,"n":5,"song":"LoFi-Jazz-III"}
+12:42:48 test lock screen play: Воспроизвести
+12:42:49 tab tick {"hush":"off 0.0","time":0,"of":169,"paused":true,"hidden":true,"engine":"page","frames":0,"n":5,"song":"LoFi-Jazz-III"}
+12:42:50 tab hush play
+12:42:50 tab event play {"hush":"on 0.0","time":0,"of":169,"paused":false,"hidden":true,"engine":"page","frames":0,"n":5,"song":"LoFi-Jazz-III"}
+12:42:58 test lock screen next: Следующая дорожка
+12:43:27 tab event trackchange {"hush":"on 0.0","time":0,"of":0,"paused":true,"hidden":true,"engine":"page","frames":0,"n":6,"song":"Lofi "}
+12:43:27 tab tick {"hush":"on 0.0","time":0,"of":0,"paused":false,"hidden":true,"engine":"page","frames":0,"n":6,"song":"Lofi "}
+12:43:27 tab event play {"hush":"on 0.3","time":0,"of":0,"paused":false,"hidden":false,"engine":"page","frames":0,"n":6,"song":"Lofi "}
+12:43:27 tab visibility visible
+12:43:28 tab tick {"hush":"on 1.7","time":0,"of":189.8,"paused":false,"hidden":false,"engine":"page","frames":0,"n":6,"song":"Lofi "}
+12:43:28 test back
+12:43:30 tab tick {"hush":"on 3.7","time":2,"of":189.8,"paused":false,"hidden":false,"engine":"page","frames":0,"n":6,"song":"Lofi "}
+12:43:32 tab tick {"hush":"on 5.7","time":4,"of":189.8,"paused":false,"hidden":false,"engine":"page","frames":0,"n":6,"song":"Lofi "}
+12:43:34 tab tick {"hush":"on 7.7","time":6,"of":189.8,"paused":false,"hidden":false,"engine":"page","frames":0,"n":6,"song":"Lofi "}
+12:43:36 tab tick {"hush":"on 9.7","time":8,"of":189.8,"paused":false,"hidden":false,"engine":"page","frames":0,"n":6,"song":"Lofi "}
