@@ -1,0 +1,169 @@
+import { execFile, spawn } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import { promisify } from "node:util";
+
+const [binary, out, ...steps] = process.argv.slice(2);
+const RATE = 16000;
+const DRIVER = 4455;
+const TONE = 5311;
+const run = promisify(execFile);
+const wait = ms => new Promise(done => setTimeout(done, ms));
+const say = (...parts) => console.log(...parts.map(p => (typeof p === "string" ? p : JSON.stringify(p))));
+fs.mkdirSync(out, { recursive: true });
+
+const tone = () => {
+  const samples = new Int16Array(RATE * 20).map((_, i) => Math.sin(i / RATE * 440 * 2 * Math.PI) * 9000);
+  const head = Buffer.alloc(44);
+  head.write("RIFF", 0);
+  head.writeUInt32LE(36 + samples.byteLength, 4);
+  head.write("WAVEfmt ", 8);
+  head.writeUInt32LE(16, 16);
+  head.writeUInt16LE(1, 20);
+  head.writeUInt16LE(1, 22);
+  head.writeUInt32LE(RATE, 24);
+  head.writeUInt32LE(RATE * 2, 28);
+  head.writeUInt16LE(2, 32);
+  head.writeUInt16LE(16, 34);
+  head.write("data", 36);
+  head.writeUInt32LE(samples.byteLength, 40);
+  return Buffer.concat([head, Buffer.from(samples.buffer)]);
+};
+const wave = tone();
+const server = http.createServer((request, response) => {
+  const range = /bytes=(\d+)-(\d*)/.exec(request.headers.range || "");
+  const from = range ? +range[1] : 0;
+  const to = range?.[2] ? +range[2] : wave.length - 1;
+  response.writeHead(range ? 206 : 200, {
+    "access-control-allow-origin": "*",
+    "content-type": "audio/wav",
+    "accept-ranges": "bytes",
+    "content-length": to - from + 1,
+    ...(range && { "content-range": `bytes ${from}-${to}/${wave.length}` })
+  });
+  response.end(wave.subarray(from, to + 1));
+}).listen(TONE, "127.0.0.1");
+
+const driver = spawn("WebKitWebDriver", [`--port=${DRIVER}`], {
+  env: { ...process.env, TAURI_AUTOMATION: "true", TAURI_WEBVIEW_AUTOMATION: "true" },
+  stdio: ["ignore", "inherit", "inherit"]
+});
+process.on("exit", () => driver.kill());
+await wait(800);
+
+const send = async (method, path, body) => {
+  const answer = await fetch(`http://127.0.0.1:${DRIVER}${path}`, { method, body: body && JSON.stringify(body) });
+  const { value } = await answer.json();
+  if (value?.error) throw new Error(`${path}: ${value.error} ${value.message}`);
+  return value;
+};
+const { sessionId } = await send("POST", "/session", {
+  capabilities: { alwaysMatch: { "webkitgtk:browserOptions": { binary, args: [] } } }
+});
+const session = `/session/${sessionId}`;
+await send("POST", `${session}/timeouts`, { script: 60000 });
+const js = (fn, ...args) => send("POST", `${session}/execute/async`, {
+  script: `const list = [...arguments]; const done = list.pop();
+    Promise.resolve().then(() => (${fn})(...list)).then(v => done(v ?? null), e => done({ failed: String(e?.message || e) }));`,
+  args
+});
+const shot = async name => {
+  await run("import", ["-window", "root", `${out}/${name}.png`]).catch(async () => {
+    fs.writeFileSync(`${out}/${name}.png`, Buffer.from(await send("GET", `${session}/screenshot`), "base64"));
+  });
+};
+
+const loudness = async seconds => {
+  const { stdout } = await run("bash", ["-c", `timeout ${seconds} parec -d out.monitor --rate=${RATE} --channels=1 --format=s16le || true`], { encoding: "buffer", maxBuffer: 1e8 });
+  const sound = new Int16Array(stdout.buffer.slice(stdout.byteOffset, stdout.byteOffset + (stdout.length & ~1)));
+  return Math.round(Math.sqrt(sound.reduce((sum, x) => sum + x * x, 0) / Math.max(1, sound.length)));
+};
+
+const frames = async () => {
+  const found = await send("POST", `${session}/elements`, { using: "css selector", value: "iframe" });
+  const told = [];
+  for (const frame of found) {
+    try {
+      await send("POST", `${session}/frame`, { id: frame });
+      told.push(await js(() => [location.href.slice(0, 160), document.referrer, document.body.innerText.replace(/\s+/g, " ").slice(0, 300)]));
+    } catch (e) {
+      told.push(String(e.message).slice(0, 160));
+    }
+    await send("POST", `${session}/frame`, { id: null });
+  }
+  return told;
+};
+
+const find = (source, words) => js(async (source, words) => {
+  const list = await Crystal.registry.search.get(source).search(words, () => {});
+  const full = (list || []).filter(t => !t.preview && !t.needsMatch);
+  return { all: list?.length || 0, first: full[0] || null };
+}, source, words);
+
+const play = track => js(async track => {
+  const { audio, lib, player } = Crystal;
+  player.playList([lib.makeTrack(track)], 0);
+  await new Promise(done => setTimeout(done, 14000));
+  return {
+    at: audio.currentTime,
+    of: audio.duration,
+    paused: audio.paused,
+    said: [...document.querySelectorAll(".toast")].map(x => x.textContent)
+  };
+}, track);
+
+const beat = () => js(async () => {
+  const { Channel, invoke } = window.__TAURI__.core;
+  const out = new Channel();
+  let frames = 0;
+  let top = 0;
+  out.onmessage = bands => { frames++; top = Math.max(top, ...bands); };
+  await invoke("level_start", { out });
+  await new Promise(done => setTimeout(done, 3000));
+  await invoke("level_stop");
+  return { frames, top };
+});
+
+let failed = 0;
+try {
+  await wait(6000);
+  say("open", await js(() => [location.href, navigator.userAgent, Crystal.version]));
+  await shot("home");
+  for (const step of steps) {
+    const [name, source, what] = step.split("|");
+    let track = { id: `t_${name}`, title: name, artist: "Crystalfy", album: "", duration: 200, source, engine: source, ref: what, link: what };
+    if (source === "tone") track = { ...track, source: "audius", engine: undefined, duration: 20, src: `http://127.0.0.1:${TONE}/tone.wav` };
+    if (name.startsWith("find")) {
+      const found = await find(source, what);
+      say(name, "found", found.all ?? found, found.first ? [found.first.artist, found.first.title, found.first.duration] : "nothing");
+      track = found.first;
+    }
+    if (!track) {
+      failed++;
+      continue;
+    }
+    const state = await play(track);
+    const loud = await loudness(3);
+    const good = state.at > 3 && loud > 100;
+    if (!good) failed++;
+    say(name, good ? "PLAYS" : "SILENT", state, "loudness", loud);
+    if (source === "tone") {
+      const seen = await beat();
+      if (!(seen.frames > 20 && seen.top > 100)) failed++;
+      say("beat", seen);
+    }
+    await shot(name);
+    if (!good) say(name, await frames());
+    await js(() => Crystal.audio.pause());
+    await wait(800);
+  }
+} catch (e) {
+  failed++;
+  say("broken", e.message);
+  await shot("broken").catch(() => {});
+}
+await send("DELETE", session).catch(() => {});
+driver.kill();
+server.close();
+say(failed ? `${failed} of ${steps.length} did not play` : `all ${steps.length} play`);
+process.exit(failed ? 1 : 0);

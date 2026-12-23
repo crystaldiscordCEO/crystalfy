@@ -37,7 +37,12 @@ pub async fn save_file(app: AppHandle, request: Request<'_>) -> Result<String, S
 
 #[tauri::command]
 pub fn device_name() -> String {
-    ["COMPUTERNAME", "HOSTNAME"].iter().find_map(|key| std::env::var(key).ok()).unwrap_or_default()
+    ["COMPUTERNAME", "HOSTNAME"]
+        .iter()
+        .find_map(|key| std::env::var(key).ok())
+        .or_else(|| std::fs::read_to_string("/proc/sys/kernel/hostname").ok())
+        .map(|name| name.trim().to_string())
+        .unwrap_or_default()
 }
 
 #[cfg(test)]

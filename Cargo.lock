@@ -598,6 +598,8 @@ version = "1.1.9"
 dependencies = [
  "crystalfy-updater",
  "discord-rich-presence",
+ "gio",
+ "libloading",
  "reqwest 0.12.28",
  "serde",
  "serde_json",
