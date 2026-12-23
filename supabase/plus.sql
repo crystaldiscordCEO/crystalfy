@@ -50,6 +50,8 @@ create table if not exists public.clouds (
   primary key (id, n)
 );
 
+alter table public.clouds add column if not exists paid boolean not null default true;
+
 create table if not exists public.plus_owner (
   one boolean primary key default true check (one),
   person text,
@@ -290,25 +292,26 @@ set search_path = ''
 as $$
 declare
   who uuid := (select auth.uid());
+  has_paid boolean := public.plus_holds(who);
   newest bigint;
   fresh bigint;
 begin
   if who is null then
     raise exception 'signin';
   end if;
-  if not public.plus_holds(who) then
-    raise exception 'plus';
+  if not has_paid and octet_length(content) > 1000000 then
+    raise exception 'big';
   end if;
   perform pg_advisory_xact_lock(hashtextextended(who::text, 7));
   select max(c.n) into newest from public.clouds c where c.id = who;
   if newest is distinct from base then
     raise exception 'moved';
   end if;
-  insert into public.clouds (id, device, data) values (who, left(coalesce(made_on, ''), 60), content) returning n into fresh;
-  delete from public.clouds c where c.id = who and exists (
+  insert into public.clouds (id, device, data, paid) values (who, left(coalesce(made_on, ''), 60), content, has_paid) returning n into fresh;
+  delete from public.clouds c where c.id = who and c.n < fresh and (not c.paid or exists (
     select 1 from public.clouds d
-    where d.id = who and d.n > c.n and (d.made_at at time zone 'utc')::date = (c.made_at at time zone 'utc')::date
-  );
+    where d.id = who and d.paid and d.n > c.n and (d.made_at at time zone 'utc')::date = (c.made_at at time zone 'utc')::date
+  ));
   delete from public.clouds c where c.id = who and c.n not in (
     select d.n from public.clouds d where d.id = who order by d.n desc limit 10
   );
