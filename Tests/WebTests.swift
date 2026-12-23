@@ -75,15 +75,23 @@ final class WebTests: XCTestCase {
     home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)).tap()
   }
 
-  func spot() -> [Double] {
+  func ask(_ path: String) -> String {
     var text = ""
     let done = DispatchSemaphore(value: 0)
-    URLSession.shared.dataTask(with: URL(string: "http://localhost:8099/spot")!) { data, _, _ in
+    URLSession.shared.dataTask(with: URL(string: "http://localhost:8099/\(path)")!) { data, _, _ in
       text = String(decoding: data ?? Data(), as: UTF8.self)
       done.signal()
     }.resume()
     _ = done.wait(timeout: .now() + 3)
-    return text.split(separator: " ").compactMap { Double($0) }
+    return text
+  }
+
+  func spot() -> [Double] {
+    ask("spot").split(separator: " ").compactMap { Double($0) }
+  }
+
+  func plays() -> Bool {
+    ask("state").hasPrefix("plays")
   }
 
   func pressAsk(_ inset: Double) {
@@ -196,17 +204,15 @@ final class WebTests: XCTestCase {
     shot(name, home)
   }
 
-  func insist(_ index: Int, _ name: String, _ mode: String) {
+  func insist(_ index: Int, _ name: String, _ mode: String, _ wanted: Bool) {
     let row = home.descendants(matching: .any).matching(identifier: "UIA.MediaControls.NowPlaying.TransportControlsView").firstMatch
     for _ in 0..<5 {
       let button = row.buttons.element(boundBy: index)
-      let before = button.exists ? button.label : "none"
-      note("lock screen \(name): \(before)")
-      if button.exists { button.tap() } else { lock() }
+      note("lock screen \(name): \(button.exists ? button.label : "none"), page \(ask("state"))")
+      if button.exists { button.tap() } else if XCUIScreen.main.screenshot().pngRepresentation.count < 100_000 { lock() }
       sleep(7)
-      let after = button.exists ? button.label : "none"
-      note("lock screen after \(name): \(after)")
-      if after != before && after != "none" && before != "none" { break }
+      note("lock screen after \(name): \(button.exists ? button.label : "none"), page \(ask("state"))")
+      if plays() == wanted { break }
     }
     shot("\(mode)-lock-\(name)", home)
   }
@@ -222,8 +228,13 @@ final class WebTests: XCTestCase {
     note("play cloud")
     press(90, 190)
     sleep(9)
-    pressAsk(60)
-    sleep(9)
+    for _ in 0..<5 {
+      pressAsk(60)
+      sleep(7)
+      if plays() { break }
+      shot("wait-0-asks", safari)
+    }
+    sleep(6)
     XCUIDevice.shared.press(.home)
     note("home pressed")
     sleep(24)
@@ -231,16 +242,17 @@ final class WebTests: XCTestCase {
     note("locked")
     sleep(3)
     wake("wait-1-lock")
-    insist(1, "pause", "wait-2")
+    insist(1, "pause", "wait-2", false)
     sleep(40)
     wake("wait-3-rest")
-    insist(1, "play", "wait-4")
+    insist(1, "play", "wait-4", true)
     sleep(10)
     shot("wait-5-plays", home)
-    insist(1, "pause", "wait-6")
-    sleep(60)
+    wake("wait-5-lit")
+    insist(1, "pause", "wait-6", false)
+    sleep(75)
     wake("wait-7-rest")
-    insist(1, "play", "wait-8")
+    insist(1, "play", "wait-8", true)
     card(2, "next", "wait-9")
     sleep(12)
     shot("wait-9-song", home)

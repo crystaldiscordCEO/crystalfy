@@ -65,6 +65,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write((found or [""])[-1].encode())
             return
+        if self.path == "/state":
+            found = re.findall(r'"time":([\d.]+).*?"paused":(true|false).*?"n":(-?\d+)', open("/tmp/shots/web.log", encoding="utf-8").read())
+            self.send_response(200 if found else 404)
+            self.end_headers()
+            at, paused, n = (found or [("0", "true", "-1")])[-1]
+            self.wfile.write(f"{'paused' if paused == 'true' else 'plays'} {n} {at}".encode())
+            return
         if not self.path.startswith("/ready?"):
             return super().do_GET()
         try:
