@@ -594,7 +594,7 @@ dependencies = [
 
 [[package]]
 name = "crystalfy"
-version = "1.1.4"
+version = "1.1.5"
 dependencies = [
  "crystalfy-updater",
  "discord-rich-presence",
@@ -610,7 +610,7 @@ dependencies = [
 
 [[package]]
 name = "crystalfy-bootstrap"
-version = "1.1.4"
+version = "1.1.5"
 dependencies = [
  "miniz_oxide 0.8.9",
  "winresource",
@@ -618,7 +618,7 @@ dependencies = [
 
 [[package]]
 name = "crystalfy-setup"
-version = "1.1.4"
+version = "1.1.5"
 dependencies = [
  "dirs 6.0.0",
  "miniz_oxide 0.8.9",
@@ -632,7 +632,7 @@ dependencies = [
 
 [[package]]
 name = "crystalfy-updater"
-version = "1.1.4"
+version = "1.1.5"
 dependencies = [
  "ed25519-dalek",
  "reqwest 0.12.28",
