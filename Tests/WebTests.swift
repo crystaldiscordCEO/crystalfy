@@ -259,6 +259,63 @@ final class WebTests: XCTestCase {
     note("done")
   }
 
+  func install(_ name: String, _ address: String) {
+    for _ in 0..<3 {
+      XCUIDevice.shared.system.open(URL(string: address)!)
+      _ = safari.wait(for: .runningForeground, timeout: 30)
+      clear()
+      if safari.staticTexts["Поставь Crystalfy на iPhone"].waitForExistence(timeout: 20) { break }
+    }
+    shot("\(name)-0-sheet", safari)
+    addToHome()
+    note("added \(name)")
+  }
+
+  func begin(_ name: String, _ prefix: String) {
+    let web = XCUIApplication(bundleIdentifier: "com.apple.webapp")
+    web.terminate()
+    let icon = home.icons[name]
+    find(icon)
+    note("icon \(name) \(icon.exists)")
+    guard icon.exists, icon.isHittable else { shot("\(prefix)-lost", home); return }
+    icon.tap()
+    sleep(2)
+    shot("\(prefix)-1-start")
+    sleep(7)
+    shot("\(prefix)-2-open", web)
+  }
+
+  func testMoved() {
+    continueAfterFailure = true
+    let web = XCUIApplication(bundleIdentifier: "com.apple.webapp")
+    install("old", "http://localhost:8099/old/index.html")
+    begin("Old", "a-before")
+    _ = ask("moved")
+    note("the site has moved")
+    begin("Old", "b-moved")
+    for name in ["Поделиться", "Share", "ShareButton"] where web.buttons[name].exists {
+      web.buttons[name].firstMatch.tap()
+      sleep(3)
+      shot("b-moved-3-share", web)
+      break
+    }
+    install("new", "http://127.0.0.1:8099/new/index.html")
+    begin("New", "c-new")
+    tap(web, ["*Лоу-фай"], wait: 6)
+    sleep(1)
+    tap(web, ["Дальше"], wait: 4)
+    sleep(4)
+    tap(web, ["Готово, собрать рекомендации"], wait: 4)
+    sleep(9)
+    shot("c-new-3-main", web)
+    for (n, names) in [["Поиск"], ["Медиатека"], ["Друзья"], ["Ещё", "Еще"], ["Главная"]].enumerated() {
+      tap(web, names, wait: 4)
+      sleep(3)
+      shot("c-new-4-\(n)", web)
+    }
+    note("done")
+  }
+
   func testVideo() {
     XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/index.html")!)
     _ = safari.wait(for: .runningForeground, timeout: 30)
