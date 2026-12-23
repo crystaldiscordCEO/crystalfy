@@ -15,7 +15,10 @@ jobs:
         include:
           - { name: n1, from: iphone-app }
           - { name: n2, from: iphone-app }
-          - { name: n3, from: mobile }
+          - { name: n3, from: iphone-app }
+          - { name: n4, from: iphone-app }
+          - { name: n5, from: iphone-app }
+          - { name: n6, from: iphone-app }
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
