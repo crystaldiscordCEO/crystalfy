@@ -553,7 +553,7 @@ Crystal.plugin({
           </div>
           <h2 class="imp-title">Где взять ссылку и как забрать лайки</h2>
           <div class="imp-hows">
-            ${how("spotify", "Плейлист: «Поделиться», затем «Копировать ссылку». Любимые треки: открой их в Spotify на компьютере, нажми Ctrl+A, Ctrl+C и вставь сюда.")}
+            ${how("spotify", `Плейлист: «Поделиться», затем «Копировать ссылку». ${Crystal.phone.any() ? "Любимые треки перенеси в Crystalfy на компьютере." : "Любимые треки: открой их в Spotify на компьютере, нажми Ctrl+A, Ctrl+C и вставь сюда."}`)}
             ${how("soundcloud", "Плейлист: скопируй его адрес. Лайки: вставь ссылку на свой профиль, заберу все открытые лайки. Играть будут сразу целиком.")}
             ${how("apple", "Плейлист: «Поделиться», затем «Скопировать ссылку». Любимые песни: добавь их в обычный плейлист и поделись им.")}
             ${how("yandex", "Плейлист: «Поделиться», затем «Скопировать ссылку». Так же переносится «Мне нравится», если открыть к нему доступ. Если Яндекс Музыка не работает в твоей стране, ссылка не откроется.")}
@@ -591,7 +591,7 @@ Crystal.plugin({
         area.oninput = sync;
         area.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go.click(); } };
         go.onclick = () => run(area.value, title.value.trim());
-        area.focus();
+        if (!Crystal.phone.any()) area.focus();
         view.querySelector("[data-file]").onclick = () => view.querySelector("#impFile").click();
         view.querySelector("#impFile").onchange = e => { const f = e.target.files[0]; if (f) importFile(f).catch(err => api.ui.toast(err.message)); };
       }
