@@ -6,7 +6,7 @@
   const { store, ui, news, knock, version } = Crystal;
   const PERIOD = 30 * 60000;
   const SOON = 4000;
-  const GUIDE = "https://crystalapps.org/music.html#install";
+  const GUIDE = "https://crystalapps.org/music.html#ipa";
   const ICON = '<svg viewBox="0 0 24 24"><path d="M12 3v10.2l3.6-3.6L17 11l-5 5-5-5 1.4-1.4 3.6 3.6V3zM5 18h14v2H5z"/></svg>';
   let last = 0;
   let named = version;

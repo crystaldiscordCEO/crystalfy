@@ -91,7 +91,7 @@ test("a version that needs a new file leads to the instructions", async () => {
   await app.load();
   app.cards[0].run();
   assert.ok(!app.names().includes("renew"));
-  assert.match(app.calls.find(c => c[0] === "open")[1].url, /^https:\/\/crystalapps\.org\/music\.html#install$/);
+  assert.match(app.calls.find(c => c[0] === "open")[1].url, /^https:\/\/crystalapps\.org\/music\.html#ipa$/);
 });
 
 test("it looks again after a while and names one version once", async () => {
