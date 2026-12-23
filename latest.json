@@ -1,7 +1,7 @@
 {
-  "version": "1.1.6",
-  "size": 5444096,
-  "sha256": "6e64ff8c3ed841e4643e3a43c0a3539f17bb2b9fdfa79c6a34d254ee7c971e70",
-  "signature": "f05bae42d5715d65b19589c198b3e767637fa4284436cb3e681915bad5f548352e4fef612ceb1b40d13d5bbd924e99d6e59a8c1681d248cd2a64ba6bb4ea700c",
-  "notes": "Друзья и личные сообщения"
+  "version": "1.1.7",
+  "size": 5445632,
+  "sha256": "c07eb1e843a7e08cb53fc7aebf4dd7e340e0e7dffbdf5c047e67e59f284af783",
+  "signature": "82febce5e7c4fc733e55b8e43218d7225e9415fa3332f6890ddbfcd7369bb793bdf2a42620c94d1d1667c2c1cd8f8bc7eb582f354c1a07a1eb4fa299c46b9008",
+  "notes": "Профиль и друзья справа вверху, статус музыки и запросы на вход в комнату"
 }
