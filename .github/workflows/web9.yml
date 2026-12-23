@@ -1,11 +1,11 @@
-name: web player 8
+name: web player 9
 on:
   push:
     branches: [phone-files]
 permissions:
   contents: write
 concurrency:
-  group: web-player-8
+  group: web-player-9
   cancel-in-progress: true
 jobs:
   safari:
@@ -13,10 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15, model: iPhone 16, name: a8, ios: "26" }
-          - { os: macos-15-intel, model: iPhone 16, name: c8, ios: "18" }
-          - { os: macos-26-intel, model: iPhone 17, name: d8, ios: "26" }
-    runs-on: ${{ matrix.os }}
+          - { name: a9, ios: "26", test: testTab }
+          - { name: b9, ios: "26", test: testZHome }
+          - { name: c9, ios: "26", test: testMusic }
+          - { name: d9, ios: "18", test: testTab }
+          - { name: e9, ios: "26", test: testTube }
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +28,7 @@ jobs:
           mkdir -p /tmp/shots
           runtime="$(xcrun simctl list runtimes -j | jq -r '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS ${{ matrix.ios }}")))]|sort_by(.version|split(".")|map(tonumber))|last|.identifier')"
           echo "$runtime" | tee /tmp/shots/runtime.txt
-          id="$(xcrun simctl create probe "${{ matrix.model }}" "$runtime")"
+          id="$(xcrun simctl create probe "iPhone 16" "$runtime")"
           echo "ID=$id" >> "$GITHUB_ENV"
           prefs="$HOME/Library/Developer/CoreSimulator/Devices/$id/data/Library/Preferences"
           mkdir -p "$prefs"
@@ -51,9 +53,5 @@ jobs:
           git commit -qm "Safari on the iPhone simulator"
           git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:web-shots-$NAME"
           END
-      - run: xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/WebTests/testABasic 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log1.txt; bash /tmp/share.sh
-        env: { TOKEN: "${{ github.token }}", NAME: "${{ matrix.name }}" }
-      - run: xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/WebTests/testTab 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log2.txt; bash /tmp/share.sh
-        env: { TOKEN: "${{ github.token }}", NAME: "${{ matrix.name }}" }
-      - run: xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/WebTests/testZHome 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log3.txt; bash /tmp/share.sh
+      - run: xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/WebTests/${{ matrix.test }} 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee /tmp/shots/log.txt; bash /tmp/share.sh
         env: { TOKEN: "${{ github.token }}", NAME: "${{ matrix.name }}" }

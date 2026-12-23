@@ -6,7 +6,24 @@
   addEventListener("error", e => log(`error ${e.message} ${e.filename}:${e.lineno}`));
   addEventListener("unhandledrejection", e => log(`rejection ${e.reason?.name} ${e.reason?.message || e.reason}`));
   log("start " + JSON.stringify({ agent: navigator.userAgent, standalone: navigator.standalone, touch: navigator.maxTouchPoints, w: innerWidth, h: innerHeight }));
-  const state = () => JSON.stringify({ time: +Crystal.audio.currentTime.toFixed(1), of: +(Crystal.audio.duration || 0).toFixed(1), paused: Crystal.audio.paused, hidden: document.hidden, engine: Crystal.player.current()?.engine || "page", frames: document.querySelectorAll(".sc-holder iframe").length, n: Crystal.state.index, song: Crystal.player.current()?.title?.slice(0, 30) });
+  let hushed;
+  const { play, pause } = HTMLMediaElement.prototype;
+  const isHush = el => el.loop && el.src.startsWith("blob:");
+  HTMLMediaElement.prototype.play = function () {
+    const done = play.call(this);
+    if (isHush(this)) {
+      if (hushed !== this || this.quiet !== false) log("hush play");
+      hushed = this;
+      this.quiet = false;
+      done.catch(e => { this.quiet = true; log("hush refused " + e.name); });
+    }
+    return done;
+  };
+  HTMLMediaElement.prototype.pause = function () {
+    if (isHush(this) && this.quiet === false) { this.quiet = true; log("hush pause"); }
+    return pause.call(this);
+  };
+  const state = () => JSON.stringify({ hush: hushed ? `${hushed.paused ? "off" : "on"} ${hushed.currentTime.toFixed(1)}` : "none", time: +Crystal.audio.currentTime.toFixed(1), of: +(Crystal.audio.duration || 0).toFixed(1), paused: Crystal.audio.paused, hidden: document.hidden, engine: Crystal.player.current()?.engine || "page", frames: document.querySelectorAll(".sc-holder iframe").length, n: Crystal.state.index, song: Crystal.player.current()?.title?.slice(0, 30) });
   const button = (name, left, top, run) => {
     const b = document.createElement("button");
     b.textContent = name;

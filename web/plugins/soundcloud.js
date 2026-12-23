@@ -392,6 +392,7 @@ Crystal.plugin({
 
     const safariEngine = () => {
       const AHEAD = 6;
+      const WARM_UP = 1500;
       const PATIENCE = 2500;
       const SILENCE = 15000;
       const QUIET = 10000;
@@ -416,7 +417,8 @@ Crystal.plugin({
         const widget = SC.Widget(frame);
         const w = { frame, widget, ready: false, free: false, starting: false, paused: true, at: 0, length: 0 };
         const mine = fn => e => { if (w === now) fn(e); };
-        w.loaded = new Promise(done => widget.bind(READY, () => { w.ready = true; done(); }));
+        w.loaded = new Promise(done => { w.warm = () => { w.ready = true; done(); }; });
+        widget.bind(READY, () => setTimeout(w.warm, WARM_UP));
         widget.bind(PLAY, () => {
           if (w !== now) { widget.pause(); return; }
           widget.isPaused(mine(idle => {
@@ -431,11 +433,13 @@ Crystal.plugin({
           w.paused = true;
           emit("pause");
         }));
-        widget.bind(PLAY_PROGRESS, mine(e => {
+        widget.bind(PLAY_PROGRESS, e => {
+          w.warm();
+          if (w !== now) return;
           w.at = e.currentPosition / 1000;
           if (w.at) w.starting = false;
           emit("timeupdate");
-        }));
+        });
         widget.bind(FINISH, mine(() => { w.paused = true; emit("ended"); }));
         widget.bind(ERROR, mine(() => emit("error")));
         windows.set(ref, w);
@@ -443,14 +447,19 @@ Crystal.plugin({
       };
 
       const close = ref => {
-        windows.get(ref)?.frame.remove();
+        const w = windows.get(ref);
+        if (!w) return;
+        if (w === now) now = null;
+        w.frame.remove();
         windows.delete(ref);
       };
 
       const arrange = () => {
         const { ids, index } = api.player.queue();
-        const next = ids.slice(index + 1, index + 1 + AHEAD * 2).map(api.lib.byId).filter(t => t?.engine === "soundcloud").slice(0, AHEAD).map(t => t.ref);
-        [...windows.keys()].filter(ref => windows.get(ref) !== now && !next.includes(ref)).forEach(close);
+        const refs = (from, to) => ids.slice(Math.max(0, from), to).map(api.lib.byId).filter(t => t?.engine === "soundcloud").map(t => t.ref);
+        const next = refs(index + 1, index + 1 + AHEAD * 2).slice(0, AHEAD);
+        const keep = [...refs(index - 1, index), ...next];
+        [...windows.keys()].filter(ref => windows.get(ref) !== now && !keep.includes(ref)).forEach(close);
         next.forEach(open);
       };
 
@@ -512,7 +521,7 @@ Crystal.plugin({
         },
         async play() {
           if (!now) return;
-          if (!now.ready || !now.free && !tap) return invite();
+          if (!now.ready || !now.free && !tap) { invite(); return; }
           const w = now;
           ask.hidden = true;
           w.free = w.starting = true;
@@ -525,10 +534,7 @@ Crystal.plugin({
         },
         pause: halt,
         stop() { halt(); now = null; },
-        rest() {
-          now = null;
-          [...windows.keys()].forEach(close);
-        }
+        rest() { [...windows.keys()].forEach(close); }
       };
     };
 

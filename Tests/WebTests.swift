@@ -84,15 +84,34 @@ final class WebTests: XCTestCase {
     if XCUIDevice.shared.responds(to: press) { XCUIDevice.shared.perform(press) } else { note("no lock button") }
   }
 
-  func listen(_ mode: String, _ inset: Double, _ back: () -> Void) {
+  func card(_ index: Int, _ name: String, _ mode: String) {
+    let row = home.descendants(matching: .any).matching(identifier: "UIA.MediaControls.NowPlaying.TransportControlsView").firstMatch
+    let button = row.buttons.element(boundBy: index)
+    note("lock screen \(name): \(button.exists ? button.label : "none")")
+    if button.exists { button.tap() }
+    sleep(6)
+    shot("\(mode)-lock-\(name)", home)
+  }
+
+  func openIcon() {
+    let icon = home.icons["Crystalfy"]
+    for _ in 0..<4 where !icon.isHittable {
+      home.swipeLeft()
+      sleep(1)
+    }
+    note("icon exists \(icon.exists) can be pressed \(icon.isHittable)")
+    if icon.isHittable { icon.tap() }
+  }
+
+  func listen(_ mode: String, _ inset: Double, audius: Bool = false, _ back: () -> Void) {
     ready(mode)
     sleep(1)
     shot("\(mode)-0-ready")
-    note("play cloud")
-    press(90, 190)
+    note(audius ? "play audius" : "play cloud")
+    press(audius ? 250 : 90, 190)
     sleep(9)
     shot("\(mode)-cloud-1-play")
-    pressAsk(inset)
+    if !audius { pressAsk(inset) }
     sleep(9)
     shot("\(mode)-cloud-1-asked")
     XCUIDevice.shared.press(.home)
@@ -104,7 +123,10 @@ final class WebTests: XCTestCase {
     lock()
     sleep(3)
     shot("\(mode)-cloud-2-lock", home)
-    sleep(14)
+    card(1, "pause", mode)
+    card(1, "play", mode)
+    card(2, "next", mode)
+    sleep(12)
     shot("\(mode)-cloud-3-lock")
     XCUIDevice.shared.press(.home)
     sleep(2)
@@ -139,6 +161,28 @@ final class WebTests: XCTestCase {
     listen("tab", 60) { safari.activate() }
   }
 
+  func testMusic() {
+    XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/index.html")!)
+    _ = safari.wait(for: .runningForeground, timeout: 30)
+    ready("tab")
+    clear()
+    listen("tab", 60, audius: true) { safari.activate() }
+  }
+
+  func testTube() {
+    XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/tube.html")!)
+    _ = safari.wait(for: .runningForeground, timeout: 30)
+    ready("tube")
+    clear()
+    shot("tube-0-page")
+    press(150, 110)
+    sleep(8)
+    shot("tube-1-tap")
+    press(196, 260)
+    sleep(6)
+    shot("tube-2-inside")
+  }
+
   func testZHome() {
     XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/index.html")!)
     _ = safari.wait(for: .runningForeground, timeout: 30)
@@ -171,8 +215,8 @@ final class WebTests: XCTestCase {
     XCUIDevice.shared.press(.home)
     sleep(2)
     shot("home-5-icon", home)
-    tap(home, ["Crystalfy"], wait: 5)
+    openIcon()
     sleep(3)
-    listen("home", 0) { tap(home, ["Crystalfy"], wait: 5) }
+    listen("home", 0) { openIcon() }
   }
 }

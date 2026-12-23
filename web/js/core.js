@@ -866,7 +866,14 @@ function updateNowPlaying() {
   renderPanel();
   renderFsLyrics();
   events.emit("nowplaying", t);
-  if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: t.album });
+  showOutside(t);
+}
+
+function showOutside(t) {
+  if (!("mediaSession" in navigator)) return;
+  const about = { title: t.title, artist: t.artist, album: t.album };
+  try { navigator.mediaSession.metadata = new MediaMetadata({ ...about, artwork: t.art ? [{ src: t.art }] : [] }); }
+  catch { navigator.mediaSession.metadata = new MediaMetadata(about); }
 }
 
 function setPlayIcon() {

@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>tube</title>
+<body style="margin:0;background:#dde">
+<button id="b" style="width:100%;height:110px;font-size:22px">TAP</button>
+<iframe id="plain" style="width:100%;height:200px;border:0;display:block" src="https://www.youtube.com/embed/dQw4w9WgXcQ?playsinline=1"></iframe>
+<div id="api" style="height:200px"></div>
+<script>
+const log = t => fetch("/log", { method: "POST", body: "tube " + t, keepalive: true }).catch(() => {});
+addEventListener("error", e => log("error " + e.message));
+document.querySelector("#plain").onload = () => log("plain frame loaded");
+let player;
+window.onYouTubeIframeAPIReady = () => {
+  log("api script ready");
+  player = new YT.Player("api", { width: "390", height: "200", videoId: "9bZkp7q19f0", playerVars: { playsinline: 1, origin: location.origin }, events: { onReady: () => log("player ready"), onStateChange: e => log("state " + e.data + " " + player.getCurrentTime()), onError: e => log("player error " + e.data) } });
+};
+const s = document.createElement("script");
+s.src = "https://www.youtube.com/iframe_api";
+s.onload = () => log("script loaded");
+s.onerror = () => log("script failed");
+document.head.append(s);
+document.querySelector("#b").onclick = () => { log("TAP"); try { player.playVideo(); } catch (e) { log("cannot " + e.message); } };
+setInterval(() => { try { log(`at ${player.getCurrentTime().toFixed(1)} state ${player.getPlayerState()}`); } catch {} }, 2000);
+setTimeout(() => log("ready"), 9000);
+</script>
