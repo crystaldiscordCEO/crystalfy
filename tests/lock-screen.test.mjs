@@ -8,13 +8,13 @@ const file = new URL("../app/js/lock-screen.js", import.meta.url);
 const make = ({ safari = true, engine = "soundcloud" } = {}) => {
   const heard = new Map();
   const buttons = new Map();
-  const world = { sounds: [], places: [], sought: [], now: 0, trusted: 0, timers: [], tap: null };
+  const world = { sounds: [], places: [], sought: [], now: 0, trusted: 0, order: 0, timers: [], tap: null };
   const song = { id: "1", engine };
   const media = { engine: engine === "audius" ? null : {}, paused: true, currentTime: 0, duration: 200, playbackRate: 1 };
 
   class Audio {
     constructor(src) {
-      Object.assign(this, { src, loop: false, paused: true, readyState: 0, starts: 0, touched: 0, duration: 10, currentTime: 0, error: null, on: {} });
+      Object.assign(this, { src, loop: false, paused: true, readyState: 0, starts: 0, touched: 0, order: 0, duration: 10, currentTime: 0, error: null, on: {} });
       world.sounds.push(this);
     }
     addEventListener(name, fn) { this.on[name] = fn; }
@@ -30,7 +30,7 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
       this.touch();
       this.paused = true;
     }
-    touch() { if (world.now < world.trusted) this.touched = world.now; }
+    touch() { if (world.now < world.trusted) Object.assign(this, { touched: world.now, order: ++world.order }); }
     run(ms) {
       if (this.paused || this.error) return;
       this.currentTime += ms / 1000;
@@ -43,7 +43,7 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
           return;
         }
       }
-      this.on.timeupdate();
+      this.on.timeupdate?.();
     }
   }
 
@@ -69,7 +69,9 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
 
   const tell = (name, data) => heard.get(name)?.(data);
   return Object.assign(world, {
-    media, song, buttons, mediaSession, hush: world.sounds[0],
+    media, song, buttons, mediaSession, hush: world.sounds[1],
+    awake: () => world.sounds.some(x => !x.paused && !x.error),
+    owner: () => world.sounds.filter(x => x.order).sort((a, b) => b.order - a.order)[0],
     play() { media.paused = false; tell("play"); },
     pause() { media.paused = true; tell("pause"); },
     end() { media.paused = true; tell("pause"); tell("ended"); },
@@ -78,7 +80,7 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
       for (let left = ms; left > 0; left -= 50) {
         world.now += Math.min(left, 50);
         world.timers.forEach(t => { if (t.at <= world.now) { t.fn(); t.fn = () => {}; } });
-        this.hush?.run(Math.min(left, 50));
+        this.sounds.forEach(x => x.run(Math.min(left, 50)));
       }
     }
   });
@@ -255,4 +257,60 @@ test("a silent sound that cannot be loaded waits for the next song", () => {
   assert.equal(world.hush.error, null);
   assert.equal(world.hush.paused, false);
   assert.equal(world.hush.loop, true);
+});
+
+test("play on the lock screen answers for ten minutes after a pause", () => {
+  const world = make();
+  world.tap();
+  world.play();
+  world.pass(30000);
+  world.pause();
+  world.pass(1000);
+  assert.equal(world.hush.paused, true);
+  assert.equal(world.mediaSession.playbackState, "paused");
+  world.pass(9 * 60000);
+  assert.equal(world.awake(), true);
+  world.play();
+  world.pass(1000);
+  assert.equal(world.hush.paused, false);
+  world.pause();
+  world.pass(11 * 60000);
+  assert.equal(world.awake(), false);
+});
+
+test("the sound that keeps the player awake never takes the card", () => {
+  const world = make();
+  const mine = () => assert.equal(world.owner(), world.hush);
+  world.tap();
+  world.play();
+  world.pass(1000);
+  mine();
+  world.pass(30000);
+  world.end();
+  world.pass(400);
+  world.play();
+  world.pass(1000);
+  mine();
+  world.pause();
+  world.pass(1000);
+  mine();
+  world.tap();
+  world.pass(1000);
+  mine();
+  world.play();
+  world.pass(1000);
+  mine();
+});
+
+test("nothing silent runs next to a YouTube song", () => {
+  const world = make();
+  world.tap();
+  world.play();
+  world.pass(1000);
+  assert.equal(world.awake(), true);
+  world.song.engine = "youtube";
+  world.end();
+  world.play();
+  world.pass(1000);
+  assert.equal(world.awake(), false);
 });
