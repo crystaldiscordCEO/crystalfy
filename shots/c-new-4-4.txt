@@ -1,0 +1,121 @@
+Attributes: Application, 0x1176ea1c0, pid: 14058, label: 'Web'
+Element subtree:
+ →Application, 0x1176ea1c0, pid: 14058, label: 'Web'
+    Window (Main), 0x1176e9cc0, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x1176e9900, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x118fe9400, {{0.0, 0.0}, {393.0, 852.0}}
+          Other, 0x118fea940, {{0.0, 0.0}, {393.0, 852.0}}
+            Other, 0x118feb980, {{0.0, 0.0}, {393.0, 852.0}}
+              Other, 0x118fe9180, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x118febc00, {{0.0, 0.0}, {786.0, 1704.0}}
+                  Other, 0x118fea800, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x118feae40, {{0.0, 0.0}, {393.0, 852.0}}
+                      Other, 0x118fead00, {{0.0, 0.0}, {393.0, 852.0}}
+                        Other, 0x118fe92c0, {{0.0, 0.0}, {393.0, 852.0}}
+                          Other, 0x118feaf80, {{0.0, 0.0}, {393.0, 852.0}}
+                            Other, 0x118fea6c0, {{0.0, 0.0}, {393.0, 852.0}}
+                              Other, 0x118fe97c0, {{0.0, 0.0}, {393.0, 852.0}}
+                                Other, 0x118fe9680, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'BrowserView?IsPageLoaded=true&WebViewProcessID=14066'
+                                  Other, 0x118feb0c0, {{0.0, 0.0}, {393.0, 20.0}}
+                                  Other, 0x118fe9b80, {{0.0, 0.0}, {393.0, 59.0}}
+                                  Other, 0x118fea300, {{0.0, 0.0}, {393.0, 852.0}}
+                                    Other, 0x118fea080, {{0.0, 0.0}, {393.0, 852.0}}
+                                      WebView, 0x118febe80, {{0.0, 0.0}, {393.0, 852.0}}
+                                        WebView, 0x118fea1c0, {{0.0, 0.0}, {393.0, 852.0}}
+                                          WebView, 0x118fe9900, {{0.0, 0.0}, {393.0, 852.0}}
+                                            Other, 0x118fe8f00, {{0.0, 0.0}, {393.0, 852.0}}
+                                              Other, 0x118febac0, {{0.0, 0.0}, {393.0, 852.0}}
+                                                Other, 0x118feabc0, {{0.0, 0.0}, {393.0, 852.0}}
+                                                  Other, 0x118fe9540, {{0.0, 0.0}, {393.0, 852.0}}, label: 'Crystalfy', Focused
+                                                    Other, 0x118fe9e00, {{0.0, 59.0}, {393.0, 52.0}}, label: 'баннер', Focused
+                                                      Button, 0x118fe9cc0, {{195.0, 66.0}, {95.0, 38.0}}, label: 'Друзья', Focused
+                                                      Button, 0x118feaa80, {{294.0, 66.0}, {87.0, 38.0}}, label: 'Профиль', Focused
+                                                    Other, 0x118fe9a40, {{0.0, 111.0}, {393.0, 741.0}}, label: 'основная часть', Focused
+                                                      Other, 0x118fea580, {{16.0, 125.0}, {361.0, 37.0}}, label: 'Добрый вечер', value: 1, Focused
+                                                        StaticText, 0x118fe9040, {{16.0, 125.0}, {206.0, 37.0}}, label: 'Добрый вечер', value: Добрый вечер, Focused
+                                                      Other, 0x118fea440, {{16.0, 168.0}, {361.0, 36.0}}, Focused
+                                                        StaticText, 0x118feb340, {{16.0, 168.0}, {320.0, 36.0}}, label: 'Найди трек в поиске сверху или включи волну. Лайкнутое появится здесь', value: Найди трек в поиск..., Focused
+                                                      Button, 0x118feb5c0, {{322.0, 237.0}, {38.0, 38.0}}, label: 'Настроить волну', Focused
+                                                      Button, 0x118fe9f40, {{158.0, 264.0}, {77.0, 77.0}}, Focused
+                                                      Other, 0x118feb480, {{85.0, 354.0}, {223.0, 33.0}}, label: 'Моя волна', value: 2, Focused
+                                                        StaticText, 0x118feb840, {{133.0, 354.0}, {127.0, 33.0}}, label: 'Моя волна', value: Моя волна, Focused
+                                                      Other, 0x118feb200, {{85.0, 390.0}, {223.0, 18.0}}, Focused
+                                                        StaticText, 0x118feb700, {{85.0, 390.0}, {223.0, 18.0}}, label: 'Музыка по твоему вкусу без конца', value: Музыка по твоему в..., Focused
+                                                      Other, 0x1186a0b40, {{159.0, 431.0}, {75.0, 14.0}}, Focused
+                                                        StaticText, 0x1186a0640, {{159.0, 431.0}, {75.0, 14.0}}, label: 'ХАРАКТЕР', Focused
+                                                      Button, 0x1186a12c0, {{46.0, 458.0}, {87.0, 27.0}}, label: 'Всё сразу', Focused
+                                                      Button, 0x1186a1540, {{134.0, 458.0}, {84.0, 27.0}}, label: 'Любимое', Focused
+                                                      Button, 0x1186a3340, {{219.0, 458.0}, {103.0, 27.0}}, label: 'Незнакомое', Focused
+                                                      Button, 0x1186a1040, {{46.0, 487.0}, {101.0, 27.0}}, label: 'Популярное', Focused
+                                                      Other, 0x1186a08c0, {{118.0, 533.0}, {157.0, 14.0}}, Focused
+                                                        StaticText, 0x1186a1180, {{118.0, 533.0}, {157.0, 14.0}}, label: 'ОТКУДА БРАТЬ ТРЕКИ', Focused
+                                                      Button, 0x1193948c0, {{89.0, 557.0}, {121.0, 33.0}}, label: 'SoundCloud', Focused
+                                                      Button, 0x1193957c0, {{217.0, 557.0}, {87.0, 33.0}}, label: 'Audius', Focused
+                                                      Button, 0x119394000, {{50.0, 598.0}, {89.0, 33.0}}, label: 'Deezer', Focused
+                                                      Button, 0x1193961c0, {{146.0, 598.0}, {92.0, 33.0}}, label: 'Last.fm', Focused
+                                                      Button, 0x119394780, {{245.0, 598.0}, {98.0, 33.0}}, label: 'YouTube', Focused
+                                                      Other, 0x119394640, {{16.0, 506.0}, {189.0, 24.0}}, label: '☕ Лоу-фай для тебя', value: 3, Focused
+                                                        StaticText, 0x119394dc0, {{16.0, 506.0}, {189.0, 24.0}}, label: '☕ Лоу-фай для тебя', value: ☕ Лоу-фай для тебя, Focused
+                                                      StaticText, 0x119394b40, {{16.0, 544.0}, {112.0, 15.0}}, label: 'Твой главный жанр', value: Твой главный жанр, Focused
+                                                      Button, 0x119395cc0, {{283.0, 504.0}, {95.0, 33.0}}, label: 'Обновить', Focused
+                                                      Button, 0x119395900, {{16.0, 572.0}, {142.0, 190.0}}, label: 'Snowfall Idealism', Focused
+                                                      Button, 0x119395a40, {{172.0, 572.0}, {142.0, 190.0}}, label: '3 Mar, 11.00 pm​ kupla', Focused
+                                                      Button, 0x119396580, {{328.0, 572.0}, {142.0, 190.0}}, label: 'Luv (sic) Nujabes', Focused
+                                                      Button, 0x119395040, {{484.0, 572.0}, {142.0, 190.0}}, label: 'Lo-Fi Chill 유 칭웨이', Focused
+                                                      Button, 0x1193943c0, {{640.0, 572.0}, {142.0, 190.0}}, label: 'illusions Idealism', Focused
+                                                      Button, 0x119395180, {{796.0, 572.0}, {142.0, 190.0}}, label: 'Lavender Kupla', Focused
+                                                      Button, 0x119394500, {{952.0, 572.0}, {142.0, 190.0}}, label: 'Luv (sic) pt2 Nujabes', Focused
+                                                      Button, 0x119394a00, {{1108.0, 572.0}, {142.0, 190.0}}, label: 'Call me 90s Flav', Focused
+                                                      Button, 0x119395f40, {{1264.0, 572.0}, {142.0, 190.0}}, label: 'winter bokeh (feat. Jinsang) Idealism', Focused
+                                                      Button, 0x119395680, {{1420.0, 572.0}, {142.0, 190.0}}, label: '3 Mar, 11.04 pm​ kupla', Focused
+                                                      Button, 0x119396440, {{1576.0, 572.0}, {142.0, 190.0}}, label: 'aruarian dance Nujabes', Focused
+                                                      Button, 0x119396300, {{1732.0, 572.0}, {142.0, 190.0}}, label: 'Lofi Chillhop Music Vintage Vibes StudyChill', Focused
+                                                      Button, 0x119395540, {{1888.0, 572.0}, {142.0, 190.0}}, label: 'last time Idealism', Focused
+                                                      Button, 0x119395e00, {{2044.0, 572.0}, {142.0, 190.0}}, label: 'Magic Kupla', Focused
+                                                      Other, 0x119395b80, {{16.0, 820.0}, {211.0, 24.0}}, label: 'Открытие дня: idealism', value: 3, Focused
+                                                        StaticText, 0x119396080, {{16.0, 820.0}, {211.0, 24.0}}, label: 'Открытие дня: idealism', value: Открытие дня: idea..., Focused
+                                                      StaticText, 0x118fb2bc0, {{16.0, 858.0}, {199.0, 15.0}}, label: 'Еще не слушал, но в духе лоу-фай', value: Еще не слушал, но ..., Focused
+                                                      Button, 0x118fb0dc0, {{16.0, 886.0}, {142.0, 190.0}}, label: 'Snowfall Idealism', Focused
+                                                      Button, 0x118fb1cc0, {{172.0, 886.0}, {142.0, 190.0}}, label: 'illusions Idealism', Focused
+                                                      Button, 0x118fb12c0, {{328.0, 886.0}, {142.0, 190.0}}, label: 'winter bokeh (feat. Jinsang) Idealism', Focused
+                                                      Button, 0x118fb21c0, {{484.0, 886.0}, {142.0, 190.0}}, label: 'last time Idealism', Focused
+                                                      Button, 0x118fb35c0, {{640.0, 886.0}, {142.0, 190.0}}, label: 'controlla Idealism', Focused
+                                                      Button, 0x118fb0b40, {{796.0, 886.0}, {142.0, 190.0}}, label: 'wings (one for jun) Idealism', Focused
+                                                      Button, 0x118fb1040, {{952.0, 886.0}, {142.0, 190.0}}, label: 'calm Idealism', Focused
+                                                      Button, 0x118fb3200, {{1108.0, 886.0}, {142.0, 190.0}}, label: 'dont say a word Idealism', Focused
+                                                      Button, 0x118fb2d00, {{1264.0, 886.0}, {142.0, 190.0}}, label: 'neon lights Idealism', Focused
+                                                      Button, 0x118fb17c0, {{1420.0, 886.0}, {142.0, 190.0}}, label: 'Forever in My Mind Idealism', Focused
+                                                      Other, 0x118fb1e00, {{16.0, 1108.0}, {361.0, 24.0}}, label: 'Твои плейлисты', value: 3, Focused
+                                                        StaticText, 0x118fb2a80, {{16.0, 1108.0}, {149.0, 24.0}}, label: 'Твои плейлисты', value: Твои плейлисты, Focused
+                                                      Button, 0x118fb1a40, {{16.0, 1144.0}, {177.0, 60.0}}, label: 'Любимые треки', Focused
+                                                      Button, 0x118fb3e80, {{200.0, 1144.0}, {178.0, 60.0}}, label: 'На повторе', Focused
+                                                      Button, 0x118fb2940, {{16.0, 1212.0}, {177.0, 60.0}}, label: 'Недавно слушал', Focused
+                                                    Other, 0x118fb0c80, {{8.0, 688.0}, {377.0, 64.0}}, label: 'информация контента', Focused
+                                                      Button, 0x118fb0280, {{16.0, 696.0}, {48.0, 48.0}}, label: 'Карточка трека (F)', Focused
+                                                      Button, 0x118fb0a00, {{74.0, 703.0}, {125.0, 18.0}}, label: 'Ничего не играет', Focused
+                                                      Other, 0x118fb2e40, {{74.0, 722.0}, {76.0, 15.0}}, Focused
+                                                        StaticText, 0x118fb08c0, {{74.0, 722.0}, {77.0, 15.0}}, label: 'Выбери трек', value: Выбери трек, Focused
+                                                      Button, 0x118fb0000, {{243.0, 700.0}, {40.0, 40.0}}, label: 'Нравится и в медиатеку', Focused
+                                                      Button, 0x118fb26c0, {{291.0, 699.0}, {42.0, 42.0}}, label: 'Пробел', Focused
+                                                      Button, 0x118fb30c0, {{335.0, 700.0}, {40.0, 40.0}}, label: 'Вперед', Focused
+                                                    Other, 0x118fb2f80, {{0.0, 760.0}, {393.0, 92.0}}, label: 'Разделы, навигация', Focused
+                                                      Button, 0x118fb3840, {{6.0, 765.0}, {96.0, 53.0}}, label: 'Главная', Focused
+                                                      Button, 0x118fb1400, {{101.0, 765.0}, {96.0, 53.0}}, label: 'Поиск', Focused
+                                                      Button, 0x118fb1f40, {{196.0, 765.0}, {96.0, 53.0}}, label: 'Медиатека', Focused
+                                                      Button, 0x118fb3700, {{291.0, 765.0}, {97.0, 53.0}}, label: 'Еще', Focused
+                                          Other, 0x118fb3ac0, {{360.0, 59.0}, {30.0, 793.0}}, label: 'Вертикальная полоса прокрутки, 1 страница', value: 0 %
+                                            Other, 0x118fb3980, {{387.0, 62.0}, {3.0, 787.0}}
+                                          Other, 0x118fb0f00, {{0.0, 819.0}, {393.0, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                                            Other, 0x118fb3d40, {{3.0, 846.0}, {387.0, 3.0}}
+                                          Other, 0x118fb1680, {{360.0, 59.0}, {30.0, 793.0}}, label: 'Вертикальная полоса прокрутки, 1 страница', value: 0 %
+                                            Other, 0x118fb3480, {{387.0, 62.0}, {3.0, 787.0}}
+                                          Other, 0x118fb2080, {{0.0, 819.0}, {393.0, 30.0}}, label: 'Горизонтальная полоса прокрутки, 1 страница', value: 0 %
+                                            Other, 0x118fb0140, {{3.0, 846.0}, {387.0, 3.0}}
+                  Other, 0x118fb0780, {{0.0, 0.0}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x1176ea1c0, pid: 14058, label: 'Web'
+Query chain:
+ →Find: Application 'com.apple.webapp'
+  Output: {
+    Application, 0x118fb1540, pid: 14058, label: 'Web'
+  }

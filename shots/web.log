@@ -1,0 +1,37 @@
+22:41:56 test miss ["Продолжить", "Continue"]
+22:41:59 test tap Продолжить
+22:42:01 test tap Закрыть
+22:43:17 test miss ["Продолжить", "Continue"]
+22:43:22 test miss ["Продолжить", "Continue"]
+22:43:28 test miss ["Продолжить", "Continue"]
+22:43:29 page Old standalone=false mode=false size=393x695 screen=393x852 top=0 bottom=0 sheet=true at=http://localhost:8099/old/index.html saved=4 agent=Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1
+22:43:32 test miss ["Закрыть", "Close"]
+22:43:38 test closed the tip
+22:43:59 test miss ["Добавить на экран «Домой»", "На экран «Домой»", "Add to Home Screen"]
+22:44:06 test tap Добавить на экран «Домой»
+22:44:21 test tap Добавить
+22:44:23 test added old
+22:44:42 test icon Old true
+22:44:54 test the site has moved
+22:45:01 test icon Old true
+22:45:12 page New standalone=true mode=true size=393x657 screen=393x852 top=0 bottom=0 sheet=false at=http://127.0.0.1:8099/new/index.html saved=4 agent=Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1
+22:45:24 test miss ["Продолжить", "Continue"]
+22:45:29 test miss ["Продолжить", "Continue"]
+22:45:31 page New standalone=false mode=false size=393x695 screen=393x852 top=0 bottom=0 sheet=true at=http://127.0.0.1:8099/new/index.html saved=4 agent=Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1
+22:45:34 test miss ["Продолжить", "Continue"]
+22:45:36 test miss ["Закрыть", "Close"]
+22:46:06 test miss ["Добавить на экран «Домой»", "На экран «Домой»", "Add to Home Screen"]
+22:46:15 test tap Добавить на экран «Домой»
+22:46:27 test tap Добавить
+22:46:29 test added new
+22:46:36 test icon New true
+22:46:46 page New standalone=true mode=true size=393x852 screen=393x852 top=59 bottom=34 sheet=false at=http://127.0.0.1:8099/new/index.html saved=4 agent=Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1
+22:46:50 test tap *Лоу-фай
+22:46:52 test tap Дальше
+22:46:58 test tap Готово, собрать рекомендации
+22:47:11 test tap Поиск
+22:47:15 test tap Медиатека
+22:47:20 test tap Друзья
+22:47:24 test tap Еще
+22:47:29 test tap Главная
+22:47:34 test done

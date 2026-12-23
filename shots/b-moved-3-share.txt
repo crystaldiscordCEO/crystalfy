@@ -1,0 +1,109 @@
+Attributes: Application, 0x1193a35c0, pid: 12455, label: 'Web'
+Element subtree:
+ →Application, 0x1193a35c0, pid: 12455, label: 'Web'
+    Window (Main), 0x1193a3700, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x1193a3840, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x1193a3980, {{0.0, 0.0}, {393.0, 852.0}}
+          Other, 0x1193a3ac0, {{0.0, 0.0}, {393.0, 852.0}}
+            Other, 0x1193a3c00, {{0.0, 0.0}, {393.0, 852.0}}
+              Other, 0x1193a3d40, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x1193a3e80, {{0.0, 0.0}, {786.0, 1704.0}}
+                  Other, 0x1176ea300, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x1176e9cc0, {{0.0, 0.0}, {393.0, 852.0}}
+                      Other, 0x1176e9900, {{0.0, 0.0}, {393.0, 852.0}}, identifier: 'PopoverDismissRegion', label: 'закрыть всплывающее меню'
+                      Popover, 0x1176ea1c0, {{9.0, 443.0}, {375.0, 399.7}}
+                        Other, 0x1186ac140, {{9.0, 443.0}, {375.0, 399.7}}
+                          Other, 0x1186ac8c0, {{9.0, 443.0}, {375.0, 399.7}}
+                            Other, 0x1186ac500, {{9.0, 443.0}, {375.0, 399.7}}, identifier: 'ActivityListView'
+                              Other, 0x1186ac3c0, {{9.0, 443.0}, {375.0, 399.7}}, identifier: 'ShareSheet.RemoteContainerView'
+                                Other, 0x118fd0000, {{9.0, 443.0}, {375.0, 399.7}}
+                                  Other, 0x118fd0140, {{9.0, 443.0}, {375.0, 399.7}}
+                                    Other, 0x118fd0280, {{9.0, 443.0}, {375.0, 399.7}}
+                                      Other, 0x118fd03c0, {{9.0, 443.0}, {375.0, 399.7}}
+                                        Other, 0x118fd0500, {{9.0, 443.0}, {375.0, 399.7}}
+                                          Other, 0x118fd0640, {{9.0, 443.0}, {375.0, 399.7}}
+                                            Other, 0x118fd0780, {{9.0, 443.0}, {375.0, 399.7}}
+                                              Other, 0x118fd08c0, {{9.0, 443.0}, {375.0, 399.7}}
+                                                NavigationBar, 0x118fd0a00, {{9.0, 443.0}, {375.0, 125.3}}, identifier: 'Crystalfy'
+                                                  Image, 0x118fd0b40, {{49.3, 483.3}, {32.0, 32.0}}
+                                                  Other, 0x118fd0c80, {{112.3, 467.3}, {247.3, 18.0}}, identifier: 'LP.CaptionBar.TopCaption', label: 'Crystalfy'
+                                                  Other, 0x118fd0dc0, {{112.3, 485.3}, {247.3, 20.0}}, identifier: 'LP.CaptionBar.BottomCaption', label: '127.0.0.1'
+                                                  Button, 0x118fd0f00, {{112.3, 516.3}, {120.3, 36.0}}, label: 'Параметры '
+                                                    StaticText, 0x118fd1040, {{124.3, 524.0}, {96.3, 20.3}}, label: 'Параметры '
+                                                Other, 0x118fd1180, {{9.0, 443.0}, {375.0, 399.7}}
+                                                  Other, 0x118fd12c0, {{9.0, 443.0}, {375.0, 399.7}}
+                                                    Other, 0x118fd1400, {{9.0, 443.0}, {375.0, 399.7}}, identifier: 'shareSheet.activity.contentView'
+                                                      CollectionView, 0x118fd1540, {{9.0, 443.0}, {375.0, 399.7}}, identifier: 'activityCollectionView'
+                                                        Other, 0x118fd1680, {{9.0, 443.0}, {375.0, 399.7}}
+                                                          Other, 0x118fd17c0, {{9.0, 443.0}, {375.0, 180.1}}
+                                                        Other, 0x118fd1900, {{9.0, 443.0}, {375.0, 399.7}}
+                                                        ScrollView, 0x118fd1a40, {{26.3, 568.3}, {340.3, 121.0}}
+                                                          Cell, 0x118fd1b80, {{26.3, 568.3}, {82.0, 120.3}}, identifier: 'shareCell', label: 'Напоминания'
+                                                            Other, 0x118fd1cc0, {{26.3, 568.3}, {82.0, 120.3}}
+                                                              Other, 0x118fd1e00, {{26.3, 658.3}, {82.0, 14.3}}
+                                                                StaticText, 0x118fd1f40, {{26.3, 658.3}, {82.0, 14.3}}, identifier: 'cellTitleLabel', label: 'Напоминания'
+                                                                StaticText, 0x118fd2080, {{26.3, 658.3}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                                Other, 0x118fd21c0, {{26.3, 658.3}, {82.0, 14.3}}
+                                                              Image, 0x118fd2300, {{34.3, 584.3}, {66.0, 66.0}}, identifier: 'activityImageView'
+                                                          Cell, 0x118fd2440, {{112.7, 568.3}, {82.0, 120.3}}, identifier: 'shareCell', label: 'Еще'
+                                                            Other, 0x118fd2580, {{112.7, 568.3}, {82.0, 120.3}}
+                                                              Other, 0x118fd26c0, {{112.7, 658.3}, {82.0, 14.3}}
+                                                                StaticText, 0x118fd2800, {{112.7, 658.3}, {82.0, 14.3}}, identifier: 'cellTitleLabel', label: 'Еще'
+                                                                StaticText, 0x118fd2940, {{112.7, 658.3}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                                Other, 0x118fd2a80, {{112.7, 658.3}, {82.0, 14.3}}
+                                                              Image, 0x118fd2bc0, {{120.7, 584.3}, {66.0, 66.0}}, identifier: 'activityImageView'
+                                                        ScrollView, 0x118fd2d00, {{26.3, 690.3}, {340.3, 152.3}}
+                                                          Cell, 0x118fd2e40, {{26.3, 690.3}, {82.0, 136.3}}, identifier: 'actionGroupCell', label: 'Скопировать'
+                                                            Other, 0x118fd2f80, {{26.3, 690.3}, {82.0, 136.3}}
+                                                              Other, 0x118fd30c0, {{26.3, 780.3}, {82.0, 14.3}}
+                                                                StaticText, 0x118fd3200, {{26.3, 780.3}, {82.0, 14.3}}, identifier: 'cellTitleLabel', label: 'Скопировать'
+                                                                StaticText, 0x118fd3340, {{26.3, 780.3}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                                Other, 0x118fd3480, {{26.3, 780.3}, {82.0, 14.3}}
+                                                              Other, 0x118fd35c0, {{33.3, 706.3}, {68.0, 68.0}}
+                                                              Image, 0x118fd3700, {{51.3, 722.0}, {32.0, 36.7}}, identifier: 'activityImageView', label: 'копия'
+                                                          Cell, 0x118fd3840, {{112.7, 690.3}, {82.0, 152.3}}, identifier: 'actionGroupCell', label: 'Добавить в список для чтения'
+                                                            Other, 0x118fd3980, {{112.7, 690.3}, {82.0, 152.3}}
+                                                              Other, 0x118fd3ac0, {{112.7, 780.3}, {82.0, 46.3}}
+                                                                StaticText, 0x118fd3c00, {{112.7, 780.3}, {82.0, 46.3}}, identifier: 'cellTitleLabel', label: 'Добавить в список для чтения'
+                                                                StaticText, 0x118fd3d40, {{112.7, 780.3}, {32.7, 46.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                                Other, 0x118fd3e80, {{112.7, 780.3}, {82.0, 46.3}}
+                                                              Other, 0x119390000, {{119.7, 706.3}, {68.0, 68.0}}
+                                                              Image, 0x119390140, {{137.7, 729.7}, {32.0, 21.0}}, identifier: 'activityImageView', label: 'список для чтения'
+                                                          Cell, 0x119390280, {{199.0, 690.3}, {82.0, 152.3}}, identifier: 'actionGroupCell', label: 'Добавить закладку в папку…'
+                                                            Other, 0x1193903c0, {{199.0, 690.3}, {82.0, 152.3}}
+                                                              Other, 0x119390500, {{199.0, 780.3}, {82.0, 46.3}}
+                                                                StaticText, 0x119390640, {{199.0, 780.3}, {82.0, 46.3}}, identifier: 'cellTitleLabel', label: 'Добавить закладку в папку…'
+                                                                StaticText, 0x119390780, {{199.0, 780.3}, {32.7, 46.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                                Other, 0x1193908c0, {{199.0, 780.3}, {82.0, 46.3}}
+                                                              Other, 0x119390a00, {{206.0, 706.3}, {68.0, 68.0}}
+                                                              Image, 0x119390b40, {{224.0, 726.0}, {32.0, 28.7}}, identifier: 'activityImageView', label: 'закладка'
+                                                          Cell, 0x119390c80, {{285.3, 690.3}, {82.0, 136.3}}, identifier: 'actionGroupCell', label: 'Показать больше'
+                                                            Other, 0x119390dc0, {{285.3, 690.3}, {82.0, 136.3}}
+                                                              Other, 0x119390f00, {{285.3, 780.3}, {82.0, 30.3}}
+                                                                StaticText, 0x119391040, {{285.3, 780.3}, {82.0, 30.3}}, identifier: 'cellTitleLabel', label: 'Показать больше'
+                                                                StaticText, 0x119391180, {{285.3, 780.3}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                                Other, 0x1193912c0, {{285.3, 780.3}, {82.0, 30.3}}
+                                                              Other, 0x119391400, {{292.3, 706.3}, {68.0, 68.0}}
+                                                              Image, 0x119391540, {{310.3, 732.0}, {32.0, 17.7}}, identifier: 'activityImageView', label: 'перейти вниз'
+                                                        Other, 0x119391680, {{33.3, 689.3}, {326.3, 1.0}}, identifier: 'collectionView.footerView'
+                                                      Other, 0x1193917c0, {{33.3, 568.3}, {326.3, 1.0}}
+                                                Other, 0x119391900, {{9.0, 443.0}, {375.0, 399.7}}
+                                                  Other, 0x119391a40, {{9.0, 443.0}, {375.0, 399.7}}
+                        Other, 0x119391b80, {{9.0, 443.0}, {375.0, 399.7}}
+                          Other, 0x119391cc0, {{9.0, 443.0}, {375.0, 399.7}}
+                            Other, 0x119391e00, {{9.0, 443.0}, {375.0, 399.7}}
+                              Other, 0x119391f40, {{9.0, 443.0}, {375.0, 399.7}}
+                                Other, 0x119392080, {{9.0, 443.0}, {375.0, 399.7}}
+                                  Other, 0x1193921c0, {{9.0, 443.0}, {375.0, 560.0}}
+                              Other, 0x119392300, {{9.0, 443.0}, {375.0, 399.7}}
+                                Other, 0x119392440, {{9.0, 443.0}, {375.0, 560.0}}
+                  Other, 0x119392580, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x1193926c0, {{0.0, 0.0}, {393.0, 852.0}}
+                      Other, 0x119392800, {{0.0, 0.0}, {393.0, 852.0}}
+Path to element:
+ →Application, 0x1193a35c0, pid: 12455, label: 'Web'
+Query chain:
+ →Find: Application 'com.apple.webapp'
+  Output: {
+    Application, 0x119392940, pid: 12455, label: 'Web'
+  }
