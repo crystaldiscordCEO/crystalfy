@@ -1,0 +1,31 @@
+Test Case '-[ProbeUITests.WebTests testLoops]' started.
+2026-12-23 12:52:48.066010+0000 ProbeUITests-Runner[8575:29979] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:52:59.879711+0000 ProbeUITests-Runner[8575:30481] [connection] nw_endpoint_flow_failed_with_error [C5.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:00.923603+0000 ProbeUITests-Runner[8575:29854] [connection] nw_endpoint_flow_failed_with_error [C6.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:01.952617+0000 ProbeUITests-Runner[8575:29854] [connection] nw_endpoint_flow_failed_with_error [C7.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:03.044476+0000 ProbeUITests-Runner[8575:29852] [connection] nw_endpoint_flow_failed_with_error [C8.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:04.092043+0000 ProbeUITests-Runner[8575:29852] [connection] nw_endpoint_flow_failed_with_error [C9.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:05.120375+0000 ProbeUITests-Runner[8575:29852] [connection] nw_endpoint_flow_failed_with_error [C10.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:06.162456+0000 ProbeUITests-Runner[8575:29979] [connection] nw_endpoint_flow_failed_with_error [C11.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:07.189965+0000 ProbeUITests-Runner[8575:29855] [connection] nw_endpoint_flow_failed_with_error [C12.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:08.237539+0000 ProbeUITests-Runner[8575:29855] [connection] nw_endpoint_flow_failed_with_error [C13.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:09.266670+0000 ProbeUITests-Runner[8575:29855] [connection] nw_endpoint_flow_failed_with_error [C14.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:10.318630+0000 ProbeUITests-Runner[8575:29855] [connection] nw_endpoint_flow_failed_with_error [C15.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:11.333745+0000 ProbeUITests-Runner[8575:29855] [connection] nw_endpoint_flow_failed_with_error [C16.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:12.356114+0000 ProbeUITests-Runner[8575:29855] [connection] nw_endpoint_flow_failed_with_error [C17.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:13.418482+0000 ProbeUITests-Runner[8575:29979] [connection] nw_endpoint_flow_failed_with_error [C18.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:14.534976+0000 ProbeUITests-Runner[8575:29855] [connection] nw_endpoint_flow_failed_with_error [C19.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:15.870798+0000 ProbeUITests-Runner[8575:29979] [connection] nw_endpoint_flow_failed_with_error [C20.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:16.920380+0000 ProbeUITests-Runner[8575:29855] [connection] nw_endpoint_flow_failed_with_error [C21.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:18.162593+0000 ProbeUITests-Runner[8575:29852] [connection] nw_endpoint_flow_failed_with_error [C22.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:19.629292+0000 ProbeUITests-Runner[8575:29852] [connection] nw_endpoint_flow_failed_with_error [C23.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:21.056809+0000 ProbeUITests-Runner[8575:29979] [connection] nw_endpoint_flow_failed_with_error [C24.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:22.736102+0000 ProbeUITests-Runner[8575:29979] [connection] nw_endpoint_flow_failed_with_error [C25.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:27.437249+0000 ProbeUITests-Runner[8575:29855] [connection] nw_endpoint_flow_failed_with_error [C26.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:29.765383+0000 ProbeUITests-Runner[8575:29979] [connection] nw_endpoint_flow_failed_with_error [C27.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:53:30.908024+0000 ProbeUITests-Runner[8575:30483] [connection] nw_endpoint_flow_failed_with_error [C28.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 12:54:09.839548+0000 ProbeUITests-Runner[8575:30483] [connection] nw_endpoint_flow_failed_with_error [C29.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[ProbeUITests.WebTests testLoops]' passed (131.594 seconds).
+Test Suite 'WebTests' passed at 2026-12-23 12:54:51.788.
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-23 12:54:51.790.
+Test Suite 'Selected tests' passed at 2026-12-23 12:54:51.791.
