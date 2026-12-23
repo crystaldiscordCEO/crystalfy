@@ -1,7 +1,7 @@
 {
-  "version": "1.1.7",
-  "size": 5445632,
-  "sha256": "c07eb1e843a7e08cb53fc7aebf4dd7e340e0e7dffbdf5c047e67e59f284af783",
-  "signature": "82febce5e7c4fc733e55b8e43218d7225e9415fa3332f6890ddbfcd7369bb793bdf2a42620c94d1d1667c2c1cd8f8bc7eb582f354c1a07a1eb4fa299c46b9008",
-  "notes": "Профиль и друзья справа вверху, статус музыки и запросы на вход в комнату"
+  "version": "1.1.8",
+  "notes": "Друзья на одном экране, приглашения в комнату одним нажатием и свои подсказки у значков",
+  "size": 5421568,
+  "sha256": "2bb9c946a0495e30b7c66fcd0aa2c914cbdb8b077543a5fb7a234a334c8ea681",
+  "signature": "75752d08f971c6ac99301ffcadd83f9ef27e4e6af1d4dce9cf109d224c41944cd9698a76af5f7bff9b09e85a386a23de6c8da538c1432072cd1d8c0cbeff740a"
 }
