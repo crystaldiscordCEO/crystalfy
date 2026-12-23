@@ -7,10 +7,10 @@
   addEventListener("unhandledrejection", e => log(`rejection ${e.reason?.name} ${e.reason?.message || e.reason}`));
   log("start " + JSON.stringify({ agent: navigator.userAgent, standalone: navigator.standalone, touch: navigator.maxTouchPoints, w: innerWidth, h: innerHeight }));
   const state = () => JSON.stringify({ time: +Crystal.audio.currentTime.toFixed(1), of: +(Crystal.audio.duration || 0).toFixed(1), paused: Crystal.audio.paused, hidden: document.hidden, engine: Crystal.player.current()?.engine || "page", frames: document.querySelectorAll(".sc-holder iframe").length, n: Crystal.state.index, song: Crystal.player.current()?.title?.slice(0, 30) });
-  const button = (name, top, run) => {
+  const button = (name, left, top, run) => {
     const b = document.createElement("button");
     b.textContent = name;
-    b.style.cssText = `position:fixed;z-index:2147483647;left:20px;top:${top}px;height:120px;width:280px;font-size:22px;background:#fff;color:#000`;
+    b.style.cssText = `position:fixed;z-index:2147483647;left:${left}px;top:${top}px;height:120px;width:140px;font-size:18px;background:#fff;color:#000`;
     b.onclick = () => { log("tap " + name); run(); };
     document.body.append(b);
   };
@@ -38,7 +38,10 @@
     for (let i = 0; i < 80 && !(window.Crystal?.phone && Crystal.registry.search.has("soundcloud") && Crystal.registry.search.has("audius")); i++) await wait(250);
     await wait(1200);
     setInterval(() => document.querySelectorAll(".modal").forEach(m => m.remove()), 400);
-    new MutationObserver(() => log(`ask ${!document.querySelector(".sc-ask").hidden} ${state()}`)).observe(document.querySelector(".sc-ask"), { attributes: true, attributeFilter: ["hidden"] });
+    const ask = document.querySelector(".sc-ask");
+    const spot = () => { const r = ask.getBoundingClientRect(); return `spot ${Math.round(r.x + r.width / 2)} ${Math.round(r.y + r.height / 2)}`; };
+    ask.addEventListener("click", () => log("tap on the real button"));
+    new MutationObserver(() => log(`ask ${!ask.hidden} ${ask.hidden ? "" : spot()} ${state()}`)).observe(document.querySelector(".sc-ask"), { attributes: true, attributeFilter: ["hidden"] });
     ["trackchange", "play", "pause", "ended"].forEach(name => Crystal.events.on(name, () => log(`event ${name} ${state()}`)));
     const find = async (id, words) => {
       const list = await Crystal.registry.search.get(id).search(words).catch(e => { log(`search ${id} ${e.message}`); return []; });
@@ -46,11 +49,11 @@
     };
     const [cloud, audius] = await Promise.all([find("soundcloud", "The Weeknd Blinding Lights"), find("audius", "lofi")]);
     log(`found safari=${Crystal.phone.safari} platform=${Crystal.phone.platform} soundcloud=${cloud.length} audius=${audius.length}`);
-    button("PROBE CLOUD", 150, () => Crystal.player.playList(cloud, 0));
-    button("PROBE AUDIUS", 290, () => Crystal.player.playList(audius, 0));
+    button("PROBE CLOUD", 20, 100, () => Crystal.player.playList(cloud, 0));
+    button("PROBE AUDIUS", 180, 100, () => Crystal.player.playList(audius, 0));
     const tube = [["dQw4w9WgXcQ", "Never Gonna Give You Up"], ["9bZkp7q19f0", "Gangnam Style"], ["kJQP7kiw5Fk", "Despacito"]].map(([ref, title]) => Crystal.lib.makeTrack({ id: "yt_" + ref, title, artist: "Probe", engine: "youtube", ref, source: "youtube", provider: "youtube", duration: 200, remote: true }));
-    button("PROBE YOUTUBE", 570, () => Crystal.player.playList(tube, 0));
-    button("PROBE TOGGLE", 430, () => { log(`toggle ${state()}`); Crystal.player.play(); });
+    button("PROBE YOUTUBE", 20, 230, () => Crystal.player.playList(tube, 0));
+    button("PROBE TOGGLE", 180, 230, () => { log(`toggle ${state()}`); Crystal.player.play(); });
     await wait(400);
     log("ready");
     setInterval(() => log("tick " + state()), 2000);

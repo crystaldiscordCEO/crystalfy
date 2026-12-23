@@ -61,8 +61,22 @@ final class WebTests: XCTestCase {
     sleep(1)
   }
 
-  func press(_ y: Double) {
-    home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 150, dy: y)).tap()
+  func press(_ x: Double, _ y: Double) {
+    home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)).tap()
+  }
+
+  func pressAsk(_ inset: Double) {
+    var text = ""
+    let done = DispatchSemaphore(value: 0)
+    URLSession.shared.dataTask(with: URL(string: "http://localhost:8099/spot")!) { data, _, _ in
+      text = String(decoding: data ?? Data(), as: UTF8.self)
+      done.signal()
+    }.resume()
+    _ = done.wait(timeout: .now() + 3)
+    let at = text.split(separator: " ").compactMap { Double($0) }
+    guard at.count == 2 else { note("no button"); return }
+    note("press the button at \(at[0]) \(at[1] + inset)")
+    press(at[0], at[1] + inset)
   }
 
   func lock() {
@@ -70,38 +84,34 @@ final class WebTests: XCTestCase {
     if XCUIDevice.shared.responds(to: press) { XCUIDevice.shared.perform(press) } else { note("no lock button") }
   }
 
-  func listen(_ mode: String, _ back: () -> Void) {
+  func listen(_ mode: String, _ inset: Double, _ back: () -> Void) {
     ready(mode)
     sleep(1)
     shot("\(mode)-0-ready")
-    for (source, y) in [("cloud", 240.0), ("audius", 380.0)] {
-      note("play \(source)")
-      press(y)
-      sleep(10)
-      shot("\(mode)-\(source)-1-play")
-      press(520)
-      sleep(8)
-      shot("\(mode)-\(source)-1-toggle")
-      XCUIDevice.shared.press(.home)
-      note("home pressed")
-      sleep(32)
-      if source == "cloud" {
-        lock()
-        note("locked")
-        sleep(2)
-        lock()
-        sleep(3)
-        shot("\(mode)-\(source)-2-lock", home)
-        sleep(14)
-        shot("\(mode)-\(source)-3-lock")
-        XCUIDevice.shared.press(.home)
-        sleep(2)
-      }
-      back()
-      note("back")
-      sleep(4)
-      shot("\(mode)-\(source)-4-back")
-    }
+    note("play cloud")
+    press(90, 190)
+    sleep(9)
+    shot("\(mode)-cloud-1-play")
+    pressAsk(inset)
+    sleep(9)
+    shot("\(mode)-cloud-1-asked")
+    XCUIDevice.shared.press(.home)
+    note("home pressed")
+    sleep(40)
+    lock()
+    note("locked")
+    sleep(2)
+    lock()
+    sleep(3)
+    shot("\(mode)-cloud-2-lock", home)
+    sleep(14)
+    shot("\(mode)-cloud-3-lock")
+    XCUIDevice.shared.press(.home)
+    sleep(2)
+    back()
+    note("back")
+    sleep(4)
+    shot("\(mode)-cloud-4-back")
   }
 
   func testABasic() {
@@ -111,7 +121,7 @@ final class WebTests: XCTestCase {
     clear()
     sleep(4)
     shot("basic-0-page")
-    press(110)
+    press(150, 110)
     sleep(4)
     shot("basic-1-tap")
     sleep(9)
@@ -119,10 +129,14 @@ final class WebTests: XCTestCase {
     sleep(9)
     shot("basic-3-never")
     sleep(8)
-    press(110)
+    press(150, 110)
     sleep(5)
     shot("basic-4-single")
-    sleep(5)
+    sleep(6)
+    note("press play inside the last window")
+    press(145, 670)
+    sleep(8)
+    shot("basic-5-inside")
   }
 
   func testTab() {
@@ -130,14 +144,7 @@ final class WebTests: XCTestCase {
     _ = safari.wait(for: .runningForeground, timeout: 30)
     ready("tab")
     clear()
-    listen("tab") { safari.activate() }
-    note("play youtube")
-    press(660)
-    sleep(12)
-    shot("tab-youtube-1-play")
-    press(520)
-    sleep(14)
-    shot("tab-youtube-2-next")
+    listen("tab", 60) { safari.activate() }
   }
 
   func testZHome() {
@@ -154,15 +161,15 @@ final class WebTests: XCTestCase {
     }
     sleep(2)
     shot("home-2-share", safari)
-    if !tap(safari, ["*Домой", "*Home Screen"], wait: 3) {
+    if !tap(safari, ["Добавить на\u{a0}экран «Домой»", "На\u{a0}экран «Домой»", "Add to Home Screen"], wait: 3) {
       safari.swipeUp()
       sleep(1)
       shot("home-3-more", safari)
-      if !tap(safari, ["*Домой", "*Home Screen"], wait: 2) {
+      if !tap(safari, ["Добавить на\u{a0}экран «Домой»", "На\u{a0}экран «Домой»", "Add to Home Screen"], wait: 2) {
         tap(safari, ["Еще", "Ещё", "View More", "More"], wait: 2)
         sleep(1)
         safari.swipeUp()
-        tap(safari, ["*Домой", "*Home Screen"], wait: 4)
+        tap(safari, ["Добавить на\u{a0}экран «Домой»", "На\u{a0}экран «Домой»", "Add to Home Screen"], wait: 4)
       }
     }
     sleep(2)
@@ -174,6 +181,6 @@ final class WebTests: XCTestCase {
     shot("home-5-icon", home)
     tap(home, ["Crystalfy"], wait: 5)
     sleep(3)
-    listen("home") { tap(home, ["Crystalfy"], wait: 5) }
+    listen("home", 0) { tap(home, ["Crystalfy"], wait: 5) }
   }
 }

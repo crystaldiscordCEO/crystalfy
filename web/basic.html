@@ -9,7 +9,7 @@ const wait = ms => new Promise(done => setTimeout(done, ms));
 const other = location.origin.replace("localhost", "127.0.0.1");
 addEventListener("error", e => log("error " + e.message));
 log("start " + navigator.userAgent);
-const refs = ["781154188", "2094050781", "2403985545", "2086800306"];
+const refs = ["781154188", "2094050781", "2403985545", "2086800306", "889176826"];
 const list = refs.map((ref, i) => {
   const f = document.createElement("iframe");
   f.allow = "autoplay; encrypted-media";
@@ -31,12 +31,15 @@ own.style.cssText = "width:10px;height:10px;border:0";
 own.src = other + ":8099/own.html".replace(":8099", "");
 document.body.append(own);
 addEventListener("message", e => { if (e.data?.own) log("own " + e.data.own); });
+const top1 = new Audio("/tone/1.m3u8");
+top1.addEventListener("timeupdate", () => { const n = Math.floor(top1.currentTime); if (n !== top1.at) { top1.at = n; log(`page sound ${n}`); } });
 let turn = 0;
 document.querySelector("#b").addEventListener("click", async () => {
   turn++;
   log("TAP " + turn);
   if (turn === 1) {
     own.contentWindow.postMessage("play", "*");
+    top1.play().then(() => log("page sound plays"), e => log("page sound refused " + e.name));
     list[0].w.play();
     [1, 2].forEach(i => { list[i].onplay = () => { list[i].onplay = null; list[i].w.pause(); }; list[i].w.play(); });
     await wait(9000);
@@ -57,6 +60,7 @@ document.querySelector("#b").addEventListener("click", async () => {
     log("only one window in this tap");
     list[3].w.play();
     await wait(8000);
+    list[3].w.pause();
     log("second part over");
   }
 });

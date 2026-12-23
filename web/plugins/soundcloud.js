@@ -394,6 +394,7 @@ Crystal.plugin({
       const AHEAD = 6;
       const PATIENCE = 2500;
       const SILENCE = 15000;
+      const QUIET = 10000;
       const windows = new Map();
       const ask = api.ui.element('<button class="btn sc-ask" hidden>Нажми, чтобы включить</button>');
       let now = null;
@@ -418,18 +419,23 @@ Crystal.plugin({
         w.loaded = new Promise(done => widget.bind(READY, () => { w.ready = true; done(); }));
         widget.bind(PLAY, () => {
           if (w !== now) { widget.pause(); return; }
-          w.paused = false;
-          widget.getDuration(mine(ms => { w.length = ms / 1000; emit("loadedmetadata"); }));
-          emit("play");
+          widget.isPaused(mine(idle => {
+            if (idle) return;
+            w.paused = false;
+            widget.getDuration(mine(ms => { w.length = ms / 1000; emit("loadedmetadata"); }));
+            emit("play");
+          }));
         });
         widget.bind(PAUSE, mine(() => {
-          const refused = w.starting;
+          if (w.starting) { refuse(w); return; }
           w.paused = true;
-          w.starting = false;
           emit("pause");
-          if (refused) { w.free = false; invite(); }
         }));
-        widget.bind(PLAY_PROGRESS, mine(e => { w.at = e.currentPosition / 1000; w.starting = false; emit("timeupdate"); }));
+        widget.bind(PLAY_PROGRESS, mine(e => {
+          w.at = e.currentPosition / 1000;
+          if (w.at) w.starting = false;
+          emit("timeupdate");
+        }));
         widget.bind(FINISH, mine(() => { w.paused = true; emit("ended"); }));
         widget.bind(ERROR, mine(() => emit("error")));
         windows.set(ref, w);
@@ -452,6 +458,13 @@ Crystal.plugin({
         const w = now;
         await Promise.race([Promise.all([...windows.values()].map(x => x.loaded)), new Promise(done => setTimeout(done, PATIENCE))]);
         if (w && w === now && w.paused) ask.hidden = false;
+      };
+
+      const refuse = w => {
+        w.starting = w.free = false;
+        w.paused = true;
+        emit("pause");
+        invite();
       };
 
       const halt = () => {
@@ -500,9 +513,15 @@ Crystal.plugin({
         async play() {
           if (!now) return;
           if (!now.ready || !now.free && !tap) return invite();
+          const w = now;
           ask.hidden = true;
-          now.free = now.starting = true;
-          now.widget.play();
+          w.free = w.starting = true;
+          w.widget.play();
+          setTimeout(() => {
+            if (w !== now || !w.starting) return;
+            w.widget.pause();
+            refuse(w);
+          }, QUIET);
         },
         pause: halt,
         stop() { halt(); now = null; },
