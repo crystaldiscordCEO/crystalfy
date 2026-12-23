@@ -1,0 +1,74 @@
+13:42:54 card ready
+13:42:58 card visible 0.0 off none
+13:43:00 card visible 0.0 off none
+13:43:02 test miss ["Продолжить", "Continue"]
+13:43:03 card visible 0.0 off none
+13:43:04 card visible 0.0 off none
+13:43:09 card visible 0.0 off none
+13:43:10 test tap Продолжить
+13:43:10 card visible 0.0 off none
+13:43:13 test tap Закрыть
+13:43:13 card visible 0.0 off none
+13:43:16 card TAP
+13:43:17 card visible 0.0 on playing
+13:43:17 card plays
+13:43:19 card visible 2.0 on playing
+13:43:22 card visible 5.0 on playing
+13:43:23 test home pressed
+13:43:26 card visible 8.0 on playing
+13:43:28 card hidden 0.8 on playing
+13:43:31 card hidden 4.2 on playing
+13:43:35 card hidden 8.2 on playing
+13:43:39 card hidden 2.0 on playing
+13:43:43 test locked
+13:43:43 card hidden 6.0 on playing
+13:43:48 card hidden 10.0 on playing
+13:43:52 card hidden 3.9 on playing
+13:43:57 card hidden 7.9 on playing
+13:44:00 card hidden 1.7 on playing
+13:44:09 card hidden 5.7 on playing
+13:44:09 card hidden 9.7 on playing
+13:44:09 test lock screen pause: none
+13:44:13 card hidden 3.4 on playing
+13:44:15 card hidden 7.4 on playing
+13:44:22 card hidden 1.2 on playing
+13:44:25 card hidden 5.2 on playing
+13:44:29 card hidden 9.2 on playing
+13:44:32 card hidden 3.0 on playing
+13:44:32 test lock screen play: none
+13:44:36 card hidden 7.0 on playing
+13:44:40 card hidden 0.8 on playing
+13:44:44 card hidden 4.8 on playing
+13:44:48 card hidden 8.8 on playing
+13:44:48 test lock screen next: none
+13:44:52 card hidden 2.6 on playing
+13:44:56 card hidden 6.6 on playing
+13:45:00 card hidden 0.4 on playing
+13:45:04 card hidden 4.4 on playing
+13:45:08 card hidden 8.4 on playing
+13:45:12 card hidden 2.3 on playing
+13:45:16 card hidden 6.3 on playing
+13:45:20 card hidden 0.0 on playing
+13:45:24 card hidden 3.9 on playing
+13:45:29 card hidden 7.9 on playing
+13:45:32 card hidden 1.5 on playing
+13:45:36 card hidden 5.5 on playing
+13:45:40 card hidden 9.5 on playing
+13:45:44 card hidden 3.4 on playing
+13:45:48 card hidden 7.4 on playing
+13:45:52 card hidden 1.2 on playing
+13:45:56 card hidden 5.2 on playing
+13:46:00 card hidden 9.2 on playing
+13:46:04 card hidden 3.1 on playing
+13:46:08 card hidden 7.1 on playing
+13:46:12 card hidden 0.9 on playing
+13:46:16 card hidden 4.9 on playing
+13:46:20 card hidden 8.9 on playing
+13:46:24 card hidden 2.8 on playing
+13:46:28 card hidden 6.8 on playing
+13:46:32 card hidden 0.6 on playing
+13:46:36 card hidden 4.6 on playing
+13:46:40 card hidden 8.6 on playing
+13:46:44 card hidden 2.5 on playing
+13:46:48 card hidden 6.5 on playing
+13:46:52 card hidden 0.3 on playing
