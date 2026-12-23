@@ -155,7 +155,10 @@
   document.addEventListener("contextmenu", e => { if (!e.target.closest("input, textarea, [contenteditable]")) e.preventDefault(); });
   if (!shell) {
     const sound = Crystal.audioElement;
-    document.addEventListener("click", () => { if (!sound.getAttribute("src")) sound.load(); }, { capture: true, once: true });
+    document.addEventListener("click", () => {
+      if (!sound.getAttribute("src")) sound.load();
+      Crystal.chime.play("crystal", "message", 0);
+    }, { capture: true, once: true });
     return;
   }
 
