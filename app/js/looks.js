@@ -57,7 +57,7 @@ Crystal.looks = (() => {
   const fileOf = (id, name, type, v) => (/^[0-9a-f-]{36}$/.test(id || "") && files && type ? `${files}/${id}/${name}.${type}?v=${v}` : "");
   const markOf = (look, id) => {
     const src = fileOf(id, "mark", look?.mark, look?.mv);
-    return src ? `<img class="mark" src="${esc(src)}" alt="" title="${esc(look.mt || "Свой значок")}">` : "";
+    return src ? `<img class="mark" src="${esc(src)}" alt="${esc(look.mt || "Свой значок")}">` : "";
   };
 
   const styled = (nickname, style) => {
@@ -68,7 +68,7 @@ Crystal.looks = (() => {
   };
 
   const name = (nickname, look, { badge = true, id = "" } = {}) =>
-    styled(nickname, look?.nick) + (look && badge ? markOf(look, id) || `<i class="gem" title="Crystalfy Plus">${GEM}</i>` : "");
+    styled(nickname, look?.nick) + (look && badge ? markOf(look, id) || `<i class="gem" role="img" aria-label="Crystalfy Plus">${GEM}</i>` : "");
 
   const frame = (html, look, size, live = true) => {
     const ring = look?.ring;

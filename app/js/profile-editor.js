@@ -79,7 +79,7 @@ Crystal.profileEditor = (() => {
       const worn = badges.shown(me).length;
       const row = b => {
         const part = b.need ? Math.round(b.have / b.need * 100) : 0;
-        return `<button class="bad ${b.got ? "" : "locked"} ${b.worn ? "worn" : ""}" ${b.got ? `data-wear="${b.id}" aria-pressed="${b.worn}"` : "disabled"}>${badges.art(b.id, 44)}<span><b>${esc(b.title)}</b><small>${esc(b.how)}</small>${b.need ? `<i class="bad-bar" style="--p:${part}%"></i><em>${b.got ? `До «${esc(b.next)}»: ` : ""}${b.have} из ${b.need}</em>` : ""}</span></button>`;
+        return `<button class="bad ${b.got ? "" : "locked"} ${b.worn ? "worn" : ""}" ${b.got ? `data-wear="${b.id}" aria-pressed="${b.worn}"` : "disabled"}>${badges.art(b.id, 44)}<span><b>${esc(b.title)}${b.need ? `<i>${b.have} / ${b.need}</i>` : ""}</b><small>${esc(b.how)}</small>${b.need ? `<i class="bad-bar" style="--p:${part}%"></i>` : ""}${b.next && b.got ? `<em>Дальше: ${esc(b.next)}</em>` : ""}</span></button>`;
       };
       const special = list.filter(b => b.special);
       return `<p class="hint">Надето ${worn} из ${badges.most(me)}. Нажми на полученный значок, чтобы надеть его или снять.${plus.active() ? "" : " С Plus можно носить шесть."}</p>

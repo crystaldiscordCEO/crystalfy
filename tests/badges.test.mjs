@@ -119,3 +119,28 @@ test("a worn badge grows with its ladder", () => {
   assert.equal(badges.raised({ badges: ["tracks-3"] }, ["tracks-2"]), null);
   assert.equal(badges.raised({ badges: [] }, ["tracks-2"]), null);
 });
+
+test("a badge can tell what it is for, with its level", () => {
+  const { badges } = world();
+  const about = id => plain(badges.about(id));
+  assert.deepEqual(about("tracks-2"), { title: "Меломан", text: "1000 включенных песен", kind: "Уровень 2 из 3", metal: "silver" });
+  assert.equal(about("owner").kind, "Особый значок");
+  assert.equal(about("plus-6").kind, "Подписка");
+  assert.equal(about("winter-26").kind, "Сезонный значок");
+  assert.equal(about("owl").kind, "За музыку");
+  assert.equal(about("dj").kind, "За компанию");
+  assert.equal(badges.about("constructor"), null);
+  assert.equal(badges.about(""), null);
+});
+
+test("the words fit any profile, not only mine", () => {
+  const { badges } = world();
+  for (const id of Object.keys(badges.all)) assert.doesNotMatch(badges.about(id).text, /тебя|твой|твоя|твоей|—/, id);
+});
+
+test("a drawn badge has a name for a screen reader and no system hint", () => {
+  const { badges } = world();
+  const html = badges.art("owl", 26);
+  assert.match(html, /aria-label="Сова"/);
+  assert.doesNotMatch(html, /title=/);
+});
