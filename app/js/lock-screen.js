@@ -55,7 +55,10 @@
   };
 
   silences.forEach(x => x.addEventListener("seeked", tell));
-  hush.addEventListener("ended", () => sound(wanted()));
+  hush.addEventListener("ended", () => {
+    hush.currentTime = 0;
+    sound(wanted());
+  });
   hush.addEventListener("error", () => { if (!hush.loop) sound(wanted()); });
 
   [[hush, LINGER], [awake, AWAKE]].forEach(([x, limit]) => {

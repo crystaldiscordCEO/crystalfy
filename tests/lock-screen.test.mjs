@@ -34,7 +34,7 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
       if (!this.paused) return;
       this.paused = false;
       card.turn("playing");
-      if (this.at >= this.duration) this.jump(0);
+      if (this.at >= this.duration && !this.loop) this.jump(0);
     }
     pause() {
       this.touch();
@@ -44,7 +44,7 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
     }
     touch() { if (world.now < world.trusted) Object.assign(this, { touched: world.now, order: ++world.order }); }
     run(ms) {
-      if (this.paused || this.error) return;
+      if (this.paused || this.error || this.at >= this.duration) return;
       this.at += ms / 1000;
       if (this.at >= this.duration) {
         card.move(this.duration);
@@ -380,4 +380,20 @@ test("the card stands still during a pause", () => {
   assert.ok(late(world, 60) <= 60 / 10 * 100);
   assert.equal(world.card.state, "paused");
   assert.ok(Math.abs(world.card.shows() - 34) < 1);
+});
+
+test("the silent sound goes on from its start after a change of songs", () => {
+  const world = make();
+  world.tap();
+  world.play();
+  world.pass(1000);
+  world.end();
+  world.play();
+  world.pass(4000);
+  assert.ok(world.hush.currentTime > 3 && world.hush.currentTime < 4);
+  world.pause();
+  world.pass(1000);
+  world.play();
+  world.pass(4000);
+  assert.ok(world.hush.currentTime > 3 && world.hush.currentTime < 5);
 });
