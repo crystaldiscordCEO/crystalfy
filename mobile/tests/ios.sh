@@ -20,6 +20,7 @@ script="$(cat <<JS
   setInterval(() => log("tick " + JSON.stringify({ time: Crystal.audio.currentTime, paused: Crystal.audio.paused, hidden: document.hidden, song: Crystal.player.current()?.title })), 2000);
   log("song " + await $(cat "$here/song.js"));
   setTimeout(() => Crystal.card.open(), 4000);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) setTimeout(() => Crystal.player.seek(Crystal.audio.duration - 5), 6000); });
 })(); 0
 JS
 )"
@@ -33,7 +34,7 @@ sleep 9
 xcrun simctl io "$device" screenshot shots/3-card.png
 echo "--- background" >> ios.log
 xcrun simctl launch "$device" com.apple.Preferences
-sleep 30
+sleep 40
 echo "--- foreground" >> ios.log
 xcrun simctl launch "$device" "$id"
 sleep 6
