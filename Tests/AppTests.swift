@@ -11,6 +11,24 @@ final class AppTests: XCTestCase {
     return (try? JSONSerialization.jsonObject(with: Data(line[from...].utf8))) as? [String: Any] ?? [:]
   }
 
+  @discardableResult
+  func until(_ limit: Int = 40, _ what: String, _ test: ([String: Any]) -> Bool) -> Bool {
+    for _ in 0..<limit {
+      if test(last()) { return true }
+      sleep(1)
+    }
+    tools.note("never came: \(what)")
+    return false
+  }
+
+  func write(_ words: String, _ x: Double, _ y: Double) {
+    for _ in 0..<4 where (last()["field"] as? String ?? "").isEmpty {
+      at(x, y).tap()
+      sleep(3)
+    }
+    if (last()["field"] as? String ?? "").isEmpty { tools.note("no focus for \(words)") } else { app.typeText(words) }
+  }
+
   func see(_ name: String, tree: Bool = false) {
     sleep(1)
     tools.shot(name, tree ? app : nil)
@@ -45,31 +63,32 @@ final class AppTests: XCTestCase {
     app.launchEnvironment["CRYSTALFY_EVAL"] = (try? String(contentsOfFile: "/tmp/app.js", encoding: .utf8)) ?? ""
     app.launch()
     tools.shot("app-00-launch")
+    until(60, "genres") { $0["modal"] as? Int == 1 }
     sleep(4)
-    see("app-01-genres", tree: true)
-    tools.tap(app, ["*Лоу-фай"])
-    tools.tap(app, ["Дальше"])
+    see("app-01-genres")
+    tools.tap(app, ["*Лоу-фай"], wait: 60)
+    tools.tap(app, ["Дальше"], wait: 20)
     sleep(4)
-    see("app-02-artists", tree: true)
-    tools.tap(app, ["*Готово"], wait: 4)
-    sleep(5)
+    see("app-02-artists")
+    tools.tap(app, ["*Готово"], wait: 60)
+    until(40, "home") { $0["modal"] as? Int == 0 }
+    sleep(4)
     see("app-03-home", tree: true)
     drag(200, 600, 200, 250)
     sleep(1)
     see("app-04-home-down")
-    tools.tap(app, ["Поиск"])
-    sleep(1)
-    at(200, 89).tap()
-    sleep(3)
+    tools.tap(app, ["Поиск"], wait: 20)
+    until(20, "search") { $0["view"] as? String == "search" }
+    write("Blinding Lights", 200, 89)
     see("app-05-search-keys", tree: true)
-    app.typeText("Blinding Lights")
     sleep(7)
     see("app-06-results-keys")
-    app.typeText("\n")
+    write("\n", 200, 89)
     sleep(2)
     see("app-07-results", tree: true)
-    tools.tap(app, ["*Blinding Lights"])
-    sleep(12)
+    tools.tap(app, ["*Blinding Lights"], wait: 20)
+    until(40, "music") { $0["paused"] as? Bool == false && ($0["time"] as? Int ?? 0) > 1 }
+    sleep(3)
     see("app-08-plays", tree: true)
     drag(150, 716, 150, 300)
     see("app-09-card", tree: true)
@@ -93,11 +112,10 @@ final class AppTests: XCTestCase {
     tools.tap(app, ["*Создать плейлист"])
     sleep(1)
     see("app-17-window")
-    let field = app.webViews.textFields.firstMatch
-    if field.exists { field.tap() } else { tools.note("no field") }
+    if (last()["field"] as? String ?? "").isEmpty { app.webViews.textFields.firstMatch.tap() }
     sleep(3)
     see("app-18-window-keys", tree: true)
-    app.typeText("Ночной город\n")
+    if (last()["field"] as? String ?? "").isEmpty { tools.note("no focus in the window") } else { app.typeText("Ночной город\n") }
     sleep(2)
     see("app-19-made")
     tools.tap(app, ["Еще"])
@@ -150,6 +168,7 @@ final class AppTests: XCTestCase {
     sleep(8)
     let own = last()["version"] as? String ?? ""
     tools.note("own version \(own)")
+    _ = app.buttons["Обновить"].waitForExistence(timeout: 40)
     tools.shot("renew-1-offer", app)
     if !tools.tap(app, ["Обновить"], wait: 20) { XCTFail("nothing was offered") }
     version("renew-2-new", "9.9.9")

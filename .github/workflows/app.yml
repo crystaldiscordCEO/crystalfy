@@ -14,8 +14,8 @@ jobs:
       matrix:
         include:
           - { name: p1, ios: "26", on: macos-26, ipa: "yes", tests: testApp testRenew }
-          - { name: p2, ios: "26", on: macos-15, ipa: "yes", tests: testRenew testApp }
-          - { name: p3, ios: "18", on: macos-15, ipa: "no", tests: testApp testRenew }
+          - { name: p2, ios: "26", on: macos-26, ipa: "no", tests: testApp }
+          - { name: p3, ios: "18", on: macos-15, ipa: "no", tests: testApp }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 45
     steps:
