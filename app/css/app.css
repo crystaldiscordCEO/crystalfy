@@ -506,6 +506,7 @@ body.video.panel-shut .view { padding-bottom: 270px; }
 .yt-card[hidden] { display: none; }
 .key-field { display: flex; gap: 8px; }
 .key-field .field { flex: 1; font-family: var(--mono); font-size: 12px; }
+[data-say] .field, [data-room-form] .field { font-family: inherit; font-size: 14px; }
 .hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
 .hint a { color: var(--text); }
 .lyrics.plain p { opacity: .85; color: var(--text); cursor: default; transform: none; font-size: 18px; margin-bottom: 10px; }
@@ -1468,3 +1469,12 @@ body.pale .bub-glass { --fill: linear-gradient(135deg, #ffffffd9, #ffffff80 45%,
 .plus-icons { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 0; }
 .plus-icons img { position: static; width: 58px; height: 58px; object-fit: contain; }
 .plus-icons img:nth-child(2) { width: 84px; height: 84px; }
+.plus-room, .plus-chat { position: absolute; inset: 0; display: grid; align-content: center; padding: 0 20px; }
+.plus-room { gap: 14px; color: #fff; justify-items: start; }
+.plus-room::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #000000b3, #00000026); }
+.plus-room b { position: relative; font-size: 22px; letter-spacing: -.02em; }
+.plus-room > span { position: relative; display: flex; gap: 14px; padding: 0 4px; }
+.plus-room > img { z-index: 0; }
+.plus-chat { gap: 7px; }
+.plus-chat .dm-bubble { justify-self: start; font-size: 13px; padding: 7px 13px; }
+.plus-chat .dm-bubble:nth-child(2) { justify-self: end; }

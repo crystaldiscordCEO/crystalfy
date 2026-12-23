@@ -106,6 +106,20 @@ Crystal.looks = (() => {
     picture: () => `<span class="plus-people">${[["crystals", "chrome", "asd"], ["phones", "holo", "мира"], ["fire", "lava", "kai"]].map(([ring, nick, n]) => `<span data-hover>${frame(`<span class="ava" style="--s:58px">${n[0].toUpperCase()}</span>`, { ring }, 58)}<span class="lively">${styled(n, nick)}</span></span>`).join("")}</span>`,
     open: () => Crystal.ui.navigate("page", "account")
   });
+  Crystal.plus.addFeature({
+    id: "rooms",
+    title: "Твой выход и твоя комната",
+    text: "Двенадцать эффектных входов, которые видят все в комнате. А у твоей комнаты будет имя и живой фон.",
+    picture: () => `<span class="plus-room"><img src="assets/scenes/aurora.webp" alt=""><b>Ночной эфир</b><span>${[["crystals", "к"], ["phones", "м"], ["fire", "л"], ["neon", "с"]].map(([ring, n]) => frame(`<span class="ava" style="--s:34px">${n.toUpperCase()}</span>`, { ring }, 34)).join("")}</span></span>`,
+    open: () => Crystal.profile.edit("social")
+  });
+  Crystal.plus.addFeature({
+    id: "chat",
+    title: "Сообщения с характером",
+    text: "Одиннадцать стилей для твоих сообщений и живые эмодзи: поставь сердце в конце, и оно разлетится по чату друга.",
+    picture: () => `<span class="plus-chat">${[["aurora", "Слышал этот трек?"], ["gold", "Залетай ко мне ✨"], ["neon", "Уже бегу 🔥"]].map(([id, text]) => `<span class="dm-bubble${bubble({ bubble: id })}">${text}</span>`).join("")}</span>`,
+    open: () => Crystal.profile.edit("social")
+  });
 
   return { nicks: NICKS, rings: FRAMES, effects: EFFECTS, scenes: SCENES, doors: DOORS, rooms: ROOMS, bubbles: BUBBLES, sets: SETS, random, clean, bubble, name, styled, frame, fileOf, markOf, set files(url) { files = url; } };
 })();

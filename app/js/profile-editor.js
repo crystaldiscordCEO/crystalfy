@@ -197,7 +197,7 @@ Crystal.profileEditor = (() => {
     if (on("drop")) { job(() => people.drop(on("drop").dataset.drop), "Убрал"); return; }
     if (on("song-pick")) { pickSong(on("song-pick")); return; }
     if (on("song-drop")) { job(() => people.save({ song: null })); return; }
-    if (on("look-plus")) { plus.need("profile"); return; }
+    if (on("look-plus")) { plus.need(tab === "social" ? "rooms" : "profile"); return; }
     if (on("go")) ui.navigate("page", on("go").dataset.go);
   });
   el.addEventListener("submit", e => { e.preventDefault(); saveText(); });
