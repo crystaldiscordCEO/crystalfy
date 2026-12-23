@@ -5,7 +5,7 @@
 <script>
 const log = t => fetch("/log", { method: "POST", body: "card " + t, keepalive: true }).catch(() => {});
 addEventListener("error", e => log("error " + e.message));
-const hush = new Audio("quiet/quiet.mp3");
+const hush = new Audio({ tone: "quiet/tone.mp3", noise: "quiet/noise.mp3" }[window.HUSH] || "quiet/quiet.mp3");
 hush.loop = true;
 const card = navigator.mediaSession;
 const from = Date.now();
@@ -16,7 +16,7 @@ const tell = () => {
 };
 document.querySelector("#b").onclick = () => {
   log("TAP");
-  card.metadata = new MediaMetadata({ title: "Only silence", artist: "Crystalfy", artwork: window.HUSH === "cover" ? [{ src: "quiet/cover.jpg" }] : [] });
+  card.metadata = new MediaMetadata({ title: "Only silence", artist: "Crystalfy", artwork: window.HUSH === "bare" ? [] : [{ src: "quiet/cover.jpg" }] });
   hush.play().then(() => { log("plays"); tell(); }, e => log("refused " + e.name));
 };
 setInterval(() => log(`${document.visibilityState} ${hush.currentTime.toFixed(1)} ${hush.paused ? "off" : "on"} ${card.playbackState}`), 3000);
