@@ -75,7 +75,15 @@ test("a friend shows the song, the room or that nothing is known", () => {
   assert.match(html, /Ночь &#60;1&#62; · Порт/);
   assert.match(html, /Сейчас не слушает/);
   assert.match(html, /title="Друг не в сети или не показывает, что слушает">Статус не виден</);
-  assert.equal(amount(html, "data-friend-room="), 3);
+});
+
+test("a click on a friend opens the person and nothing else is offered in the list", () => {
+  const html = rows([ann, { ...bob, unread: 3 }], { ann: { title: "x", in_room: true } });
+  assert.equal(amount(html, "data-friend-person="), 2);
+  assert.equal(amount(html, "<button"), 2);
+  assert.doesNotMatch(html, /data-friend-chat|data-friend-room|data-room-/);
+  assert.match(html, />3</);
+  assert.equal(amount(html, "fr-here"), 1);
 });
 
 test("who writes and who listens stands first", () => {
@@ -83,10 +91,48 @@ test("who writes and who listens stands first", () => {
   assert.deepEqual(plain(view.order([ann, { ...bob, unread: 2 }, vic], id => ({ vic: { title: "x" } })[id]).map(p => p.id)), ["bob", "vic", "ann"]);
 });
 
+test("a friend's card offers the chat, the profile and both ways to listen together", () => {
+  const html = view.actions({ ...bob, unread: 2 }, { rooms: true, here: false, activity: null });
+  for (const what of ["chat", "call", "ask"]) assert.equal(amount(html, `data-friend-profile-${what}="bob"`), 1, what);
+  assert.match(html, /data-friend-profile-chat="bob"[^]*>2<[^]*data-pro-look/);
+  assert.doesNotMatch(html, /strong/);
+  assert.match(view.actions(bob, { rooms: true, here: false, activity: { in_room: true } }), /class="[^"]*strong[^"]*" data-friend-profile-ask/);
+});
+
+test("the whole profile has no button to itself but lets me part", () => {
+  const html = view.actions(bob, { rooms: true, here: false, activity: null, whole: true });
+  assert.doesNotMatch(html, /data-pro-look/);
+  assert.match(html, /data-friend-profile-part="bob"/);
+  assert.doesNotMatch(view.actions(bob, { rooms: true, here: false, activity: null }), /data-friend-profile-part/);
+});
+
 test("a friend who is already with me is not called again", () => {
-  const html = rows([bob], { bob: { title: "x", in_room: true } }, { inside: id => id === "bob" });
-  assert.match(html, /Слушает с тобой/);
-  assert.equal(amount(html, "data-friend-room="), 0);
+  assert.match(rows([bob], { bob: { title: "x", in_room: true } }, { inside: id => id === "bob" }), /Слушает с тобой/);
+  const html = view.actions(bob, { rooms: true, here: true, activity: { in_room: true } });
+  assert.doesNotMatch(html, /data-friend-profile-(call|ask)/);
+  assert.match(html, /data-friend-profile-chat="bob"/);
+  assert.match(html, /data-friend-to-room/);
+  assert.doesNotMatch(view.actions(bob, { rooms: false, here: false, activity: null }), /data-friend-profile-(call|ask)/);
+});
+
+test("the card shows the friend's song and the way to find it", () => {
+  assert.match(view.now({ title: "Ночь <1>", artist: "Порт" }), /data-friend-song="Порт Ночь &#60;1&#62;"[^]*Ночь &#60;1&#62;[^]*Порт/);
+  assert.equal(view.now({ title: null, artist: null, in_room: true }), "");
+  assert.equal(view.now(undefined), "");
+});
+
+test("the chat window has only the person and a way to close it", () => {
+  const html = view.top(bob, { activityOf: () => null, inside: () => false });
+  assert.equal(amount(html, "<button"), 2);
+  assert.match(html, /data-friend-person="bob"/);
+  assert.match(html, /data-friend-close/);
+});
+
+test("the page has no chat of its own", () => {
+  const html = view.frame({ tab: "all", rooms: true, nick: "asd" });
+  assert.doesNotMatch(html, /data-friend-chat-panel/);
+  assert.match(html, /data-friend-list/);
+  assert.match(html, /data-friend-sound/);
 });
 
 test("a found person has the button that fits", () => {

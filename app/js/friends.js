@@ -1,7 +1,7 @@
 "use strict";
 
 Crystal.friends = (() => {
-  const { ui, profile, people, knock, friendsView: view } = Crystal;
+  const { ui, profile, people, knock, chime, pace, friendsView: view } = Crystal;
   const { esc, toast } = ui;
   const { cards, ICON } = view;
   const PAGE = 50;
@@ -9,6 +9,8 @@ Crystal.friends = (() => {
   const AGAIN = 60000;
   const BEAT = 25000;
   const GATHER = 1500;
+  const BRIEF = 12;
+  const CLOSING = 220;
   const empty = () => ({ friends: [], incoming: [], outgoing: [] });
   const unread = p => Number(p.unread) || 0;
   const circle = list => list.friends.map(p => p.id).join();
@@ -49,19 +51,24 @@ Crystal.friends = (() => {
     return data;
   };
 
-  const profileButtons = p => {
+  const profileButtons = (p, whole = false) => {
     if (!live || !Crystal.account || !p.id || Crystal.account.id === p.id) return "";
     const { kind, request } = live.relation(p.id);
     const id = esc(p.id);
-    if (kind === "friend") return `<button class="btn" data-friend-profile-chat="${id}">Написать</button>${live.callable(p.id) ? `<button class="btn ghost" data-friend-profile-call="${id}">Позвать</button>` : ""}`;
-    if (kind === "incoming") return `<button class="btn" data-friend-profile-accept="${esc(request)}">Принять заявку</button>`;
-    if (kind === "outgoing") return '<button class="btn ghost" disabled>Заявка отправлена</button>';
-    return `<button class="btn" data-friend-profile-add="${id}">Добавить в друзья</button>`;
+    if (kind === "friend") return live.actions(p.id, whole);
+    const look = whole ? "" : view.look;
+    if (kind === "incoming") return `${look}<button class="btn" data-friend-profile-accept="${esc(request)}">${ICON.sent}<span>Принять заявку</span></button>`;
+    if (kind === "outgoing") return `${look}<button class="btn ghost" disabled>${ICON.clock}<span>Заявка отправлена</span></button>`;
+    return `${look}<button class="btn" data-friend-profile-add="${id}">${ICON.add}<span>Добавить в друзья</span></button>`;
   };
+  const profileNow = p => (live && live.relation(p.id).kind === "friend" ? view.now(live.activity(p.id)) : "");
 
   const start = (api, config, rooms = null) => {
     const root = document.createElement("div");
     root.className = "soc friends-page";
+    const desk = document.createElement("section");
+    desk.className = "dm glass";
+    desk.setAttribute("aria-label", "Личные сообщения");
     let account = null;
     let list = empty();
     let activity = new Map();
@@ -90,6 +97,7 @@ Crystal.friends = (() => {
     let published = "";
     let publishedAt = 0;
     let counts = null;
+    let leaving = 0;
     let doors = new Set();
     const heard = new Set();
     const sent = new Map();
@@ -107,7 +115,7 @@ Crystal.friends = (() => {
       slot.prepend(button);
     }
 
-    const find = sel => root.querySelector(sel);
+    const find = sel => root.querySelector(sel) || desk.querySelector(sel);
     const put = (sel, html) => {
       const el = find(sel);
       if (!el || written.get(el) === html) return false;
@@ -121,7 +129,9 @@ Crystal.friends = (() => {
     const friendOf = id => list.friends.find(p => p.id === id);
     const activityOf = id => activity.get(id);
     const inside = id => !!rooms?.code() && rooms.has(id);
-    const talking = id => visible() && tab === "all" && chat?.id === id;
+    const talking = id => chat?.id === id && !pace.away();
+    const watching = () => visible() || !!chat && !document.hidden;
+    const voiceOf = id => people.of({ id }).look?.voice || "";
     const storageKey = a => "shareListening." + a.id;
     const relation = id => {
       if (friendOf(id)) return { kind: "friend" };
@@ -154,22 +164,22 @@ Crystal.friends = (() => {
       put("[data-friend-new]", view.badge(list.incoming.length));
       const share = find("[data-activity-share]");
       if (share) share.checked = sharing;
+      put("[data-friend-sound]", chime.settings().on ? ICON.bell : ICON.mute);
     };
     const paintList = () => {
       navBadge();
       paintHead();
       put("[data-friend-room-line]", rooms?.code() ? view.line(rooms.size()) : "");
       const trouble = listError ? `<div class="fr-none">${esc(listError)}<button class="chip" data-friend-refresh>Повторить</button></div>` : "";
-      put("[data-friend-list]", trouble + (list.friends.length ? view.friends(list.friends, { chosen: chat?.id, activityOf, inside }) : trouble ? "" : loading ? '<div class="fr-none">Загружаю</div>' : view.nobody));
+      put("[data-friend-list]", trouble + (list.friends.length ? view.friends(list.friends, { activityOf, inside }) : trouble ? "" : loading ? '<div class="fr-none">Загружаю</div>' : view.nobody));
       put("[data-friend-requests]", view.requests(list));
       paintFound();
       paintTop();
-      if (!chat) paintChat();
     };
     const paintFound = () => put("[data-friend-found]", view.found(matches, { query, relation }));
     const paintTop = () => {
       const p = chat && friendOf(chat.id);
-      if (p) put("[data-friend-top]", view.top(p, { activityOf, inside, rooms: !!rooms }));
+      if (p) put("[data-friend-top]", view.top(p, { activityOf, inside }));
     };
     const paintHistory = (scroll = false, older = false) => {
       const el = find("[data-friend-history]");
@@ -182,27 +192,27 @@ Crystal.friends = (() => {
       else if (scroll || atEnd) el.scrollTop = el.scrollHeight;
     };
     const paintChat = () => {
-      root.classList.toggle("friend-chat-open", !!chat && tab === "all");
-      const el = find("[data-friend-chat-panel]");
-      if (!el) return;
+      root.classList.toggle("friend-chat-open", !!chat);
       if (!chat) {
-        put("[data-friend-chat-panel]", `<div class="fr-none">${ICON.people}${list.friends.length ? "Выбери друга, чтобы написать или послушать вместе" : "Здесь будет переписка"}</div>`);
+        desk.classList.add("out");
+        leaving = setTimeout(() => desk.remove(), CLOSING);
         return;
       }
-      if (el.dataset.chat !== chat.id || !find("[data-friend-compose]")) {
-        el.dataset.chat = chat.id;
-        written.delete(el);
-        el.innerHTML = view.chat;
-        find("[name=message]").value = drafts.get(chat.id) || "";
+      clearTimeout(leaving);
+      desk.classList.remove("out");
+      if (desk.dataset.chat !== chat.id || !desk.innerHTML) {
+        desk.dataset.chat = chat.id;
+        desk.innerHTML = view.chat;
+        const input = find("[name=message]");
+        if (input) input.value = drafts.get(chat.id) || "";
       }
+      if (!desk.isConnected) document.body.append(desk);
       paintTop();
       paintHistory(true);
     };
     const paint = () => {
-      root.classList.toggle("friend-chat-open", !!chat && tab === "all");
       root.innerHTML = account ? view.frame({ tab, rooms: !!rooms, nick: people.me?.nickname || "" }) : view.door;
       paintList();
-      if (account && tab === "all") paintChat();
     };
     const turn = next => {
       if (tab === next) return;
@@ -328,6 +338,7 @@ Crystal.friends = (() => {
       incoming.forEach(r => {
         const who = friendOf(r.sender_id);
         if (doors.has(r.id) || !who) return;
+        chime.ring("call", { voice: voiceOf(who.id) });
         knock.show({ key: "door:" + r.id, who: view.person(who), text: "просится в комнату", yes: "Пустить", no: "Не сейчас", run: () => answerDoor(r.id, true), skip: () => answerDoor(r.id, false) });
       });
       doors = now;
@@ -345,6 +356,7 @@ Crystal.friends = (() => {
           return;
         }
       }
+      chime.ring("call", { voice: voiceOf(p.id), soft: talking(p.id) });
       if (talking(p.id)) return;
       const words = card.kind === "invite"
         ? { text: at ? "зовет к себе, из этой комнаты ты выйдешь" : "зовет слушать вместе", yes: "Зайти", run: () => { enter(p.id, card.code); rooms.show(); seen(); } }
@@ -359,13 +371,20 @@ Crystal.friends = (() => {
       const card = rooms && fresh.findLast(m => cards.read(m.body) && (!first || Date.now() - new Date(m.created_at) < FRESH));
       if (card) hearCard(a, p, card);
       const last = fresh.at(-1);
-      if (!first && last && !cards.read(last.body) && !visible()) toast(`${p.nickname}: ${people.clip(last.body, 60)}`);
+      if (!first && last && !cards.read(last.body)) hearWords(p, last);
+    };
+    const hearWords = (p, m) => {
+      chime.ring("message", { voice: voiceOf(p.id), soft: talking(p.id) });
+      if (chat?.id === p.id) { knock.flash(); return; }
+      knock.show({ key: "msg:" + p.id, who: view.person(p), text: people.clip(m.body, 90), yes: "Ответить", run: () => openChat(p.id), life: BRIEF });
     };
     const hearRequests = (a, before) => {
       const known = new Set(before.incoming.map(p => p.request_id));
       const fresh = visible() && tab === "add" ? [] : list.incoming.filter(p => !known.has(p.request_id));
+      const befriended = before.outgoing.filter(p => friendOf(p.id));
+      if (fresh.length || befriended.length) chime.ring("friend", { voice: voiceOf((fresh[0] || befriended[0]).id) });
       fresh.forEach(p => knock.show({ key: "friend:" + p.id, who: view.person(p), text: "хочет добавить тебя в друзья", yes: "Принять", run: () => respond(p.request_id, true) }));
-      before.outgoing.filter(p => friendOf(p.id)).forEach(p => toast(`Теперь вы друзья: ${p.nickname}`));
+      befriended.forEach(p => toast(`Теперь вы друзья: ${p.nickname}`));
     };
     const hearNews = async (a, before) => {
       const first = !counts;
@@ -429,6 +448,13 @@ Crystal.friends = (() => {
       try {
         const rows = await run(a, "message_history", { other_id: c.id, before_id: older ? c.rows[0].id : null, page_size: PAGE });
         if (!mine()) return;
+        const fresh = c.loaded && !older && rows.filter(m => m.receiver_id === a.id && !m.read_at && !heard.has(m.id));
+        if (fresh?.length) {
+          fresh.forEach(m => heard.add(m.id));
+          const last = fresh.at(-1);
+          const p = friendOf(c.id);
+          if (p && !cards.read(last.body)) hearWords(p, last);
+        }
         const all = new Map(c.rows.map(m => [m.id, m]));
         const gap = !older && rows.length === PAGE && all.size && !rows.some(m => all.has(m.id));
         if (gap) all.clear();
@@ -452,11 +478,9 @@ Crystal.friends = (() => {
         historyTicket++;
       }
       profile.close();
-      knock.close("room:" + id);
-      if (tab !== "all") { tab = "all"; paint(); }
-      await api.ui.navigate("page", "friends");
-      paintList();
+      ["room:", "msg:"].forEach(kind => knock.close(kind + id));
       paintChat();
+      find("[name=message]")?.focus();
       await refreshHistory(false, true);
     };
     const closeChat = () => {
@@ -464,7 +488,6 @@ Crystal.friends = (() => {
       chat = null;
       historyTicket++;
       paintChat();
-      paintList();
       return true;
     };
 
@@ -512,7 +535,7 @@ Crystal.friends = (() => {
       if (polling) { again ||= force; return polling; }
       polling = (async () => {
         await refreshList();
-        if (visible() && chat && !chat.loading && !sending) await refreshHistory();
+        if (watching() && chat && !chat.loading && !sending) await refreshHistory();
       })();
       try { await polling; } finally { polling = null; }
       if (again) { again = false; await poll(true); }
@@ -550,40 +573,33 @@ Crystal.friends = (() => {
       [heard, sent, drafts].forEach(x => x.clear());
       sharing = !!(rooms && account && api.storage.get(storageKey(account), false));
       if (sharing) publish(true);
+      desk.remove();
+      root.classList.remove("friend-chat-open");
       paint();
       if (account) refreshList();
     };
 
-    const choose = (anchor, id) => {
-      const p = friendOf(id);
-      ui.popover(anchor, [
-        { label: "Позвать к себе", hint: rooms.code() ? "в эту комнату" : "откроется комната", run: () => call(id) },
-        { label: "Попроситься к другу", hint: activityOf(id)?.in_room ? "друг в комнате" : "", run: () => ask(id) }
-      ], `Слушать вместе: ${p?.nickname || ""}`);
-    };
-    const menu = (anchor, id) => {
+    const part = (anchor, id) => {
       const p = friendOf(id);
       if (!p) return;
       ui.popover(anchor, [
-        { label: "Открыть профиль", run: () => profile.open(view.person(p), anchor) },
-        { label: "Удалить из друзей", run: () => ui.popover(anchor, [
-          { label: "Удалить", hint: "переписка останется", run: () => mutate("friend_remove", { other_id: id }, "Больше не в друзьях", id) },
-          { label: "Оставить", run() {} }
-        ], `Удалить из друзей: ${p.nickname}`) }
-      ]);
+        { label: "Удалить", hint: "переписка останется", run: () => { profile.close(); mutate("friend_remove", { other_id: id }, "Больше не в друзьях", id); } },
+        { label: "Оставить", run() {} }
+      ], `Удалить из друзей: ${p.nickname}`);
     };
+    const anyone = id => [...list.friends, ...list.incoming, ...list.outgoing, ...matches].find(x => x.id === id);
 
     root.addEventListener("change", e => {
       if (rooms && e.target.matches("[data-activity-share]")) return share(e.target.checked);
     });
     root.addEventListener("input", e => {
-      if (e.target.matches("[data-friend-find]")) {
-        query = e.target.value;
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(search, 300);
-      } else if (chat && e.target.name === "message") drafts.set(chat.id, e.target.value);
+      if (!e.target.matches("[data-friend-find]")) return;
+      query = e.target.value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(search, 300);
     });
-    root.addEventListener("submit", async e => {
+    desk.addEventListener("input", e => { if (chat && e.target.name === "message") drafts.set(chat.id, e.target.value); });
+    desk.addEventListener("submit", async e => {
       e.preventDefault();
       if (!e.target.matches("[data-friend-compose]")) return;
       const a = account;
@@ -606,15 +622,20 @@ Crystal.friends = (() => {
         sending = false;
       }
     });
-    root.addEventListener("keydown", e => {
-      if (e.key !== "Enter" || e.isComposing) return;
-      if (e.target.matches("[data-friend-compose] textarea") && !e.shiftKey && !Crystal.phone?.small()) {
-        e.preventDefault();
-        e.target.form.requestSubmit();
-      } else if (e.target.matches("[data-friend-find]")) {
-        const exact = matches.find(p => p.nickname.toLowerCase() === query.trim().toLowerCase());
-        if (exact && !relation(exact.id).kind) add(exact.id);
+    desk.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        closeChat();
+        return;
       }
+      if (e.key !== "Enter" || e.isComposing || e.shiftKey || !e.target.matches("textarea") || Crystal.phone?.small()) return;
+      e.preventDefault();
+      e.target.form.requestSubmit();
+    });
+    root.addEventListener("keydown", e => {
+      if (e.key !== "Enter" || !e.target.matches("[data-friend-find]")) return;
+      const exact = matches.find(p => p.nickname.toLowerCase() === query.trim().toLowerCase());
+      if (exact && !relation(exact.id).kind) add(exact.id);
     });
     const actions = {
       friendLogin: () => api.ui.navigate("page", "account"),
@@ -626,33 +647,35 @@ Crystal.friends = (() => {
       friendAdd: d => add(d.friendAdd),
       friendAccept: d => respond(d.friendAccept, true),
       friendReject: d => respond(d.friendReject, false),
-      friendMore: (d, b) => menu(b, d.friendMore),
-      friendRoom: (d, b) => choose(b, d.friendRoom),
+      friendSound: () => api.ui.navigate("page", "sounds"),
       friendToRoom: () => rooms.show(),
       friendPerson: (d, b) => {
-        const p = [...list.friends, ...list.incoming, ...list.outgoing, ...matches].find(x => x.id === d.friendPerson);
+        const p = anyone(d.friendPerson);
         if (p) profile.open(view.person(p), b);
       },
-      roomCall: d => call(d.roomCall),
-      roomAsk: d => ask(d.roomAsk),
       roomLet: d => call(d.roomLet, true),
       roomJoin: d => { enter(chat.id, d.roomJoin); rooms.show(); }
     };
-    root.addEventListener("click", e => {
+    const onClick = e => {
       const b = e.target.closest("button");
       const name = b && Object.keys(actions).find(k => k in b.dataset);
       if (name) actions[name](b.dataset, b);
-    });
+    };
+    [root, desk].forEach(el => el.addEventListener("click", onClick));
     const fromProfile = {
       friendProfileChat: d => openChat(d.friendProfileChat),
       friendProfileCall: d => { profile.close(); call(d.friendProfileCall); },
+      friendProfileAsk: d => { profile.close(); ask(d.friendProfileAsk); },
+      friendProfilePart: (d, b) => part(b, d.friendProfilePart),
+      friendToRoom: () => { profile.close(); rooms.show(); },
+      friendSong: d => { profile.close(); Crystal.explore.type(d.friendSong); },
       friendProfileAccept: d => { profile.close(); respond(d.friendProfileAccept, true); },
       friendProfileAdd: async d => { if (await add(d.friendProfileAdd)) profile.close(); }
     };
     const onProfile = e => {
-      const b = account && e.target.closest(".pro-pop button");
+      const b = account && e.target.closest(".pro-pop button, .pro-whole button");
       const name = b && Object.keys(fromProfile).find(k => k in b.dataset);
-      if (name) fromProfile[name](b.dataset);
+      if (name) fromProfile[name](b.dataset, b);
     };
     const onShow = () => { if (!document.hidden) { roomChanged(); poll(); } };
     const online = () => poll();
@@ -662,9 +685,11 @@ Crystal.friends = (() => {
 
     api.on("account", sync);
     api.on("render", navBadge);
-    api.ui.addPage({ id: "friends", title: "Друзья", hidden: !!slot, icon: ICON.people, render: el => { el.append(root); if (!root.firstChild) paint(); paintChat(); poll(); } });
-    api.interval(() => { if (visible()) poll(); }, 10000);
-    api.interval(() => { if (!visible()) poll(); }, 30000);
+    api.on("chime", paintHead);
+    api.on("seen", seen => { if (seen && chat) refreshHistory(); });
+    api.ui.addPage({ id: "friends", title: "Друзья", hidden: !!slot, icon: ICON.people, render: el => { el.append(root); if (!root.firstChild) paint(); poll(); } });
+    api.interval(() => { if (watching()) poll(); }, 10000);
+    api.interval(() => { if (!watching()) poll(); }, 30000);
     ["trackchange", "play", "pause"].forEach(name => api.on(name, () => { if (sharing && !suppressed) publish(); offerSharing(); }));
     api.interval(() => { if (sharing && !suppressed) publish(); }, BEAT);
     api.onDispose(() => {
@@ -679,12 +704,14 @@ Crystal.friends = (() => {
       document.removeEventListener("click", onProfile);
       document.removeEventListener("visibilitychange", onShow);
       window.removeEventListener("online", online);
+      clearTimeout(leaving);
+      desk.remove();
       root.remove();
     });
-    live = { relation, closeChat, callable: id => !!rooms && !inside(id) };
+    live = { relation, closeChat, activity: activityOf, actions: (id, whole) => view.actions(friendOf(id), { rooms: !!rooms, here: inside(id), activity: activityOf(id), whole }) };
     sync();
     return { roomChanged, clear, ping, call, ask, list: () => list.friends, has: id => !!friendOf(id) };
   };
 
-  return { start, profileButtons, rpc, explain, closeChat: () => live?.closeChat() || false };
+  return { start, profileButtons, profileNow, rpc, explain, closeChat: () => live?.closeChat() || false };
 })();

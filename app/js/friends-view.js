@@ -12,8 +12,14 @@ Crystal.friendsView = (() => {
     room: icon("M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"),
     door: icon("M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6v-2h6V5h-6zM10.5 7.5 15 12l-4.5 4.5-1.4-1.4 2.1-2.1H3v-2h8.2L9.1 8.9z"),
     find: icon("M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6.3 10.9 4.4 4.4-1.4 1.4-4.4-4.4z"),
+    chat: icon("M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-6.2L7 22v-4H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm0 2a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h4v2.3L12.2 16H19a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zm2 3h10v2H7zm0 3.5h7v2H7z"),
+    person: icon("M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.4-8 5.5V21h16v-1.5c0-3.1-3.6-5.5-8-5.5z"),
+    part: icon("M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.4 0-7.5 2.2-7.5 5v3h15v-3c0-2.8-3.1-5-7.5-5zm6-6h6v2h-6z"),
+    add: icon("M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.4 0-7.5 2.2-7.5 5v3h15v-3c0-2.8-3.1-5-7.5-5zm8-9h2v3h3v2h-3v3h-2V9h-3V7h3z"),
+    clock: icon("M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 3v6l5 3 1-1.7-4-2.3V7z"),
+    bell: icon("M12 2a1.5 1.5 0 0 1 1.5 1.5v.7A6 6 0 0 1 18 10v4.5l2 2.5v1H4v-1l2-2.5V10a6 6 0 0 1 4.5-5.8v-.7A1.5 1.5 0 0 1 12 2zM9.5 19.5h5a2.5 2.5 0 0 1-5 0z"),
+    mute: icon("M3.4 2 22 20.6 20.6 22l-4-4H4v-1l2-2.5V10c0-.9.2-1.7.5-2.4L2 3.4zM12 2a1.5 1.5 0 0 1 1.5 1.5v.7A6 6 0 0 1 18 10v4.2L8.5 5a6 6 0 0 1 2-.8v-.7A1.5 1.5 0 0 1 12 2zM9.5 19.5h5a2.5 2.5 0 0 1-5 0z"),
     more: icon("M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"),
-    back: icon("M14.7 5.3 8 12l6.7 6.7 1.4-1.4L10.8 12l5.3-5.3z"),
     send: icon("M3.4 20.4 21 12 3.4 3.6 3.3 10l11 2-11 2z"),
     shut: icon("m12 10.6 5-5L18.4 7l-5 5 5 5-1.4 1.4-5-5-5 5L5.6 17l5-5-5-5L7 5.6z"),
     sent: icon("m9.5 16.2-4.2-4.2-1.4 1.4 5.6 5.6L20.3 8.2l-1.4-1.4z"),
@@ -52,21 +58,23 @@ Crystal.friendsView = (() => {
     return list.map((p, i) => [p, place(p), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([p]) => p);
   };
 
-  const friends = (list, { chosen, activityOf, inside }) => order(list, activityOf).map(p => {
+  const friends = (list, { activityOf, inside }) => order(list, activityOf).map(p => {
     const a = activityOf(p.id);
-    const here = inside(p.id);
-    const id = esc(p.id);
-    return `<div class="fr-row ${chosen === p.id ? "chosen" : ""}"><button class="fr-open" data-friend-chat="${id}">${about(p, 36, a, here)}</button>${badge(Number(p.unread))}${here ? "" : `<button class="icon fr-room ${a?.in_room ? "on" : ""}" data-friend-room="${id}" title="Слушать вместе" aria-label="Слушать вместе">${ICON.room}</button>`}</div>`;
+    return `<button class="fr-row fr-open" data-friend-person="${esc(p.id)}">${about(p, 42, a, inside(p.id))}${a?.in_room ? `<i class="fr-here" title="Слушает в комнате">${ICON.room}</i>` : ""}${badge(Number(p.unread))}</button>`;
   }).join("");
 
-  const top = (p, { activityOf, inside, rooms }) => {
+  const top = (p, { activityOf, inside }) => `<button class="fr-open" data-friend-person="${esc(p.id)}" title="Открыть профиль">${about(p, 34, activityOf(p.id), inside(p.id))}</button>
+      <button class="icon" data-friend-close title="Закрыть чат" aria-label="Закрыть чат">${ICON.shut}</button>`;
+
+  const look = `<button class="btn ghost" data-pro-look>${ICON.person}<span>Профиль</span></button>`;
+  const actions = (p, { rooms, here, activity, whole = false }) => {
     const id = esc(p.id);
-    const here = inside(p.id);
-    return `<button class="icon fr-back" data-friend-close title="К списку" aria-label="К списку">${ICON.back}</button>
-      <button class="fr-open" data-friend-person="${id}" title="Открыть профиль">${about(p, 36, activityOf(p.id), here)}</button>
-      ${rooms && !here ? `<button class="chip" data-room-call="${id}" title="Позвать к себе в комнату">${ICON.room}<span>Позвать</span></button><button class="chip" data-room-ask="${id}" title="Попроситься в комнату к другу">${ICON.door}<span>Попроситься</span></button>` : ""}
-      <button class="icon" data-friend-more="${id}" title="Еще" aria-label="Еще">${ICON.more}</button>`;
+    const tile = (what, icon, text, hint = "", more = "") => `<button class="btn ghost ${more}" data-friend-profile-${what}="${id}"${hint ? ` title="${hint}"` : ""}>${icon}<span>${text}</span>`;
+    return `${tile("chat", ICON.chat, "Открыть чат", "", "first")}${badge(Number(p.unread))}</button>${whole ? "" : look}${!rooms ? "" : here
+      ? `<button class="btn ghost wide" data-friend-to-room>${ICON.room}<span>Слушаете вместе</span></button>`
+      : `${tile("call", ICON.room, "Позвать", "Позвать к себе в комнату")}</button>${tile("ask", ICON.door, "Присоединиться", "Друг получит запрос и пустит тебя", activity?.in_room ? "strong" : "")}</button>`}${whole ? `<button class="icon" data-friend-profile-part="${id}" title="Удалить из друзей" aria-label="Удалить из друзей">${ICON.part}</button>` : ""}`;
   };
+  const now = a => (a?.title ? `<button class="pro-now" data-friend-song="${esc([a.artist, a.title].filter(Boolean).join(" "))}" title="Найти эту песню"><i></i><span><small>Сейчас слушает</small><b>${esc(a.title)}</b>${a.artist ? `<em>${esc(a.artist)}</em>` : ""}</span>${ICON.find}</button>` : "");
 
   const chat = `<header class="fr-top" data-friend-top></header>
     <div class="friend-history" data-friend-history role="log" aria-label="История сообщений"></div>
@@ -126,14 +134,14 @@ Crystal.friendsView = (() => {
 
   const frame = ({ tab, rooms, nick }) => `<header class="fr-head"><h1>Друзья</h1>
       <div class="seg" role="tablist"><button role="tab" data-friend-tab="all">Все <em data-friend-count></em></button><button role="tab" data-friend-tab="add">Добавить <em data-friend-new></em></button></div>
-      ${rooms ? '<label class="fr-share" title="Песню и комнату видят только друзья"><span>Показывать, что я слушаю</span><span class="switch"><input type="checkbox" data-activity-share><i></i></span></label>' : ""}</header>
+      <span class="fr-tools">${rooms ? '<label class="fr-share" title="Песню и комнату видят только друзья"><span>Показывать, что я слушаю</span><span class="switch"><input type="checkbox" data-activity-share><i></i></span></label>' : ""}<button class="icon" data-friend-sound title="Звук уведомлений" aria-label="Звук уведомлений"></button></span></header>
     ${tab === "add"
       ? `<div class="fr-add"><section><h3>Найти друга</h3><label class="fr-find">${ICON.find}<input class="field" data-friend-find placeholder="Ник" aria-label="Ник друга" maxlength="24" autocomplete="off" spellcheck="false"></label><div data-friend-found></div><p class="hint">Тебя друзья найдут по нику <b>${esc(nick)}</b></p></section><section data-friend-requests></section></div>`
-      : '<div class="fr-box"><aside class="fr-list"><div data-friend-room-line></div><div data-friend-list></div></aside><section class="fr-chat" data-friend-chat-panel aria-label="Личные сообщения"></section></div>'}`;
+      : '<div class="fr-box fr-list"><div data-friend-room-line></div><div class="fr-all" data-friend-list></div></div>'}`;
 
   const door = `<h1>Друзья</h1><div class="empty"><b>Нужен аккаунт</b><br>С ним можно добавить друзей, писать им и звать в комнату<br><br><button class="btn" data-friend-login>Войти</button></div>`;
   const nobody = '<div class="fr-none">Пока никого. Добавь друга по нику<button class="chip strong" data-friend-tab="add">Добавить</button></div>';
   const line = size => `<button class="fr-line" data-friend-to-room>${ICON.room}<span>${size > 1 ? "Слушаете вместе" : "Комната открыта"}</span><em>${size}</em></button>`;
 
-  return { ICON, cards, person, count, badge, order, friends, top, chat, dayName, history, found, requests, frame, door, nobody, line };
+  return { ICON, cards, person, count, badge, order, friends, look, actions, now, top, chat, dayName, history, found, requests, frame, door, nobody, line };
 })();

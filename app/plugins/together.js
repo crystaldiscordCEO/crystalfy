@@ -8,7 +8,7 @@ Crystal.plugin({
   defaultEnabled: true,
   start(api) {
     const { esc } = api.ui;
-    const { people, profile, badges, knock } = Crystal;
+    const { people, profile, badges, knock, chime, pace } = Crystal;
     const { clip, safeUrl, explain } = people;
     const { avatar, nameOf } = profile;
     const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -90,10 +90,12 @@ Crystal.plugin({
         .subscribe();
     };
 
+    const voiceOf = id => people.of({ id }).look?.voice || "";
     const showInvite = p => {
       const code = cleanCode(p?.code);
       if (!code || !p.id || room?.code === code) return;
       const who = { id: p.id, nickname: clip(p.nickname, 24), avatar: safeUrl(p.avatar), looked: people.looked(p.id) };
+      chime.ring("call", { voice: voiceOf(p.id) });
       knock.show({ key: "room:" + p.id, who, text: room ? "зовет к себе, из этой комнаты ты выйдешь" : "зовет слушать вместе", yes: "Зайти", run: () => { join(code, false, GONE); showRoom(); } });
     };
 
@@ -218,7 +220,11 @@ Crystal.plugin({
         if (!p?.id) continue;
         room.members.set(p.id, { id: p.id, nickname: clip(p.nickname, 24), avatar: safeUrl(p.avatar), looked: Number(p.looked) || 0, joinedAt: Number(p.joinedAt) || 0, creator: p.creator ? 1 : 0 });
       }
-      if (before.size) room.members.forEach((m, id) => { if (!before.has(id) && id !== me.id) api.ui.toast(`${m.nickname} теперь в комнате`); });
+      if (before.size) room.members.forEach((m, id) => {
+        if (before.has(id) || id === me.id) return;
+        chime.ring("enter", { voice: voiceOf(id) });
+        api.ui.toast(`${m.nickname} теперь в комнате`);
+      });
       if (room.members.size > 1) badges.mark("friends", 1);
       if (room.creator) badges.mark("dj", room.members.size - 1);
       friends?.roomChanged();
@@ -241,7 +247,10 @@ Crystal.plugin({
       room.chat.push({ nickname: from.nickname, avatar: from.avatar, id: from.id, text });
       room.chat = room.chat.slice(-100);
       paintChat();
-      if (from.id !== me.id && !roomRoot.isConnected) api.ui.toast(`${from.nickname}: ${clip(text, 60)}`);
+      if (from.id === me.id) return;
+      chime.ring("message", { voice: voiceOf(from.id), soft: roomRoot.isConnected && !pace.away() });
+      knock.flash();
+      if (!roomRoot.isConnected) api.ui.toast(`${from.nickname}: ${clip(text, 60)}`);
     };
 
     const floatReaction = emoji => {
