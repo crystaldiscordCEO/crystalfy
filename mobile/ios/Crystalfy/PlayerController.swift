@@ -4,6 +4,7 @@ import WebKit
 final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply {
     private let server = LocalServer()
     private var web: WKWebView!
+    private let silence = Silence()
     private var light = false
     private lazy var now = NowPlaying { [weak self] name, value in self?.emit(name, value) }
 
@@ -71,6 +72,7 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
             if let url = URL(string: args["url"] as? String ?? "") { browse(url) }
         case "playing":
             now.show(args)
+            silence.hold(args["playing"] as? Bool ?? false)
         case "bars":
             light = args["light"] as? Bool ?? false
             view.backgroundColor = Self.color(args["color"] as? String ?? "")

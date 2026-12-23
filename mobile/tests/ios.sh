@@ -17,10 +17,11 @@ script="$(cat <<JS
     const net = await CrystalShell.call("fetch", { url: "https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D4NRXx6U8ABQ", method: "GET", headers: {}, body: "" });
     log("net " + net.status);
   } catch (e) { log("net " + e.message); }
+  ["trackchange", "play", "pause", "ended"].forEach(name => Crystal.events.on(name, () => log("event " + name)));
   setInterval(() => log("tick " + JSON.stringify({ time: Crystal.audio.currentTime, paused: Crystal.audio.paused, hidden: document.hidden, song: Crystal.player.current()?.title })), 2000);
   log("song " + await $(cat "$here/song.js"));
   setTimeout(() => Crystal.card.open(), 4000);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) setTimeout(() => Crystal.player.seek(Crystal.audio.duration - 5), 6000); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) setTimeout(() => { log("near the end"); Crystal.player.seek(Crystal.audio.duration - 5); }, 4000); });
 })(); 0
 JS
 )"
@@ -30,7 +31,7 @@ sleep 2
 xcrun simctl io "$device" screenshot shots/1-start.png
 for _ in $(seq 60); do grep -q "PAGE song" ios.log && break; sleep 1; done
 xcrun simctl io "$device" screenshot shots/2-search.png
-sleep 9
+sleep 5
 xcrun simctl io "$device" screenshot shots/3-card.png
 echo "--- background" >> ios.log
 xcrun simctl launch "$device" com.apple.Preferences
