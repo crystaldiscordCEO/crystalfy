@@ -9,6 +9,7 @@
   const AWAKE = 10 * 60000;
   const DRIFT = 1.5;
   const TURN = 800;
+  const REMIND = 5000;
 
   const [awake, hush] = [0, 1].map(() => new Audio("assets/silence.m4a"));
   const silences = [awake, hush];
@@ -82,6 +83,13 @@
       else if (Date.now() - idle > limit) x.pause();
     });
   });
+
+  if (window.CrystalShell) {
+    const hold = () => window.CrystalShell.call("playing", { playing: !awake.paused }).catch(() => {});
+    ["play", "pause"].forEach(name => awake.addEventListener(name, hold));
+    setInterval(() => { if (!awake.paused) hold(); }, REMIND);
+    hold();
+  }
 
   document.addEventListener("click", () => {
     silences.forEach(x => { if (!x.readyState) x.load(); });

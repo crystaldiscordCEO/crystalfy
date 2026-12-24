@@ -5,10 +5,10 @@ import vm from "node:vm";
 
 const file = new URL("../app/js/lock-screen.js", import.meta.url);
 
-const make = ({ platform = "ios", engine = "soundcloud" } = {}) => {
+const make = ({ platform = "ios", engine = "soundcloud", app = false } = {}) => {
   const heard = new Map();
   const buttons = new Map();
-  const world = { sounds: [], places: [], sought: [], now: 0, trusted: 0, order: 0, timers: [], tap: null };
+  const world = { sounds: [], places: [], sought: [], held: [], now: 0, trusted: 0, order: 0, timers: [], tap: null };
   const song = { id: "1", engine };
   const media = { engine: engine === "audius" ? null : {}, paused: true, currentTime: 0, duration: 200, playbackRate: 1 };
 
@@ -42,6 +42,7 @@ const make = ({ platform = "ios", engine = "soundcloud" } = {}) => {
       if (!this.paused) return;
       this.paused = false;
       card.turn("playing");
+      this.tell("play");
       if (this.turning) this.lose();
       if (this.at >= this.duration && !this.loop) this.jump(0);
     }
@@ -50,6 +51,7 @@ const make = ({ platform = "ios", engine = "soundcloud" } = {}) => {
       if (this.paused) return;
       this.paused = true;
       card.turn("paused");
+      this.tell("pause");
     }
     touch() { if (world.now < world.trusted) Object.assign(this, { touched: world.now, order: ++world.order }); }
     run(ms) {
@@ -93,13 +95,16 @@ const make = ({ platform = "ios", engine = "soundcloud" } = {}) => {
     events: { on: (name, fn) => heard.set(name, fn) },
     player: { playing: () => song, play() {}, pause() {}, next() {}, prev() {}, seek: at => { world.sought.push(at); media.currentTime = at; } }
   };
+  const CrystalShell = { call: async (name, args) => world.held.push([name, args.playing]) };
+  const every = (fn, ms) => world.timers.push({ fn: () => { fn(); every(fn, ms); }, at: world.now + ms });
   vm.runInContext(fs.readFileSync(file, "utf8"), vm.createContext({
     Crystal, Audio,
-    window: { Crystal },
+    window: app ? { Crystal, CrystalShell } : { Crystal },
     navigator: { mediaSession },
     document: { addEventListener: (name, fn) => { world.tap = () => { world.trusted = world.now + 1000; fn(); }; } },
     Date: { now: () => world.now },
     setTimeout: (fn, ms = 0) => world.timers.push({ fn, at: world.now + ms }),
+    setInterval: every,
     clearTimeout: id => { if (id) world.timers[id - 1].fn = () => {}; }
   }));
 
@@ -115,7 +120,7 @@ const make = ({ platform = "ios", engine = "soundcloud" } = {}) => {
     pass(ms) {
       for (let left = ms; left > 0; left -= 50) {
         world.now += Math.min(left, 50);
-        world.timers.forEach(t => { if (t.at <= world.now) { t.fn(); t.fn = () => {}; } });
+        world.timers.forEach(t => { if (t.at <= world.now) { const { fn } = t; t.fn = () => {}; fn(); } });
         this.sounds.forEach(x => x.run(Math.min(left, 50)));
       }
     }
@@ -473,4 +478,33 @@ test("only the way back to the start counts, not a move that began earlier", () 
   world.pass(3000);
   assert.equal(world.hush.duration, 10);
   assert.equal(world.hush.paused, false);
+});
+
+test("the iPhone app stays awake as long as its page does", () => {
+  const world = make({ app: true });
+  const last = () => world.held.at(-1);
+  assert.deepEqual(world.held, [["playing", false]]);
+  world.tap();
+  world.play();
+  world.pass(1000);
+  assert.deepEqual(last(), ["playing", true]);
+  world.pause();
+  world.pass(9 * 60000);
+  assert.deepEqual(last(), ["playing", true]);
+  world.pass(2 * 60000);
+  assert.deepEqual(last(), ["playing", false]);
+  const calm = world.held.length;
+  world.pass(60000);
+  assert.equal(world.held.length, calm);
+});
+
+test("a phone call stops the sound of the app, so the page starts it again", () => {
+  const world = make({ app: true });
+  world.tap();
+  world.play();
+  world.pass(1000);
+  const before = world.held.length;
+  world.pass(6000);
+  assert.ok(world.held.length > before);
+  assert.deepEqual(world.held.at(-1), ["playing", true]);
 });

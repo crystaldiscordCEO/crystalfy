@@ -181,7 +181,7 @@
 
   const report = () => {
     const t = player.current();
-    if (!t) return;
+    if (!t || shell.platform === "ios") return;
     shell.call("playing", {
       title: t.title,
       artist: t.artist,
