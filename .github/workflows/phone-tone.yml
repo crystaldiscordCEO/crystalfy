@@ -33,9 +33,14 @@ jobs:
       - run: |
           cp mobile/android/app/build/outputs/apk/release/*.apk shots/
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          "$tools/zipalign" -f -p 4 shots/app-release-unsigned.apk release.apk
-          "$tools/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android release.apk
-          "$tools/aapt2" dump badging release.apk | head -1 | tee -a shots/player.txt
+          {
+            "$tools/zipalign" -f -p 4 shots/app-release-unsigned.apk release.apk
+            keytool -genkeypair -keystore throwaway.p12 -storetype PKCS12 -storepass android -alias test -keyalg RSA -keysize 2048 -validity 30 -dname CN=test
+            "$tools/apksigner" sign --ks throwaway.p12 --ks-pass pass:android release.apk
+            "$tools/aapt2" dump badging release.apk > badging.txt
+            head -1 badging.txt
+          } 2>&1 | tee -a shots/player.txt
+          test -s badging.txt
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
