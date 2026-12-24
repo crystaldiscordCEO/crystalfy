@@ -41,7 +41,7 @@ test("news about a page that is not on this device stay out", () => {
 
 test("news about a tab that is not on this device stay out", () => {
   shown.length = 0;
-  assert.equal(show("1.2.3", "1.2.2"), false);
+  assert.equal(show("1.2.4", "1.2.3"), false);
   assert.equal(show("1.1.0", "1.0.1"), true);
   assert.match(shown[0], /panel:queue/);
   assert.doesNotMatch(shown[0], /panel:lyrics/);
