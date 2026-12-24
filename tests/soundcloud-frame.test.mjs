@@ -40,10 +40,11 @@ class BiquadFilterNode extends AudioNode {
   }
 }
 
-const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0";
-const LINUX = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15";
+const WINDOWS = { userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0", vendor: "Google Inc." };
+const LINUX = { userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15", vendor: "Apple Computer, Inc." };
+const LINUX_ON_SOUNDCLOUD = { ...LINUX, userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Chrome/300.0.0.0 Safari/605.1.15" };
 
-const world = ({ host = "w.soundcloud.com", framed = true, agent = CHROME, broken = false } = {}) => {
+const world = ({ host = "w.soundcloud.com", framed = true, navigator = WINDOWS, broken = false } = {}) => {
   const heard = [];
   const told = [];
   const home = { postMessage: (data, to) => told.push({ data: structuredClone(data), to }) };
@@ -74,7 +75,7 @@ const world = ({ host = "w.soundcloud.com", framed = true, agent = CHROME, broke
   const window = { addEventListener: (_, fn) => heard.push(fn) };
   window.parent = framed ? home : window;
   const own = { connect: AudioNode.prototype.connect, disconnect: AudioNode.prototype.disconnect };
-  vm.runInNewContext(SCRIPT, { window, location: { hostname: host }, AudioNode, AudioDestinationNode, GainNode, BiquadFilterNode, AudioContext, HTMLMediaElement, navigator: { userAgent: agent }, console: { warn() {} } });
+  vm.runInNewContext(SCRIPT, { window, location: { hostname: host }, AudioNode, AudioDestinationNode, GainNode, BiquadFilterNode, AudioContext, HTMLMediaElement, navigator, console: { warn() {} } });
   const restore = () => Object.assign(AudioNode.prototype, own);
   const send = (data, source = home) => {
     let stopped = false;
@@ -171,7 +172,7 @@ inside("bands nobody can build leave the sound as it was", {}, w => {
 
 const loudness = way => way.filter(x => x instanceof GainNode).reduce((all, x) => all * x.gain.value, 1);
 
-inside("on Linux, where the widget has no sound path of its own, a song gets one", { agent: LINUX }, w => {
+inside("on Linux, where the widget has no sound path of its own, a song gets one", { navigator: LINUX }, w => {
   const song = new w.Audio();
   w.send({ crystalfy: "tone", bands: BASS });
   song.src = "blob:https://w.soundcloud.com/1";
@@ -183,7 +184,14 @@ inside("on Linux, where the widget has no sound path of its own, a song gets one
   assert.deepEqual(w.told.map(x => x.data.caught), [false, true]);
 });
 
-inside("a song that comes in a source tag gets its path before it loads", { agent: LINUX }, w => {
+inside("the engine on Linux calls itself Chrome for SoundCloud, the song gets its path anyway", { navigator: LINUX_ON_SOUNDCLOUD }, w => {
+  const song = new w.Audio();
+  song.src = "blob:https://w.soundcloud.com/1";
+  assert.equal(ways(song.owner, song.owner.context.destination).length, 1);
+  assert.deepEqual(w.told.map(x => x.data.caught), [false, true]);
+});
+
+inside("a song that comes in a source tag gets its path before it loads", { navigator: LINUX }, w => {
   const song = new w.Audio();
   w.send({ crystalfy: "tone", bands: BASS });
   song.load();
@@ -198,7 +206,7 @@ inside("a song that comes in a source tag gets its path before it loads", { agen
   assert.deepEqual(w.told.map(x => x.data.caught), [false, true]);
 });
 
-inside("the engine on Linux forgets the volume on that path, the script does not", { agent: LINUX }, w => {
+inside("the engine on Linux forgets the volume on that path, the script does not", { navigator: LINUX }, w => {
   const song = new w.Audio();
   song.volume = 0.1;
   song.src = "blob:https://w.soundcloud.com/1";
@@ -210,7 +218,7 @@ inside("the engine on Linux forgets the volume on that path, the script does not
   assert.equal(heard(), 0);
 });
 
-inside("the same player takes the next piece and a second player joins it", { agent: LINUX }, w => {
+inside("the same player takes the next piece and a second player joins it", { navigator: LINUX }, w => {
   const [song, other] = [new w.Audio(), new w.Audio()];
   song.src = "blob:https://w.soundcloud.com/1";
   const { owner } = song;
@@ -221,7 +229,7 @@ inside("the same player takes the next piece and a second player joins it", { ag
   assert.equal(song.src, "blob:https://w.soundcloud.com/2");
 });
 
-inside("a song the widget leads itself is left to it, whatever the engine", { agent: LINUX }, w => {
+inside("a song the widget leads itself is left to it, whatever the engine", { navigator: LINUX }, w => {
   const { context, fade } = player(w);
   const song = new w.Audio();
   song.src = "blob:https://w.soundcloud.com/1";
@@ -237,7 +245,7 @@ inside("in Windows and Android the script leaves the players alone", {}, w => {
   assert.equal(song.owner, undefined);
 });
 
-inside("a song from another server is not touched, it would fall silent", { agent: LINUX }, w => {
+inside("a song from another server is not touched, it would fall silent", { navigator: LINUX }, w => {
   const song = new w.Audio();
   song.src = "https://cf-media.sndcdn.com/song.mp3";
   song.load();
@@ -247,7 +255,7 @@ inside("a song from another server is not touched, it would fall silent", { agen
   assert.equal(song.src, "https://cf-media.sndcdn.com/song.mp3");
 });
 
-inside("without a sound card the song still gets its address", { agent: LINUX, broken: true }, w => {
+inside("without a sound card the song still gets its address", { navigator: LINUX, broken: true }, w => {
   const song = new w.Audio();
   song.src = "blob:https://w.soundcloud.com/1";
   song.tag = { src: "blob:https://w.soundcloud.com/2" };

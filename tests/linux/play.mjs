@@ -13,7 +13,7 @@ const say = (...parts) => console.log(...parts.map(p => (typeof p === "string" ?
 fs.mkdirSync(out, { recursive: true });
 
 const tone = () => {
-  const samples = new Int16Array(RATE * 20).map((_, i) => Math.sin(i / RATE * 440 * 2 * Math.PI) * 9000);
+  const samples = new Int16Array(RATE * 60).map((_, i) => Math.sin(i / RATE * 440 * 2 * Math.PI) * 9000);
   const head = Buffer.alloc(44);
   head.write("RIFF", 0);
   head.writeUInt32LE(36 + samples.byteLength, 4);
@@ -178,7 +178,7 @@ const take = async step => {
     return;
   }
   let track = { id: `t_${name}`, title: name, artist: "Crystalfy", album: "", duration: 200, source, engine: source, ref: what, link: what };
-  if (source === "tone") track = { ...track, source: "audius", engine: undefined, duration: 20, src: `http://127.0.0.1:${TONE}/tone.wav` };
+  if (source === "tone") track = { ...track, source: "audius", engine: undefined, duration: 60, src: `http://127.0.0.1:${TONE}/tone.wav` };
   if (name.startsWith("find")) {
     const found = await find(source, what);
     say(name, "found", found.all ?? found, found.first ? [found.first.artist, found.first.title, found.first.duration] : "nothing");
