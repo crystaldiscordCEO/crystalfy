@@ -51,6 +51,10 @@
       send(`answer ${name} trouble ${e.message}`);
     }
   }, 300);
+  setInterval(() => {
+    const at = Date.now();
+    window.CrystalShell.call("device").then(() => send("bridge " + (Date.now() - at) + " ms hidden " + document.hidden));
+  }, 5000);
   let last = "";
   let sending = false;
   setInterval(() => {

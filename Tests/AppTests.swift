@@ -124,9 +124,10 @@ final class AppTests: XCTestCase {
       sleep(6)
       let now = last()
       tools.note("lock screen after \(name): paused \(now["paused"] ?? "") song \(now["song"] ?? "") time \(now["time"] ?? "")")
-      if wanted(now) { break }
+      if wanted(now) { return tools.shot("lock-\(name)", home) }
     }
     tools.shot("lock-\(name)", home)
+    XCTFail("lock screen \(name)")
   }
 
   func beat(_ name: String) {
@@ -134,6 +135,44 @@ final class AppTests: XCTestCase {
     sleep(8)
     let to = last()
     tools.note("\(name): \(from["song"] ?? "") \(from["time"] ?? "") -> \(to["song"] ?? "") \(to["time"] ?? "") paused \(to["paused"] ?? "") hidden \(to["hidden"] ?? "")")
+  }
+
+  func round(_ way: String) {
+    tools.note("ROUND \(way) song \(last()["song"] ?? "")")
+    beat("\(way) in front")
+    XCUIDevice.shared.press(.home)
+    sleep(12)
+    beat("\(way) behind")
+    tools.lock()
+    sleep(40)
+    tools.wake("\(way)-1")
+    beat("\(way) locked")
+    lockButton(["Приостановить", "Пауза"], "\(way)-pause") { $0["paused"] as? Bool == true }
+    tools.lock()
+    sleep(60)
+    tools.wake("\(way)-2")
+    lockButton(["Воспроизвести", "Играть", "Воспроизведение"], "\(way)-play") { $0["paused"] as? Bool == false }
+    beat("\(way) played again")
+    let song = last()["song"] as? String
+    lockButton(["Следующая дорожка"], "\(way)-next") { $0["song"] as? String != song }
+    beat("\(way) next song")
+  }
+
+  func testAwake() {
+    continueAfterFailure = true
+    start()
+    alive()
+    tools.note(ask("calm()"))
+    tools.note("songs " + ask("song('кино')", 60))
+    until(60, "music") { $0["paused"] as? Bool == false && ($0["time"] as? Int ?? 0) > 2 }
+    round("order")
+    start()
+    alive()
+    _ = ask("calm()")
+    touch("#playBtn")
+    XCTAssertTrue(until(30, "music") { $0["paused"] as? Bool == false })
+    round("touch")
+    tools.note("done")
   }
 
   func testCards() {

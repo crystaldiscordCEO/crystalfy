@@ -1,11 +1,11 @@
-name: phone card
+name: phone awake
 on:
   push:
-    branches: [phone-card]
+    branches: [phone-awake]
 permissions:
   contents: write
 concurrency:
-  group: phone-card
+  group: phone-awake
   cancel-in-progress: true
 jobs:
   app:
@@ -13,9 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: p20, ios: "26", on: macos-15, ipa: "no", tests: testCards }
-          - { name: p21, ios: "26", on: macos-26, ipa: "no", tests: testCards }
-          - { name: p22, ios: "18", on: macos-15, ipa: "no", tests: testCards }
+          - { name: p23, ios: "26", on: macos-15, ipa: "no", tests: testAwake }
+          - { name: p24, ios: "18", on: macos-15, ipa: "no", tests: testAwake }
+          - { name: p25, ios: "26", on: macos-26, ipa: "yes", tests: testAwake }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 75
     steps:
@@ -25,13 +25,11 @@ jobs:
           unzip -q /tmp/xcodegen.zip -d /tmp
           mkdir -p /tmp/shots
           cp app.js /tmp/app.js
-          git fetch -q --depth 1 origin iphone-app
+          git fetch -q --depth 1 origin iphone-keeper
           git worktree add -q /tmp/player FETCH_HEAD
           git -C /tmp/player rev-parse HEAD | tee /tmp/shots/player.txt
-          cp gate.js /tmp/player/app/js/gate.js
-          perl -pi -e 's|<script src="js/shell.js">|<script src="js/gate.js"></script>\n<script src="js/shell.js">|' /tmp/player/app/index.html
-          perl -pi -e 's|if \(ios\) return ios|if (ios \&\& cmd === "playing" \&\& !window.gate(args)) return Promise.resolve(null);\n    if (ios) return ios|' /tmp/player/app/js/shell.js
-          grep -c "gate" /tmp/player/app/index.html /tmp/player/app/js/shell.js
+          perl -pi -e 's|^(\s*)(guard UIApplication.shared.backgroundTimeRemaining)|$1NSLog("SILENCE left %f", UIApplication.shared.backgroundTimeRemaining)\n$1$2|; s|^(\s*)(started = true)|$1NSLog("SILENCE starts")\n$1$2|; s|^(\s*)(started = false)|$1NSLog("SILENCE stops")\n$1$2|' /tmp/player/mobile/ios/Crystalfy/Silence.swift
+          grep -c NSLog /tmp/player/mobile/ios/Crystalfy/Silence.swift
           runtime="$(xcrun simctl list runtimes -j | jq -r '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS ${{ matrix.ios }}")))]|sort_by(.version|split(".")|map(tonumber))|last|.identifier')"
           echo "$runtime" | tee /tmp/shots/runtime.txt
           id="$(xcrun simctl create probe "iPhone 16" "$runtime")"
@@ -82,7 +80,7 @@ jobs:
       - run: |
           (while sleep 90; do bash /tmp/share.sh || true; done) &
           loop=$!
-          xcrun simctl spawn "$ID" log stream --level debug --style compact --predicate '(process == "mediaremoted" OR process == "Crystalfy" OR process BEGINSWITH "com.apple.WebKit") AND (subsystem == "com.apple.coremedia" OR subsystem == "com.apple.amp.mediaremote" OR subsystem CONTAINS "mediaexperience" OR subsystem CONTAINS "coreaudio" OR subsystem CONTAINS "avfaudio" OR sender CONTAINS "MediaExperience" OR sender CONTAINS "AVFAudio" OR sender CONTAINS "AudioSession" OR category IN {"Media", "MediaSession", "NowPlaying", "MediaRemote"})' > /tmp/device.log 2>&1 &
+          xcrun simctl spawn "$ID" log stream --level debug --style compact --predicate '(process == "mediaremoted" OR process == "Crystalfy" OR process BEGINSWITH "com.apple.WebKit") AND (subsystem == "com.apple.coremedia" OR subsystem == "com.apple.amp.mediaremote" OR subsystem CONTAINS "mediaexperience" OR subsystem CONTAINS "coreaudio" OR subsystem CONTAINS "avfaudio" OR sender CONTAINS "MediaExperience" OR sender CONTAINS "AVFAudio" OR sender CONTAINS "AudioSession" OR category IN {"Media", "MediaSession", "NowPlaying", "MediaRemote"} OR eventMessage CONTAINS "SILENCE")' > /tmp/device.log 2>&1 &
           stream=$!
           for test in ${{ matrix.tests }}; do
             xcodebuild test-without-building -retry-tests-on-failure -test-iterations 2 -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/AppTests/$test 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee -a /tmp/shots/log.txt
