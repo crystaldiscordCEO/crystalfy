@@ -14,8 +14,8 @@ type Report = { active: number; trials: number; paying: number; gifts: number; s
 type Order = { kind: Plan; who: string; to?: string };
 
 const PLANS: Record<Plan, { stars: number; title: string; description: string; renews: boolean }> = {
-  month: { stars: 100, title: "Crystalfy Plus на месяц", description: "Живой профиль, VIP-вход в комнату и своя комната, стили сообщений, звуки, живые темы, умные плейлисты и копии медиатеки. Продлевается каждые 30 дней, отключить можно в Telegram в любой момент.", renews: true },
-  year: { stars: 750, title: "Crystalfy Plus на год", description: "Живой профиль, VIP-вход в комнату и своя комната, стили сообщений, звуки, живые темы, умные плейлисты и копии медиатеки. Один платеж на 365 дней, сам не продлевается.", renews: false }
+  month: { stars: 100, title: "Crystalfy Plus на месяц", description: "Живой профиль с витриной песен, VIP-вход в комнату и своя комната, стили сообщений, звуки, живые темы, умные плейлисты и копии медиатеки. Продлевается каждые 30 дней, отключить можно в Telegram в любой момент.", renews: true },
+  year: { stars: 750, title: "Crystalfy Plus на год", description: "Живой профиль с витриной песен, VIP-вход в комнату и своя комната, стили сообщений, звуки, живые темы, умные плейлисты и копии медиатеки. Один платеж на 365 дней, сам не продлевается.", renews: false }
 };
 const GIFT = "Подарок: Crystalfy Plus";
 const BOT_NUMBER = "9154213271";
