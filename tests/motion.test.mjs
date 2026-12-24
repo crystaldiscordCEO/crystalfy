@@ -63,3 +63,59 @@ test("too many frames are thinned out without changing the speed", () => {
   assert.deepEqual(plan([30, 30, 30], 50, 99999), [{ i: 0, long: 60 }, { i: 2, long: 30 }]);
   assert.deepEqual(plan([500, 500, 500, 500], 40, 1200), [{ i: 0, long: 500 }, { i: 1, long: 500 }, { i: 2, long: 500 }]);
 });
+
+const unpackExact = bytes => {
+  const { head, size, list } = read(bytes);
+  assert.equal(head, "RIFFWEBP");
+  assert.equal(size, bytes.length - 8);
+  assert.deepEqual(list.map(c => c.name), ["VP8L"]);
+  const data = list[0].body;
+  let at = 0;
+  const bits = n => { let v = 0; for (let i = 0; i < n; i++, at++) v |= (data[at >> 3] >> (at & 7) & 1) << i; return v; };
+  const ORDER = [17, 18, 0, 1, 2, 3, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+  const table = lengths => {
+    const used = lengths.flatMap((size, symbol) => (size ? [{ symbol, size }] : [])).sort((a, b) => a.size - b.size || a.symbol - b.symbol);
+    const codes = new Map();
+    let code = 0;
+    let last = used[0].size;
+    for (const { symbol, size } of used) { code <<= size - last; last = size; codes.set(`${size}:${code++}`, symbol); }
+    assert.equal(used.reduce((sum, x) => sum + 2 ** -x.size, 0), 1);
+    return () => { let code = 0; for (let size = 1; size < 16; size++) { code = code << 1 | bits(1); if (codes.has(`${size}:${code}`)) return codes.get(`${size}:${code}`); } throw new Error("no code"); };
+  };
+  const prefix = alphabet => {
+    if (bits(1)) { const two = bits(1); const first = bits(bits(1) ? 8 : 1); assert.equal(two, 0); return () => first; }
+    const small = Array(19).fill(0);
+    const count = 4 + bits(4);
+    for (let i = 0; i < count; i++) small[ORDER[i]] = bits(3);
+    const next = table(small);
+    assert.equal(bits(1), 0);
+    return table(Array.from({ length: alphabet }, () => { const size = next(); assert.ok(size < 16); return size; }));
+  };
+  assert.equal(bits(8), 0x2f);
+  const width = bits(14) + 1;
+  const height = bits(14) + 1;
+  bits(1);
+  assert.equal(bits(3), 0);
+  assert.deepEqual([bits(1), bits(1), bits(1)], [0, 0, 0]);
+  const [green, red, blue, alpha] = [280, 256, 256, 256, 40].map(prefix);
+  const pixels = [];
+  for (let i = 0; i < width * height; i++) { const g = green(); assert.ok(g < 256); pixels.push(red(), g, blue(), alpha()); }
+  return { width, height, pixels };
+};
+
+test("a small picture can be written without the encoder of the browser", () => {
+  const width = 9;
+  const height = 5;
+  const pixels = Uint8ClampedArray.from({ length: width * height * 4 }, (_, i) => (i * 37 + (i >> 3) * 11) % 256);
+  assert.deepEqual(unpackExact(world.Crystal.motion.exact(pixels, width, height)), { width, height, pixels: [...pixels] });
+});
+
+test("a moving picture is told from a still one by its bytes", () => {
+  const { lively } = world.Crystal.motion;
+  const frame = [33, 249, 4, 0, 10, 0, 0, 0];
+  assert.equal(lively(Uint8Array.from([...text("GIF89a"), ...frame, ...frame]), "image/gif"), true);
+  assert.equal(lively(Uint8Array.from([...text("GIF89a"), ...frame]), "image/gif"), false);
+  assert.equal(lively(mux([{ bytes: still(chunk("VP8 ", [1])), x: 0, y: 0, w: 2, h: 2, long: 50 }, { bytes: still(chunk("VP8 ", [2])), x: 0, y: 0, w: 2, h: 2, long: 50 }], 2, 2), "image/webp"), true);
+  assert.equal(lively(still(chunk("VP8 ", [1])), "image/webp"), false);
+  assert.equal(lively(Uint8Array.from([255, 216, 255]), "image/jpeg"), false);
+});
