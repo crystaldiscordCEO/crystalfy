@@ -1,6 +1,19 @@
 import AVFoundation
+import UIKit
 
-final class Silence {
+@MainActor
+final class Silence: NSObject {
+    private static let glance: TimeInterval = 2
+    private static let plenty: TimeInterval = 3600
+    private static let sure = 8
+
+    private var session: AVAudioSession { .sharedInstance() }
+    private var wanted = false
+    private var started = false
+    private var calm = 0
+    private var clock: Timer?
+    private var grace = UIBackgroundTaskIdentifier.invalid
+
     private lazy var player: AVAudioPlayer? = {
         let rate = 8000
         let size = rate * 2
@@ -23,7 +36,62 @@ final class Silence {
         return made
     }()
 
+    override init() {
+        super.init()
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(leave), name: UIApplication.willResignActiveNotification, object: nil)
+        center.addObserver(self, selector: #selector(watch), name: UIApplication.didEnterBackgroundNotification, object: nil)
+        center.addObserver(self, selector: #selector(rest), name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
     func hold(_ on: Bool) {
-        if on { player?.play() } else { player?.pause() }
+        wanted = on
+        if !on { rest() } else if UIApplication.shared.applicationState == .background { watch() }
+    }
+
+    @objc private func leave() {
+        guard wanted, grace == .invalid else { return }
+        grace = UIApplication.shared.beginBackgroundTask(withName: "music") { [weak self] in self?.letGo() }
+    }
+
+    @objc private func watch() {
+        guard wanted, clock == nil else { return }
+        leave()
+        calm = 0
+        clock = Timer.scheduledTimer(timeInterval: Self.glance, target: self, selector: #selector(look), userInfo: nil, repeats: true)
+    }
+
+    @objc private func look() {
+        if started, player?.isPlaying == true { return letGo() }
+        guard UIApplication.shared.backgroundTimeRemaining > Self.plenty else { return start() }
+        calm += 1
+        if calm == Self.sure { letGo() }
+    }
+
+    private func start() {
+        started = true
+        do {
+            try session.setCategory(.playback, options: .mixWithOthers)
+            player?.play()
+        } catch {
+            print("audio session", error)
+        }
+    }
+
+    @objc private func rest() {
+        clock?.invalidate()
+        clock = nil
+        letGo()
+        guard started else { return }
+        started = false
+        player?.stop()
+        try? session.setActive(false)
+        try? session.setCategory(.playback)
+    }
+
+    private func letGo() {
+        guard grace != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(grace)
+        grace = .invalid
     }
 }
