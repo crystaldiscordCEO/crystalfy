@@ -26,6 +26,8 @@ targets:
       path: Crystalfy/Info.plist
       properties:
         CFBundleDisplayName: Crystalfy
+        CFBundleDevelopmentRegion: ru
+        CFBundleLocalizations: [ru]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CrystalfyMade: "${CRYSTALFY_MADE}"
