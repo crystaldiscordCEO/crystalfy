@@ -77,30 +77,38 @@ Crystal.plugin({
     };
 
     const twins = new Map();
+    const lonely = new Set();
+    const alone = t => { lonely.add(t.id); return null; };
     const twinOf = t => {
-      if (!twins.has(t.id)) twins.set(t.id, Promise.resolve(Crystal.services.soundcloud?.twin?.(t)).catch(() => { twins.delete(t.id); return null; }));
+      if (!twins.has(t.id)) twins.set(t.id, Promise.resolve(Crystal.services.soundcloud?.twin?.(t)).then(via => via || alone(t), () => { twins.delete(t.id); return null; }));
       return twins.get(t.id);
     };
     const isMine = t => t?.engine === "youtube";
     const hint = why => { if (Date.now() - (hint.at || 0) > 60000 || !why) api.ui.toast(why || "Окошко свернуто: эта песня есть на SoundCloud, играю ее оттуда"); hint.at = Date.now(); };
     const slip = async t => {
       const via = await twinOf({ ...t, duration: active === t.ref ? engine.duration : 0 });
-      if (!folded || api.player.current() !== t || api.state.via) return;
-      if (!via) { hint("Окошко стало маленьким. Совсем спрятать его нельзя: YouTube играет только с видимым видео, а на SoundCloud этой песни нет"); return; }
-      if (api.audio.paused) { api.player.park(api.audio.currentTime); hide(); return; }
-      if (await api.player.passTo(via)) hint();
+      if (!folded || api.player.current() !== t || api.state.via) return false;
+      if (!via) { hint("Окошко стало маленьким. Совсем спрятать его нельзя: YouTube играет только с видимым видео, а на SoundCloud этой песни нет"); return false; }
+      if (api.audio.paused) { api.player.park(api.audio.currentTime); hide(); return true; }
+      const moved = await api.player.passTo(via);
+      if (moved) hint();
+      return moved;
     };
     const fold = on => {
       folded = on;
       api.storage.set("folded", on);
       shape();
       const t = api.player.current();
-      if (!isMine(t)) return;
-      if (on) slip(t);
-      else if (api.state.via) api.audio.paused ? api.player.load(false, api.audio.currentTime) : api.player.passTo(null);
+      if (!isMine(t)) return false;
+      if (on) return slip(t);
+      if (api.state.via) api.audio.paused ? api.player.load(false, api.audio.currentTime) : api.player.passTo(null);
       else show();
+      return false;
     };
     foldBtn.addEventListener("click", () => fold(!folded));
+    Crystal.services = Crystal.services || {};
+    Crystal.services.youtube = { fold, missing: t => lonely.has(t.id) };
+    api.onDispose(() => { delete Crystal.services.youtube; });
     api.storage.watch("folded", on => { folded = on; shape(); });
     api.on("nowplaying", t => { videoBtn.hidden = !isMine(t); });
     api.on("trackchange", t => {
@@ -545,7 +553,7 @@ Crystal.plugin({
       get volume() { return volume; },
       set volume(v) { volume = v; player?.setVolume?.(whole(v)); },
       instead: t => (folded ? Promise.race([twinOf(t), new Promise(done => setTimeout(done, 1800))]) : null),
-      refuse: t => twins.set(t.id, Promise.resolve(null)),
+      refuse: t => twins.set(t.id, Promise.resolve(alone(t))),
       async load(t) {
         videoBtn.hidden = false;
         show();

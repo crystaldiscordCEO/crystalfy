@@ -17,8 +17,10 @@ Crystal.plugin({
       "Наушники": [3, 2, 0, -1, 0, 1, 2, 3, 3, 2],
       "Тихо ночью": [-3, -2, 0, 1, 2, 2, 1, -1, -3, -4]
     };
+    const RULES = "Эта песня играет через YouTube, а его правила запрещают приложениям менять звук.";
     const SILENT = {
-      YouTube: "Эта песня играет через YouTube, а его правила запрещают приложениям менять звук. На песнях из SoundCloud и Audius эквалайзер работает.",
+      YouTube: `${RULES} Могу играть такие песни с SoundCloud, когда они там есть: видео свернется, а эквалайзер заработает.`,
+      missing: `${RULES} На SoundCloud ее не нашлось.`,
       SoundCloud: "До этой песни эквалайзер не достает: она играет в плеере SoundCloud. Поставь последнюю версию приложения Crystalfy, в ней он работает и на таких песнях."
     };
     let gains = [...api.storage.get("gains", PRESETS["Ровно"])];
@@ -70,16 +72,27 @@ Crystal.plugin({
       .eq .seg, .eq-bands { transition: opacity .3s var(--ease); }
       .eq.deaf .seg, .eq.deaf .eq-bands { opacity: .4; }
       .eq-note { padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-size: 13px; line-height: 1.45; }
-      .eq-note:empty { display: none; }
+      .eq-note:empty, .eq-move[hidden] { display: none; }
+      .eq-move { align-self: flex-start; }
     `);
 
     const explain = () => {
       const name = api.player.deaf() ? api.player.outside() : "";
-      const why = name && (SILENT[name] || `Эквалайзер на эту песню не действует: она играет в плеере ${name}, а он менять звук не дает.`);
+      const video = name === "YouTube" ? Crystal.services?.youtube : null;
+      const missing = !!video?.missing(api.player.current());
+      const why = name && (SILENT[missing ? "missing" : name] || `Эквалайзер на эту песню не действует: она играет в плеере ${name}, а он менять звук не дает.`);
       $$(".eq").forEach(el => {
         el.classList.toggle("deaf", !!why);
         el.querySelector(".eq-note").textContent = why;
+        Object.assign(el.querySelector(".eq-move"), { hidden: !video || missing, disabled: false, textContent: "Играть с SoundCloud" });
       });
+    };
+
+    const move = async button => {
+      Object.assign(button, { disabled: true, textContent: "Ищу на SoundCloud..." });
+      const moved = await Crystal.services.youtube.fold(true);
+      if (moved && api.audio.paused) await api.player.play();
+      explain();
     };
     api.on("nowplaying", explain);
     api.on("tonechange", explain);
@@ -88,11 +101,14 @@ Crystal.plugin({
       const label = f => (f >= 1000 ? f / 1000 + "k" : f);
       el.innerHTML = `<div class="eq">
         <p class="eq-note"></p>
+        <button class="btn eq-move" hidden></button>
         <div class="seg">${Object.keys(PRESETS).map(p => `<button data-preset="${p}" class="${p === preset ? "active" : ""}">${p}</button>`).join("")}</div>
         <div class="eq-bands">${FREQS.map((f, i) => `<div class="eq-band"><span>${gains[i] > 0 ? "+" : ""}${gains[i]}</span><div class="eq-slot"><input type="range" min="-12" max="12" step="1" value="${gains[i]}" data-band="${i}"></div><span>${label(f)}</span></div>`).join("")}</div>
       </div>`;
       explain();
       el.onclick = e => {
+        const button = e.target.closest(".eq-move");
+        if (button) return move(button);
         const b = e.target.closest("[data-preset]");
         if (!b) return;
         preset = b.dataset.preset;

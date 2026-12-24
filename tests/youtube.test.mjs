@@ -9,9 +9,11 @@ const later = () => new Promise(done => setImmediate(done));
 
 const anything = () => new Proxy(function () {}, { get: (_, key) => (key === Symbol.toPrimitive ? () => "" : key === "then" ? undefined : anything()), apply: () => anything() });
 
-const world = ({ slow = true } = {}) => {
+const world = ({ slow = true, twin = null, resting = false } = {}) => {
   const said = [];
   const heard = [];
+  const passed = [];
+  const parked = [];
   let made = null;
   class Player {
     constructor(place, { events }) {
@@ -53,8 +55,9 @@ const world = ({ slow = true } = {}) => {
   const api = {
     ui: { esc: String, element: () => card, addPlayerButton: button, syncLyrics() {}, toast() {}, slot: anything() },
     storage: { get: (_, fallback) => fallback, set() {}, watch() {} },
-    audio: { volume: 1 },
+    audio: { volume: 1, paused: resting, currentTime: 12 },
     state: { eco: true },
+    player: { current: () => song, passTo: async via => { passed.push(via); return true; }, park: at => parked.push(at) },
     lib: anything(),
     on() {},
     onDispose() {},
@@ -62,7 +65,8 @@ const world = ({ slow = true } = {}) => {
     addUpgrader() {},
     addEngine(_, made) { engine = made; return name => heard.push(name); }
   };
-  const Crystal = { plugin: p => { plugin = p; }, artists: anything(), store: { get: (_, fallback) => fallback, set() {} } };
+  const song = { ...SONG, engine: "youtube" };
+  const Crystal = { plugin: p => { plugin = p; }, artists: anything(), services: { soundcloud: { twin: async () => twin } }, store: { get: (_, fallback) => fallback, set() {} } };
   const body = { classList, append() {}, appendChild() {} };
   const window = { YT: { Player }, addEventListener() {} };
   vm.runInContext(read("app/plugins/youtube.js"), vm.createContext({
@@ -74,7 +78,7 @@ const world = ({ slow = true } = {}) => {
     console, URL, Map, Set, Promise, performance, queueMicrotask, localStorage: { getItem: () => null, setItem() {} }
   }));
   plugin.start.call(plugin, api);
-  return { engine, said, heard, get player() { return made; } };
+  return { engine, said, heard, passed, parked, services: Crystal.services, get player() { return made; } };
 };
 
 test("a song starts even when play is asked before the video is ready", async () => {
@@ -130,4 +134,36 @@ test("a video that refuses to start is not asked again and again", async () => {
   w.player.cued();
   await later();
   assert.equal(w.said.filter(([x]) => x === "play").length, 2);
+});
+
+test("a folded window hands the song over to SoundCloud and says when it is done", async () => {
+  const twin = { engine: "soundcloud", ref: "7" };
+  const w = world({ twin });
+  await w.engine.load(SONG);
+  assert.equal(await w.services.youtube.fold(true), true);
+  assert.deepEqual(w.passed, [twin]);
+  assert.equal(w.services.youtube.missing(SONG), false);
+});
+
+test("a paused song waits on SoundCloud until play", async () => {
+  const w = world({ twin: { engine: "soundcloud", ref: "7" }, resting: true });
+  await w.engine.load(SONG);
+  assert.equal(await w.services.youtube.fold(true), true);
+  assert.deepEqual(w.passed, []);
+  assert.equal(w.parked.length, 1);
+});
+
+test("a song that SoundCloud does not have stays with YouTube", async () => {
+  const w = world();
+  await w.engine.load(SONG);
+  assert.equal(w.services.youtube.missing(SONG), false);
+  assert.equal(await w.services.youtube.fold(true), false);
+  assert.deepEqual(w.passed, []);
+  assert.equal(w.services.youtube.missing(SONG), true);
+});
+
+test("a SoundCloud copy that would not play is not offered again", async () => {
+  const w = world({ twin: { engine: "soundcloud", ref: "7" } });
+  w.engine.refuse(SONG);
+  assert.equal(w.services.youtube.missing(SONG), true);
 });
