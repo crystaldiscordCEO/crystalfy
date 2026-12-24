@@ -89,6 +89,10 @@
     const menu = sheetOpen();
     hidden(menu, menu || small.matches && (Crystal.card.isOpen() || Crystal.panel.isOpen() || !!document.querySelector(".modal")));
   }, true);
+  document.addEventListener("keydown", e => {
+    const field = e.target;
+    if (e.key === "Enter" && !e.isComposing && !e.defaultPrevented && small.matches && field.matches?.("input") && field.value) field.blur();
+  });
   $(".sidebar").addEventListener("click", e => { if (e.target.closest("button")) sheet(false); });
   queueChip.addEventListener("click", () => {
     Crystal.card.close();
