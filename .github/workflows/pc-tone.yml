@@ -34,6 +34,26 @@ jobs:
           npm init -y | Out-Null
           npm install --no-audit --no-fund playwright-core@1.63.0
           node tone.mjs "$PWD\crystalfy.exe" "$PWD\out"
+      - name: look around
+        if: failure()
+        shell: pwsh
+        working-directory: pc-tone
+        run: |
+          $out = "$PWD\out\around.txt"
+          "engine" | Out-File $out
+          Get-ItemProperty "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" -ErrorAction SilentlyContinue | Format-List pv, name | Out-File $out -Append
+          $env:CRYSTALFY_SEEN = "1"
+          $app = Start-Process "$PWD\crystalfy.exe" -PassThru
+          Start-Sleep 15
+          "left: $($app.HasExited) $($app.ExitCode)" | Out-File $out -Append
+          Get-CimInstance Win32_Process -Filter "name='msedgewebview2.exe' or name='crystalfy.exe' or name='msedge.exe'" | Select-Object ProcessId, Name, CommandLine | Format-List | Out-File $out -Append -Width 2000
+          Get-NetTCPConnection -State Listen | Where-Object LocalPort -in 9222,9223 | Format-Table | Out-File $out -Append
+          Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-10)} -MaxEvents 15 -ErrorAction SilentlyContinue | Format-List TimeCreated, ProviderName, Message | Out-File $out -Append
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $area = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $picture = New-Object System.Drawing.Bitmap $area.Width, $area.Height
+          [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
+          $picture.Save("$PWD\out\screen.png")
       - if: always()
         uses: actions/upload-artifact@v4
         with:
