@@ -220,6 +220,39 @@ final class AppTests: XCTestCase {
     tools.note("done")
   }
 
+  func away(_ name: String) {
+    beat("\(name) in front")
+    XCUIDevice.shared.press(.home)
+    sleep(15)
+    beat("\(name) behind")
+    tools.lock()
+    sleep(25)
+    beat("\(name) locked")
+    tools.wake(name)
+    lockButton(["Приостановить", "Пауза"], "\(name)-pause") { $0["paused"] as? Bool == true }
+    sleep(12)
+    lockButton(["Воспроизвести", "Играть", "Воспроизведение"], "\(name)-play") { $0["paused"] as? Bool == false }
+    beat("\(name) played again")
+    app.activate()
+    sleep(5)
+    beat("\(name) back in front")
+  }
+
+  func testTone() {
+    continueAfterFailure = true
+    start()
+    alive()
+    tools.note(ask("calm()"))
+    tools.note("session " + ask("[navigator.audioSession?.type, navigator.audioSession.type = 'playback', navigator.vendor, typeof ManagedMediaSource, typeof AudioContext].join(' ')"))
+    tools.note("songs " + ask("song('кино')", 60))
+    until(60, "music") { $0["paused"] as? Bool == false && ($0["time"] as? Int ?? 0) > 2 }
+    away("cloud")
+    tools.note("own songs " + ask("own('lofi')", 60))
+    until(60, "own music") { $0["paused"] as? Bool == false && $0["engine"] as? String == "" && ($0["time"] as? Int ?? 0) > 2 }
+    away("own")
+    tools.note("done")
+  }
+
   func testCards() {
     continueAfterFailure = true
     var fresh = true

@@ -35,6 +35,24 @@
     Crystal.player.playList(list, 0);
     return list.map(t => t.title).join(" | ");
   };
+  addEventListener("message", e => { if (e.data?.probe) send(e.data.probe); });
+  window.own = async words => {
+    navigator.audioSession.type = "playback";
+    Crystal.graph.ensure();
+    const { ctx, analyser } = Crystal.graph;
+    const found = await Crystal.registry.search.get("audius").search(words);
+    const list = found.slice(0, 6).map(t => Crystal.lib.makeTrack({ ...t, remote: true }));
+    Crystal.player.playList(list, 0);
+    const wave = new Float32Array(analyser.fftSize);
+    ctx.addEventListener("statechange", () => send(`own context is ${ctx.state} hidden ${document.hidden}`));
+    setInterval(() => {
+      analyser.getFloatTimeDomainData(wave);
+      const power = wave.reduce((sum, x) => sum + x * x, 0) / wave.length;
+      const { paused, currentTime, crossOrigin } = Crystal.audioElement;
+      send(`own hears ${power ? (10 * Math.log10(power)).toFixed(1) + " dB" : "SILENT"} ${ctx.state} ${ctx.currentTime.toFixed(1)} | ${paused ? "paused" : "plays"} ${currentTime.toFixed(1)} from ${crossOrigin} | hidden ${document.hidden} session ${navigator.audioSession.type}`);
+    }, 2000);
+    return list.map(t => t.title).join(" | ");
+  };
   let done = "";
   let asking = false;
   setInterval(async () => {

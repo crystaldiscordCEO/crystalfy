@@ -1,11 +1,11 @@
-name: phone last 26
+name: iphone tone
 on:
   push:
-    branches: [phone-last-26]
+    branches: [iphone-tone]
 permissions:
   contents: write
 concurrency:
-  group: phone-last-26
+  group: iphone-tone
   cancel-in-progress: true
 jobs:
   app:
@@ -13,8 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: q5, ios: "26", on: macos-26, ipa: "no", tests: "testAwake", player: iphone-keeper }
-          - { name: q6, ios: "26", on: macos-15, ipa: "no", tests: "testAwake", player: iphone-keeper }
+          - { name: tone26, ios: "26", on: macos-26, ipa: "no", tests: "testTone", player: mobile-equalizer }
+          - { name: tone18, ios: "18", on: macos-15, ipa: "no", tests: "testTone", player: mobile-equalizer }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 75
     steps:
@@ -29,6 +29,9 @@ jobs:
           git -C /tmp/player rev-parse HEAD | tee /tmp/shots/player.txt
           perl -pi -e 's|^(\s*)(guard wanted else)|$1NSLog("SILENCE leave %@", wanted ? "wanted" : "not wanted")\n$1$2|; s|^(\s*)(try AVAudioSession.*mixWithOthers.*)|$1NSLog("SILENCE starts")\n$1$2|; s|^(\s*)(player = fresh)|$1NSLog("SILENCE plays %@", fresh.isPlaying ? "yes" : "no")\n$1$2|; s|^(\s*)(old.stop..)|$1NSLog("SILENCE stops")\n$1$2|' /tmp/player/mobile/ios/Crystalfy/Silence.swift
           grep -c NSLog /tmp/player/mobile/ios/Crystalfy/Silence.swift || true
+          cat watch.js /tmp/player/app/js/soundcloud-frame.js > /tmp/frame.js
+          perl -pi -e 's|^(\s*)(web = PlayerView.*)|$1if let watch = try? String(contentsOfFile: "/tmp/frame.js", encoding: .utf8) { setup.userContentController.addUserScript(WKUserScript(source: watch, injectionTime: .atDocumentStart, forMainFrameOnly: false)) }\n$1$2|' /tmp/player/mobile/ios/Crystalfy/PlayerController.swift
+          grep -n "frame.js" /tmp/player/mobile/ios/Crystalfy/PlayerController.swift | tee -a /tmp/shots/player.txt
           runtime="$(xcrun simctl list runtimes -j | jq -r '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS ${{ matrix.ios }}")))]|sort_by(.version|split(".")|map(tonumber))|last|.identifier')"
           echo "$runtime" | tee /tmp/shots/runtime.txt
           id="$(xcrun simctl create probe "iPhone 16" "$runtime")"
