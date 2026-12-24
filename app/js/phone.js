@@ -158,14 +158,14 @@
   if (shell || navigator.standalone) $('meta[name="viewport"]').content += ", maximum-scale=1, user-scalable=no";
   audio.level = CRYSTALFY_LOUDNESS.MOST;
   document.addEventListener("contextmenu", e => { if (!e.target.closest("input, textarea, [contenteditable]")) e.preventDefault(); });
-  if (!shell) {
+  if (Crystal.phone.platform === "ios") {
     const sound = Crystal.audioElement;
     document.addEventListener("click", () => {
       if (!sound.getAttribute("src")) sound.load();
       Crystal.chime.play("crystal", "message", 0);
     }, { capture: true, once: true });
-    return;
   }
+  if (!shell) return;
 
   const PRESSED = ".dock button, .play, .row-like, .like, .fs-chip, .bar-back, .popover button, input[type=checkbox]";
   if (shell.platform === "ios") document.addEventListener("click", e => { if (e.target.closest(PRESSED)) shell.call("tap").catch(() => {}); }, true);
