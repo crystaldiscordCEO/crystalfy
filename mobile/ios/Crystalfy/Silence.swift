@@ -2,33 +2,23 @@ import AVFoundation
 import UIKit
 
 @MainActor
-final class Silence: NSObject {
+final class Silence {
     private let sound = Sound()
-    private var wanted = false
+    private var sounding = false
     private var grace = UIBackgroundTaskIdentifier.invalid
 
-    override init() {
-        super.init()
-        let center = NotificationCenter.default
-        center.addObserver(self, selector: #selector(leave), name: UIApplication.didEnterBackgroundNotification, object: nil)
-        center.addObserver(self, selector: #selector(comeBack), name: UIApplication.didBecomeActiveNotification, object: nil)
-    }
-
     func hold(_ on: Bool) {
-        wanted = on
-        if !on { sound.stop() } else if UIApplication.shared.applicationState == .background { leave() }
-    }
-
-    @objc private func leave() {
-        guard wanted else { return }
-        if grace == .invalid {
+        guard on else {
+            sounding = false
+            return sound.stop()
+        }
+        if !sounding, grace == .invalid {
             grace = UIApplication.shared.beginBackgroundTask(withName: "music") { [weak self] in self?.letGo() }
         }
-        sound.play { [weak self] in self?.letGo() }
-    }
-
-    @objc private func comeBack() {
-        sound.stop()
+        sound.play { [weak self] playing in
+            self?.sounding = playing
+            self?.letGo()
+        }
     }
 
     private func letGo() {
@@ -62,10 +52,11 @@ private final class Sound: @unchecked Sendable {
     private let line = DispatchQueue(label: "app.crystalfy.silence", qos: .userInitiated)
     private var player: AVAudioPlayer?
 
-    func play(_ done: @escaping @MainActor () -> Void) {
+    func play(_ done: @escaping @MainActor (Bool) -> Void) {
         line.async { [self] in
             if player?.isPlaying != true { start() }
-            Task { @MainActor in done() }
+            let playing = player?.isPlaying == true
+            Task { @MainActor in done(playing) }
         }
     }
 
@@ -74,9 +65,7 @@ private final class Sound: @unchecked Sendable {
             guard let old = player else { return }
             player = nil
             old.stop()
-            let session = AVAudioSession.sharedInstance()
-            try? session.setActive(false)
-            try? session.setCategory(.playback)
+            try? AVAudioSession.sharedInstance().setActive(false)
         }
     }
 
