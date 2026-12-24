@@ -28,7 +28,7 @@
       icon: ICON,
       title: `Вышла Crystalfy ${found.version}`,
       text: found.file ? "Ее нужно поставить с компьютера" : "Уже скачана, перезапуск займет пару секунд",
-      yes: found.file ? "Как поставить" : "Обновить",
+      yes: found.file ? "Как поставить" : "Перезапустить",
       run: () => (found.file ? shell.call("open", { url: GUIDE }) : shell.call("renew")).catch(e => console.warn("renew", e))
     });
   };
