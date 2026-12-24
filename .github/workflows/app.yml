@@ -1,11 +1,11 @@
-name: phone awake
+name: phone fresh
 on:
   push:
-    branches: [phone-awake]
+    branches: [phone-fresh]
 permissions:
   contents: write
 concurrency:
-  group: phone-awake
+  group: phone-fresh
   cancel-in-progress: true
 jobs:
   app:
@@ -13,10 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: p23, ios: "26", on: macos-15, ipa: "no", tests: testAwake, player: iphone-keeper }
-          - { name: p24, ios: "18", on: macos-15, ipa: "no", tests: testAwake, player: iphone-keeper }
-          - { name: p25, ios: "26", on: macos-26, ipa: "yes", tests: testAwake, player: iphone-keeper }
-          - { name: p26, ios: "26", on: macos-15, ipa: "no", tests: testAwake, player: iphone-app }
+          - { name: p28, ios: "26", on: macos-15, ipa: "no", tests: testFresh, player: iphone-app }
+          - { name: p29, ios: "26", on: macos-15, ipa: "no", tests: testFresh, player: iphone-keeper }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 75
     steps:
@@ -83,8 +81,13 @@ jobs:
           loop=$!
           xcrun simctl spawn "$ID" log stream --level debug --style compact --predicate '(process == "mediaremoted" OR process == "Crystalfy" OR process BEGINSWITH "com.apple.WebKit") AND (subsystem == "com.apple.coremedia" OR subsystem == "com.apple.amp.mediaremote" OR subsystem CONTAINS "mediaexperience" OR subsystem CONTAINS "coreaudio" OR subsystem CONTAINS "avfaudio" OR sender CONTAINS "MediaExperience" OR sender CONTAINS "AVFAudio" OR sender CONTAINS "AudioSession" OR category IN {"Media", "MediaSession", "NowPlaying", "MediaRemote"} OR eventMessage CONTAINS "SILENCE")' > /tmp/device.log 2>&1 &
           stream=$!
-          for test in ${{ matrix.tests }}; do
-            xcodebuild test-without-building -retry-tests-on-failure -test-iterations 2 -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/AppTests/$test 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee -a /tmp/shots/log.txt
+          for turn in 1 2 3 4 5 6 7 8 9 10; do
+            xcrun simctl terminate "$ID" app.crystalfy.player || true
+            xcrun simctl uninstall "$ID" app.crystalfy.player
+            xcrun simctl install "$ID" /tmp/sim/Build/Products/Debug-iphonesimulator/Crystalfy.app
+            curl -s -X POST --data "test TURN $turn" http://localhost:8099/log
+            xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/AppTests/${{ matrix.tests }} 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee -a /tmp/shots/log.txt
+            cut -c1-360 /tmp/device.log | grep -v "NOT Posting\|Posted Active\|playbackQueue\|contentItem" | head -c 90000000 | gzip > /tmp/device.gz && mv /tmp/device.gz /tmp/shots/device.txt.gz || true
           done
           kill $stream || true
           ls -la /tmp/device.log
