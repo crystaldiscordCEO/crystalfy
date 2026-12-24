@@ -23,9 +23,25 @@
     }
     return [r.left + r.width / 2, r.top + r.height / 2].map(Math.round).join(" ");
   };
+  window.calm = () => {
+    Crystal.state.eco = true;
+    document.body.classList.add("eco");
+    return "calm";
+  };
+  window.song = async words => {
+    document.querySelectorAll(".modal").forEach(m => m.remove());
+    const found = await Crystal.registry.search.get("soundcloud").search(words);
+    const list = found.slice(0, 6).map(t => Crystal.lib.makeTrack({ ...t, remote: true }));
+    Crystal.player.playList(list, 0);
+    return list.map(t => t.title).join(" | ");
+  };
   let done = "";
+  let asking = false;
   setInterval(async () => {
+    if (asking) return;
+    asking = true;
     const order = await fetch("http://localhost:8099/order").then(r => r.text()).catch(() => "");
+    asking = false;
     if (!order || order === done) return;
     done = order;
     const name = order.split(" ")[0];
@@ -36,7 +52,9 @@
     }
   }, 300);
   let last = "";
+  let sending = false;
   setInterval(() => {
+    if (sending) return;
     const port = visualViewport;
     const box = name => { const r = document.querySelector(name)?.getBoundingClientRect(); return r ? [r.left, r.top, r.right, r.bottom].map(Math.round).join(" ") : ""; };
     const text = JSON.stringify({
@@ -46,7 +64,9 @@
       port: [innerWidth, innerHeight, document.documentElement.clientHeight, Math.round(port.height), Math.round(port.offsetTop), port.scale].join(" "), scroll: scrollY, top: Math.round(document.querySelector("#view").scrollTop),
       field: document.activeElement?.matches("input, textarea") ? (r => [r.top, r.bottom].map(Math.round).join(" "))(document.activeElement.getBoundingClientRect()) : "", mini: box(".player"), dock: box(".dock"), hidden: document.hidden
     });
-    if (text !== last) send(last = text);
+    if (text === last) return;
+    sending = true;
+    send(last = text).finally(() => { sending = false; });
   }, 500);
   send("agent " + navigator.userAgent + " phone " + Crystal.phone.small() + " hover " + [...document.styleSheets].some(s => [...s.cssRules].some(r => r.selectorText?.includes(":hover"))));
 })();

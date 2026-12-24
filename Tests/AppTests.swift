@@ -130,10 +130,48 @@ final class AppTests: XCTestCase {
     tools.shot("lock-\(name)", home)
   }
 
+  func beat(_ name: String) {
+    let from = last()
+    sleep(8)
+    let to = last()
+    tools.note("\(name): \(from["song"] ?? "") \(from["time"] ?? "") -> \(to["song"] ?? "") \(to["time"] ?? "") paused \(to["paused"] ?? "") hidden \(to["hidden"] ?? "")")
+  }
+
+  func testLock() {
+    continueAfterFailure = true
+    start()
+    alive()
+    tools.note(ask("calm()"))
+    tools.note("songs " + ask("song('кино')", 60))
+    until(60, "music") { $0["paused"] as? Bool == false && ($0["time"] as? Int ?? 0) > 2 }
+    beat("in front")
+    tools.shot("lock-0-plays")
+    XCUIDevice.shared.press(.home)
+    tools.note("home pressed")
+    sleep(12)
+    tools.shot("lock-0-home")
+    beat("behind")
+    tools.lock()
+    sleep(4)
+    tools.wake("lock-1")
+    beat("locked")
+    lockButton(1, "pause") { $0["paused"] as? Bool == true }
+    sleep(45)
+    tools.wake("lock-2")
+    lockButton(1, "play") { $0["paused"] as? Bool == false }
+    beat("played again")
+    let song = last()["song"] as? String
+    lockButton(2, "next") { $0["song"] as? String != song }
+    beat("next song")
+    tools.shot("lock-9", home)
+    tools.note("done")
+  }
+
   func testApp() {
     continueAfterFailure = true
     start()
     alive()
+    tools.note(ask("calm()"))
     if ask("document.querySelectorAll('.onb').length") == "1" {
       see("app-01-genres")
       touch(".genre", "Лоу-фай")
@@ -192,21 +230,6 @@ final class AppTests: XCTestCase {
     touch(".dock [data-view=home]")
     see("app-24-home")
     tools.note("ring " + ask("Crystal.chime.ring('message')"))
-    sleep(3)
-    XCUIDevice.shared.press(.home)
-    tools.note("home pressed")
-    sleep(20)
-    tools.lock()
-    sleep(3)
-    tools.wake("lock-1")
-    lockButton(1, "pause") { $0["paused"] as? Bool == true }
-    sleep(45)
-    tools.wake("lock-2")
-    lockButton(1, "play") { $0["paused"] as? Bool == false }
-    let song = last()["song"] as? String
-    lockButton(2, "next") { $0["song"] as? String != song }
-    sleep(10)
-    tools.shot("lock-9", home)
     tools.note("done")
   }
 

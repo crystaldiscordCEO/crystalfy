@@ -1,11 +1,11 @@
-name: phone app
+name: phone lock
 on:
   push:
-    branches: [phone-app]
+    branches: [phone-lock]
 permissions:
   contents: write
 concurrency:
-  group: phone-app
+  group: phone-lock
   cancel-in-progress: true
 jobs:
   app:
@@ -13,10 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: p1, ios: "26", on: macos-26-intel, ipa: "yes", tests: testApp testRenew }
-          - { name: p2, ios: "26", on: macos-26-intel, ipa: "no", tests: testApp testRenew }
-          - { name: p3, ios: "18", on: macos-15-intel, ipa: "no", tests: testApp }
-          - { name: p4, ios: "26", on: macos-26, ipa: "yes", tests: testApp testRenew }
+          - { name: p5, ios: "26", on: macos-26-intel, ipa: "no", tests: testLock testApp }
+          - { name: p6, ios: "26", on: macos-26-intel, ipa: "no", tests: testLock testRenew }
+          - { name: p9, ios: "18", on: macos-15-intel, ipa: "no", tests: testLock testApp }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 75
     steps:
@@ -41,11 +40,11 @@ jobs:
           xcrun simctl boot "$id"
           ID="$id" nohup python3 serve.py web > /tmp/serve.log 2>&1 &
           /tmp/xcodegen/bin/xcodegen
-          xcodebuild build-for-testing -quiet -project Probe.xcodeproj -scheme Probe -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/built CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO 2>&1 | grep -E 'error' | tee /tmp/shots/build.txt || true
+          xcodebuild build-for-testing -quiet -project Probe.xcodeproj -scheme Probe -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/built CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO ARCHS="$(uname -m)" 2>&1 | grep -E 'error' | tee /tmp/shots/build.txt || true
           cd /tmp/player/mobile/ios
           export CRYSTALFY_VERSION="$(sed -n 's/^  version: "\(.*\)",/\1/p' ../../app/js/core.js)" CRYSTALFY_BUILD="${{ github.run_number }}" CRYSTALFY_MADE="$(date +%s)"
           /tmp/xcodegen/bin/xcodegen
-          xcodebuild -quiet -project Crystalfy.xcodeproj -scheme Crystalfy -configuration Debug -sdk iphonesimulator -derivedDataPath /tmp/sim CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO build 2>&1 | grep -E 'error|warning: .*\.swift' | tee -a /tmp/shots/build.txt || true
+          xcodebuild -quiet -project Crystalfy.xcodeproj -scheme Crystalfy -configuration Debug -sdk iphonesimulator -derivedDataPath /tmp/sim CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO ARCHS="$(uname -m)" build 2>&1 | grep -E 'error|warning: .*\.swift' | tee -a /tmp/shots/build.txt || true
           if [ "${{ matrix.ipa }}" = yes ]; then
             xcodebuild -quiet -project Crystalfy.xcodeproj -scheme Crystalfy -configuration Release -sdk iphoneos -derivedDataPath /tmp/device CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error' | tee -a /tmp/shots/build.txt || true
             mkdir -p /tmp/ipa/Payload
@@ -79,6 +78,7 @@ jobs:
       - run: |
           for test in ${{ matrix.tests }}; do
             xcodebuild test-without-building -retry-tests-on-failure -test-iterations 2 -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/AppTests/$test 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee -a /tmp/shots/log.txt
+            xcrun simctl spawn "$ID" log show --last 12m --style compact --predicate '(process == "runningboardd" OR process == "mediaremoted" OR process == "SpringBoard" OR process == "audiomxd" OR process == "mediaserverd") AND eventMessage CONTAINS[c] "crystalfy"' 2>/dev/null | tail -4000 | cut -c1-420 | gzip > "/tmp/shots/device-$test.txt.gz" || true
             bash /tmp/share.sh
           done
         env: { TOKEN: "${{ github.token }}", NAME: "${{ matrix.name }}" }
