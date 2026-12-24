@@ -3,7 +3,7 @@
 (() => {
   const { audio: media, events, phone, player } = Crystal;
   const card = navigator.mediaSession;
-  if (!phone.safari || !card) return;
+  if (phone.platform !== "ios" || !card) return;
 
   const LINGER = 20000;
   const AWAKE = 10 * 60000;

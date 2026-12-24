@@ -13,7 +13,6 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
     private let cover = UIImageView(image: UIImage(named: "Crystal"))
     private let finger = UIImpactFeedbackGenerator(style: .light)
     private var light = false
-    private lazy var now = NowPlaying { [weak self] name, value in self?.emit(name, value) }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { light ? .darkContent : .lightContent }
 
@@ -85,11 +84,6 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
         UIView.animate(withDuration: 0.25) { self.cover.alpha = 0 } completion: { done in if done { self.cover.removeFromSuperview() } }
     }
 
-    private func emit(_ name: String, _ value: Double? = nil) {
-        let number = value.map { String($0) } ?? "undefined"
-        web.evaluateJavaScript("window.CrystalShell?.emit('\(name)', \(number))")
-    }
-
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) async -> (Any?, String?) {
         let from = message.frameInfo.securityOrigin
         guard message.frameInfo.isMainFrame, from.host == "localhost", from.port == Int(LocalServer.port),
@@ -113,7 +107,6 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
         case "open":
             if let url = URL(string: args["url"] as? String ?? "") { browse(url) }
         case "playing":
-            now.show(args)
             silence.hold(args["playing"] as? Bool ?? false)
         case "bars":
             light = args["light"] as? Bool ?? false

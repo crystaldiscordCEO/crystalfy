@@ -77,7 +77,8 @@ final class LocalServer {
     }
 
     private func answer(_ link: NWConnection, _ request: Data) {
-        let line = String(decoding: request.prefix(4096), as: UTF8.self).components(separatedBy: "\r\n")[0].split(separator: " ")
+        let lines = String(decoding: request, as: UTF8.self).components(separatedBy: "\r\n")
+        let line = lines[0].split(separator: " ")
         guard line.count == 3, line[0] == "GET", let path = URLComponents(string: String(line[1]))?.path else {
             send(link, "405 Method Not Allowed", "text/plain", Data())
             return
@@ -87,11 +88,25 @@ final class LocalServer {
             send(link, "404 Not Found", "text/plain", Data())
             return
         }
-        send(link, "200 OK", Self.types[file.pathExtension] ?? "application/octet-stream", body)
+        let type = Self.types[file.pathExtension] ?? "application/octet-stream"
+        if let part = Self.part(of: body.count, lines) {
+            send(link, "206 Partial Content", type, body.subdata(in: part), "Content-Range: bytes \(part.lowerBound)-\(part.upperBound - 1)/\(body.count)\r\n")
+        } else {
+            send(link, "200 OK", type, body)
+        }
     }
 
-    private func send(_ link: NWConnection, _ status: String, _ type: String, _ body: Data) {
-        let head = "HTTP/1.1 \(status)\r\nContent-Type: \(type)\r\nContent-Length: \(body.count)\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n"
+    private static func part(of size: Int, _ lines: [String]) -> Range<Int>? {
+        let name = "range: bytes="
+        guard let ask = lines.first(where: { $0.lowercased().hasPrefix(name) }) else { return nil }
+        let ends = ask.dropFirst(name.count).split(separator: "-", omittingEmptySubsequences: false)
+        guard ends.count == 2, let from = Int(ends[0]) else { return nil }
+        let to = min(Int(ends[1]) ?? size - 1, size - 1)
+        return from >= 0 && from <= to ? from ..< to + 1 : nil
+    }
+
+    private func send(_ link: NWConnection, _ status: String, _ type: String, _ body: Data, _ more: String = "") {
+        let head = "HTTP/1.1 \(status)\r\nContent-Type: \(type)\r\nContent-Length: \(body.count)\r\n\(more)Accept-Ranges: bytes\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n"
         link.send(content: Data(head.utf8) + body, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in link.cancel() })
     }
 }

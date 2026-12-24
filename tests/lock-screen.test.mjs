@@ -5,7 +5,7 @@ import vm from "node:vm";
 
 const file = new URL("../app/js/lock-screen.js", import.meta.url);
 
-const make = ({ safari = true, engine = "soundcloud" } = {}) => {
+const make = ({ platform = "ios", engine = "soundcloud" } = {}) => {
   const heard = new Map();
   const buttons = new Map();
   const world = { sounds: [], places: [], sought: [], now: 0, trusted: 0, order: 0, timers: [], tap: null };
@@ -89,7 +89,7 @@ const make = ({ safari = true, engine = "soundcloud" } = {}) => {
     setPositionState: state => { card.put({ ...state }); world.places.push({ ...state }); }
   };
   const Crystal = {
-    phone: { safari }, audio: media,
+    phone: { platform }, audio: media,
     events: { on: (name, fn) => heard.set(name, fn) },
     player: { playing: () => song, play() {}, pause() {}, next() {}, prev() {}, seek: at => { world.sought.push(at); media.currentTime = at; } }
   };
@@ -267,10 +267,12 @@ test("a video keeps the sound to itself", () => {
   assert.equal(world.hush.paused, true);
 });
 
-test("outside Safari on a phone nothing changes", () => {
-  const world = make({ safari: false });
-  assert.deepEqual(world.sounds, []);
-  assert.equal(world.buttons.size, 0);
+test("on Android and on a computer nothing changes", () => {
+  for (const platform of ["android", null]) {
+    const world = make({ platform });
+    assert.deepEqual(world.sounds, []);
+    assert.equal(world.buttons.size, 0);
+  }
 });
 
 test("a silent sound that breaks at a change of songs is loaded again at once", () => {
