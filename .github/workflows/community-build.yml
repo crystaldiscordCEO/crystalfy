@@ -1,0 +1,28 @@
+name: Crystalfy community Windows build
+on:
+  push:
+    branches: [community-stats-build]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64
+          rustup target add x86_64-pc-windows-gnu
+      - run: ./build-windows.sh
+      - run: |
+          sha256sum dist/Crystalfy-Setup.exe > dist/SHA256SUMS.txt
+          cat dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crystalfy-community-1.2.2
+          path: |
+            dist/Crystalfy-Setup.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
