@@ -116,10 +116,9 @@ final class AppTests: XCTestCase {
     for _ in 0..<20 where ask("Crystal.version", 4).isEmpty { tools.note("not alive yet") }
   }
 
-  func lockButton(_ index: Int, _ name: String, _ wanted: (([String: Any]) -> Bool)) {
-    let row = home.descendants(matching: .any).matching(identifier: "UIA.MediaControls.NowPlaying.TransportControlsView").firstMatch
+  func lockButton(_ labels: [String], _ name: String, _ wanted: (([String: Any]) -> Bool)) {
     for _ in 0..<4 {
-      let button = row.buttons.element(boundBy: index)
+      let button = home.buttons.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
       tools.note("lock screen \(name): \(button.exists ? button.label : "none")")
       if button.exists { button.tap() } else { tools.lock() }
       sleep(6)
@@ -155,13 +154,13 @@ final class AppTests: XCTestCase {
     sleep(4)
     tools.wake("lock-1")
     beat("locked")
-    lockButton(1, "pause") { $0["paused"] as? Bool == true }
+    lockButton(["Приостановить", "Пауза"], "pause") { $0["paused"] as? Bool == true }
     sleep(45)
     tools.wake("lock-2")
-    lockButton(1, "play") { $0["paused"] as? Bool == false }
+    lockButton(["Воспроизвести", "Играть", "Воспроизведение"], "play") { $0["paused"] as? Bool == false }
     beat("played again")
     let song = last()["song"] as? String
-    lockButton(2, "next") { $0["song"] as? String != song }
+    lockButton(["Следующая дорожка"], "next") { $0["song"] as? String != song }
     beat("next song")
     tools.shot("lock-9", home)
     tools.note("done")
