@@ -1,0 +1,352 @@
+05:31:26 test not alive yet
+05:31:30 test not alive yet
+05:31:36 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+05:31:36 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+05:31:36 app answer 1798090292x3 1.2.1
+05:31:36 app answer 1798090296x4 1.2.1
+05:31:36 app answer 1798090296x5 1.2.1
+05:31:37 app answer 1798090297x6 1.2.1
+05:31:37 app answer 1798090297x7 1.2.1
+05:31:37 app answer 1798090297x8 1.2.1
+05:31:38 app answer 1798090298x9 1.2.1
+05:31:38 app answer 1798090298x10 1.2.1
+05:31:38 app answer 1798090298x11 1.2.1
+05:31:39 app answer 1798090299x12 1.2.1
+05:31:39 app answer 1798090299x13 1.2.1
+05:31:39 app answer 1798090299x14 1.2.1
+05:31:40 app answer 1798090299x15 1.2.1
+05:31:40 app answer 1798090300x16 1.2.1
+05:31:40 app answer 1798090300x17 1.2.1
+05:31:41 app answer 1798090300x18 1.2.1
+05:31:41 app answer 1798090301x19 1.2.1
+05:31:41 app answer 1798090301x20 1.2.1
+05:31:42 app answer 1798090301x21 calm
+05:31:42 test calm
+05:31:42 app answer 1798090302x22 206 bytes 2-5/21402 4
+05:31:42 test part of a file: 206 bytes 2-5/21402 4
+05:31:43 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+05:31:45 app answer 1798090303x23 Кино | Кино | Спокойная ночь | Кино | Перемотка — Старое Кино (Peremotka — Staroe Kino) | Перемотка – Старое кино
+05:31:45 app {"version":"1.2.1","paused":true,"time":0,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:31:45 test songs Кино | Кино | Спокойная ночь | Кино | Перемотка — Старое Кино (Peremotka — Staroe Kino) | Перемотка – Старое кино
+05:31:48 app event trackchange
+05:31:49 app event play
+05:31:53 app {"version":"1.2.1","paused":false,"time":0,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:32:01 app event play
+05:32:03 app {"version":"1.2.1","paused":false,"time":1,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:32:06 app {"version":"1.2.1","paused":false,"time":9,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:32:10 app {"version":"1.2.1","paused":false,"time":15,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:32:12 app {"version":"1.2.1","paused":false,"time":16,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:32:13 app {"version":"1.2.1","paused":false,"time":18,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:32:14 app {"version":"1.2.1","paused":false,"time":20,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:32:15 test in front: Кино 9 -> Кино 20 paused 0 hidden 0
+05:32:15 app {"version":"1.2.1","paused":false,"time":21,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:32:22 test home pressed
+05:32:22 app {"version":"1.2.1","paused":false,"time":24,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:32:23 app {"version":"1.2.1","paused":false,"time":29,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:32:25 app {"version":"1.2.1","paused":false,"time":30,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:32:25 app {"version":"1.2.1","paused":false,"time":32,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:32:26 app {"version":"1.2.1","paused":false,"time":32,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:28 app {"version":"1.2.1","paused":false,"time":33,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:29 app {"version":"1.2.1","paused":false,"time":34,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:29 app chime made suspended hidden true
+05:32:29 app chime ring true
+05:32:29 app chime is running hidden true
+05:32:30 app {"version":"1.2.1","paused":false,"time":35,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:30 app chime is interrupted hidden true
+05:32:31 app {"version":"1.2.1","paused":false,"time":36,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:32 app {"version":"1.2.1","paused":false,"time":37,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:33 app {"version":"1.2.1","paused":false,"time":38,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:36 app {"version":"1.2.1","paused":false,"time":39,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:36 app {"version":"1.2.1","paused":false,"time":41,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:38 app {"version":"1.2.1","paused":false,"time":42,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:39 app {"version":"1.2.1","paused":false,"time":44,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:40 app {"version":"1.2.1","paused":false,"time":45,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:41 app {"version":"1.2.1","paused":false,"time":46,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:42 app {"version":"1.2.1","paused":false,"time":47,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:43 app {"version":"1.2.1","paused":false,"time":48,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:44 app {"version":"1.2.1","paused":false,"time":49,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:48 app chime is running hidden true
+05:32:48 app chime ring true
+05:32:52 test behind: Кино 41 -> Кино 49 paused 0 hidden 1
+05:32:52 app chime is suspended hidden true
+05:32:53 app {"version":"1.2.1","paused":false,"time":57,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:54 app {"version":"1.2.1","paused":false,"time":59,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:55 app {"version":"1.2.1","paused":false,"time":60,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:56 app {"version":"1.2.1","paused":false,"time":61,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:32:57 app {"version":"1.2.1","paused":false,"time":62,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:36:50 app {"version":"1.2.1","paused":false,"time":63,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:37:06 app chime ring true
+05:37:06 app chime is running hidden true
+05:37:07 app chime is interrupted hidden true
+05:37:07 app chime ring true
+05:37:07 app chime is suspended hidden true
+05:37:07 app chime ring true
+05:37:07 app chime is interrupted hidden true
+05:37:08 app chime is running hidden true
+05:37:09 app chime is suspended hidden true
+05:37:09 app chime is running hidden true
+05:37:09 app chime is running hidden true
+05:37:09 app chime ring true
+05:37:09 app chime ring true
+05:37:09 app chime is running hidden true
+05:37:09 app chime ring true
+05:37:09 app chime is running hidden true
+05:37:09 app chime is suspended hidden true
+05:37:09 app event pause
+05:37:09 app chime ring true
+05:37:09 app chime is running hidden true
+05:37:09 app chime is interrupted hidden true
+05:37:09 app chime ring true
+05:37:10 app chime is running hidden true
+05:37:10 app chime is suspended hidden true
+05:37:10 app chime ring true
+05:37:10 app chime is running hidden true
+05:37:10 app chime is suspended hidden true
+05:37:10 app chime ring true
+05:37:10 app chime is interrupted hidden true
+05:37:10 app chime is running hidden true
+05:37:10 app chime is suspended hidden true
+05:37:10 app chime ring true
+05:37:10 app chime is suspended hidden true
+05:37:10 app chime ring true
+05:37:10 app chime ring true
+05:37:10 app chime is suspended hidden true
+05:37:10 app chime is running hidden true
+05:37:10 app chime is running hidden true
+05:37:10 app chime is suspended hidden true
+05:37:10 app chime ring true
+05:37:10 app chime is running hidden true
+05:37:10 app chime is suspended hidden true
+05:37:10 app chime ring true
+05:37:10 app chime is running hidden true
+05:37:11 app chime is suspended hidden true
+05:37:11 app chime ring true
+05:37:11 app chime is running hidden true
+05:37:11 app {"version":"1.2.1","paused":true,"time":159,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:37:11 app chime is suspended hidden true
+05:37:11 app chime is running hidden true
+05:37:12 test lock screen after pause: paused 1 song Кино time 159
+05:37:15 app chime ring true
+05:37:15 app chime is running hidden true
+05:37:17 app chime is suspended hidden true
+05:37:31 app chime ring true
+05:37:31 app chime is running hidden true
+05:37:33 app chime is suspended hidden true
+05:37:47 app chime ring true
+05:37:47 app chime is running hidden true
+05:37:49 app chime is suspended hidden true
+05:38:03 app chime ring true
+05:38:03 app chime is running hidden true
+05:38:06 app chime is suspended hidden true
+05:38:27 app chime ring true
+05:38:39 app chime is running hidden true
+05:39:00 app chime is interrupted hidden true
+05:39:04 test lock screen play: Воспроизвести
+05:39:04 app chime ring true
+05:39:04 app chime is running hidden true
+05:39:04 test lock screen after play: paused 1 song Кино time 159
+05:39:04 test lock screen play: none
+05:39:04 app event play
+05:39:04 app chime ring true
+05:39:05 app chime is running hidden true
+05:39:05 app chime is interrupted hidden true
+05:39:05 app {"version":"1.2.1","paused":false,"time":159,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:39:06 app {"version":"1.2.1","paused":false,"time":173,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:39:06 app event play
+05:39:07 app chime ring true
+05:39:07 app {"version":"1.2.1","paused":false,"time":174,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:39:07 app chime is running hidden true
+05:39:08 app {"version":"1.2.1","paused":false,"time":175,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:39:09 app {"version":"1.2.1","paused":false,"time":176,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:39:09 app chime is suspended hidden true
+05:39:09 test lock screen after play: paused 0 song Кино time 176
+05:39:10 app {"version":"1.2.1","paused":false,"time":177,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:39:11 app {"version":"1.2.1","paused":false,"time":178,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:39:12 app {"version":"1.2.1","paused":false,"time":179,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:39:12 app chime is suspended hidden true
+05:39:13 app {"version":"1.2.1","paused":false,"time":180,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:39:14 app {"version":"1.2.1","paused":false,"time":181,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:39:15 app {"version":"1.2.1","paused":false,"time":182,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:39:16 app {"version":"1.2.1","paused":false,"time":183,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:39:16 app event pause
+05:39:16 app event ended
+05:39:16 app event play
+05:39:22 test played again: Кино 180 -> Кино 183 paused 0 hidden 1
+05:39:22 test lock screen next: none
+05:39:42 app {"version":"1.2.1","paused":false,"time":0,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:39:53 app chime ring true
+05:39:58 app chime is running hidden true
+05:40:04 app chime is interrupted hidden true
+05:40:08 test lock screen after next: paused 0 song Кино time 183
+05:40:08 app event play
+05:40:14 app event play
+05:40:31 app chime ring true
+05:40:33 app chime is running hidden true
+05:40:38 app chime is suspended hidden true
+05:40:43 app {"version":"1.2.1","paused":false,"time":10,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:40:46 app chime ring true
+05:40:48 app chime is running hidden true
+05:40:48 app event trackchange
+05:40:50 app chime is suspended hidden true
+05:41:00 app chime is running hidden true
+05:41:17 app chime is interrupted hidden true
+05:41:17 app chime ring true
+05:41:19 app chime is running hidden true
+05:41:19 app chime ring true
+05:41:20 app chime is suspended hidden true
+05:41:20 app chime ring true
+05:41:20 app chime is running hidden true
+05:41:20 app chime is interrupted hidden true
+05:41:20 app {"version":"1.2.1","paused":false,"time":69,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:41:20 app chime ring true
+05:41:20 app chime is running hidden true
+05:41:20 app chime is suspended hidden true
+05:41:21 app chime ring true
+05:41:21 app chime is running hidden true
+05:41:21 app {"version":"1.2.1","paused":false,"time":106,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:41:22 app chime is interrupted hidden true
+05:41:22 app {"version":"1.2.1","paused":false,"time":107,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:41:25 app {"version":"1.2.1","paused":false,"time":108,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:41:27 app {"version":"1.2.1","paused":false,"time":111,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:41:28 app {"version":"1.2.1","paused":false,"time":113,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:41:35 app {"version":"1.2.1","paused":false,"time":114,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:42:07 test not alive yet
+05:42:12 test not alive yet
+05:42:14 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+05:42:15 app {"version":"1.2.1","paused":true,"time":0,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:42:15 app answer 1798090932x3 1.2.1
+05:42:16 app answer 1798090935x4 1.2.1
+05:42:16 app answer 1798090936x5 1.2.1
+05:42:17 app answer 1798090937x6 1.2.1
+05:42:17 app answer 1798090937x7 1.2.1
+05:42:17 app answer 1798090937x8 1.2.1
+05:42:18 app answer 1798090938x9 1.2.1
+05:42:18 app answer 1798090938x10 1.2.1
+05:42:18 app answer 1798090938x11 1.2.1
+05:42:19 app answer 1798090938x12 1.2.1
+05:42:19 app answer 1798090939x13 1.2.1
+05:42:19 app answer 1798090939x14 1.2.1
+05:42:19 app answer 1798090939x15 1.2.1
+05:42:20 app answer 1798090940x16 1.2.1
+05:42:20 app answer 1798090940x17 1.2.1
+05:42:20 app answer 1798090940x18 1.2.1
+05:42:21 app answer 1798090941x19 1.2.1
+05:42:21 app answer 1798090941x20 1.2.1
+05:42:21 app answer 1798090941x21 calm
+05:42:21 test calm
+05:42:22 app answer 1798090941x22 206 bytes 2-5/21402 4
+05:42:22 test part of a file: 206 bytes 2-5/21402 4
+05:42:22 app {"version":"1.2.1","paused":true,"time":0,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:42:24 app answer 1798090942x23 Кино | Кино | Спокойная ночь | Кино | Перемотка — Старое Кино (Peremotka — Staroe Kino) | Перемотка – Старое кино
+05:42:24 test songs Кино | Кино | Спокойная ночь | Кино | Перемотка — Старое Кино (Peremotka — Staroe Kino) | Перемотка – Старое кино
+05:42:27 app event trackchange
+05:42:30 app event play
+05:42:30 app {"version":"1.2.1","paused":false,"time":0,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:42:35 app event play
+05:42:35 app {"version":"1.2.1","paused":false,"time":1,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:42:35 app {"version":"1.2.1","paused":false,"time":3,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:42:40 app {"version":"1.2.1","paused":false,"time":4,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:42:42 app {"version":"1.2.1","paused":false,"time":9,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:42:43 app {"version":"1.2.1","paused":false,"time":11,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:42:43 test in front: Кино 3 -> Кино 11 paused 0 hidden 0
+05:42:46 app {"version":"1.2.1","paused":false,"time":12,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:42:49 test home pressed
+05:42:49 app {"version":"1.2.1","paused":false,"time":15,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:42:50 app {"version":"1.2.1","paused":false,"time":18,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+05:42:53 app {"version":"1.2.1","paused":false,"time":19,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:42:54 app {"version":"1.2.1","paused":false,"time":21,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:42:55 app {"version":"1.2.1","paused":false,"time":22,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:42:56 app {"version":"1.2.1","paused":false,"time":23,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:42:57 app {"version":"1.2.1","paused":false,"time":24,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:42:57 app chime made suspended hidden true
+05:42:57 app chime ring true
+05:42:58 app chime is running hidden true
+05:42:58 app chime is interrupted hidden true
+05:42:58 app {"version":"1.2.1","paused":false,"time":25,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:42:59 app {"version":"1.2.1","paused":false,"time":26,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:00 app {"version":"1.2.1","paused":false,"time":27,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:01 app {"version":"1.2.1","paused":false,"time":28,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:02 app {"version":"1.2.1","paused":false,"time":29,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:03 app {"version":"1.2.1","paused":false,"time":30,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:04 app {"version":"1.2.1","paused":false,"time":31,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:05 app {"version":"1.2.1","paused":false,"time":32,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:06 app {"version":"1.2.1","paused":false,"time":33,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:07 app {"version":"1.2.1","paused":false,"time":34,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:08 app {"version":"1.2.1","paused":false,"time":35,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:09 app {"version":"1.2.1","paused":false,"time":36,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:10 app {"version":"1.2.1","paused":false,"time":37,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:10 test behind: Кино 29 -> Кино 37 paused 0 hidden 1
+05:43:11 app {"version":"1.2.1","paused":false,"time":38,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:12 app {"version":"1.2.1","paused":false,"time":39,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:12 app chime ring true
+05:43:12 app chime is running hidden true
+05:43:13 app {"version":"1.2.1","paused":false,"time":40,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:14 app {"version":"1.2.1","paused":false,"time":41,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:14 app chime is suspended hidden true
+05:43:15 app {"version":"1.2.1","paused":false,"time":42,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:18 app {"version":"1.2.1","paused":false,"time":43,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:22 app {"version":"1.2.1","paused":false,"time":46,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:32 app {"version":"1.2.1","paused":false,"time":52,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:35 app chime ring true
+05:43:35 app chime is running hidden true
+05:43:35 app chime is interrupted hidden true
+05:43:38 app {"version":"1.2.1","paused":false,"time":63,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:42 app {"version":"1.2.1","paused":false,"time":66,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:50 app chime ring true
+05:43:52 app chime is running hidden true
+05:43:54 app {"version":"1.2.1","paused":false,"time":70,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:54 app chime is suspended hidden true
+05:43:58 app {"version":"1.2.1","paused":false,"time":82,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:43:58 test locked: Кино 66 -> Кино 70 paused 0 hidden 1
+05:44:00 app chime ring true
+05:44:00 app chime is running hidden true
+05:44:00 app chime is interrupted hidden true
+05:44:04 app {"version":"1.2.1","paused":false,"time":86,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:44:08 test lock screen pause: Приостановить
+05:44:08 app {"version":"1.2.1","paused":false,"time":93,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:44:15 app {"version":"1.2.1","paused":false,"time":96,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:44:18 app event pause
+05:44:18 app chime ring true
+05:44:18 app chime is running hidden true
+05:44:18 app chime is suspended hidden true
+05:44:18 app {"version":"1.2.1","paused":true,"time":102,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":true}
+05:44:21 test lock screen after pause: paused 1 song Кино time 102
+05:44:35 app chime ring true
+05:44:48 app chime is running hidden true
+05:44:50 app chime is interrupted hidden true
+05:44:50 app chime ring true
+05:44:52 app chime is running hidden true
+05:44:55 app chime is suspended hidden true
+05:45:04 app chime ring true
+05:45:06 app chime is running hidden true
+05:45:07 app chime is suspended hidden true
+05:45:19 app chime ring true
+05:45:21 app chime is running hidden true
+05:45:22 app chime is interrupted hidden true
+05:45:34 app chime ring true
+05:45:34 app chime is running hidden true
+05:45:36 app chime is suspended hidden true
+05:45:38 test the screen is dark
+05:45:52 app chime ring true
+05:46:00 app chime is running hidden true
+05:46:06 test lock screen play: Воспроизвести
+05:46:19 test lock screen after play: paused 1 song Кино time 102
+05:46:23 test lock screen play: Воспроизвести
+05:46:33 test lock screen after play: paused 1 song Кино time 102
+05:46:37 test lock screen play: Воспроизвести
+05:46:43 app chime is suspended hidden true
+05:46:47 test lock screen after play: paused 1 song Кино time 102
+05:46:51 test lock screen play: Воспроизвести
+05:47:02 test lock screen after play: paused 1 song Кино time 102
+05:47:22 test played again: Кино 102 -> Кино 102 paused 1 hidden 1
+05:47:25 test lock screen next: Следующая дорожка
+05:47:33 test lock screen after next: paused 1 song Кино time 102
+05:47:37 test lock screen next: Следующая дорожка
+05:47:47 test lock screen after next: paused 1 song Кино time 102
+05:47:50 test lock screen next: Следующая дорожка
+05:48:01 test lock screen after next: paused 1 song Кино time 102
+05:48:04 test lock screen next: Следующая дорожка
+05:48:14 test lock screen after next: paused 1 song Кино time 102
+05:48:35 test next song: Кино 102 -> Кино 102 paused 1 hidden 1
+05:48:44 test done
+05:55:48 app chime ring true
