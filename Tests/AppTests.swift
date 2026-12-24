@@ -136,6 +136,40 @@ final class AppTests: XCTestCase {
     tools.note("\(name): \(from["song"] ?? "") \(from["time"] ?? "") -> \(to["song"] ?? "") \(to["time"] ?? "") paused \(to["paused"] ?? "") hidden \(to["hidden"] ?? "")")
   }
 
+  func testCards() {
+    continueAfterFailure = true
+    var fresh = true
+    for way in ["order", "touch"] {
+      for rule in ["now", "none", "old", "late", "hidden", "early"] {
+        if fresh {
+          start()
+          alive()
+          tools.note("songs " + ask("song('кино')", 60))
+          until(60, "music") { $0["paused"] as? Bool == false && ($0["time"] as? Int ?? 0) > 2 }
+          fresh = false
+        }
+        _ = ask("localStorage.rule = '\(rule)'")
+        sleep(2)
+        start()
+        alive()
+        _ = ask("calm()")
+        tools.note("TRY \(rule) \(way) rule \(ask("localStorage.rule")) song \(last()["song"] ?? "")")
+        if way == "order" { _ = ask("song('кино')", 60) } else { touch("#playBtn") }
+        until(40, "music") { $0["paused"] as? Bool == false }
+        sleep(9)
+        tools.lock()
+        sleep(4)
+        tools.wake("card-\(way)-\(rule)")
+        let button = home.buttons.matching(NSPredicate(format: "label IN %@", ["Приостановить", "Пауза"])).firstMatch
+        let there = button.waitForExistence(timeout: 5)
+        if there { button.tap() }
+        sleep(3)
+        tools.note("CARD \(rule) \(way) \(there ? "yes" : "NO") paused after a press \(last()["paused"] ?? "") time \(last()["time"] ?? "")")
+      }
+    }
+    tools.note("done")
+  }
+
   func testLock() {
     continueAfterFailure = true
     start()

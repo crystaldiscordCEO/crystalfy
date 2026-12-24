@@ -1,11 +1,11 @@
-name: phone final
+name: phone card
 on:
   push:
-    branches: [phone-final]
+    branches: [phone-card]
 permissions:
   contents: write
 concurrency:
-  group: phone-final
+  group: phone-card
   cancel-in-progress: true
 jobs:
   app:
@@ -13,8 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: p16, ios: "26", on: macos-15, ipa: "no", tests: testLock testRenew }
-          - { name: p17, ios: "18", on: macos-15, ipa: "no", tests: testLock }
+          - { name: p20, ios: "26", on: macos-15, ipa: "no", tests: testCards }
+          - { name: p21, ios: "26", on: macos-26, ipa: "no", tests: testCards }
+          - { name: p22, ios: "18", on: macos-15, ipa: "no", tests: testCards }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 75
     steps:
@@ -27,6 +28,10 @@ jobs:
           git fetch -q --depth 1 origin iphone-app
           git worktree add -q /tmp/player FETCH_HEAD
           git -C /tmp/player rev-parse HEAD | tee /tmp/shots/player.txt
+          cp gate.js /tmp/player/app/js/gate.js
+          perl -pi -e 's|<script src="js/shell.js">|<script src="js/gate.js"></script>\n<script src="js/shell.js">|' /tmp/player/app/index.html
+          perl -pi -e 's|if \(ios\) return ios|if (ios \&\& cmd === "playing" \&\& !window.gate(args)) return Promise.resolve(null);\n    if (ios) return ios|' /tmp/player/app/js/shell.js
+          grep -c "gate" /tmp/player/app/index.html /tmp/player/app/js/shell.js
           runtime="$(xcrun simctl list runtimes -j | jq -r '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS ${{ matrix.ios }}")))]|sort_by(.version|split(".")|map(tonumber))|last|.identifier')"
           echo "$runtime" | tee /tmp/shots/runtime.txt
           id="$(xcrun simctl create probe "iPhone 16" "$runtime")"
@@ -77,10 +82,14 @@ jobs:
       - run: |
           (while sleep 90; do bash /tmp/share.sh || true; done) &
           loop=$!
+          xcrun simctl spawn "$ID" log stream --level debug --style compact --predicate '(process == "mediaremoted" OR process == "Crystalfy" OR process BEGINSWITH "com.apple.WebKit") AND (subsystem == "com.apple.coremedia" OR subsystem == "com.apple.amp.mediaremote" OR subsystem CONTAINS "mediaexperience" OR subsystem CONTAINS "coreaudio" OR subsystem CONTAINS "avfaudio" OR sender CONTAINS "MediaExperience" OR sender CONTAINS "AVFAudio" OR sender CONTAINS "AudioSession" OR category IN {"Media", "MediaSession", "NowPlaying", "MediaRemote"})' > /tmp/device.log 2>&1 &
+          stream=$!
           for test in ${{ matrix.tests }}; do
             xcodebuild test-without-building -retry-tests-on-failure -test-iterations 2 -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/AppTests/$test 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee -a /tmp/shots/log.txt
-            xcrun simctl spawn "$ID" log show --last 12m --style compact --predicate '(process == "runningboardd" OR process == "mediaremoted" OR process == "SpringBoard" OR process == "audiomxd" OR process == "mediaserverd") AND eventMessage CONTAINS[c] "crystalfy"' 2>/dev/null | tail -4000 | cut -c1-420 | gzip > "/tmp/shots/device-$test.txt.gz" || true
           done
+          kill $stream || true
+          ls -la /tmp/device.log
+          cut -c1-360 /tmp/device.log | grep -v "NOT Posting\|Posted Active\|playbackQueue\|contentItem" | head -c 90000000 | gzip > /tmp/shots/device.txt.gz || true
           kill $loop
           sleep 5
           bash /tmp/share.sh

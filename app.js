@@ -10,7 +10,7 @@
       this.addEventListener("statechange", () => send("chime is " + this.state + " hidden " + document.hidden));
     }
   };
-  setInterval(() => { if (document.hidden) send("chime ring " + Crystal.chime.ring("message")); }, 15000);
+  setInterval(() => { if (document.hidden && !localStorage.rule) send("chime ring " + Crystal.chime.ring("message")); }, 15000);
   ["trackchange", "play", "pause", "ended"].forEach(name => Crystal.events.on(name, () => send("event " + name)));
   window.spot = (selector, words = "") => {
     const has = x => x.textContent.toLowerCase().includes(words.toLowerCase());
