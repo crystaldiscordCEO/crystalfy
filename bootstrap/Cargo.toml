@@ -1,6 +1,6 @@
 [package]
 name = "crystalfy-bootstrap"
-version = "1.2.3"
+version = "1.2.4"
 description = "Crystalfy Setup"
 edition = "2021"
 
