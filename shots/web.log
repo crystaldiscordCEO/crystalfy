@@ -1,0 +1,52 @@
+06:46:56 test not alive yet
+06:47:03 test not alive yet
+06:47:07 test not alive yet
+06:47:08 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+06:47:09 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+06:47:09 app answer 1798094827x4 1.2.1
+06:47:12 app answer 1798094829x5 1.2.1
+06:47:13 app answer 1798094832x6 1.2.1
+06:47:14 app answer 1798094833x7 1.2.1
+06:47:14 app answer 1798094834x8 1.2.1
+06:47:14 app answer 1798094834x9 1.2.1
+06:47:14 app answer 1798094834x10 1.2.1
+06:47:15 app answer 1798094835x11 1.2.1
+06:47:15 app answer 1798094835x12 1.2.1
+06:47:15 app answer 1798094835x13 1.2.1
+06:47:16 app answer 1798094836x14 1.2.1
+06:47:16 app answer 1798094836x15 1.2.1
+06:47:16 app answer 1798094836x16 1.2.1
+06:47:17 app answer 1798094836x17 1.2.1
+06:47:17 app answer 1798094837x18 1.2.1
+06:47:17 app answer 1798094837x19 1.2.1
+06:47:17 app answer 1798094837x20 1.2.1
+06:47:18 app answer 1798094838x21 calm
+06:47:19 test calm
+06:47:21 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+06:47:21 app answer 1798094839x22 yes
+06:47:21 test closed yes
+06:47:21 app answer 1798094841x23 149 792
+06:47:25 app chime made suspended hidden false
+06:47:25 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+06:47:25 app chime is running hidden false
+06:47:27 app chime is suspended hidden false
+06:47:31 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"335px","port":"393 852 852 517 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:47:32 test touch .dock [data-view=search]  at 149.0 792.0
+06:47:39 app answer 1798094855x24 212 89
+06:47:51 test touch #search  at 212.0 89.0
+06:48:06 test never came: keyboard closed by its key
+06:48:07 app answer 1798094886x25 undefined
+06:48:09 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+06:48:09 app answer 1798094887x26 339 792
+06:48:11 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":true,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+06:48:11 test touch .dock [data-more]  at 339.0 792.0
+06:48:14 app answer 1798094894x27 197 281
+06:48:18 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"670 714","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+06:48:18 test touch #newPlaylist  at 197.0 281.0
+06:48:19 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":1,"typing":true,"keys":"335px","port":"393 852 852 517 0 1","scroll":0,"top":0,"field":"369 413","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:48:23 app answer 1798094902x28 113 210
+06:48:25 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":1,"typing":true,"keys":"335px","port":"393 852 852 517 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:48:27 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":1,"typing":true,"keys":"335px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:48:28 test touch .modal * Выбрать аватарку at 113.0 210.0
+06:48:28 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+06:48:33 test done
