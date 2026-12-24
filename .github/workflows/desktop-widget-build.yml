@@ -1,0 +1,31 @@
+name: Crystal Desktop widget test build
+on:
+  push:
+    branches: [desktop-widget-test]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/*.test.mjs
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64
+      - run: rustup target add x86_64-pc-windows-gnu
+      - run: cargo build --release -p crystalfy --features tauri/custom-protocol --target x86_64-pc-windows-gnu
+      - run: |
+          mkdir -p widget-output
+          cp target/x86_64-pc-windows-gnu/release/crystalfy.exe widget-output/Crystalfy.exe
+          cp target/x86_64-pc-windows-gnu/release/WebView2Loader.dll widget-output/WebView2Loader.dll
+          cd widget-output
+          sha256sum Crystalfy.exe WebView2Loader.dll > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crystalfy-desktop-widget
+          path: widget-output/
+          if-no-files-found: error

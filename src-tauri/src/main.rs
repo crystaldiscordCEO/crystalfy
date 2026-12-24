@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod discord;
+mod desktop_widget;
 mod files;
 mod friends;
 mod icon;
@@ -210,8 +211,9 @@ fn main() {
         .expect("http client");
 
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
             show_main(app);
+            desktop_widget::DesktopWidget::request(app, &args);
         }))
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
@@ -221,6 +223,7 @@ fn main() {
         .manage(update::Pending::default())
         .manage(level::Meter::default())
         .manage(CloseToTray(AtomicBool::new(true)))
+        .manage(desktop_widget::DesktopWidget::new())
         .setup(|app| {
             #[cfg(target_os = "linux")]
             if !linux::has_tray_library() {
@@ -242,6 +245,8 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             net_fetch,
+            desktop_widget::desktop_widget_request,
+            desktop_widget::desktop_widget_set,
             friends::friend_request,
             friends::friend_respond,
             friends::friend_remove,

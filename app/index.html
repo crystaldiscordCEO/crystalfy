@@ -6,12 +6,14 @@
 <title translate="no">Crystalfy</title>
 <link rel="icon" href="assets/crystal-64.png">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/desktop-widget.css">
 </head>
 <body data-theme="crystal">
 <script src="js/lang.js"></script>
 <div class="backdrop" id="backdrop"></div>
 <div class="titlebar" id="titlebar" hidden>
   <div class="tb-drag" data-tauri-drag-region></div>
+  <button class="update-btn" id="desktopWidgetToggle" hidden title="Режим рабочего стола">Виджет</button>
   <button class="update-btn" id="updateBtn" title="Проверить, есть ли новая версия"><i></i><span>Обновить</span></button>
   <button class="tb-btn" data-win="min" title="Свернуть"><svg viewBox="0 0 24 24"><path d="M6 11.5h12v1H6z"/></svg></button>
   <button class="tb-btn" data-win="max" title="Развернуть"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7zm1 1v8h8V8z"/></svg></button>
@@ -26,6 +28,7 @@
     </button>
     <div class="topbar-right"><div class="stats" id="stats"></div><div class="social-top" id="socialTop"></div></div>
   </header>
+  <nav class="desktop-widget-nav" id="desktopWidgetNav" hidden aria-label="Мини-плеер"><button data-widget-view="library">Медиатека</button><button data-widget-view="search">Поиск</button><button data-widget-view="profile">Профиль</button><button data-widget-view="home">Главная</button></nav>
   <aside class="sidebar">
     <div class="brand">
       <img src="assets/crystal-64.png" alt="">
@@ -219,5 +222,6 @@
 <script src="js/native.js"></script>
 <script src="js/updater.js"></script>
 <script src="js/boot.js"></script>
+<script src="js/desktop-widget.js"></script>
 </body>
 </html>

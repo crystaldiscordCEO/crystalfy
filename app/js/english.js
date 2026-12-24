@@ -12,6 +12,11 @@ CRYSTALFY_LANG.learn({
   phrases: {
     "Проверить, есть ли новая версия": "Check for a new version",
     "Свернуть": "Minimize",
+    "Виджет": "Widget",
+    "Режим рабочего стола": "Desktop widget mode",
+    "Вернуться к полному плееру": "Return to full player",
+    "Полный плеер": "Full player",
+    "Не удалось переключить режим рабочего стола": "Could not switch desktop widget mode",
     "Развернуть": "Maximize",
     "Закрыть": "Close",
     "Артист, название или слова из песни": "Artist, title or words from a song",
