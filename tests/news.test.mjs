@@ -5,7 +5,7 @@ import vm from "node:vm";
 
 const shown = [];
 const page = { createElement: () => ({ setAttribute() {} }), addEventListener() {}, body: { appendChild: box => shown.push(box.innerHTML) } };
-const Crystal = { ui: { esc: String }, plus: { active: () => true, tag: "" }, registry: { pages: new Map([["together", {}]]) } };
+const Crystal = { ui: { esc: String }, plus: { active: () => true, tag: "" }, registry: { pages: new Map([["together", {}]]), tabs: new Map([["queue", {}]]) } };
 vm.runInContext(fs.readFileSync(new URL("../app/js/news.js", import.meta.url), "utf8"), vm.createContext({ Crystal, document: page }));
 const { since, show } = Crystal.news;
 const titles = (from, to) => Array.from(since(from, to), ([, title]) => title);
@@ -37,4 +37,12 @@ test("news about a page that is not on this device stay out", () => {
   assert.equal(show("1.2.0", "1.1.9"), true);
   assert.match(shown[0], /page:together/);
   assert.doesNotMatch(shown[0], /page:icon/);
+});
+
+test("news about a tab that is not on this device stay out", () => {
+  shown.length = 0;
+  assert.equal(show("1.2.3", "1.2.2"), false);
+  assert.equal(show("1.1.0", "1.0.1"), true);
+  assert.match(shown[0], /panel:queue/);
+  assert.doesNotMatch(shown[0], /panel:lyrics/);
 });

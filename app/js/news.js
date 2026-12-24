@@ -5,6 +5,9 @@ Crystal.news = (() => {
   const { esc } = ui;
   const MOST = 6;
   const NEWS = {
+    "1.2.3": [
+      ["panel:eq", "Эквалайзер работает на SoundCloud", "Полосы и пресеты меняют звук почти любой песни. Исключение одно, YouTube: его правила запрещают плеерам трогать звук"]
+    ],
     "1.2.2": [
       ["home", "Сообщество сейчас", "Посмотри, сколько аккаунтов слушают музыку, в сети и офлайн, и когда появился последний аккаунт. Только общие цифры без личных данных"]
     ],
@@ -88,7 +91,8 @@ Crystal.news = (() => {
     .slice(0, MOST);
 
   const show = (version, before) => {
-    const here = ([to]) => !to.startsWith("page:") || registry.pages.has(to.slice(5));
+    const homes = { page: registry.pages, panel: registry.tabs };
+    const here = ([to]) => { const [place, name] = to.split(":"); return homes[place]?.has(name) ?? true; };
     const list = since(before, version).filter(here);
     if (!list.length) return false;
     const box = document.createElement("div");
