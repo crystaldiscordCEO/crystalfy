@@ -98,7 +98,8 @@ Crystal.news = (() => {
 
   const show = (version, before) => {
     const homes = { page: registry.pages, panel: registry.tabs };
-    const here = ([to]) => { const [place, name] = to.split(":"); return homes[place]?.has(name) ?? true; };
+    const deaf = !window.__TAURI__ || Crystal.phone?.platform === "ios";
+    const here = ([to]) => { const [place, name] = to.split(":"); return !(deaf && to === "panel:eq") && (homes[place]?.has(name) ?? true); };
     const list = since(before, version).filter(here);
     if (!list.length) return false;
     const box = document.createElement("div");

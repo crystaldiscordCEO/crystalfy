@@ -22,6 +22,7 @@ Crystal.plugin({
       YouTube: "Эта песня играет через YouTube, а его правила запрещают приложениям менять звук. На песнях из SoundCloud и Audius эквалайзер работает.",
       SoundCloud: "До этой песни эквалайзер не достает: она играет в плеере SoundCloud. Поставь последнюю версию приложения Crystalfy, в ней он работает и на таких песнях."
     };
+    const IPHONE = "На iPhone эквалайзер пока не меняет звук. Он работает в Crystalfy для Windows и Android.";
     let gains = [...api.storage.get("gains", PRESETS["Ровно"])];
     let preset = api.storage.get("preset", "Ровно");
     let filters = [];
@@ -76,7 +77,7 @@ Crystal.plugin({
 
     const explain = () => {
       const name = api.player.deaf() ? api.player.outside() : "";
-      const why = name && (SILENT[name] || `Эквалайзер на эту песню не действует: она играет в плеере ${name}, а он менять звук не дает.`);
+      const why = Crystal.phone?.platform === "ios" ? IPHONE : name && (SILENT[name] || `Эквалайзер на эту песню не действует: она играет в плеере ${name}, а он менять звук не дает.`);
       $$(".eq").forEach(el => {
         el.classList.toggle("deaf", !!why);
         el.querySelector(".eq-note").textContent = why;

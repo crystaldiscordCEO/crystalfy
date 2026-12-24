@@ -6,7 +6,7 @@ import vm from "node:vm";
 const SCRIPT = fs.readFileSync(new URL("../app/plugins/equalizer.js", import.meta.url), "utf8");
 const plain = value => JSON.parse(JSON.stringify(value));
 
-const world = ({ saved = {}, song = "", deaf = false } = {}) => {
+const world = ({ saved = {}, song = "", deaf = false, phone } = {}) => {
   const toned = [];
   const kept = {};
   const watched = {};
@@ -35,7 +35,7 @@ const world = ({ saved = {}, song = "", deaf = false } = {}) => {
     on: (name, fn) => { on[name] = fn; },
     onDispose: fn => ends.push(fn)
   };
-  vm.runInNewContext(SCRIPT, { Crystal: { plugin: p => { plugin = p; } }, BiquadFilterNode });
+  vm.runInNewContext(SCRIPT, { Crystal: { plugin: p => { plugin = p; }, phone }, BiquadFilterNode });
   plugin.start.call(plugin, api);
   const el = {};
   tab.render(el);
@@ -116,6 +116,15 @@ test("a song from YouTube says why the bands are silent", () => {
 test("any other player that keeps its sound to itself is named", () => {
   const w = world({ song: "Мой плеер", deaf: true });
   assert.match(w.note.textContent, /Мой плеер/);
+});
+
+test("an iPhone says that the bands are silent there, whatever plays", () => {
+  for (const w of [world({ phone: { platform: "ios" } }), world({ phone: { platform: "ios" }, song: "SoundCloud", deaf: true })]) {
+    assert.match(w.note.textContent, /На iPhone/);
+    assert.doesNotMatch(w.note.textContent, /последнюю версию/);
+    assert.equal(w.classes.has("deaf"), true);
+  }
+  assert.equal(world({ phone: { platform: "android" } }).note.textContent, "");
 });
 
 test("the description no longer says that SoundCloud is out of reach", () => {

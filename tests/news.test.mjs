@@ -4,9 +4,10 @@ import test from "node:test";
 import vm from "node:vm";
 
 const shown = [];
+const device = {};
 const page = { createElement: () => ({ setAttribute() {} }), addEventListener() {}, body: { appendChild: box => shown.push(box.innerHTML) } };
 const Crystal = { ui: { esc: String }, plus: { active: () => true, tag: "" }, registry: { pages: new Map([["together", {}]]), tabs: new Map([["queue", {}]]) } };
-vm.runInContext(fs.readFileSync(new URL("../app/js/news.js", import.meta.url), "utf8"), vm.createContext({ Crystal, document: page }));
+vm.runInContext(fs.readFileSync(new URL("../app/js/news.js", import.meta.url), "utf8"), vm.createContext({ Crystal, document: page, window: device }));
 const { since, show } = Crystal.news;
 const titles = (from, to) => Array.from(since(from, to), ([, title]) => title);
 
@@ -45,4 +46,19 @@ test("news about a tab that is not on this device stay out", () => {
   assert.equal(show("1.1.0", "1.0.1"), true);
   assert.match(shown[0], /panel:queue/);
   assert.doesNotMatch(shown[0], /panel:lyrics/);
+});
+
+test("the equalizer is praised only where it reaches SoundCloud", () => {
+  Crystal.registry.tabs.set("eq", {});
+  const told = (platform, native) => {
+    shown.length = 0;
+    Crystal.phone = { platform };
+    device.__TAURI__ = native ? {} : undefined;
+    return show("1.2.4", "1.2.3");
+  };
+  assert.equal(told(null, true), true);
+  assert.equal(told("android", true), true);
+  assert.equal(told("ios", true), false);
+  assert.equal(told("ios", false), false);
+  assert.equal(told(null, false), false);
 });
