@@ -1,0 +1,77 @@
+Test Case '-[ProbeUITests.AppTests testFresh]' started.
+2026-12-24 07:17:27.342143+0000 ProbeUITests-Runner[13731:42502] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:17:38.039644+0000 ProbeUITests-Runner[13731:42615] [connection] nw_endpoint_flow_failed_with_error [C2.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:18:38.329397+0000 ProbeUITests-Runner[13731:45660] [connection] nw_endpoint_flow_failed_with_error [C3.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[ProbeUITests.AppTests testFresh]' passed (85.803 seconds).
+Test Suite 'AppTests' passed at 2026-12-24 07:18:43.879.
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-24 07:18:43.880.
+Test Suite 'Selected tests' passed at 2026-12-24 07:18:43.880.
+Test Case '-[ProbeUITests.AppTests testFresh]' started.
+2026-12-24 07:20:34.360746+0000 ProbeUITests-Runner[16871:54597] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:21:09.175425+0000 ProbeUITests-Runner[16871:54597] [connection] nw_endpoint_flow_failed_with_error [C2.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[ProbeUITests.AppTests testFresh]' passed (54.968 seconds).
+Test Suite 'AppTests' passed at 2026-12-24 07:21:09.758.
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-24 07:21:09.758.
+Test Suite 'Selected tests' passed at 2026-12-24 07:21:09.760.
+Test Case '-[ProbeUITests.AppTests testFresh]' started.
+2026-12-24 07:22:09.798552+0000 ProbeUITests-Runner[20599:62567] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:22:18.474616+0000 ProbeUITests-Runner[20599:62411] [connection] nw_endpoint_flow_failed_with_error [C2.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:22:50.578596+0000 ProbeUITests-Runner[20599:66986] [connection] nw_endpoint_flow_failed_with_error [C3.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[ProbeUITests.AppTests testFresh]' passed (52.409 seconds).
+Test Suite 'AppTests' passed at 2026-12-24 07:22:51.084.
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-24 07:22:51.084.
+Test Suite 'Selected tests' passed at 2026-12-24 07:22:51.085.
+Test Case '-[ProbeUITests.AppTests testFresh]' started.
+2026-12-24 07:23:39.659805+0000 ProbeUITests-Runner[23884:71438] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:24:11.878567+0000 ProbeUITests-Runner[23884:71438] [connection] nw_endpoint_flow_failed_with_error [C2.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[ProbeUITests.AppTests testFresh]' passed (50.421 seconds).
+Test Suite 'AppTests' passed at 2026-12-24 07:24:13.494.
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-24 07:24:13.497.
+Test Suite 'Selected tests' passed at 2026-12-24 07:24:13.498.
+Test Case '-[ProbeUITests.AppTests testFresh]' started.
+2026-12-24 07:25:19.776249+0000 ProbeUITests-Runner[27489:81221] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:25:28.149761+0000 ProbeUITests-Runner[27489:81222] [connection] nw_endpoint_flow_failed_with_error [C2.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:26:01.791548+0000 ProbeUITests-Runner[27489:85618] [connection] nw_endpoint_flow_failed_with_error [C3.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[ProbeUITests.AppTests testFresh]' passed (52.024 seconds).
+Test Suite 'AppTests' passed at 2026-12-24 07:26:02.604.
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-24 07:26:02.605.
+Test Suite 'Selected tests' passed at 2026-12-24 07:26:02.606.
+Test Case '-[ProbeUITests.AppTests testFresh]' started.
+2026-12-24 07:27:02.501052+0000 ProbeUITests-Runner[31135:91637] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:27:12.383409+0000 ProbeUITests-Runner[31135:91637] [connection] nw_endpoint_flow_failed_with_error [C2.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:27:44.670754+0000 ProbeUITests-Runner[31135:91637] [connection] nw_endpoint_flow_failed_with_error [C3.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[ProbeUITests.AppTests testFresh]' passed (53.240 seconds).
+Test Suite 'AppTests' passed at 2026-12-24 07:27:46.788.
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-24 07:27:46.791.
+Test Suite 'Selected tests' passed at 2026-12-24 07:27:46.791.
+Test Case '-[ProbeUITests.AppTests testFresh]' started.
+2026-12-24 07:29:01.660143+0000 ProbeUITests-Runner[34258:100623] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:29:09.975655+0000 ProbeUITests-Runner[34258:100628] [connection] nw_endpoint_flow_failed_with_error [C2.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:29:42.606594+0000 ProbeUITests-Runner[34258:100621] [connection] nw_endpoint_flow_failed_with_error [C3.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[ProbeUITests.AppTests testFresh]' passed (49.365 seconds).
+Test Suite 'AppTests' passed at 2026-12-24 07:29:43.203.
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-24 07:29:43.205.
+Test Suite 'Selected tests' passed at 2026-12-24 07:29:43.205.
+Test Case '-[ProbeUITests.AppTests testFresh]' started.
+2026-12-24 07:30:45.910327+0000 ProbeUITests-Runner[37831:110365] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:30:54.778707+0000 ProbeUITests-Runner[37831:110365] [connection] nw_endpoint_flow_failed_with_error [C2.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:31:27.974004+0000 ProbeUITests-Runner[37831:114013] [connection] nw_endpoint_flow_failed_with_error [C3.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[ProbeUITests.AppTests testFresh]' passed (51.340 seconds).
+Test Suite 'AppTests' passed at 2026-12-24 07:31:28.404.
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-24 07:31:28.405.
+Test Suite 'Selected tests' passed at 2026-12-24 07:31:28.406.
+Test Case '-[ProbeUITests.AppTests testFresh]' started.
+2026-12-24 07:32:16.952332+0000 ProbeUITests-Runner[41544:120601] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:32:24.830268+0000 ProbeUITests-Runner[41544:120596] [connection] nw_endpoint_flow_failed_with_error [C2.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:32:56.830629+0000 ProbeUITests-Runner[41544:120995] [connection] nw_endpoint_flow_failed_with_error [C3.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[ProbeUITests.AppTests testFresh]' passed (48.682 seconds).
+Test Suite 'AppTests' passed at 2026-12-24 07:32:57.663.
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-24 07:32:57.664.
+Test Suite 'Selected tests' passed at 2026-12-24 07:32:57.664.
+Test Case '-[ProbeUITests.AppTests testFresh]' started.
+2026-12-24 07:34:02.703892+0000 ProbeUITests-Runner[45259:130695] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 07:34:36.345945+0000 ProbeUITests-Runner[45259:132493] [connection] nw_endpoint_flow_failed_with_error [C2.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[ProbeUITests.AppTests testFresh]' passed (49.858 seconds).
+Test Suite 'AppTests' passed at 2026-12-24 07:34:36.957.
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-24 07:34:36.957.
+Test Suite 'Selected tests' passed at 2026-12-24 07:34:36.958.
