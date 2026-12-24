@@ -119,8 +119,9 @@ final class AppTests: XCTestCase {
   func lockButton(_ labels: [String], _ name: String, _ wanted: (([String: Any]) -> Bool)) {
     for _ in 0..<4 {
       let button = home.buttons.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
-      tools.note("lock screen \(name): \(button.exists ? button.label : "none")")
-      if button.exists { button.tap() } else { tools.lock() }
+      let there = button.waitForExistence(timeout: 8)
+      tools.note("lock screen \(name): \(there ? button.label : "none")")
+      if there { button.tap() } else { tools.lock() }
       sleep(6)
       let now = last()
       tools.note("lock screen after \(name): paused \(now["paused"] ?? "") song \(now["song"] ?? "") time \(now["time"] ?? "")")

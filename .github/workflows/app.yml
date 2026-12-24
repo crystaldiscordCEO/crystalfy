@@ -1,11 +1,11 @@
-name: phone awake three
+name: phone last
 on:
   push:
-    branches: [phone-awake-three]
+    branches: [phone-last]
 permissions:
   contents: write
 concurrency:
-  group: phone-awake-three
+  group: phone-last
   cancel-in-progress: true
 jobs:
   app:
@@ -13,9 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: p30, ios: "18", on: macos-15, ipa: "no", tests: testAwake, player: iphone-keeper }
-          - { name: p31, ios: "26", on: macos-15, ipa: "no", tests: testAwake, player: iphone-keeper }
-          - { name: p32, ios: "26", on: macos-26, ipa: "no", tests: testAwake, player: iphone-keeper }
+          - { name: q1, ios: "18", on: macos-15, ipa: "no", tests: "testAwake", player: iphone-keeper }
+          - { name: q2, ios: "26", on: macos-15, ipa: "no", tests: "testAwake testFresh testFresh testFresh testFresh testFresh", player: iphone-keeper }
+          - { name: q3, ios: "26", on: macos-26, ipa: "no", tests: "testAwake testFresh testFresh testFresh testFresh testFresh", player: iphone-keeper }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 75
     steps:
@@ -78,16 +78,27 @@ jobs:
           bash /tmp/share.sh
         env: { TOKEN: "${{ github.token }}", NAME: "${{ matrix.name }}" }
       - run: |
-          (while sleep 90; do bash /tmp/share.sh || true; done) &
+          cat > /tmp/keep.sh <<'END'
+          mkdir -p /tmp/shots/crash
+          cp ~/Library/Logs/DiagnosticReports/*rystalfy* /tmp/shots/crash/ 2>/dev/null
+          cut -c1-360 /tmp/device.log | grep -v "NOT Posting\|Posted Active\|playbackQueue\|contentItem\|audiocomp\|AudioNode\|AudioParam\|setPreferredBufferSize" | head -c 120000000 | gzip > /tmp/device.gz && mv /tmp/device.gz /tmp/shots/device.txt.gz
+          END
+          (while sleep 100; do bash /tmp/keep.sh || true; bash /tmp/share.sh || true; done) &
           loop=$!
-          xcrun simctl spawn "$ID" log stream --level debug --style compact --predicate '(process == "mediaremoted" OR process == "Crystalfy" OR process BEGINSWITH "com.apple.WebKit") AND (subsystem == "com.apple.coremedia" OR subsystem == "com.apple.amp.mediaremote" OR subsystem CONTAINS "mediaexperience" OR subsystem CONTAINS "coreaudio" OR subsystem CONTAINS "avfaudio" OR sender CONTAINS "MediaExperience" OR sender CONTAINS "AVFAudio" OR sender CONTAINS "AudioSession" OR category IN {"Media", "MediaSession", "NowPlaying", "MediaRemote"} OR eventMessage CONTAINS "SILENCE")' > /tmp/device.log 2>&1 &
+          xcrun simctl spawn "$ID" log stream --level debug --style compact --predicate '(process == "runningboardd" AND eventMessage CONTAINS "app.crystalfy.player" AND (eventMessage CONTAINS "erminat" OR eventMessage CONTAINS "exited" OR eventMessage CONTAINS "uspend" OR eventMessage CONTAINS "xpir")) OR (process == "SpringBoard" AND eventMessage CONTAINS "app.crystalfy.player" AND (eventMessage CONTAINS "xited" OR eventMessage CONTAINS "atchdog" OR eventMessage CONTAINS "rash")) OR (process == "mediaremoted" OR process == "Crystalfy" OR process BEGINSWITH "com.apple.WebKit") AND (subsystem == "com.apple.coremedia" OR subsystem == "com.apple.amp.mediaremote" OR subsystem CONTAINS "mediaexperience" OR subsystem CONTAINS "coreaudio" OR subsystem CONTAINS "avfaudio" OR sender CONTAINS "MediaExperience" OR sender CONTAINS "AVFAudio" OR sender CONTAINS "AudioSession" OR category IN {"Media", "MediaSession", "NowPlaying", "MediaRemote"} OR eventMessage CONTAINS "SILENCE")' > /tmp/device.log 2>&1 &
           stream=$!
           for test in ${{ matrix.tests }}; do
-            xcodebuild test-without-building -retry-tests-on-failure -test-iterations 2 -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/AppTests/$test 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee -a /tmp/shots/log.txt
+            curl -s -X POST --data "test NEXT $test" http://localhost:8099/log
+            if [ $test = testFresh ]; then
+              xcrun simctl terminate "$ID" app.crystalfy.player || true
+              xcrun simctl uninstall "$ID" app.crystalfy.player
+              xcrun simctl install "$ID" /tmp/sim/Build/Products/Debug-iphonesimulator/Crystalfy.app
+            fi
+            xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/AppTests/$test 2>&1 | grep -E 'TAP|MISS|error:|Test Case' | tee -a /tmp/shots/log.txt
           done
           kill $stream || true
           ls -la /tmp/device.log
-          cut -c1-360 /tmp/device.log | grep -v "NOT Posting\|Posted Active\|playbackQueue\|contentItem" | head -c 90000000 | gzip > /tmp/shots/device.txt.gz || true
+          bash /tmp/keep.sh || true
           kill $loop
           sleep 5
           bash /tmp/share.sh
