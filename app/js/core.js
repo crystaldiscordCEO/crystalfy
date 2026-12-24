@@ -638,6 +638,7 @@ async function load(autoplay, at = 0) {
   state.lyricIndex = -1;
   applySavedLyrics(t);
   updateNowPlaying();
+  showTime(at);
   showLength(t.duration);
   if (t.preview || t.needsMatch) {
     media.pause();
@@ -685,6 +686,7 @@ async function load(autoplay, at = 0) {
     else audio.removeAttribute("crossorigin");
     audio.src = t.src;
   }
+  showTime(at);
   drawWave();
   events.emit("trackchange", t);
   if (autoplay) await play();
@@ -1953,12 +1955,13 @@ function refreshRows() {
   syncLyrics(true);
 }
 
+function showTime(seconds) { $("#curTime").textContent = fmt(seconds); }
 function showLength(seconds = media.duration || current()?.duration) { $("#durTime").textContent = fmt(seconds); }
 
 function onSeeked() { drawWave(); syncLyrics(true); }
 
 const mediaHandlers = {
-  timeupdate() { reachGoal(); $("#curTime").textContent = fmt(media.currentTime); if (!liveRaf) { drawWave(false); syncLyrics(); } events.emit("time", media.currentTime); },
+  timeupdate() { reachGoal(); showTime(media.currentTime); if (!liveRaf) { drawWave(false); syncLyrics(); } events.emit("time", media.currentTime); },
   seeked: onSeeked,
   durationchange() { showLength(); },
   loadedmetadata() {
@@ -2214,7 +2217,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "1.2.0",
+  version: "1.2.1",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) {

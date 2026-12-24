@@ -62,6 +62,7 @@ Crystal.friends = (() => {
     return `${look}<button class="btn" data-friend-profile-add="${id}">${ICON.add}<span>Добавить в друзья</span></button>`;
   };
   const profileNow = p => (live && live.relation(p.id).kind === "friend" ? view.now(live.activity(p.id)) : "");
+  const profileCorner = p => (live && live.relation(p.id).kind === "friend" ? view.gift(p.id) : "");
 
   const start = (api, config, rooms = null) => {
     const root = document.createElement("div");
@@ -674,6 +675,7 @@ Crystal.friends = (() => {
       friendProfileCall: d => { profile.close(); call(d.friendProfileCall); },
       friendProfileAsk: d => { profile.close(); ask(d.friendProfileAsk); },
       friendProfilePart: (d, b) => part(b, d.friendProfilePart),
+      friendProfileGift: d => Crystal.gift.open(view.person(friendOf(d.friendProfileGift))),
       friendToRoom: () => { profile.close(); rooms.show(); },
       friendSong: d => { profile.close(); Crystal.explore.type(d.friendSong); },
       friendProfileAccept: d => { profile.close(); respond(d.friendProfileAccept, true); },
@@ -715,10 +717,10 @@ Crystal.friends = (() => {
       desk.remove();
       root.remove();
     });
-    live = { relation, closeChat, activity: activityOf, actions: (id, whole) => view.actions(friendOf(id), { rooms: !!rooms, here: inside(id), activity: activityOf(id), whole }) };
+    live = { relation, openChat, closeChat, list: () => list.friends.map(view.person), activity: activityOf, actions: (id, whole) => view.actions(friendOf(id), { rooms: !!rooms, here: inside(id), activity: activityOf(id), whole }) };
     sync();
     return { roomChanged, clear, ping, call, ask, list: () => list.friends, has: id => !!friendOf(id) };
   };
 
-  return { start, profileButtons, profileNow, rpc, explain, closeChat: () => live?.closeChat() || false };
+  return { start, profileButtons, profileNow, profileCorner, rpc, explain, list: () => live?.list() || [], chat: id => live?.openChat(id), closeChat: () => live?.closeChat() || false };
 })();

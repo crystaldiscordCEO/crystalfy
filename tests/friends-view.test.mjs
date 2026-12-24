@@ -108,6 +108,12 @@ test("the whole profile has no button to itself but lets me part", () => {
   assert.doesNotMatch(view.actions(bob, { rooms: true, here: false, activity: null }), /data-friend-profile-part/);
 });
 
+test("Plus can be given from both profiles, in the small one it does not take a row", () => {
+  assert.match(view.actions(bob, { rooms: true, here: false, activity: null, whole: true }), /data-friend-profile-gift="bob"[^]*Подарить Plus/);
+  assert.doesNotMatch(view.actions(bob, { rooms: true, here: false, activity: null }), /data-friend-profile-gift/);
+  assert.match(view.gift("bob"), /class="icon pro-gift" data-friend-profile-gift="bob" title="Подарить Plus"/);
+});
+
 test("a friend who is already with me is not called again", () => {
   assert.match(rows([bob], { bob: { title: "x", in_room: true } }, { inside: id => id === "bob" }), /Слушает с тобой/);
   const html = view.actions(bob, { rooms: true, here: true, activity: { in_room: true } });

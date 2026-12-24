@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { APP_KEY, ASD, boot, DOOR, message, OWNER, payment, TOKEN, world } from "./world.ts";
+import { APP_KEY, ASD, boot, DOOR, message, MIRA, OWNER, payment, TOKEN, world } from "./world.ts";
 
 const opened = async (options?: Parameters<typeof world>[0]) => {
   const it = world(options);
@@ -332,4 +332,98 @@ Deno.test("never shows its keys", async () => {
   const all = texts.join(" ") + it.log.join(" ");
   for (const secret of [TOKEN, "sb_secret_test"]) assert.equal(all.includes(secret), false);
   assert.ok(APP_KEY);
+});
+
+Deno.test("a gift is one payment for a friend, by month too", async () => {
+  const { it, app } = await opened();
+  const month = await app({ act: "gift", plan: "month", to: MIRA });
+  assert.match(month.body.url, /^https:\/\/t\.me\/\$/);
+  assert.equal(month.body.name, "mira");
+  await app({ act: "gift", plan: "year", to: MIRA });
+  const [first, second] = it.used("createInvoiceLink");
+  assert.equal(first.payload, `gift-month:${ASD}:${MIRA}`);
+  assert.equal(second.payload, `gift-year:${ASD}:${MIRA}`);
+  assert.deepEqual([first, second].map(x => (x.prices as { amount: number }[])[0].amount), [100, 750]);
+  for (const invoice of [first, second]) {
+    assert.equal("subscription_period" in invoice, false);
+    assert.ok(String(invoice.payload).length <= 128);
+    assert.ok(String(invoice.title).length <= 32);
+    assert.ok(String(invoice.description).length <= 255);
+    assert.match(String(invoice.description), /mira/);
+    assert.match(String(invoice.description), /не продлевается/);
+  }
+});
+
+Deno.test("a gift goes only from a signed in account to a real friend", async () => {
+  const { it, app } = await opened();
+  assert.equal((await app({ act: "gift", plan: "month", to: MIRA }, { session: null })).status, 401);
+  it.friends.clear();
+  const stranger = await app({ act: "gift", plan: "month", to: MIRA });
+  assert.deepEqual([stranger.status, stranger.body], [404, { error: "friend" }]);
+  for (const to of [undefined, "", "mira", 5, `${MIRA}:x`, ASD]) assert.equal((await app({ act: "gift", plan: "month", to })).status, 400, String(to));
+  assert.equal((await app({ act: "gift", plan: "forever", to: MIRA })).status, 400);
+  assert.equal(it.used("createInvoiceLink").length, 0);
+});
+
+Deno.test("before the money moves a gift is checked once more", async () => {
+  const { it, tell } = await opened();
+  await tell({ pre_checkout_query: { id: "q1", invoice_payload: `gift-month:${ASD}:${MIRA}` } });
+  it.friends.clear();
+  await tell({ pre_checkout_query: { id: "q2", invoice_payload: `gift-month:${ASD}:${MIRA}` } });
+  it.databaseDown = true;
+  await tell({ pre_checkout_query: { id: "q3", invoice_payload: `gift-year:${ASD}:${MIRA}` } });
+  const [yes, no, down] = it.used("answerPreCheckoutQuery");
+  assert.equal(yes.ok, true);
+  assert.equal(no.ok, false);
+  assert.match(String(no.error_message), /друга больше нет/);
+  assert.equal(down.ok, false);
+  assert.match(String(down.error_message), /не списаны/);
+});
+
+Deno.test("a paid gift reaches the friend, the giver and the owner hear about it", async () => {
+  const { it, tell } = await opened();
+  await tell(payment(`gift-month:${ASD}:${MIRA}`, "g1"));
+  assert.deepEqual(it.gifted, [{ receipt: "g1", giver: ASD, who: MIRA, payer_id: "500", kind: "month", price: 100 }]);
+  assert.equal(it.paid.length, 0);
+  assert.match(it.said(500)[0], /mira/);
+  assert.match(it.said(500)[0], /21\.01\.2027/);
+  assert.match(it.said(OWNER)[0], /Подарок: 100 звезд, месяц/);
+  assert.match(it.said(OWNER)[0], /g1/);
+});
+
+Deno.test("a gift for an account that is gone is paid back", async () => {
+  const { it, tell } = await opened();
+  it.people.delete(MIRA);
+  await tell(payment(`gift-month:${ASD}:${MIRA}`, "g1"));
+  assert.deepEqual(it.used("refundStarPayment"), [{ user_id: 500, telegram_payment_charge_id: "g1" }]);
+  assert.deepEqual(it.refunded, ["g1"]);
+  assert.match(it.said(500)[0], /вернул звезды/);
+  assert.equal(it.said(OWNER).length, 0);
+});
+
+Deno.test("the owner sees how many gifts there were", async () => {
+  const { it, tell } = await opened();
+  await tell(message(OWNER, "/stats"));
+  assert.match(it.said(OWNER)[0], /подарков 2/i);
+});
+
+Deno.test("both players hear about the gift at once and nothing private travels there", async () => {
+  const { it, tell } = await opened();
+  await tell(payment(`gift-month:${ASD}:${MIRA}`, "g1"));
+  assert.deepEqual(it.told, [MIRA, ASD].map(id => ({ topic: `inbox:${id}`, event: "gift", payload: {}, private: false })));
+  it.radioDown = true;
+  await tell(payment(`gift-year:${ASD}:${MIRA}`, "g2"));
+  assert.equal(it.gifted.length, 2);
+  assert.equal(it.said(500).length, 2);
+});
+
+Deno.test("the invoice sells only what is not free", async () => {
+  const { it, app } = await opened();
+  await app({ act: "buy", plan: "month" });
+  await app({ act: "buy", plan: "year" });
+  for (const { description } of it.used("createInvoiceLink")) {
+    assert.doesNotMatch(String(description), /облак/i);
+    assert.match(String(description), /профил/i);
+    assert.match(String(description), /комнат/i);
+  }
 });

@@ -22,7 +22,7 @@ body.phone.typing .modal .modal-card:not(.onb) { padding-bottom: 18px !important
 @media (display-mode: standalone), (display-mode: fullscreen) {
   html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); }
 }
-body.phone .app, body.phone.panel-shut .app { display: block; height: 100dvh; padding: 0; }
+body.phone .app, body.phone.panel-shut .app { display: block; height: 100dvh; padding: 0; overflow: clip; }
 body.phone .main { position: absolute; inset: 0; border-radius: 0; background: none; box-shadow: none; }
 body.phone .main::before { display: none; }
 body.phone .main::after { border-radius: 0; height: 340px; }
