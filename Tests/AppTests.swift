@@ -245,6 +245,28 @@ final class AppTests: XCTestCase {
     XCTAssertEqual(now, wanted, name)
   }
 
+  func testWords() {
+    continueAfterFailure = true
+    start()
+    alive()
+    tools.note(ask("calm()"))
+    tools.note("closed " + ask("document.querySelectorAll('.onb, .modal').forEach(x => x.remove()) || 'yes'"))
+    touch(".dock [data-view=search]")
+    sleep(4)
+    touch("#search")
+    sleep(3)
+    tools.shot("words-1-menu")
+    enter()
+    touch(".dock [data-more]")
+    sleep(3)
+    touch("#newPlaylist")
+    sleep(4)
+    touch(".modal *", "Выбрать аватарку")
+    sleep(5)
+    tools.shot("words-2-files")
+    tools.note("done")
+  }
+
   func testRenew() {
     continueAfterFailure = true
     start("fresh")

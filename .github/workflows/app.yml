@@ -1,11 +1,11 @@
-name: phone final
+name: phone words
 on:
   push:
-    branches: [phone-final]
+    branches: [phone-words]
 permissions:
   contents: write
 concurrency:
-  group: phone-final
+  group: phone-words
   cancel-in-progress: true
 jobs:
   app:
@@ -13,8 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: p16, ios: "26", on: macos-15, ipa: "no", tests: testLock testRenew }
-          - { name: p17, ios: "18", on: macos-15, ipa: "no", tests: testLock }
+          - { name: p18, ios: "26", on: macos-26-intel, ipa: "yes", tests: testWords }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 75
     steps:
