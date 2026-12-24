@@ -1,0 +1,15 @@
+04:04:24 https://appassets.androidplatform.net/app/index.html
+04:04:28 Mozilla/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build/AE3A.240806.043; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36
+04:04:30 {"w":412,"h":839,"phone":"phone quiet shell android mono panel-shut flowing"}
+04:04:35 PASS native network 200
+04:05:05 PASS song plays {"platform":"android","found":5,"title":"The Weeknd - Blinding lights (Lee Wright Remake)","engine":"soundcloud","time":2.273153,"paused":false,"hidden":false}
+04:05:37 PASS plays in background 14.182399999999994 -> 33.823238999999994
+04:05:43 PASS media session 
+04:05:46 PASS pause from system 
+04:05:50 PASS play from system 
+04:06:02 PASS next song in background 10.828634000000012
+04:06:22 PASS plays with the screen off 10.861934 -> 30.894564999999975
+04:06:42 PASS goes to the next song with the screen off 14.441655000000011
+04:06:43 Warning: Activity not started, its current task has been brought to the front
+04:06:47 PASS back closes the card 
+04:06:50 code 0
