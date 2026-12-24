@@ -1,0 +1,38 @@
+*** If you believe this error represents a bug, please attach the result bundle at /tmp/built/Logs/Test/Test-Probe-2026.12.24_05-00-47-+0000.xcresult
+Testing failed:
+	ProbeUITests-Runner (19015) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out waiting for AX loaded notification))
+Test Case '-[ProbeUITests.AppTests testRenew]' started (Iteration 1 of 2).
+2026-12-24 05:05:25.864135+0000 ProbeUITests-Runner[26801:83727] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 05:05:32.261196+0000 ProbeUITests-Runner[26801:82768] [connection] nw_endpoint_flow_failed_with_error [C2.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 05:05:44.577685+0000 ProbeUITests-Runner[26801:82771] [connection] nw_endpoint_flow_failed_with_error [C3.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 05:05:56.559785+0000 ProbeUITests-Runner[26801:85851] [connection] nw_endpoint_flow_failed_with_error [C4.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 05:06:17.305568+0000 ProbeUITests-Runner[26801:85852] [connection] nw_endpoint_flow_failed_with_error [C5.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 05:06:35.135154+0000 ProbeUITests-Runner[26801:86533] [connection] nw_endpoint_flow_failed_with_error [C6.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 05:06:45.408835+0000 ProbeUITests-Runner[26801:85217] [connection] nw_endpoint_flow_failed_with_error [C7.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 05:07:16.440204+0000 ProbeUITests-Runner[26801:88957] [connection] nw_endpoint_flow_failed_with_error [C8.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:258: error: -[ProbeUITests.AppTests testRenew] : failed - the second version was not offered
+2026-12-24 05:07:54.447486+0000 ProbeUITests-Runner[26801:88957] [connection] nw_endpoint_flow_failed_with_error [C9.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 05:07:55.164239+0000 ProbeUITests-Runner[26801:95059] [connection] nw_endpoint_flow_failed_with_error [C10.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:241: error: -[ProbeUITests.AppTests testRenew] : XCTAssertEqual failed: ("9.9.9") is not equal to ("1.2.1") - renew-5-back
+2026-12-24 05:08:46.450025+0000 ProbeUITests-Runner[26801:88957] [connection] nw_endpoint_flow_failed_with_error [C11.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[ProbeUITests.AppTests testRenew]' failed (219.483 seconds).
+Test Case '-[ProbeUITests.AppTests testRenew]' started (Iteration 2 of 2).
+2026-12-24 05:09:01.718104+0000 ProbeUITests-Runner[26801:88957] [connection] nw_endpoint_flow_failed_with_error [C12.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 05:09:11.456605+0000 ProbeUITests-Runner[26801:88957] [connection] nw_endpoint_flow_failed_with_error [C13.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 05:09:58.384098+0000 ProbeUITests-Runner[26801:106776] [connection] nw_endpoint_flow_failed_with_error [C14.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:253: error: -[ProbeUITests.AppTests testRenew] : failed - nothing was offered
+2026-12-24 05:10:28.745173+0000 ProbeUITests-Runner[26801:109498] [connection] nw_endpoint_flow_failed_with_error [C15.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 05:10:29.539570+0000 ProbeUITests-Runner[26801:109499] [connection] nw_endpoint_flow_failed_with_error [C16.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:241: error: -[ProbeUITests.AppTests testRenew] : XCTAssertEqual failed: ("1.2.1") is not equal to ("9.9.9") - renew-2-new
+2026-12-24 05:10:45.872987+0000 ProbeUITests-Runner[26801:109499] [connection] nw_endpoint_flow_failed_with_error [C17.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 05:11:27.311717+0000 ProbeUITests-Runner[26801:113747] [connection] nw_endpoint_flow_failed_with_error [C18.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 05:11:28.936303+0000 ProbeUITests-Runner[26801:113747] [connection] nw_endpoint_flow_failed_with_error [C19.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:241: error: -[ProbeUITests.AppTests testRenew] : XCTAssertEqual failed: ("1.2.1") is not equal to ("9.9.9") - renew-3-kept
+2026-12-24 05:11:59.733876+0000 ProbeUITests-Runner[26801:116932] [connection] nw_endpoint_flow_failed_with_error [C20.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:258: error: -[ProbeUITests.AppTests testRenew] : failed - the second version was not offered
+2026-12-24 05:12:07.055405+0000 ProbeUITests-Runner[26801:116933] [connection] nw_endpoint_flow_failed_with_error [C21.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 05:12:54.413344+0000 ProbeUITests-Runner[26801:116933] [connection] nw_endpoint_flow_failed_with_error [C22.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[ProbeUITests.AppTests testRenew]' failed (251.559 seconds).
+Test Suite 'AppTests' failed at 2026-12-24 05:13:00.658.
+Test Suite 'ProbeUITests.xctest' failed at 2026-12-24 05:13:00.678.
+Test Suite 'Selected tests' failed at 2026-12-24 05:13:00.683.

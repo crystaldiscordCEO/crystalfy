@@ -1,0 +1,227 @@
+05:05:27 test not alive yet
+05:05:29 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+05:05:33 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+05:05:33 test not alive yet
+05:05:35 app answer 1798088728x2 1.2.1
+05:05:35 app answer 1798088733x3 1.2.1
+05:05:35 app answer 1798088735x4 1.2.1
+05:05:36 app answer 1798088735x5 1.2.1
+05:05:37 app answer 1798088736x6 1.2.1
+05:05:39 app answer 1798088738x7 1.2.1
+05:05:40 app answer 1798088739x8 1.2.1
+05:05:40 app answer 1798088740x9 1.2.1
+05:05:40 app answer 1798088740x10 1.2.1
+05:05:41 app answer 1798088740x11 1.2.1
+05:05:41 app answer 1798088741x12 1.2.1
+05:05:41 app answer 1798088741x13 1.2.1
+05:05:42 app answer 1798088742x14 1.2.1
+05:05:42 app answer 1798088742x15 1.2.1
+05:05:43 app answer 1798088742x16 1.2.1
+05:05:43 app answer 1798088743x17 1.2.1
+05:05:43 app answer 1798088743x18 1.2.1
+05:05:43 app answer 1798088743x19 1.2.1
+05:05:44 app answer 1798088743x20 1.2.1
+05:05:44 app answer 1798088744x21 1.2.1
+05:05:44 test own version 1.2.1
+05:05:44 app answer 1798088744x22 1
+05:05:45 app answer 1798088744x23 1
+05:05:45 app answer 1798088745x24 1
+05:05:45 app answer 1798088745x25 1
+05:05:45 app answer 1798088745x26 1
+05:05:46 app answer 1798088746x27 1
+05:05:46 app answer 1798088746x28 1
+05:05:46 app answer 1798088746x29 1
+05:05:47 app answer 1798088746x30 1
+05:05:47 app answer 1798088747x31 1
+05:05:47 app answer 1798088747x32 1
+05:05:48 app answer 1798088747x33 1
+05:05:48 app answer 1798088748x34 1
+05:05:48 app answer 1798088748x35 1
+05:05:48 app answer 1798088748x36 1
+05:05:49 app answer 1798088749x37 1
+05:05:49 app answer 1798088749x38 1
+05:05:49 app answer 1798088749x39 1
+05:05:50 app answer 1798088749x40 1
+05:05:50 app answer 1798088750x41 1
+05:05:53 app answer 1798088753x42 107 149
+05:05:56 test touch .knock button Перезапустить at 107.0 149.0
+05:06:08 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+05:06:14 app {"version":"9.9.9","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+05:06:14 app answer 1798088753x42 none
+05:06:18 test renew-2-new version 9.9.9
+05:06:35 test not alive yet
+05:06:36 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+05:06:36 app answer 1798088795x44 9.9.9
+05:06:37 app {"version":"9.9.9","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+05:06:37 app answer 1798088796x45 9.9.9
+05:06:37 app answer 1798088797x46 9.9.9
+05:06:38 app answer 1798088797x47 9.9.9
+05:06:39 app answer 1798088798x48 9.9.9
+05:06:39 app answer 1798088799x49 9.9.9
+05:06:39 app answer 1798088799x50 9.9.9
+05:06:40 app answer 1798088799x51 9.9.9
+05:06:40 app answer 1798088800x52 9.9.9
+05:06:40 app answer 1798088800x53 9.9.9
+05:06:40 app answer 1798088800x54 9.9.9
+05:06:41 app answer 1798088801x55 9.9.9
+05:06:41 app answer 1798088801x56 9.9.9
+05:06:42 app answer 1798088802x57 9.9.9
+05:06:42 app answer 1798088802x58 9.9.9
+05:06:42 app answer 1798088802x59 9.9.9
+05:06:43 app answer 1798088802x60 9.9.9
+05:06:43 app answer 1798088803x61 9.9.9
+05:06:43 app answer 1798088803x62 9.9.9
+05:06:45 test renew-3-kept version 9.9.9
+05:06:45 app answer 1798088805x63 none
+05:06:46 app answer 1798088806x64 none
+05:06:47 app answer 1798088807x65 none
+05:06:49 app answer 1798088809x66 none
+05:06:50 app answer 1798088810x67 none
+05:06:51 app answer 1798088811x68 none
+05:06:52 app answer 1798088812x69 none
+05:06:54 app answer 1798088813x70 none
+05:06:55 app answer 1798088815x71 none
+05:06:56 app answer 1798088816x72 none
+05:06:57 app answer 1798088817x73 none
+05:06:59 app answer 1798088818x74 none
+05:07:00 app answer 1798088820x75 none
+05:07:01 app answer 1798088821x76 none
+05:07:02 app answer 1798088822x77 none
+05:07:04 app answer 1798088823x78 none
+05:07:05 app answer 1798088825x79 none
+05:07:06 app answer 1798088826x80 none
+05:07:07 app answer 1798088827x81 none
+05:07:08 app answer 1798088828x82 none
+05:07:10 app answer 1798088829x83 none
+05:07:11 app answer 1798088831x84 none
+05:07:12 app answer 1798088832x85 none
+05:07:13 app answer 1798088833x86 none
+05:07:15 app answer 1798088835x87 none
+05:07:16 test miss .knock button Перезапустить
+05:07:54 test never came: version 1.2.1
+05:07:55 test renew-5-back version 9.9.9
+05:08:31 app error ReferenceError: Can't find variable: Crystal http://localhost:47653/index.html:14
+05:08:43 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+05:08:44 app answer 1798088835x87 none
+05:08:44 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+05:08:46 test renew-6-own version 1.2.1
+05:09:03 test not alive yet
+05:09:03 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+05:09:03 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+05:09:03 app answer 1798088937x1 1.2.1
+05:09:05 app answer 1798088943x2 1.2.1
+05:09:05 app answer 1798088945x3 1.2.1
+05:09:06 app answer 1798088945x4 1.2.1
+05:09:06 app answer 1798088946x5 1.2.1
+05:09:06 app answer 1798088946x6 1.2.1
+05:09:07 app answer 1798088946x7 1.2.1
+05:09:07 app answer 1798088947x8 1.2.1
+05:09:07 app answer 1798088947x9 1.2.1
+05:09:08 app answer 1798088947x10 1.2.1
+05:09:08 app answer 1798088948x11 1.2.1
+05:09:08 app answer 1798088948x12 1.2.1
+05:09:08 app answer 1798088948x13 1.2.1
+05:09:09 app answer 1798088948x14 1.2.1
+05:09:09 app answer 1798088949x15 1.2.1
+05:09:09 app answer 1798088949x16 1.2.1
+05:09:10 app answer 1798088950x17 1.2.1
+05:09:10 app answer 1798088950x18 1.2.1
+05:09:10 app answer 1798088950x19 1.2.1
+05:09:11 app answer 1798088950x20 1.2.1
+05:09:11 app answer 1798088951x21 1.2.1
+05:09:11 test own version 1.2.1
+05:09:11 app answer 1798088951x22 0
+05:09:12 app answer 1798088952x23 0
+05:09:14 app answer 1798088954x24 0
+05:09:15 app answer 1798088955x25 0
+05:09:16 app answer 1798088956x26 0
+05:09:17 app answer 1798088957x27 0
+05:09:18 app answer 1798088958x28 0
+05:09:20 app answer 1798088960x29 0
+05:09:21 app answer 1798088961x30 0
+05:09:22 app answer 1798088962x31 0
+05:09:23 app answer 1798088963x32 0
+05:09:25 app answer 1798088964x33 0
+05:09:26 app answer 1798088966x34 0
+05:09:27 app answer 1798088967x35 0
+05:09:28 app answer 1798088968x36 0
+05:09:29 app answer 1798088969x37 0
+05:09:31 app answer 1798088971x38 0
+05:09:32 app answer 1798088972x39 0
+05:09:33 app answer 1798088973x40 0
+05:09:34 app answer 1798088974x41 0
+05:09:37 app answer 1798088977x42 none
+05:09:38 app answer 1798088978x43 none
+05:09:39 app answer 1798088979x44 none
+05:09:41 app answer 1798088981x45 none
+05:09:42 app answer 1798088982x46 none
+05:09:43 app answer 1798088983x47 none
+05:09:44 app answer 1798088984x48 none
+05:09:46 app answer 1798088985x49 none
+05:09:47 app answer 1798088987x50 none
+05:09:48 app answer 1798088988x51 none
+05:09:49 app answer 1798088989x52 none
+05:09:50 app answer 1798088990x53 none
+05:09:52 app answer 1798088991x54 none
+05:09:53 app answer 1798088993x55 none
+05:09:54 app answer 1798088994x56 none
+05:09:56 app answer 1798088995x57 none
+05:09:57 app answer 1798088997x58 none
+05:09:58 test miss .knock button Перезапустить
+05:10:28 test never came: version 9.9.9
+05:10:29 test renew-2-new version 1.2.1
+05:10:45 test not alive yet
+05:10:49 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+05:10:49 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+05:10:49 app answer 1798089045x60 1.2.1
+05:10:51 app answer 1798089049x61 1.2.1
+05:10:52 app answer 1798089051x62 1.2.1
+05:10:52 app answer 1798089052x63 1.2.1
+05:10:52 app answer 1798089052x64 1.2.1
+05:10:52 app answer 1798089052x65 1.2.1
+05:10:53 app answer 1798089053x66 1.2.1
+05:10:53 app answer 1798089053x67 1.2.1
+05:10:53 app answer 1798089053x68 1.2.1
+05:10:54 app answer 1798089053x69 1.2.1
+05:10:54 app answer 1798089054x70 1.2.1
+05:10:54 app answer 1798089054x71 1.2.1
+05:10:55 app answer 1798089054x72 1.2.1
+05:10:55 app answer 1798089055x73 1.2.1
+05:10:55 app answer 1798089055x74 1.2.1
+05:10:55 app answer 1798089055x75 1.2.1
+05:10:56 app answer 1798089056x76 1.2.1
+05:10:56 app answer 1798089056x77 1.2.1
+05:10:56 app answer 1798089056x78 1.2.1
+05:11:27 test never came: version 9.9.9
+05:11:28 test renew-3-kept version 1.2.1
+05:11:29 app answer 1798089089x79 none
+05:11:30 app answer 1798089090x80 none
+05:11:31 app answer 1798089091x81 none
+05:11:32 app answer 1798089092x82 none
+05:11:33 app answer 1798089093x83 none
+05:11:35 app answer 1798089095x84 none
+05:11:36 app answer 1798089096x85 none
+05:11:37 app answer 1798089097x86 none
+05:11:38 app answer 1798089098x87 none
+05:11:40 app answer 1798089099x88 none
+05:11:41 app answer 1798089101x89 none
+05:11:42 app answer 1798089102x90 none
+05:11:43 app answer 1798089103x91 none
+05:11:44 app answer 1798089104x92 none
+05:11:46 app answer 1798089106x93 none
+05:11:47 app answer 1798089107x94 none
+05:11:48 app answer 1798089108x95 none
+05:11:50 app answer 1798089110x96 none
+05:11:51 app answer 1798089111x97 none
+05:11:52 app answer 1798089112x98 none
+05:11:53 app answer 1798089113x99 none
+05:11:54 app answer 1798089114x100 none
+05:11:56 app answer 1798089116x101 none
+05:11:57 app answer 1798089117x102 none
+05:11:58 app answer 1798089118x103 none
+05:11:59 test miss .knock button Перезапустить
+05:12:07 test renew-5-back version 1.2.1
+05:12:51 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+05:12:51 app answer 1798089118x103 none
+05:12:51 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+05:12:54 test renew-6-own version 1.2.1
