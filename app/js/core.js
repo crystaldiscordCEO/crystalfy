@@ -2064,6 +2064,7 @@ function bindCore() {
       const same = current()?.id === tr.id;
       if (t.closest(".row-play")) { same ? toggle() : playList(list, +row.dataset.i, from); return; }
       if (!same) playList(list, +row.dataset.i, from);
+      else if (media.paused && Crystal.phone?.small()) play();
       Crystal.card.open($(".t-main .cover", row));
       return;
     }
