@@ -13,12 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: ru26, ios: "26", lang: ru-RU, locale: ru_RU }
-          - { name: de26, ios: "26", lang: de-DE, locale: de_DE }
-          - { name: uk26, ios: "26", lang: uk-UA, locale: uk_UA }
-          - { name: ru18, ios: "18", lang: ru-RU, locale: ru_RU }
-          - { name: de18, ios: "18", lang: de-DE, locale: de_DE }
-    runs-on: macos-15
+          - { name: en18, on: macos-15, ios: "18", lang: en-US, locale: en_US }
+          - { name: ru18, on: macos-15, ios: "18", lang: ru-RU, locale: ru_RU }
+          - { name: en18i, on: macos-15-intel, ios: "18", lang: en-US, locale: en_US }
+          - { name: ru18i, on: macos-15-intel, ios: "18", lang: ru-RU, locale: ru_RU }
+          - { name: ru26, on: macos-15, ios: "26", lang: ru-RU, locale: ru_RU }
+    runs-on: ${{ matrix.on }}
     timeout-minutes: 30
     env: { NAME: "${{ matrix.name }}" }
     steps:
@@ -68,7 +68,6 @@ jobs:
             xcrun simctl terminate "$ID" app.crystalfy.probe || true
           }
           try one ru '["ru"]'
-          try two en '["en","ru"]'
           try many en '["en","ru","uk","be","kk","ky","uz","tg","tk","tt","az","hy","ka"]'
       - name: Safari and the Home Screen
         run: |

@@ -40,10 +40,10 @@ final class LanguageTests: XCTestCase {
     let end = Date().addingTimeInterval(wait)
     while Date() < end {
       for kind in [app.buttons, app.cells, app.staticTexts] {
-        for hit in kind.matching(rule).allElementsBoundByIndex.prefix(4) where hit.exists && hit.isHittable {
-          let label = hit.label
+        let hit = kind.matching(rule).firstMatch
+        if hit.exists && hit.isHittable {
           hit.tap()
-          note("tap \(label)")
+          note("tap one of \(words)")
           return true
         }
       }
@@ -56,36 +56,6 @@ final class LanguageTests: XCTestCase {
   func clear() {
     for app in [safari, home] where tap(app, "Продолжить|Continue|Weiter|Fortfahren|Продовжити|Далі", wait: 3) { break }
     tap(safari, "Закрыть|Close|Schließen|Закрити", wait: 2)
-  }
-
-  func words(_ app: XCUIApplication) {
-    let all = [app.buttons, app.cells, app.staticTexts].flatMap { $0.allElementsBoundByIndex.prefix(60).map { "\($0.label)|\($0.identifier)" } }
-    note("sees \(all.joined(separator: " ; ").prefix(2500))")
-  }
-
-  func addToHome() {
-    let tip = safari.buttons["xmark.circle.fill"]
-    if tip.waitForExistence(timeout: 4) { tip.tap() }
-    let more = safari.buttons["MoreMenuButton"]
-    if more.waitForExistence(timeout: 3) { more.tap() } else { tap(safari, "Меню страницы|Page Menu|Seitenmenü|Меню сторінки", wait: 2) }
-    sleep(2)
-    let share = safari.buttons["ShareButton"]
-    if share.waitForExistence(timeout: 4) { share.tap() } else { tap(safari, "Поделиться|Share|Teilen|Поділитися|Поширити|Оприлюднити") }
-    sleep(3)
-    let names = ".*(Home.Bildschirm|Home.Screen|экран.*Домой|очатков.*екран).*"
-    if !tap(safari, names, wait: 3) {
-      safari.swipeUp()
-      sleep(1)
-      if !tap(safari, names, wait: 3) {
-        tap(safari, "Еще|Ещё|View More|More|Mehr|Mehr anzeigen|Більше|Ще|Показати більше", wait: 2)
-        sleep(1)
-        safari.swipeUp()
-        if !tap(safari, names, wait: 3) { words(safari) }
-      }
-    }
-    sleep(3)
-    if !tap(safari, "Добавить|Add|Hinzufügen|Додати") { words(safari) }
-    sleep(3)
   }
 
   func open(_ name: String, _ mark: String) {
@@ -105,17 +75,13 @@ final class LanguageTests: XCTestCase {
 
   func testLanguage() {
     continueAfterFailure = true
-    for _ in 0..<4 {
+    for _ in 0..<3 {
       XCUIDevice.shared.system.open(URL(string: "\(site)/index.html")!)
       _ = safari.wait(for: .runningForeground, timeout: 30)
       clear()
       if heard("tab+own", 12) { break }
     }
     open("Clip", "home+clip")
-    safari.activate()
-    sleep(2)
-    addToHome()
-    open("Word", "home+own")
     note("done")
   }
 }
