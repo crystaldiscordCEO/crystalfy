@@ -19,8 +19,9 @@ use reqwest::header::CONTENT_TYPE;
 use serde::{Deserialize, Serialize};
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
+    plugin::{self, TauriPlugin},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Emitter, Manager, RunEvent, WindowEvent,
+    AppHandle, Emitter, Manager, RunEvent, Runtime, WindowEvent,
 };
 
 struct CloseToTray(AtomicBool);
@@ -121,6 +122,12 @@ fn has_tray() -> bool {
     true
 }
 
+fn soundcloud_frame<R: Runtime>() -> TauriPlugin<R> {
+    plugin::Builder::new("soundcloud-frame")
+        .js_init_script_on_all_frames(include_str!("../../app/js/soundcloud-frame.js"))
+        .build()
+}
+
 fn show_main(app: &AppHandle) {
     if let Some(win) = app.get_webview_window("main") {
         let _ = win.show();
@@ -192,6 +199,7 @@ fn main() {
         }))
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
+        .plugin(soundcloud_frame())
         .manage(client)
         .manage(discord::Discord::spawn())
         .manage(update::Pending::default())

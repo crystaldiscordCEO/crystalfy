@@ -81,7 +81,7 @@ const make = count => {
     addEngine: (_, given) => { engine = given; return name => said.push(name); }
   };
   const Crystal = { phone: { safari: true }, services: {}, artists: anything, plugin: def => def.start(api) };
-  const window = { SC: { Widget }, CRYSTALFY_CONFIG: {} };
+  const window = { SC: { Widget }, CRYSTALFY_CONFIG: {}, addEventListener() {} };
   const later = (fn, ms = 0) => { if (ms) slow.push(fn); else setImmediate(fn); };
   vm.runInContext(code, vm.createContext({ Crystal, window, SC: window.SC, document, localStorage: { removeItem() {} }, console, setTimeout: later, clearTimeout() {}, AbortSignal, URL }));
 

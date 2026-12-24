@@ -32,10 +32,12 @@ import android.window.OnBackInvokedDispatcher;
 import androidx.webkit.JavaScriptReplyProxy;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -44,6 +46,7 @@ import org.json.JSONObject;
 
 public final class MainActivity extends Activity {
     private static final String ORIGIN = "https://" + WebViewAssetLoader.DEFAULT_DOMAIN;
+    private static final String SOUNDCLOUD = "https://w.soundcloud.com";
     private static final int PICK = 1;
 
     private final ExecutorService work = Executors.newFixedThreadPool(8);
@@ -137,8 +140,19 @@ public final class MainActivity extends Activity {
         WebViewCompat.addWebMessageListener(web, "CrystalAndroid", Set.of(ORIGIN), (view, message, source, isMain, reply) -> {
             if (isMain && message.getData() != null) receive(message.getData(), reply);
         });
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(web, asset("app/js/soundcloud-frame.js"), Set.of(SOUNDCLOUD));
+        }
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         web.loadUrl(ORIGIN + "/app/index.html");
+    }
+
+    private String asset(String path) {
+        try {
+            return new String(Net.read(getAssets().open(path)), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static String typeOf(String[] accepted) {

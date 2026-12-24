@@ -31,6 +31,7 @@ await new Promise(done => { socket.onopen = done; });
 let turn = 0;
 let over = false;
 const jobs = new Map();
+const frames = new Map();
 socket.onclose = () => {
   if (over) return;
   console.log("FAIL the player went away", text("shell", `pidof ${app} || true`).trim() === pid ? "the app still runs" : "the app died");
@@ -38,15 +39,19 @@ socket.onclose = () => {
 };
 socket.onmessage = e => {
   const m = JSON.parse(e.data);
+  if (m.method === "Runtime.executionContextCreated") frames.set(m.params.context.id, m.params.context.origin);
+  if (m.method === "Runtime.executionContextDestroyed") frames.delete(m.params.executionContextId);
+  if (m.method === "Runtime.executionContextsCleared") frames.clear();
   jobs.get(m.id)?.(m);
   jobs.delete(m.id);
 };
-const run = async expression => {
+const call = (method, params = {}) => new Promise(done => {
   const id = ++turn;
-  const answer = await new Promise(done => {
-    jobs.set(id, done);
-    socket.send(JSON.stringify({ id, method: "Runtime.evaluate", params: { expression, awaitPromise: true, returnByValue: true } }));
-  });
+  jobs.set(id, done);
+  socket.send(JSON.stringify({ id, method, params }));
+});
+const run = async (expression, contextId) => {
+  const answer = await call("Runtime.evaluate", { expression, contextId, awaitPromise: true, returnByValue: true });
   if (answer.result?.exceptionDetails) throw new Error(JSON.stringify(answer.result.exceptionDetails));
   return answer.result?.result?.value;
 };
@@ -57,6 +62,9 @@ console.log(await run("navigator.userAgent"));
 console.log(await run("JSON.stringify({w: innerWidth, h: innerHeight, phone: document.body.className})"));
 await wait(4000);
 shot("1-start");
+await call("Runtime.enable");
+await call("Page.enable");
+await call("Page.addScriptToEvaluateOnNewDocument", { source: readFileSync(new URL("tap.js", import.meta.url), "utf8") });
 const net = await run('Crystal.lib.netFetch("https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D4NRXx6U8ABQ").then(r => r.status)');
 check("native network", net === 200, net);
 
@@ -64,6 +72,30 @@ const song = JSON.parse(await run(readFileSync(new URL("song.js", import.meta.ur
 check("song plays", song.time > 2 && !song.paused, JSON.stringify(song));
 await wait(1500);
 shot("2-search");
+const TONES = [32, 64, 500, 1000, 8000, 12000];
+const CURVE = [-12, -12, -6, 0, 0, 0, 0, 6, 12, 12];
+const SHOULD = [-9.9, -14.6, -0.5, 0.4, 13.6, 6.7];
+const widget = async () => {
+  for (const [id, origin] of [...frames].reverse()) if (origin === "https://w.soundcloud.com" && await run("!!window.tap?.after", id).catch(() => false)) return id;
+  return null;
+};
+const heard = async curve => {
+  await run(`document.querySelectorAll(".eq [data-band]").forEach((x, i) => { x.value = ${JSON.stringify(curve)}[i]; x.dispatchEvent(new Event("input", { bubbles: true })); })`);
+  await wait(900);
+  const id = await widget();
+  return id ? (await run(`tap.change(${JSON.stringify(TONES)}, 4)`, id)).map(x => Math.round(x * 10) / 10) : null;
+};
+await run('Crystal.panel.show("eq")');
+await wait(1500);
+const flat = await heard([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+check("flat bands leave the song as it is", !!flat && flat.every(x => Math.abs(x) < 0.5), JSON.stringify(flat));
+const curve = await heard(CURVE);
+check("the equalizer changes a SoundCloud song", !!curve && curve.every((x, i) => Math.abs(x - SHOULD[i]) < 1.5), `${JSON.stringify(curve)} should be ${JSON.stringify(SHOULD)}`);
+check("the equalizer has no excuses", await run('document.querySelector(".eq-note").textContent === "" && !Crystal.player.deaf()'));
+shot("3-equalizer");
+await run('Crystal.panel.set(false)');
+await wait(800);
+
 await run("Crystal.card.open()");
 await wait(5000);
 shot("3-card");
