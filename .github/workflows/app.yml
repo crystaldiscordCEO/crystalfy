@@ -1,11 +1,11 @@
-name: phone lock 18
+name: phone lock arm
 on:
   push:
-    branches: [phone-lock-18]
+    branches: [phone-lock-arm]
 permissions:
   contents: write
 concurrency:
-  group: phone-lock-18
+  group: phone-lock-arm
   cancel-in-progress: true
 jobs:
   app:
@@ -13,9 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: p10, ios: "18", on: macos-15-intel, ipa: "no", tests: testLock testApp }
-          - { name: p11, ios: "26", on: macos-26-intel, ipa: "no", tests: testLock testApp }
-          - { name: p12, ios: "26", on: macos-26-intel, ipa: "yes", tests: testLock testRenew }
+          - { name: p13, ios: "26", on: macos-26, ipa: "yes", tests: testLock testApp testRenew }
+          - { name: p14, ios: "18", on: macos-15, ipa: "no", tests: testLock testApp }
+          - { name: p15, ios: "26", on: macos-15, ipa: "no", tests: testLock testApp }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 75
     steps:
