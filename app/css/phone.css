@@ -111,6 +111,9 @@ body.phone .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 body.phone .row-set { flex-wrap: wrap; }
 body.phone .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 16px; padding: 0 16px; scrollbar-width: none; }
 body.phone .chips .chip { flex: none; }
+body.phone .pro-page { grid-template-columns: minmax(0, 1fr); }
+body.phone .pro-page > .seg { flex-wrap: nowrap; justify-self: stretch; overflow-x: auto; scrollbar-width: none; }
+body.phone .pro-page > .seg button { flex: none; }
 
 body.phone .dock { view-transition-name: dock; position: absolute; z-index: 34; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); height: calc(var(--dock) + var(--low)); padding: 4px 6px var(--low); background: color-mix(in srgb, var(--bg) 94%, var(--text)); border-top: 1px solid var(--line); }
 body.phone .dock .nav-item { flex-direction: column; justify-content: center; gap: 3px; padding: 0; border-radius: 12px; font-size: 11px; background: none; }
@@ -199,6 +202,7 @@ body.phone.card-open.video .fs-stage { height: 236px; visibility: hidden; }
 body.phone .news { inset: auto 8px calc(var(--dock) + var(--mini) + var(--low) + 18px); width: auto; border-radius: 26px; }
 body.phone .toasts { bottom: calc(var(--dock) + var(--mini) + var(--low) + 24px); width: calc(100vw - 32px); }
 body.phone .toast { max-width: 100%; text-wrap: balance; }
+body.phone .badge-news { left: 16px; right: 16px; bottom: calc(var(--dock) + var(--mini) + var(--low) + 24px); }
 body.phone .knocks { top: calc(var(--top) + 8px); left: 10px; right: 10px; width: auto; }
 body.phone .modal, body.phone .modal.middle { display: flex; align-items: flex-end; justify-content: center; padding: calc(var(--top) + 10px) 0 0; overflow: hidden; }
 body.phone .modal-card { width: 100%; max-width: 620px; max-height: 100%; padding: 30px 18px calc(var(--low) + 18px) !important; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: 26px 26px 0 0; background: color-mix(in srgb, var(--bg) 92%, var(--text)); animation: phone-up .4s var(--slide); transition: transform .3s var(--slide); }

@@ -104,9 +104,15 @@ Crystal.profileEditor = (() => {
     at("preview").innerHTML = profile.card({ ...me, nickname: typed.nickname?.trim() || me.nickname, about: typed.about ?? me.about });
     at("offer").innerHTML = plus.active() || !me.look ? "" : '<button class="btn" data-look-plus>Включить с Plus</button><p class="hint">Пока это видишь только ты.</p>';
   };
+  const showTab = () => {
+    const strip = at("tabs");
+    const on = strip.querySelector(".active");
+    if (on) strip.scrollLeft = on.offsetLeft - strip.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2;
+  };
   const paintPane = () => {
     const shown = people.full ? TABS : Object.fromEntries(Object.entries(TABS).filter(([id]) => id !== "badges"));
     at("tabs").innerHTML = Object.entries(shown).map(([id, title]) => `<button class="${id === tab ? "active" : ""}" data-tab="${id}">${title}</button>`).join("");
+    requestAnimationFrame(showTab);
     at("pane").dataset.pane = tab;
     at("pane").innerHTML = (["sets", "frame", "nick", "card", "social"].includes(tab) && !plus.active() ? `<p class="pro-note">${plus.tag} Примеряй сколько хочешь. Чтобы увидели друзья, нужен Plus.</p>` : "") + panes[tab]();
   };
