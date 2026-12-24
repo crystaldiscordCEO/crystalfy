@@ -1772,6 +1772,7 @@ CRYSTALFY_LANG.learn({
     "Считается на этом компьютере": "Counted on this computer",
     ", включи YouTube Data API v3, затем Credentials, Create credentials, API key. Бесплатно хватает примерно на 100 поисков в день. Ключ хранится только у тебя на компьютере.": ", turn on YouTube Data API v3, then Credentials, Create credentials, API key. The free limit is enough for about 100 searches a day. The key is stored only on your computer.",
     "Трек": "Track",
-    "Язык меняется в Оформлении, в самом верху страницы. Песни и сообщения остаются как есть": "Change the language in Appearance, at the top of the page. Songs and messages stay as they are"
+    "Язык меняется в Оформлении, в самом верху страницы. Песни и сообщения остаются как есть": "Change the language in Appearance, at the top of the page. Songs and messages stay as they are",
+    "Показать еще раз": "Show again"
   }
 });
