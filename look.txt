@@ -1,0 +1,100 @@
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk
+Xcode 26.6
+Build version 17F113
+Xcode_26.0.1.app
+Xcode_26.0.app
+Xcode_26.1.1.app
+Xcode_26.1.app
+Xcode_26.2.0.app
+Xcode_26.2.app
+Xcode_26.3.0.app
+Xcode_26.3.app
+Xcode_26.4.1.app
+Xcode_26.4.app
+Xcode_26.5.0.app
+Xcode_26.5.app
+Xcode_26.6.0.app
+Xcode_26.6.app
+Xcode.app
+== /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/System/Library/Frameworks/AVFAudio.framework/Headers/AVAudioSession.h
+469-@property (readonly) AVAudioSessionRouteDescription *currentRoute
+470-	API_AVAILABLE(ios(6.0), watchos(2.0), tvos(9.0)) API_UNAVAILABLE(macos);
+471-
+472-/*!
+473-    @brief    Controls whether audio input and output are aggregated. Only valid in combination with
+474-    AVAudioSessionCategoryPlayAndRecord or AVAudioSessionCategoryMultiRoute.
+475- 
+476-    See the AVAudioSessionIOType documentation for a more detailed explanation of why a client may
+477-    want to change the IO type.
+478-*/
+479-- (BOOL)setAggregatedIOPreference:(AVAudioSessionIOType)inIOType
+480-							error:(NSError **)outError API_AVAILABLE(ios(10.0)) API_UNAVAILABLE(tvos, watchos, macos);
+481-
+482-/// Set YES to inform the system if the app can supply multichannel audio content.
+483:/// Default value is NO. This property is intended to be used by 'Now Playing' applications.
+484-/// See https://developer.apple.com/documentation/mediaplayer/becoming_a_now_playable_app for more information
+485:/// about what it means to be a 'Now Playing' application. Typically 'Now Playing' applications will also use
+486-/// AVAudioSessionRouteSharingPolicyLongFormAudio or AVAudioSessionRouteSharingPolicyLongFormVideo.
+487-- (BOOL)setSupportsMultichannelContent:(BOOL)inValue error:(NSError **)outError API_AVAILABLE(ios(15.0), watchos(8.0), tvos(15.0)) API_UNAVAILABLE(macos);
+488-
+489-@property(readonly) BOOL supportsMultichannelContent API_AVAILABLE(ios(15.0), watchos(8.0), tvos(15.0)) API_UNAVAILABLE(macos);
+490-
+491-/*!
+492-    @brief Use this method to opt in or opt out of interruption on route disconnect policy.
+493- 
+494-    As described in the Audio Session Programming Guide, most media playback apps are expected
+495-    to pause playback if the route change reason is AVAudioSessionRouteChangeReasonOldDeviceUnavailable.
+496- 
+497:    Starting in iOS 17, by default Now Playing sessions will be interrupted if they are active
+498-    when a route change occurs because of a disconnect event. All other sessions will not be
+499-    interrupted due to a disconnect event.
+500-*/
+501-- (BOOL) setPrefersInterruptionOnRouteDisconnect:(BOOL)inValue error:(NSError **)outError API_AVAILABLE(ios(17.0), watchos(10.0), tvos(17.0)) API_UNAVAILABLE(macos);
+--
+528-                             options:(nullable NSDictionary<AVAudioSessionSpatialExperienceOption, id>*)options
+529-                               error:(NSError**)error NS_REFINED_FOR_SWIFT API_AVAILABLE(visionos(1.0)) API_UNAVAILABLE(ios, watchos, tvos, macos);
+530-
+531-/// Get the developer's intended spatial experience
+532-@property (readonly, nonatomic) AVAudioSessionSpatialExperience intendedSpatialExperience NS_REFINED_FOR_SWIFT API_AVAILABLE(visionos(1.0)) API_UNAVAILABLE(ios, watchos, tvos, macos);
+533-
+534-/// Get the developer's intended spatial experience options. May be nil if the
+535-/// experience is NonSpatial.
+536-@property (readonly, nonatomic, nullable) NSDictionary<AVAudioSessionSpatialExperienceOption, id>* intendedSpatialExperienceOptions NS_REFINED_FOR_SWIFT API_AVAILABLE(visionos(1.0)) API_UNAVAILABLE(ios, watchos, tvos, macos);
+537-
+538-@end // AVAudioSession (SpatialPreference)
+539-
+540-@interface AVAudioSession (NowPlayingCandidacy)
+541-
+542:/// Get/set whether this session is a now-playing candidate. Now playing
+543-/// candidacy must be exclusive for an audio session to be eligible - that is,
+544-/// if multiple audio sessions from the same application are now-playing
+545-/// candidates, none of them are eligible.
+546:@property(readonly) BOOL isNowPlayingCandidate API_AVAILABLE(visionos(1.0)) API_UNAVAILABLE(ios, watchos, tvos, macos);
+547:- (BOOL)setIsNowPlayingCandidate:(BOOL)inValue error:(NSError **)outError API_AVAILABLE(visionos(1.0)) API_UNAVAILABLE(ios, watchos, tvos, macos);
+548-
+549-@end // AVAudioSession (NowPlayingCandidacy)
+550-
+551-#endif // TARGET_OS_VISION
+== /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/System/Library/Frameworks/AVFAudio.framework/Headers/AVAudioSessionDeprecated.h
+== /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/System/Library/Frameworks/AVFAudio.framework/Headers/AVAudioSessionRoute.h
+171-	processing for two-way voice communication.
+172- 
+173-	Applications that use their own proprietary voice processing algorithms should use this property
+174-	to decide when to disable processing.  On the other hand, if using Apple's Voice Processing I/O
+175-	unit (subtype kAudioUnitSubType_VoiceProcessingIO), the system will automatically manage this
+176-	for the application. In particular, ports of type AVAudioSessionPortBluetoothHFP and
+177-	AVAudioSessionPortCarAudio often have hardware voice processing.
+178-*/
+179-@property (readonly) BOOL hasHardwareVoiceCallProcessing API_AVAILABLE(ios(10.0), watchos(3.0), tvos(10.0)) API_UNAVAILABLE(macos);
+180-
+181-/*!
+182-    @brief This property's value will be true if the port supports spatial audio playback and the feature is
+183-    enabled.
+184-     
+185:    'Now Playing' apps should also inform the system if they support multichannel audio content using
+186-    -setSupportsMultichannelContent:error: method. Apps may also register to receive the
+187-    AVAudioSessionSpatialPlaybackCapabilitiesChanged notification to detect changes in user preferences that
+188-    affect spatial audio playback.
+189-   
+== /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/System/Library/Frameworks/AVFAudio.framework/Headers/AVAudioSessionTypes.h
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIApplication.h:139:@property(nonatomic,readonly) NSTimeInterval backgroundTimeRemaining API_AVAILABLE(ios(4.0)) NS_SWIFT_NONISOLATED;
