@@ -1,0 +1,164 @@
+04:28:20 test not alive yet
+04:28:24 test not alive yet
+04:28:30 test not alive yet
+04:28:30 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+04:28:30 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:28:30 app answer 1798086510x4 1.2.1
+04:28:30 app answer 1798086510x5 1.2.1
+04:28:31 app answer 1798086510x6 1.2.1
+04:28:31 app answer 1798086511x7 1.2.1
+04:28:31 app answer 1798086511x8 1.2.1
+04:28:31 app answer 1798086511x9 1.2.1
+04:28:32 app answer 1798086511x10 1.2.1
+04:28:32 app answer 1798086512x11 1.2.1
+04:28:32 app answer 1798086512x12 1.2.1
+04:28:32 app answer 1798086512x13 1.2.1
+04:28:33 app answer 1798086513x14 1.2.1
+04:28:33 app answer 1798086513x15 1.2.1
+04:28:33 app answer 1798086513x16 1.2.1
+04:28:34 app answer 1798086514x17 1.2.1
+04:28:34 app answer 1798086514x18 1.2.1
+04:28:34 app answer 1798086514x19 1.2.1
+04:28:35 app answer 1798086515x20 1.2.1
+04:28:35 app answer 1798086515x21 1
+04:28:37 test app-01-genres view home place home card 0 song  paused 1 typing 0
+04:28:37 app answer 1798086517x22 288 584
+04:28:41 test touch .genre Лоу-фай at 288.0 584.0
+04:28:41 app answer 1798086521x23 329 786
+04:28:43 test touch .onb [data-next]  at 329.0 786.0
+04:28:46 test app-02-artists view home place home card 0 song  paused 1 typing 0
+04:28:46 app answer 1798086526x24 245 786
+04:28:50 test touch .onb [data-done]  at 245.0 786.0
+04:28:53 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:29:01 test app-03-home view home place home card 0 song  paused 1 typing 0
+04:29:03 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":228,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:29:04 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":428,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:29:04 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":415,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:29:05 test app-04-home-down view home place home card 0 song  paused 1 typing 0
+04:29:05 app answer 1798086545x25 149 792
+04:29:07 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":415,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:29:07 test touch .dock [data-view=search]  at 149.0 792.0
+04:29:10 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:29:11 test app-05-search view search place search card 0 song  paused 1 typing 0
+04:29:11 app answer 1798086551x26 212 89
+04:29:13 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:29:15 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"335px","port":"393 852 852 517 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+04:29:15 test touch #search  at 212.0 89.0
+04:30:10 test written 
+04:30:13 app error Script error. :0
+04:30:13 app error Script error. :0
+04:30:13 app error Script error. :0
+04:30:13 app error Script error. :0
+04:30:13 app answer 1798086596x27 Кино
+04:30:16 test set 
+04:30:28 app answer 1798086551x26 212 89
+04:30:43 app error Script error. :0
+04:30:43 app answer 1798086596x27 Кино
+04:30:43 app answer 1798086608x28 кино
+04:30:43 test app-07-results-keys view search place search card 0 song  paused 1 typing 1
+04:31:39 test app-08-results view search place search card 0 song  paused 1 typing 1
+04:31:45 test miss #view tr.row 
+04:31:47 app error Script error. :0
+04:31:47 app error Script error. :0
+04:31:47 app error Script error. :0
+04:31:48 app answer 1798086664x29 undefined
+04:31:48 app answer 1798086681x30 197 682
+04:31:48 app answer 1798086689x31 197 682
+04:31:48 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"335px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+04:31:48 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:31:48 app answer 1798086697x32 197 682
+04:32:11 test never came: music after one touch
+04:32:11 test one touch plays false engine  time 0
+04:32:17 test never came: card open true
+04:32:19 test app-09-card view search place search card 0 song  paused 1 typing 0
+04:32:34 test app-10-next view search place search card 0 song  paused 1 typing 0
+04:32:49 test never came: card open true
+04:32:51 test app-11-pulled-a-little view search place search card 0 song  paused 1 typing 0
+04:33:01 test app-12-closed view search place search card 0 song  paused 1 typing 0
+04:33:11 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":44,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:33:11 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":389,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:33:11 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":609,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:33:12 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":682,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:33:12 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":711,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:33:12 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":722,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:33:17 test never came: card open true
+04:33:19 test app-13-opened-by-swipe view search place search card 0 song  paused 1 typing 0
+04:33:30 test app-13-closed-again view search place search card 0 song  paused 1 typing 0
+04:33:30 app answer 1798086810x33 244 792
+04:33:36 test touch .dock [data-view=library]  at 244.0 792.0
+04:33:36 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"library","place":"library","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:33:39 test app-14-library view library place library card 0 song  paused 1 typing 0
+04:33:39 app answer 1798086819x34 104 171
+04:33:40 test touch #view * Любимые треки at 104.0 171.0
+04:33:40 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"playlist","place":"deep","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:33:42 test app-15-playlist view playlist place deep card 0 song  paused 1 typing 0
+04:33:43 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"library","place":"library","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:33:45 test app-16-back view library place library card 0 song  paused 1 typing 0
+04:33:45 app answer 1798086825x35 339 792
+04:33:47 test touch .dock [data-more]  at 339.0 792.0
+04:33:48 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"library","place":"library","card":false,"panel":false,"menu":true,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:33:49 test app-17-menu view library place library card 0 song  paused 1 typing 0
+04:33:49 app answer 1798086829x36 197 281
+04:33:51 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"library","place":"library","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"678 722","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:33:52 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"library","place":"library","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"1006 1050","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:34:23 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"library","place":"library","card":false,"panel":false,"menu":false,"modal":1,"typing":true,"keys":"335px","port":"393 517 852 517 335 1","scroll":335,"top":0,"field":"34 78","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+04:34:24 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"library","place":"library","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"670 714","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:34:24 test touch #newPlaylist  at 197.0 281.0
+04:34:26 test app-18-window view library place library card 0 song  paused 1 typing 0
+04:34:26 app answer 1798086866x37 197 692
+04:34:30 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"library","place":"library","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"0px","port":"393 517 852 517 335 1","scroll":335,"top":0,"field":"335 379","mini":"0 0 0 0","dock":"0 425 393 517","hidden":false}
+04:34:31 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"library","place":"library","card":false,"panel":false,"menu":false,"modal":1,"typing":true,"keys":"335px","port":"393 517 852 517 0 1","scroll":0,"top":0,"field":"369 413","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+04:34:31 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"library","place":"library","card":false,"panel":false,"menu":false,"modal":1,"typing":true,"keys":"335px","port":"393 852 852 517 0 1","scroll":0,"top":0,"field":"369 413","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+04:34:31 test touch .modal input:not([type=file])  at 197.0 692.0
+04:34:48 app answer 1798086887x38 Ночь
+04:34:48 test written Ночь
+04:34:50 test app-20-written view library place library card 0 song  paused 1 typing 1
+04:34:50 app answer 1798086890x39 327 479
+04:34:52 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"playlist","place":"deep","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"335px","port":"393 852 852 517 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+04:34:53 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"playlist","place":"deep","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:34:53 test touch .modal button Создать at 327.0 479.0
+04:34:56 test app-21-made view playlist place deep card 0 song  paused 1 typing 0
+04:34:56 app answer 1798086896x40 339 792
+04:34:57 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"playlist","place":"deep","card":false,"panel":false,"menu":true,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:34:57 test touch .dock [data-more]  at 339.0 792.0
+04:34:58 app answer 1798086897x41 197 230
+04:35:01 test touch .sidebar [data-view=themes]  at 197.0 230.0
+04:35:02 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"themes","place":"deep","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:35:04 test app-22-themes view themes place deep card 0 song  paused 1 typing 0
+04:35:04 app answer 1798086904x42 26 83
+04:35:06 test touch .bar-back  at 26.0 83.0
+04:35:07 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"playlist","place":"deep","card":false,"panel":false,"menu":true,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:35:09 test app-23-menu-again view playlist place deep card 0 song  paused 1 typing 0
+04:35:09 app answer 1798086909x43 54 792
+04:35:13 test touch .dock [data-view=home]  at 54.0 792.0
+04:35:13 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+04:35:20 test app-24-home view home place home card 0 song  paused 1 typing 0
+04:35:21 app chime made suspended hidden false
+04:35:21 app answer 1798086920x44 true
+04:35:21 app chime is running hidden false
+04:35:21 test ring true
+04:35:25 test home pressed
+04:35:31 app chime is suspended hidden false
+04:35:37 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"0px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":true}
+04:35:38 app chime ring true
+04:35:38 app chime is running hidden true
+04:35:40 app chime is suspended hidden true
+04:36:23 test lock screen pause: none
+04:36:31 test lock screen after pause: paused 1 song  time 0
+04:37:54 test lock screen play: none
+04:38:02 test lock screen after play: paused 1 song  time 0
+04:38:04 test lock screen play: none
+04:38:13 test lock screen after play: paused 1 song  time 0
+04:38:16 test lock screen play: none
+04:38:25 test lock screen after play: paused 1 song  time 0
+04:38:27 test lock screen play: none
+04:38:36 test lock screen after play: paused 1 song  time 0
+04:38:56 test lock screen next: none
+04:39:07 test lock screen after next: paused 1 song  time 0
+04:39:08 test lock screen next: none
+04:39:17 test lock screen after next: paused 1 song  time 0
+04:39:23 test lock screen next: none
+04:39:33 test lock screen after next: paused 1 song  time 0
+04:39:34 test lock screen next: none
+04:39:42 test lock screen after next: paused 1 song  time 0
+04:40:23 test done
