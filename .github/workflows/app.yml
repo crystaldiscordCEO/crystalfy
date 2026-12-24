@@ -13,8 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: p10, ios: "18", on: macos-15-intel, ipa: "no", tests: testLock }
-          - { name: p11, ios: "26", on: macos-26-intel, ipa: "no", tests: testLock }
+          - { name: p10, ios: "18", on: macos-15-intel, ipa: "no", tests: testLock testApp }
+          - { name: p11, ios: "26", on: macos-26-intel, ipa: "no", tests: testLock testApp }
+          - { name: p12, ios: "26", on: macos-26-intel, ipa: "yes", tests: testLock testRenew }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 75
     steps:

@@ -141,6 +141,7 @@ final class AppTests: XCTestCase {
     start()
     alive()
     tools.note(ask("calm()"))
+    tools.note("part of a file: " + ask("fetch('/assets/silence.m4a', { headers: { Range: 'bytes=2-5' } }).then(async r => [r.status, r.headers.get('content-range'), (await r.arrayBuffer()).byteLength].join(' '))"))
     tools.note("songs " + ask("song('кино')", 60))
     until(60, "music") { $0["paused"] as? Bool == false && ($0["time"] as? Int ?? 0) > 2 }
     beat("in front")
