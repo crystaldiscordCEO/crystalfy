@@ -19,6 +19,23 @@ impl DesktopWidget {
             restore: Mutex::new(None),
         }
     }
+    // Commands from the desktop skin target the existing player even if
+    // Windows exposes the WebView's limited media-session controls.
+    // Return true for a media-only invocation so the main window stays hidden.
+    pub fn request_media(app: &AppHandle, args: &[String]) -> bool {
+        if !cfg!(windows) { return false; }
+        let action = args.iter().skip(1).find_map(|arg| match arg.as_str() {
+            "--desktop-next" => Some("next"),
+            "--desktop-prev" => Some("prev"),
+            _ => None,
+        });
+        if let Some(action) = action {
+            let _ = app.emit_to("main", "desktop-widget-media", action);
+            true
+        } else {
+            false
+        }
+    }
     pub fn request(app: &AppHandle, args: &[String]) {
         if cfg!(windows) && args.iter().skip(1).any(|arg| arg == "--desktop-widget") {
             if let Some(state) = app.try_state::<Self>() {

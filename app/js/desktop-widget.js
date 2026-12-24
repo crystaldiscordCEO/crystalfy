@@ -58,6 +58,17 @@
   // A second launch with --desktop-widget asks the same instance to open the view.
   // Subscribe before consuming the startup flag so early requests are retained.
   const listen = window.__TAURI__?.event?.listen;
-  if (listen) listen("desktop-widget-open", consume).then(consume).catch(consume);
-  else consume();
+  if (listen) {
+    listen("desktop-widget-open", consume).then(consume).catch(consume);
+    listen("desktop-widget-media", async ({payload}) => {
+      // Only the two supported transport actions are accepted. The existing
+      // player owns queue rules, history and room synchronization.
+      try {
+        if (payload === "next") await crystal.player.next();
+        else if (payload === "prev") await crystal.player.prev();
+      } catch {
+        crystal.ui.toast("Не удалось переключить трек");
+      }
+    }).catch(() => {});
+  } else consume();
 })();

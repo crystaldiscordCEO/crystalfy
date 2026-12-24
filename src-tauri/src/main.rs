@@ -212,6 +212,9 @@ fn main() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, args, _| {
+            if desktop_widget::DesktopWidget::request_media(app, &args) {
+                return;
+            }
             show_main(app);
             desktop_widget::DesktopWidget::request(app, &args);
         }))
