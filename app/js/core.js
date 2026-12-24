@@ -72,7 +72,10 @@ const media = {
   get el() { return this.engine || audio; },
   get currentTime() { return this.el.currentTime || 0; },
   set currentTime(v) { this.el.currentTime = v; },
-  get duration() { return this.el.duration; },
+  get duration() {
+    const heard = this.el.duration;
+    return heard === Infinity ? current()?.duration || heard : heard;
+  },
   get paused() { return this.el.paused; },
   get src() { return this.engine ? "engine" : audio.getAttribute("src"); },
   get volume() { return audio.volume; },
@@ -634,6 +637,7 @@ async function load(autoplay, at = 0) {
   state.lyricIndex = -1;
   applySavedLyrics(t);
   updateNowPlaying();
+  showLength(t.duration);
   if (t.preview || t.needsMatch) {
     media.pause();
     if (worthMatching(t, true)) {
@@ -1941,15 +1945,18 @@ function refreshRows() {
   syncLyrics(true);
 }
 
+function showLength(seconds = media.duration || current()?.duration) { $("#durTime").textContent = fmt(seconds); }
+
 function onSeeked() { drawWave(); syncLyrics(true); }
 
 const mediaHandlers = {
   timeupdate() { reachGoal(); $("#curTime").textContent = fmt(media.currentTime); if (!liveRaf) { drawWave(false); syncLyrics(); } events.emit("time", media.currentTime); },
   seeked: onSeeked,
+  durationchange() { showLength(); },
   loadedmetadata() {
-    $("#durTime").textContent = fmt(media.duration);
+    showLength();
     const t = current();
-    if (t && (!t.duration || t.preview)) { t.duration = media.duration; render(); }
+    if (t && isFinite(media.duration) && (!t.duration || t.preview)) { t.duration = media.duration; render(); }
   },
   play() { setPlayIcon(); replay($("#playBtn"), "beat"); startLive(); refreshRows(); events.emit("play"); },
   pause() { setPlayIcon(); settle(); refreshRows(); events.emit("pause"); },
