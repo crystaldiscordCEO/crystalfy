@@ -12,6 +12,29 @@
   };
   setInterval(() => { if (document.hidden) send("chime ring " + Crystal.chime.ring("message")); }, 15000);
   ["trackchange", "play", "pause", "ended"].forEach(name => Crystal.events.on(name, () => send("event " + name)));
+  window.spot = (selector, words = "") => {
+    const has = x => x.textContent.toLowerCase().includes(words.toLowerCase());
+    const found = [...document.querySelectorAll(selector)].find(x => x.getBoundingClientRect().width && has(x) && (!words || ![...x.children].some(has)));
+    if (!found) return "none";
+    let r = found.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) {
+      found.scrollIntoView({ block: "center", behavior: "instant" });
+      r = found.getBoundingClientRect();
+    }
+    return [r.left + r.width / 2, r.top + r.height / 2].map(Math.round).join(" ");
+  };
+  let done = "";
+  setInterval(async () => {
+    const order = await fetch("http://localhost:8099/order").then(r => r.text()).catch(() => "");
+    if (!order || order === done) return;
+    done = order;
+    const name = order.split(" ")[0];
+    try {
+      send(`answer ${name} ${await (0, eval)(order.slice(name.length + 1))}`);
+    } catch (e) {
+      send(`answer ${name} trouble ${e.message}`);
+    }
+  }, 300);
   let last = "";
   setInterval(() => {
     const port = visualViewport;

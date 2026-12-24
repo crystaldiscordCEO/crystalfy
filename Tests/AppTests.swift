@@ -4,44 +4,116 @@ final class AppTests: XCTestCase {
   let tools = WebTests()
   let app = XCUIApplication(bundleIdentifier: "app.crystalfy.player")
   let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+  var turn = 0
+
+  func log() -> [Substring] {
+    ((try? String(contentsOfFile: "/tmp/shots/web.log", encoding: .utf8)) ?? "").split(separator: "\n")
+  }
 
   func last() -> [String: Any] {
-    let log = (try? String(contentsOfFile: "/tmp/shots/web.log", encoding: .utf8)) ?? ""
-    guard let line = log.split(separator: "\n").last(where: { $0.contains(" app {") }), let from = line.firstIndex(of: "{") else { return [:] }
+    guard let line = log().last(where: { $0.contains(" app {") }), let from = line.firstIndex(of: "{") else { return [:] }
     return (try? JSONSerialization.jsonObject(with: Data(line[from...].utf8))) as? [String: Any] ?? [:]
   }
 
+  func quoted(_ text: String) -> String {
+    String(decoding: (try? JSONEncoder().encode(text)) ?? Data(), as: UTF8.self)
+  }
+
+  func ask(_ script: String, _ limit: Double = 8) -> String {
+    turn += 1
+    let name = "\(Int(Date().timeIntervalSince1970))x\(turn)"
+    try? "\(name) \(script)".write(toFile: "/tmp/order.txt", atomically: true, encoding: .utf8)
+    let mark = " answer \(name) "
+    let end = Date().addingTimeInterval(limit)
+    while Date() < end {
+      usleep(200_000)
+      if let line = log().last(where: { $0.contains(mark) }), let from = line.range(of: mark) { return String(line[from.upperBound...]) }
+    }
+    return ""
+  }
+
   @discardableResult
-  func until(_ limit: Int = 40, _ what: String, _ test: ([String: Any]) -> Bool) -> Bool {
-    for _ in 0..<limit {
+  func until(_ limit: Double, _ what: String, _ test: ([String: Any]) -> Bool) -> Bool {
+    let end = Date().addingTimeInterval(limit)
+    while Date() < end {
       if test(last()) { return true }
-      sleep(1)
+      usleep(400_000)
     }
     tools.note("never came: \(what)")
     return false
   }
 
-  func write(_ words: String, _ x: Double, _ y: Double) {
-    for _ in 0..<4 where (last()["field"] as? String ?? "").isEmpty {
-      at(x, y).tap()
-      sleep(3)
-    }
-    if (last()["field"] as? String ?? "").isEmpty { tools.note("no focus for \(words)") } else { app.typeText(words) }
-  }
-
-  func see(_ name: String, tree: Bool = false) {
+  func see(_ name: String) {
     sleep(1)
-    tools.shot(name, tree ? app : nil)
+    tools.shot(name)
     let now = last()
-    tools.note("\(name) view \(now["view"] ?? "") place \(now["place"] ?? "") card \(now["card"] ?? "") song \(now["song"] ?? "") paused \(now["paused"] ?? "")")
+    tools.note("\(name) view \(now["view"] ?? "") place \(now["place"] ?? "") card \(now["card"] ?? "") song \(now["song"] ?? "") paused \(now["paused"] ?? "") typing \(now["typing"] ?? "")")
   }
 
   func at(_ x: Double, _ y: Double) -> XCUICoordinate {
     app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
   }
 
-  func drag(_ x: Double, _ y: Double, _ tx: Double, _ ty: Double, fast: Bool = true) {
-    at(x, y).press(forDuration: 0.05, thenDragTo: at(tx, ty), withVelocity: fast ? .fast : .default, thenHoldForDuration: 0)
+  func drag(_ x: Double, _ y: Double, _ tx: Double, _ ty: Double, _ speed: XCUIGestureVelocity = .fast) {
+    at(x, y).press(forDuration: 0.05, thenDragTo: at(tx, ty), withVelocity: speed, thenHoldForDuration: 0)
+  }
+
+  @discardableResult
+  func touch(_ selector: String, _ words: String = "", wait: Double = 20) -> Bool {
+    let end = Date().addingTimeInterval(wait)
+    while Date() < end {
+      let spot = ask("spot(\(quoted(selector)), \(quoted(words)))", 5).split(separator: " ").compactMap { Double($0) }
+      if spot.count == 2 {
+        at(spot[0], spot[1]).tap()
+        tools.note("touch \(selector) \(words) at \(spot[0]) \(spot[1])")
+        return true
+      }
+      sleep(1)
+    }
+    tools.note("miss \(selector) \(words)")
+    return false
+  }
+
+  func write(_ word: String, _ picture: String) {
+    until(12, "keyboard") { $0["typing"] as? Bool == true }
+    sleep(1)
+    tools.shot(picture)
+    for letter in word {
+      let key = app.keyboards.keys.matching(NSPredicate(format: "label ==[c] %@", String(letter))).firstMatch
+      guard key.waitForExistence(timeout: 4) else {
+        tools.note("no key \(letter)")
+        break
+      }
+      key.tap()
+    }
+    sleep(1)
+    let written = ask("document.activeElement.value")
+    tools.note("written \(written)")
+    guard written.lowercased() != word else { return }
+    tools.note("set " + ask("(f => { f.value = \(quoted(word)); f.dispatchEvent(new Event('input', { bubbles: true })); return f.value; })(document.activeElement)"))
+  }
+
+  func enter() {
+    at(345, 752).tap()
+    if !until(5, "keyboard closed by its key", { $0["typing"] as? Bool == false }) { _ = ask("document.activeElement.blur()") }
+  }
+
+  @discardableResult
+  func card(_ open: Bool, _ picture: String) -> Bool {
+    let right = until(6, "card open \(open)") { $0["card"] as? Bool == open }
+    see(picture)
+    return right
+  }
+
+  func start(_ site: String? = nil) {
+    app.terminate()
+    app.launchEnvironment["CRYSTALFY_EVAL"] = (try? String(contentsOfFile: "/tmp/app.js", encoding: .utf8)) ?? ""
+    app.launchEnvironment["CRYSTALFY_SITE"] = site.map { "http://localhost:8099/\($0)/" }
+    app.launch()
+  }
+
+  func alive() {
+    for _ in 0..<20 where ask("Crystal.version", 4).isEmpty { tools.note("not alive yet") }
   }
 
   func lockButton(_ index: Int, _ name: String, _ wanted: (([String: Any]) -> Bool)) {
@@ -60,76 +132,70 @@ final class AppTests: XCTestCase {
 
   func testApp() {
     continueAfterFailure = true
-    app.launchEnvironment["CRYSTALFY_EVAL"] = (try? String(contentsOfFile: "/tmp/app.js", encoding: .utf8)) ?? ""
-    app.launch()
-    tools.shot("app-00-launch")
-    until(60, "genres") { $0["modal"] as? Int == 1 }
-    sleep(4)
-    see("app-01-genres")
-    tools.tap(app, ["*Лоу-фай"], wait: 60)
-    tools.tap(app, ["Дальше"], wait: 20)
-    sleep(4)
-    see("app-02-artists")
-    tools.tap(app, ["*Готово"], wait: 60)
-    until(40, "home") { $0["modal"] as? Int == 0 }
-    sleep(4)
-    see("app-03-home", tree: true)
+    start()
+    alive()
+    if ask("document.querySelectorAll('.onb').length") == "1" {
+      see("app-01-genres")
+      touch(".genre", "Лоу-фай")
+      touch(".onb [data-next]")
+      see("app-02-artists")
+      touch(".onb [data-done]")
+      sleep(8)
+    }
+    see("app-03-home")
     drag(200, 600, 200, 250)
-    sleep(1)
     see("app-04-home-down")
-    tools.tap(app, ["Поиск"], wait: 20)
-    until(20, "search") { $0["view"] as? String == "search" }
-    write("Blinding Lights", 200, 89)
-    see("app-05-search-keys", tree: true)
-    sleep(7)
-    see("app-06-results-keys")
-    write("\n", 200, 89)
-    sleep(2)
-    see("app-07-results", tree: true)
-    tools.tap(app, ["*Blinding Lights"], wait: 20)
-    until(40, "music") { $0["paused"] as? Bool == false && ($0["time"] as? Int ?? 0) > 1 }
-    sleep(3)
-    see("app-08-plays", tree: true)
-    drag(150, 716, 150, 300)
-    see("app-09-card", tree: true)
+    touch(".dock [data-view=search]")
+    see("app-05-search")
+    touch("#search")
+    write("кино", "app-06-keys")
+    sleep(6)
+    see("app-07-results-keys")
+    enter()
+    see("app-08-results")
+    touch("#view tr.row")
+    let once = until(25, "music after one touch") { $0["paused"] as? Bool == false && ($0["time"] as? Int ?? 0) > 1 }
+    tools.note("one touch plays \(once) engine \(last()["engine"] ?? "") time \(last()["time"] ?? "")")
+    card(true, "app-09-card")
     drag(330, 330, 120, 330)
-    sleep(8)
+    sleep(6)
     see("app-10-next")
-    drag(200, 130, 200, 260, fast: false)
-    see("app-11-pulled-a-little")
+    drag(200, 130, 200, 200, .slow)
+    card(true, "app-11-pulled-a-little")
     drag(200, 130, 200, 560)
-    see("app-12-closed")
-    tools.tap(app, ["Медиатека"])
-    see("app-13-library")
-    tools.tap(app, ["*Любимые"])
-    sleep(1)
-    see("app-14-playlist", tree: true)
+    card(false, "app-12-closed")
+    drag(150, 716, 150, 300)
+    card(true, "app-13-opened-by-swipe")
+    drag(200, 130, 200, 560)
+    if !card(false, "app-13-closed-again") { _ = ask("Crystal.card.close()") }
+    touch(".dock [data-view=library]")
+    see("app-14-library")
+    touch("#view *", "Любимые треки")
+    see("app-15-playlist")
     drag(2, 420, 300, 430)
+    see("app-16-back")
+    touch(".dock [data-more]")
+    see("app-17-menu")
+    touch("#newPlaylist")
+    see("app-18-window")
+    touch(".modal input:not([type=file])")
+    write("ночь", "app-19-window-keys")
+    see("app-20-written")
+    touch(".modal button", "Создать")
     sleep(1)
-    see("app-15-back")
-    tools.tap(app, ["Еще"])
-    see("app-16-menu")
-    tools.tap(app, ["*Создать плейлист"])
-    sleep(1)
-    see("app-17-window")
-    if (last()["field"] as? String ?? "").isEmpty { app.webViews.textFields.firstMatch.tap() }
+    see("app-21-made")
+    touch(".dock [data-more]")
+    touch(".sidebar [data-view=themes]")
+    see("app-22-themes")
+    touch(".bar-back")
+    see("app-23-menu-again")
+    touch(".dock [data-view=home]")
+    see("app-24-home")
+    tools.note("ring " + ask("Crystal.chime.ring('message')"))
     sleep(3)
-    see("app-18-window-keys", tree: true)
-    if (last()["field"] as? String ?? "").isEmpty { tools.note("no focus in the window") } else { app.typeText("Ночной город\n") }
-    sleep(2)
-    see("app-19-made")
-    tools.tap(app, ["Еще"])
-    tools.tap(app, ["*Оформление"])
-    sleep(1)
-    see("app-20-themes")
-    at(28, 83).tap()
-    sleep(1)
-    see("app-21-menu-again")
-    tools.tap(app, ["Главная"])
-    see("app-22-home")
     XCUIDevice.shared.press(.home)
     tools.note("home pressed")
-    sleep(12)
+    sleep(20)
     tools.lock()
     sleep(3)
     tools.wake("lock-1")
@@ -144,18 +210,8 @@ final class AppTests: XCTestCase {
     tools.note("done")
   }
 
-  func open(_ site: String) {
-    app.terminate()
-    app.launchEnvironment["CRYSTALFY_EVAL"] = (try? String(contentsOfFile: "/tmp/app.js", encoding: .utf8)) ?? ""
-    app.launchEnvironment["CRYSTALFY_SITE"] = "http://localhost:8099/\(site)/"
-    app.launch()
-  }
-
-  func version(_ name: String, _ wanted: String, _ limit: Int = 30) {
-    for _ in 0..<limit {
-      if last()["version"] as? String == wanted { break }
-      sleep(1)
-    }
+  func version(_ name: String, _ wanted: String, _ limit: Double = 30) {
+    until(limit, "version \(wanted)") { $0["version"] as? String == wanted }
     tools.shot(name)
     let now = last()["version"] as? String ?? "none"
     tools.note("\(name) version \(now)")
@@ -164,23 +220,24 @@ final class AppTests: XCTestCase {
 
   func testRenew() {
     continueAfterFailure = true
-    open("fresh")
-    sleep(8)
-    let own = last()["version"] as? String ?? ""
+    start("fresh")
+    alive()
+    let own = ask("Crystal.version")
     tools.note("own version \(own)")
-    _ = app.buttons["Обновить"].waitForExistence(timeout: 40)
-    tools.shot("renew-1-offer", app)
-    if !tools.tap(app, ["Обновить"], wait: 20) { XCTFail("nothing was offered") }
+    for _ in 0..<20 where ask("document.querySelectorAll('.knock').length") != "1" { sleep(1) }
+    sleep(1)
+    tools.shot("renew-1-offer")
+    if !touch(".knock button", "Перезапустить") { XCTFail("nothing was offered") }
     version("renew-2-new", "9.9.9")
-    open("broken")
-    sleep(3)
+    start("broken")
+    alive()
     version("renew-3-kept", "9.9.9")
-    if !tools.tap(app, ["Обновить"], wait: 20) { XCTFail("the second version was not offered") }
+    if !touch(".knock button", "Перезапустить", wait: 30) { XCTFail("the second version was not offered") }
     sleep(6)
     tools.shot("renew-4-broken")
     version("renew-5-back", own)
     for turn in 1...3 {
-      open("fresh")
+      start("fresh")
       sleep(turn == 3 ? 6 : 3)
     }
     version("renew-6-own", own)

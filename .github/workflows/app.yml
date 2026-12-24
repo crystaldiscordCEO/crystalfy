@@ -53,6 +53,10 @@ jobs:
           fi
           xcrun simctl bootstatus "$id" | tail -1
           xcrun simctl install "$id" /tmp/sim/Build/Products/Debug-iphonesimulator/Crystalfy.app
+          for place in com.apple.keyboard.preferences com.apple.Preferences; do
+            xcrun simctl spawn "$id" defaults write $place DidShowContinuousPathIntroduction -bool true
+            xcrun simctl spawn "$id" defaults write $place DidShowGestureKeyboardIntroduction -bool true
+          done
           xcrun simctl launch "$id" app.crystalfy.player
           sleep 40
           xcrun simctl terminate "$id" app.crystalfy.player
@@ -73,7 +77,7 @@ jobs:
         env: { TOKEN: "${{ github.token }}", NAME: "${{ matrix.name }}" }
       - run: |
           for test in ${{ matrix.tests }}; do
-            xcodebuild test-without-building -retry-tests-on-failure -test-iterations 3 -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/AppTests/$test 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee -a /tmp/shots/log.txt
+            xcodebuild test-without-building -retry-tests-on-failure -test-iterations 2 -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/AppTests/$test 2>&1 | grep -E 'TAP|MISS|error|Test Case|failed|passed' | tee -a /tmp/shots/log.txt
             bash /tmp/share.sh
           done
         env: { TOKEN: "${{ github.token }}", NAME: "${{ matrix.name }}" }

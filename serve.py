@@ -50,6 +50,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return io.BytesIO(part)
 
     def do_GET(self):
+        if self.path == "/order":
+            try:
+                text = open("/tmp/order.txt", "rb").read()
+            except FileNotFoundError:
+                text = b""
+            self.send_response(200)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(text)))
+            self.end_headers()
+            self.wfile.write(text)
+            return
         if self.path.startswith("/slow?ms="):
             time.sleep(int(self.path[9:]) / 1000)
             self.send_response(204)
