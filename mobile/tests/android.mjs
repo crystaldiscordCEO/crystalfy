@@ -144,4 +144,24 @@ await wait(1500);
 shot("6-home-page");
 over = true;
 socket.close();
+
+const speaks = async locale => {
+  adb("shell", "cmd", "locale", "set-app-locales", app, "--locales", locale);
+  adb("shell", "am", "force-stop", app);
+  adb("shell", "am", "start", "-n", `${app}/.MainActivity`);
+  await wait(10000);
+  adb("forward", "tcp:9333", `localabstract:webview_devtools_remote_${text("shell", "pidof", app).trim()}`);
+  const tab = (await fetch("http://127.0.0.1:9333/json").then(r => r.json())).find(p => p.url.includes("/app/index.html"));
+  const line = new WebSocket(tab.webSocketDebuggerUrl);
+  await new Promise(done => { line.onopen = done; });
+  const answer = new Promise(done => { line.onmessage = e => done(JSON.parse(e.data).result.result.value); });
+  line.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression: "`${Crystal.lang.code} ${navigator.language}`" } }));
+  const heard = await answer;
+  line.close();
+  return heard;
+};
+for (const [locale, code] of [["uk-UA", "ru"], ["de-DE", "en"], ["ru-RU", "ru"]]) {
+  const heard = await speaks(locale);
+  check(`speaks as a phone in ${locale}`, heard === `${code} ${locale}`, heard);
+}
 if (results.includes(false)) process.exit(1);
