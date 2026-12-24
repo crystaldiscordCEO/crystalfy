@@ -1,0 +1,54 @@
+name: phone tone
+on:
+  push:
+    branches: [phone-tone]
+permissions:
+  contents: write
+concurrency:
+  group: phone-tone
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: mobile-equalizer }
+      - run: |
+          mkdir -p shots
+          git rev-parse HEAD | tee shots/player.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      - run: gradle -p mobile/android assembleDebug assembleRelease lintRelease --console=plain
+      - run: |
+          cp mobile/android/app/build/outputs/apk/release/*.apk shots/
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          printf '%s\n' 'adb logcat -G 16M' 'adb logcat -c' 'node mobile/tests/android.mjs mobile/android/app/build/outputs/apk/debug/app-debug.apk 2>&1 | tee shots/run.txt' 'code=${PIPESTATUS[0]}' 'echo "code $code" >> shots/run.txt' 'adb logcat -d | gzip > shots/logcat.txt.gz' 'exit $code' > run.sh
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: bash run.sh
+      - if: always()
+        run: |
+          mkdir -p /tmp/share && cp -r shots /tmp/share/shots
+          cd /tmp/share
+          git init -q -b out
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -qm "The equalizer on the Android emulator, run $GITHUB_RUN_ID"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:phone-tone-files
+        env: { TOKEN: "${{ github.token }}" }
