@@ -146,6 +146,10 @@ final class AppTests: XCTestCase {
     until(60, "music") { $0["paused"] as? Bool == false && ($0["time"] as? Int ?? 0) > 2 }
     beat("in front")
     tools.shot("lock-0-plays")
+    touch(".dock [data-view=search]")
+    sleep(3)
+    touch(".dock [data-view=home]")
+    sleep(3)
     XCUIDevice.shared.press(.home)
     tools.note("home pressed")
     sleep(12)
