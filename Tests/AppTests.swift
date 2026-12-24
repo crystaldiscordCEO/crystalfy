@@ -176,6 +176,25 @@ final class AppTests: XCTestCase {
     beat("\(way) back again")
   }
 
+  func testFresh() {
+    continueAfterFailure = true
+    start()
+    alive()
+    _ = ask("calm()")
+    tools.note("songs " + ask("song('кино')", 60))
+    until(60, "music") { $0["paused"] as? Bool == false && ($0["time"] as? Int ?? 0) > 2 }
+    sleep(6)
+    tools.lock()
+    sleep(4)
+    tools.wake("fresh")
+    let button = home.buttons.matching(NSPredicate(format: "label IN %@", ["Приостановить", "Пауза"])).firstMatch
+    let there = button.waitForExistence(timeout: 5)
+    if there { button.tap() }
+    sleep(4)
+    tools.note("FRESH card \(there ? "yes" : "NO") paused after a press \(last()["paused"] ?? "") time \(last()["time"] ?? "")")
+    XCTAssertTrue(there)
+  }
+
   func testAwake() {
     continueAfterFailure = true
     start()
