@@ -1,0 +1,34 @@
+name: phone build
+on:
+  push:
+    branches: [phone-build]
+permissions:
+  contents: write
+jobs:
+  ipa:
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: iphone-keeper }
+      - run: |
+          curl -sSfL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d /tmp
+          mkdir -p /tmp/shots /tmp/ipa/Payload
+          git rev-parse HEAD > /tmp/shots/player.txt
+          cd mobile/ios
+          export CRYSTALFY_VERSION="$(sed -n 's/^  version: "\(.*\)",/\1/p' ../../app/js/core.js)" CRYSTALFY_BUILD="${{ github.run_number }}" CRYSTALFY_MADE="$(date +%s)"
+          /tmp/xcodegen/bin/xcodegen
+          xcodebuild -quiet -project Crystalfy.xcodeproj -scheme Crystalfy -configuration Release -sdk iphoneos -derivedDataPath /tmp/device CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error|warning: .*\.swift|\.swift:[0-9]+' | tee /tmp/shots/build.txt || true
+          cp -R /tmp/device/Build/Products/Release-iphoneos/Crystalfy.app /tmp/ipa/Payload/
+          (cd /tmp/ipa && zip -qry /tmp/shots/Crystalfy.ipa Payload)
+      - run: |
+          rm -rf /tmp/share && mkdir -p /tmp/share && cp -r /tmp/shots /tmp/share/shots
+          cd /tmp/share
+          git init -q -b out
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -qm "Crystalfy for the iPhone"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:web-shots-p27"
+        env: { TOKEN: "${{ github.token }}" }
