@@ -1,7 +1,7 @@
 "use strict";
 
 Crystal.friendsView = (() => {
-  const { ui, profile } = Crystal;
+  const { ui, profile, looks, sparks } = Crystal;
   const { esc } = ui;
   const NEAR = 5 * 60000;
   const LIVES = 3 * 3600000;
@@ -78,7 +78,7 @@ Crystal.friendsView = (() => {
 
   const chat = `<header class="fr-top" data-friend-top></header>
     <div class="friend-history" data-friend-history role="log" aria-label="История сообщений"></div>
-    <form class="friend-compose" data-friend-compose><textarea class="field" name="message" placeholder="Сообщение" aria-label="Сообщение" title="Enter отправит, Shift+Enter перенесет строку" maxlength="2000" rows="1" required></textarea><button class="fr-send" type="submit" title="Отправить" aria-label="Отправить">${ICON.send}</button></form>`;
+    <form class="friend-compose" data-friend-compose>${sparks.open}<textarea class="field" name="message" placeholder="Сообщение" aria-label="Сообщение" title="Enter отправит, Shift+Enter перенесет строку" maxlength="2000" rows="1" required></textarea><button class="fr-send" type="submit" title="Отправить" aria-label="Отправить">${ICON.send}</button></form>`;
 
   const dayName = (date, now = new Date()) => {
     const start = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -98,7 +98,7 @@ Crystal.friendsView = (() => {
     return `<span class="dm-room">${card.kind === "invite" ? ICON.room : ICON.door}<b>${words[+mine]}</b>${here ? "<em>Ты уже здесь</em>" : button}</span>`;
   };
 
-  const history = ({ rows, more, loading, error }, { me, room = "", now = new Date() }) => {
+  const history = ({ rows, more, loading, error }, { me, room = "", now = new Date(), lookOf = () => null }) => {
     const read = rows.map(m => cards.read(m.body));
     const newest = rows.findLastIndex((m, i) => m.sender_id !== me && read[i]);
     const answered = rows.some((m, i) => i > newest && m.sender_id === me && read[i]?.kind === "invite");
@@ -112,9 +112,11 @@ Crystal.friendsView = (() => {
       day = at.toDateString();
       last = m;
       const open = i === newest && !(read[i].kind === "ask" && answered) && now - at < LIVES;
-      const body = read[i] ? cardOf(m, read[i], { mine, open, room }) : `<span class="dm-text">${esc(m.body)}</span>`;
+      const look = lookOf(m.sender_id);
+      const big = !read[i] && sparks.big(m.body);
+      const body = read[i] ? cardOf(m, read[i], { mine, open, room }) : `<span class="dm-text">${sparks.html(m.body, !!look)}</span>`;
       const mark = mine ? `<span class="${m.read_at ? "seen" : ""}" title="${m.read_at ? "Прочитано" : "Отправлено"}">${m.read_at ? ICON.seen : ICON.sent}</span>` : "";
-      return `${turned ? `<div class="dm-day">${dayName(at, now)}</div>` : ""}<div class="dm-line${mine ? " mine" : ""}${near ? " near" : ""}"><div class="dm-bubble">${body}<small>${clock(at)}${mark}</small></div></div>`;
+      return `${turned ? `<div class="dm-day">${dayName(at, now)}</div>` : ""}<div class="dm-line${mine ? " mine" : ""}${near ? " near" : ""}"><div class="dm-bubble${big ? " dm-big" : looks.bubble(look)}">${body}<small>${clock(at)}${mark}</small></div></div>`;
     }).join("");
     const nothing = rows.length || error ? "" : loading ? '<div class="fr-none">Загружаю переписку</div>' : '<div class="fr-none">Сообщений пока нет. Напиши первым</div>';
     return `${more ? '<button class="chip friend-older" data-friend-older>Показать раньше</button>' : ""}${error ? `<div class="fr-none">${esc(error)}</div>` : ""}${nothing}${lines}`;

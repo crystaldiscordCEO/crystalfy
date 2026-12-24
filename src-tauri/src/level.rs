@@ -5,11 +5,16 @@ use std::{
         Arc,
     },
 };
+#[cfg(target_os = "linux")]
+use std::{
+    io::Read,
+    process::{Child, Command, Stdio},
+    sync::Mutex,
+};
 
 use tauri::ipc::Channel;
 
 const SIZE: usize = 1024;
-#[cfg(any(windows, test))]
 const HOP: usize = 800;
 const RATE: f32 = 48_000.0;
 const EDGES: [f32; 13] = [
@@ -18,7 +23,19 @@ const EDGES: [f32; 13] = [
 const QUIET: f32 = 0.000_02;
 
 #[derive(Default)]
-pub struct Meter(Arc<AtomicU32>);
+pub struct Meter {
+    run: Arc<AtomicU32>,
+    #[cfg(target_os = "linux")]
+    recorder: Arc<Mutex<Option<Child>>>,
+}
+
+impl Meter {
+    pub fn stop(&self) {
+        self.run.fetch_add(1, Ordering::Relaxed);
+        #[cfg(target_os = "linux")]
+        hush(&self.recorder);
+    }
+}
 
 fn spectrum(samples: &[f32]) -> Vec<f32> {
     let mut re: Vec<f32> = (0..SIZE)
@@ -81,6 +98,29 @@ impl Gain {
     }
 }
 
+struct Ear {
+    window: Vec<f32>,
+    fresh: usize,
+    gain: Gain,
+}
+
+impl Ear {
+    fn new() -> Self {
+        Self { window: vec![0.0; SIZE], fresh: 0, gain: Gain::new() }
+    }
+
+    fn hear(&mut self, sample: f32) -> Option<Vec<u8>> {
+        self.window.push(sample);
+        self.fresh += 1;
+        if self.fresh < HOP {
+            return None;
+        }
+        self.fresh = 0;
+        self.window.drain(..self.window.len() - SIZE);
+        Some(self.gain.apply(bands(&self.window)))
+    }
+}
+
 #[cfg(windows)]
 fn listen(run: Arc<AtomicU32>, id: u32, out: Channel<Vec<u8>>) -> Result<(), Box<dyn std::error::Error>> {
     use std::collections::VecDeque;
@@ -96,9 +136,7 @@ fn listen(run: Arc<AtomicU32>, id: u32, out: Channel<Vec<u8>>) -> Result<(), Box
     client.start_stream()?;
 
     let mut raw: VecDeque<u8> = VecDeque::new();
-    let mut window = vec![0.0f32; SIZE];
-    let mut fresh = 0;
-    let mut gain = Gain::new();
+    let mut ear = Ear::new();
     while run.load(Ordering::Relaxed) == id {
         if ready.wait_for_event(500).is_err() {
             continue;
@@ -108,34 +146,68 @@ fn listen(run: Arc<AtomicU32>, id: u32, out: Channel<Vec<u8>>) -> Result<(), Box
         }
         while raw.len() >= 8 {
             let mut take = || f32::from_le_bytes(std::array::from_fn(|_| raw.pop_front().unwrap_or(0)));
-            let sample = (take() + take()) / 2.0;
-            window.push(sample);
-            fresh += 1;
-        }
-        if window.len() > SIZE {
-            window.drain(..window.len() - SIZE);
-        }
-        if fresh >= HOP {
-            fresh = 0;
-            out.send(gain.apply(bands(&window)))?;
+            if let Some(bands) = ear.hear((take() + take()) / 2.0) {
+                out.send(bands)?;
+            }
         }
     }
     client.stop_stream()?;
     Ok(())
 }
 
-#[cfg(not(windows))]
-fn listen(_: Arc<AtomicU32>, _: u32, _: Channel<Vec<u8>>) -> Result<(), Box<dyn std::error::Error>> {
-    Err("звук слышно только в Windows".into())
+#[cfg(target_os = "linux")]
+fn hush(recorder: &Mutex<Option<Child>>) {
+    if let Some(mut child) = recorder.lock().unwrap().take() {
+        let _ = child.kill();
+        let _ = child.wait();
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn listen(
+    run: Arc<AtomicU32>,
+    id: u32,
+    out: Channel<Vec<u8>>,
+    recorder: Arc<Mutex<Option<Child>>>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    hush(&recorder);
+    let mut child = Command::new("parec")
+        .args(["--device=@DEFAULT_MONITOR@", "--format=float32le", "--rate=48000", "--channels=1", "--latency-msec=30"])
+        .args(["--client-name=Crystalfy", "--stream-name=beat"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()?;
+    let mut sound = child.stdout.take().ok_or("нет звука")?;
+    *recorder.lock().unwrap() = Some(child);
+
+    let mut ear = Ear::new();
+    let mut raw = [0u8; 4];
+    let mut sound = std::io::BufReader::with_capacity(4 * HOP, &mut sound);
+    while run.load(Ordering::Relaxed) == id {
+        if let Err(e) = sound.read_exact(&mut raw) {
+            return if run.load(Ordering::Relaxed) == id { Err(e.into()) } else { Ok(()) };
+        }
+        if let Some(bands) = ear.hear(f32::from_le_bytes(raw)) {
+            out.send(bands)?;
+        }
+    }
+    Ok(())
 }
 
 #[tauri::command]
 pub async fn level_start(meter: tauri::State<'_, Meter>, out: Channel<Vec<u8>>) -> Result<(), String> {
-    let run = meter.0.clone();
+    let run = meter.run.clone();
     let id = run.fetch_add(1, Ordering::Relaxed) + 1;
+    #[cfg(target_os = "linux")]
+    let recorder = meter.recorder.clone();
     let (done, failed) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
-        if let Err(e) = listen(run, id, out) {
+        #[cfg(windows)]
+        let heard = listen(run, id, out);
+        #[cfg(target_os = "linux")]
+        let heard = listen(run, id, out, recorder);
+        if let Err(e) = heard {
             let _ = done.send(e.to_string());
         }
     });
@@ -147,7 +219,7 @@ pub async fn level_start(meter: tauri::State<'_, Meter>, out: Channel<Vec<u8>>) 
 
 #[tauri::command]
 pub fn level_stop(meter: tauri::State<'_, Meter>) {
-    meter.0.fetch_add(1, Ordering::Relaxed);
+    meter.stop();
 }
 
 #[cfg(test)]
@@ -165,6 +237,16 @@ mod tests {
             let top = (0..12).max_by(|a, b| found[*a].total_cmp(&found[*b])).unwrap();
             assert_eq!(top, band, "{hz}");
         }
+    }
+
+    #[test]
+    fn the_ear_speaks_once_per_hop() {
+        let mut ear = Ear::new();
+        let wave = (0..2 * SIZE).map(|i| (2.0 * PI * 60.0 * i as f32 / RATE).sin() * 0.5);
+        let said: Vec<Vec<u8>> = wave.filter_map(|s| ear.hear(s)).collect();
+        assert_eq!(said.len(), 2 * SIZE / HOP);
+        assert!(said.iter().all(|bands| bands.len() == 12));
+        assert!(said[1][0] > 240);
     }
 
     #[test]

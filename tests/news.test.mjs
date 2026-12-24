@@ -3,9 +3,11 @@ import fs from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 
-const Crystal = { ui: { esc: String }, plus: {} };
-vm.runInContext(fs.readFileSync(new URL("../app/js/news.js", import.meta.url), "utf8"), vm.createContext({ Crystal }));
-const { since } = Crystal.news;
+const shown = [];
+const page = { createElement: () => ({ setAttribute() {} }), addEventListener() {}, body: { appendChild: box => shown.push(box.innerHTML) } };
+const Crystal = { ui: { esc: String }, plus: { active: () => true, tag: "" }, registry: { pages: new Map([["together", {}]]) } };
+vm.runInContext(fs.readFileSync(new URL("../app/js/news.js", import.meta.url), "utf8"), vm.createContext({ Crystal, document: page }));
+const { since, show } = Crystal.news;
 const titles = (from, to) => Array.from(since(from, to), ([, title]) => title);
 
 test("one step shows only its own news", () => {
@@ -29,4 +31,10 @@ test("a small fix has nothing to tell", () => {
 
 test("a long break still gives a short list", () => {
   assert.equal(titles("0.1.0", "9.9.9").length, 6);
+});
+
+test("news about a page that is not on this device stay out", () => {
+  assert.equal(show("1.2.0", "1.1.9"), true);
+  assert.match(shown[0], /page:together/);
+  assert.doesNotMatch(shown[0], /page:icon/);
 });

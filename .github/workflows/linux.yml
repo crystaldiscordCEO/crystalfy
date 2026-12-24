@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev patchelf xdg-utils rpm xvfb dbus-x11 imagemagick gstreamer1.0-plugins-good gstreamer1.0-libav
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev patchelf xdg-utils rpm xvfb dbus-x11 imagemagick gstreamer1.0-plugins-good gstreamer1.0-libav pulseaudio webkit2gtk-driver
       - uses: actions/cache@v4
         with:
           path: |
@@ -41,7 +41,15 @@ jobs:
       - run: |
           sudo apt-get install -y ./out/Crystalfy.deb
           mkdir -p shots
-          xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash -c 'crystalfy & sleep 25; import -window root shots/first.png; kill %1' || true
+          xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- timeout 240 bash tests/linux/play.sh /usr/bin/crystalfy shots \
+            "page-themes|page|themes" \
+            "page-library|page|library" \
+            "page-home|page|home" \
+            "tone|tone|" \
+            "find-soundcloud|soundcloud|macan" \
+            "find-youtube|youtube|imagine dragons believer" \
+            "youtube|youtube|M7lc1UVf-VE" \
+            "find-audius|audius|lofi" 2>&1 | grep -v "ALSA lib" | tee shots/play.txt || true
       - env:
           TOKEN: ${{ github.token }}
         run: |

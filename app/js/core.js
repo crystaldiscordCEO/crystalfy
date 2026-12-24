@@ -72,7 +72,10 @@ const media = {
   get el() { return this.engine || audio; },
   get currentTime() { return this.el.currentTime || 0; },
   set currentTime(v) { this.el.currentTime = v; },
-  get duration() { return this.el.duration; },
+  get duration() {
+    const heard = this.el.duration;
+    return heard === Infinity ? current()?.duration || heard : heard;
+  },
   get paused() { return this.el.paused; },
   get src() { return this.engine ? "engine" : audio.getAttribute("src"); },
   get volume() { return audio.volume; },
@@ -635,6 +638,7 @@ async function load(autoplay, at = 0) {
   state.lyricIndex = -1;
   applySavedLyrics(t);
   updateNowPlaying();
+  showLength(t.duration);
   if (t.preview || t.needsMatch) {
     media.pause();
     if (worthMatching(t, true)) {
@@ -1403,6 +1407,7 @@ const coreViews = {
         ${settingRow("smooth", "60 кадров для круга и волн", "Двигаются плавнее, но видеокарта занята почти вдвое сильнее. В фоне все равно замирают")}
         ${settingRow("eco", "Эко-режим", "Выключает анимации, размытие и визуализатор. Для слабых устройств")}
         <button class="row-set" data-page="sounds"><span><b>Звуки уведомлений</b><small>Громкость и мелодия сообщений, приглашений и заявок</small></span><em>Открыть</em></button>
+        <button class="row-set" data-page="icon"><span><b>Значок плеера</b><small>Кристалл в меню, на панели задач и возле часов</small></span><em>Открыть</em></button>
       </div>`;
     events.emit("themes-view", $("#customThemes"));
   }
@@ -1782,6 +1787,9 @@ function render() {
   growRows();
 }
 
+const WEBKIT_GTK = location.protocol === "tauri:" && navigator.userAgent.includes("Linux");
+if (WEBKIT_GTK) document.startViewTransition = undefined;
+
 function navigate(viewName, param = null) {
   const same = state.view === viewName && state.param === param;
   state.view = viewName;
@@ -1790,7 +1798,12 @@ function navigate(viewName, param = null) {
     if (!same) $("#view").scrollTop = 0;
     render();
   };
-  if (same || state.eco || !document.startViewTransition) { turn(); return Promise.resolve(); }
+  if (same || state.eco) { turn(); return Promise.resolve(); }
+  if (!document.startViewTransition) {
+    turn();
+    $("#view").animate({ opacity: [0, 1], transform: ["translateY(8px)", "none"] }, { duration: 280, easing: "cubic-bezier(.2, .8, .2, 1)" });
+    return Promise.resolve();
+  }
   const move = document.startViewTransition(turn);
   move.ready.catch(() => {});
   return move.updateCallbackDone;
@@ -1940,15 +1953,18 @@ function refreshRows() {
   syncLyrics(true);
 }
 
+function showLength(seconds = media.duration || current()?.duration) { $("#durTime").textContent = fmt(seconds); }
+
 function onSeeked() { drawWave(); syncLyrics(true); }
 
 const mediaHandlers = {
   timeupdate() { reachGoal(); $("#curTime").textContent = fmt(media.currentTime); if (!liveRaf) { drawWave(false); syncLyrics(); } events.emit("time", media.currentTime); },
   seeked: onSeeked,
+  durationchange() { showLength(); },
   loadedmetadata() {
-    $("#durTime").textContent = fmt(media.duration);
+    showLength();
     const t = current();
-    if (t && (!t.duration || t.preview)) { t.duration = media.duration; render(); }
+    if (t && isFinite(media.duration) && (!t.duration || t.preview)) { t.duration = media.duration; render(); }
   },
   play() { setPlayIcon(); replay($("#playBtn"), "beat"); startLive(); refreshRows(); events.emit("play"); },
   pause() { setPlayIcon(); settle(); refreshRows(); events.emit("pause"); },
@@ -2198,7 +2214,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "1.1.9",
+  version: "1.2.0",
   state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) {

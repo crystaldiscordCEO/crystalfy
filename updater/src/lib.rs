@@ -6,10 +6,38 @@ use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
 pub const FEED: &str = "https://raw.githubusercontent.com/crystaldiscordCEO/crystalfy/updates";
-pub const SETUP: &str = "Crystalfy-Setup.exe";
 
 const PUBLIC_KEY: &[u8; 32] = include_bytes!("../update.pub");
 const MAX_SIZE: u64 = 200 * 1024 * 1024;
+
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+pub enum Kind {
+    #[default]
+    Setup,
+    Deb,
+    Rpm,
+    Binary,
+}
+
+impl Kind {
+    pub const fn file(self) -> &'static str {
+        match self {
+            Kind::Setup => "Crystalfy-Setup.exe",
+            Kind::Deb => "Crystalfy.deb",
+            Kind::Rpm => "Crystalfy.rpm",
+            Kind::Binary => "crystalfy",
+        }
+    }
+
+    const fn list(self) -> &'static str {
+        match self {
+            Kind::Setup => "latest.json",
+            Kind::Deb => "latest-deb.json",
+            Kind::Rpm => "latest-rpm.json",
+            Kind::Binary => "latest-linux.json",
+        }
+    }
+}
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct Release {
@@ -19,11 +47,26 @@ pub struct Release {
     pub size: u64,
     pub sha256: String,
     pub signature: String,
+    #[serde(skip)]
+    kind: Kind,
 }
 
 impl Release {
+    fn read(text: &str, kind: Kind) -> Result<Self, String> {
+        let release: Release = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        Ok(Release { kind, ..release })
+    }
+
     fn message(&self) -> String {
-        format!("crystalfy-update\n{}\n{}\n{}", self.version, self.size, self.sha256)
+        let text = format!("crystalfy-update\n{}\n{}\n{}", self.version, self.size, self.sha256);
+        match self.kind {
+            Kind::Setup => text,
+            kind => format!("{text}\n{}", kind.file()),
+        }
+    }
+
+    fn address(&self, feed: &str) -> String {
+        format!("{feed}/{}/{}", self.version, self.kind.file())
     }
 
     fn is_signed(&self) -> bool {
@@ -58,9 +101,9 @@ fn is_newer(candidate: &str, current: &str) -> bool {
     }
 }
 
-pub async fn check(client: &Client, feed: &str, current: &str) -> Result<Option<Release>, String> {
+pub async fn check(client: &Client, feed: &str, kind: Kind, current: &str) -> Result<Option<Release>, String> {
     let res = client
-        .get(format!("{feed}/latest.json"))
+        .get(format!("{feed}/{}", kind.list()))
         .send()
         .await
         .map_err(|e| e.to_string())?;
@@ -73,7 +116,7 @@ pub async fn check(client: &Client, feed: &str, current: &str) -> Result<Option<
         .text()
         .await
         .map_err(|e| e.to_string())?;
-    let release: Release = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+    let release = Release::read(&text, kind)?;
     if !is_newer(&release.version, current) {
         return Ok(None);
     }
@@ -90,9 +133,8 @@ pub async fn download(
     to: &Path,
     mut progress: impl FnMut(f64),
 ) -> Result<(), String> {
-    let url = format!("{feed}/{}/{SETUP}", release.version);
     let mut res = client
-        .get(url)
+        .get(release.address(feed))
         .send()
         .await
         .and_then(|r| r.error_for_status())
@@ -130,15 +172,43 @@ mod tests {
         assert!(!is_newer("0.7.0-beta", "0.6.0"));
     }
 
-    #[test]
-    fn rejects_unsigned_release() {
-        let release = Release {
+    fn release(kind: Kind) -> Release {
+        Release {
             version: "9.9.9".into(),
             notes: String::new(),
             size: 1,
             sha256: "00".repeat(32),
             signature: "00".repeat(64),
-        };
-        assert!(!release.is_signed());
+            kind,
+        }
+    }
+
+    #[test]
+    fn rejects_unsigned_release() {
+        assert!(!release(Kind::Setup).is_signed());
+        assert!(!release(Kind::Deb).is_signed());
+    }
+
+    #[test]
+    fn a_signature_belongs_to_one_kind_of_file() {
+        let texts: Vec<String> = [Kind::Setup, Kind::Deb, Kind::Rpm, Kind::Binary].map(|k| release(k).message()).into();
+        assert_eq!(texts[0], format!("crystalfy-update\n9.9.9\n1\n{}", "00".repeat(32)));
+        assert_eq!(texts[1], format!("crystalfy-update\n9.9.9\n1\n{}\nCrystalfy.deb", "00".repeat(32)));
+        for (i, text) in texts.iter().enumerate() {
+            assert!(!texts[..i].contains(text));
+        }
+    }
+
+    #[test]
+    fn a_feed_can_not_choose_the_file() {
+        let json = r#"{"version":"1.2.0","size":5,"sha256":"aa","signature":"bb","kind":"Setup","file":"../evil"}"#;
+        let read = Release::read(json, Kind::Rpm).unwrap();
+        assert_eq!(read.kind, Kind::Rpm);
+        assert_eq!(read.address("https://feed"), "https://feed/1.2.0/Crystalfy.rpm");
+    }
+
+    #[test]
+    fn every_kind_has_its_own_list() {
+        assert_eq!([Kind::Setup, Kind::Deb, Kind::Rpm, Kind::Binary].map(Kind::list), ["latest.json", "latest-deb.json", "latest-rpm.json", "latest-linux.json"]);
     }
 }

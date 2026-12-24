@@ -3,7 +3,10 @@
 mod discord;
 mod files;
 mod friends;
+mod icon;
 mod level;
+#[cfg(target_os = "linux")]
+mod linux;
 mod update;
 
 use std::{
@@ -17,7 +20,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Emitter, Manager, WindowEvent,
+    AppHandle, Emitter, Manager, RunEvent, WindowEvent,
 };
 
 struct CloseToTray(AtomicBool);
@@ -106,6 +109,18 @@ fn set_tray_tooltip(app: AppHandle, text: String) {
     }
 }
 
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn has_tray() -> bool {
+    linux::tray_is_shown()
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn has_tray() -> bool {
+    true
+}
+
 fn show_main(app: &AppHandle) {
     if let Some(win) = app.get_webview_window("main") {
         let _ = win.show();
@@ -161,6 +176,9 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 }
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    linux::prepare();
+
     let client = reqwest::Client::builder()
         .user_agent(concat!("Crystalfy/", env!("CARGO_PKG_VERSION"), " (+https://github.com/crystaldiscordCEO/crystalfy)"))
         .connect_timeout(Duration::from_secs(8))
@@ -180,6 +198,10 @@ fn main() {
         .manage(level::Meter::default())
         .manage(CloseToTray(AtomicBool::new(true)))
         .setup(|app| {
+            #[cfg(target_os = "linux")]
+            if !linux::has_tray_library() {
+                return Ok(());
+            }
             build_tray(app.handle())?;
             Ok(())
         })
@@ -188,7 +210,7 @@ fn main() {
                 return;
             }
             if let WindowEvent::CloseRequested { api, .. } = event {
-                if win.state::<CloseToTray>().0.load(Ordering::Relaxed) {
+                if win.state::<CloseToTray>().0.load(Ordering::Relaxed) && has_tray() {
                     api.prevent_close();
                     let _ = win.hide();
                 }
@@ -207,6 +229,8 @@ fn main() {
             discord_state,
             set_close_to_tray,
             set_tray_tooltip,
+            has_tray,
+            icon::set_app_icon,
             files::save_file,
             files::device_name,
             level::level_start,
@@ -214,6 +238,11 @@ fn main() {
             update::update_check,
             update::update_install
         ])
-        .run(tauri::generate_context!())
-        .expect("failed to start Crystalfy");
+        .build(tauri::generate_context!())
+        .expect("failed to start Crystalfy")
+        .run(|app, event| {
+            if let RunEvent::Exit = event {
+                app.state::<level::Meter>().stop();
+            }
+        });
 }

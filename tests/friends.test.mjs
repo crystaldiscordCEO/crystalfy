@@ -4,7 +4,7 @@ import test from "node:test";
 import vm from "node:vm";
 
 const read = name => fs.readFileSync(new URL(`../app/js/${name}.js`, import.meta.url), "utf8");
-const sources = [read("friends-view"), read("friends")];
+const sources = [read("sparks"), read("friends-view"), read("friends")];
 const config = () => ({ url: "https://example.supabase.co", key: "public-key" });
 const flush = async () => { for (let i = 0; i < 6; i++) await new Promise(done => setImmediate(done)); };
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -13,6 +13,7 @@ const decided = { "shareListening.alice": false };
 
 const fake = ({ native = false, response = {}, failure = null, answers = {}, kept = decided, voices = {} } = {}) => {
   const flashes = { count: 0 };
+  const bursts = [];
   const calls = [];
   const hooks = {};
   const rootHooks = {};
@@ -40,6 +41,9 @@ const fake = ({ native = false, response = {}, failure = null, answers = {}, kep
     knock: { show: k => knocks.push(k), close: key => closed.push(key), clear() {}, flash() { flashes.count++; } },
     chime: { ring: (kind, how = {}) => { rang.push([kind, how.voice || "", !!how.soft]); return true; }, settings: () => ({ on: true }) },
     pace: { away: () => away },
+    looks: { bubble: () => "" },
+    plus: { active: () => false, tag: "" },
+    state: {},
     account: null
   };
   const account = { id: "alice", client: {
@@ -48,7 +52,10 @@ const fake = ({ native = false, response = {}, failure = null, answers = {}, kep
   } };
   if (native) window.__TAURI__ = { core: { invoke: async (name, args) => { calls.push({ kind: "native", name, args }); if (failure) throw failure; return answer(name, args.args); } } };
   const world = vm.createContext({ Crystal, window, document, console, setTimeout, clearTimeout });
-  sources.forEach(code => vm.runInContext(code, world));
+  const [sparks, ...rest] = sources;
+  vm.runInContext(sparks, world);
+  Crystal.sparks.burst = (host, kind) => { if (kind) bursts.push(kind); };
+  rest.forEach(code => vm.runInContext(code, world));
   const settings = new Map(Object.entries(kept));
   const api = {
     state: { view: "home" }, storage: { get: (k, d) => (settings.has(k) ? settings.get(k) : d), set: (k, v) => settings.set(k, v) },
@@ -70,7 +77,7 @@ const fake = ({ native = false, response = {}, failure = null, answers = {}, kep
     outside.click?.({ target: button });
     await flush();
   };
-  return { Crystal, account, calls, api, hooks, rootHooks, said, knocks, closed, waits, rooms, settings, document, asked, start, later, rang, opened, flashes, press, leave: v => { away = v; hooks.seen?.(!v); }, cards: Crystal.friendsView.cards };
+  return { Crystal, account, calls, api, hooks, rootHooks, said, knocks, closed, waits, rooms, settings, document, asked, start, later, rang, opened, flashes, bursts, press, leave: v => { away = v; hooks.seen?.(!v); }, cards: Crystal.friendsView.cards };
 };
 
 const bob = { id: "bob", nickname: "Боб", avatar_url: null, unread: 0 };
@@ -306,6 +313,32 @@ test("words in the chat I am looking at are quiet and get no card", async () => 
   assert.deepEqual(w.rang, [["message", "", true]]);
   assert.equal(w.knocks.length, 0);
   assert.equal(w.asked("message_read").length, 1);
+});
+
+test("an emoji from a friend with Plus comes alive in the open chat", async () => {
+  for (const [voices, seen] of [[{ bob: "harp" }, ["confetti"]], [{}, []]]) {
+    const box = mail();
+    const w = fake({ answers: box.answers, voices });
+    const it = w.start();
+    await flush();
+    await w.press("friendProfileChat", "bob");
+    box.rows = [note("m1", "ура 🎉")];
+    it.ping();
+    await w.later();
+    assert.deepEqual(w.bursts, seen);
+  }
+});
+
+test("an emoji that waited unread comes alive when the chat opens", async () => {
+  const box = mail();
+  box.rows = [note("m1", "ура 🎉")];
+  const w = fake({ answers: box.answers, voices: { bob: "harp" } });
+  w.start();
+  await flush();
+  assert.deepEqual(w.bursts, []);
+  await w.press("friendProfileChat", "bob");
+  await flush();
+  assert.deepEqual(w.bursts, ["confetti"]);
 });
 
 test("words wait unread while another window is in front", async () => {

@@ -1,10 +1,18 @@
 "use strict";
 
 Crystal.news = (() => {
-  const { ui, plus } = Crystal;
+  const { ui, plus, registry } = Crystal;
   const { esc } = ui;
   const MOST = 6;
   const NEWS = {
+    "1.2.0": [
+      ["profile:social", "Зайди в комнату красиво", "Двенадцать входов: золото, гроза, занавес, салют. Их видят все, кто в комнате", true],
+      ["page:together", "Комната с именем и фоном", "Гости увидят имя вместо кода и живой фон, который ты выбрал", true],
+      ["profile:social", "Сообщения с характером", "Одиннадцать стилей на выбор. А эмодзи в конце сообщения оживает прямо в чате", true],
+      ["page:icon", "Свой значок плеера", "Десять кристаллов для меню, панели задач и значка возле часов", true],
+      ["", "Crystalfy есть и на Linux", "Пакеты для Ubuntu и Fedora и архив для остальных систем лежат на сайте Crystalfy"],
+      ["", "YouTube стартует сразу", "Песня больше не остается на паузе, если видео готовилось дольше обычного"]
+    ],
     "1.1.9": [
       ["page:sounds", "Сообщения теперь слышно", "Звук на сообщение, приглашение и заявку, даже когда плеер свернут. Мелодия и громкость на странице «Звуки»"],
       ["page:friends", "Нажми на друга", "Откроется мини-профиль: чат, профиль, позвать к себе или присоединиться. А чат стал маленьким окном и остается на любой странице"],
@@ -72,7 +80,8 @@ Crystal.news = (() => {
     .slice(0, MOST);
 
   const show = (version, before) => {
-    const list = since(before, version);
+    const here = ([to]) => !to.startsWith("page:") || registry.pages.has(to.slice(5));
+    const list = since(before, version).filter(here);
     if (!list.length) return false;
     const box = document.createElement("div");
     box.className = "news glass";

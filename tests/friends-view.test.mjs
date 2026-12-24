@@ -6,7 +6,9 @@ import vm from "node:vm";
 const code = fs.readFileSync(new URL("../app/js/friends-view.js", import.meta.url), "utf8");
 const Crystal = {
   ui: { esc: s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`) },
-  profile: { avatar: p => `(${p.nickname[0]})`, nameOf: p => p.nickname }
+  profile: { avatar: p => `(${p.nickname[0]})`, nameOf: p => p.nickname },
+  looks: { bubble: look => (look?.bubble ? ` bub bub-${look.bubble}` : "") },
+  sparks: { open: "", big: text => text === "🔥", html: (text, live) => (live ? `live:${text}` : Crystal.ui.esc(text)) }
 };
 vm.runInContext(code, vm.createContext({ Crystal, Date }));
 const view = Crystal.friendsView;
@@ -160,4 +162,13 @@ test("the room line does not call a friend's room mine", () => {
   assert.match(view.line(1), /Комната открыта/);
   assert.match(view.line(3), /Слушаете вместе.*3/);
   assert.doesNotMatch(view.line(3), /[Тт]во/);
+});
+
+test("a message wears the style of its author and only a Plus emoji is alive", () => {
+  const lookOf = id => (id === "bob" ? { bubble: "gold" } : null);
+  const html = history([said("a", "bob", "🔥", 4), said("b", "me", "🔥 да", 3), said("c", "bob", "привет", 2)], { lookOf });
+  assert.equal(amount(html, "bub-gold"), 1);
+  assert.equal(amount(html, "live:"), 2);
+  assert.equal(amount(html, "dm-big"), 1);
+  assert.doesNotMatch(history([said("a", "bob", "🔥", 3)]), /bub-|live:/);
 });
