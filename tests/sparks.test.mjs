@@ -4,7 +4,7 @@ import test from "node:test";
 import vm from "node:vm";
 
 const read = name => fs.readFileSync(new URL(`../app/js/${name}.js`, import.meta.url), "utf8");
-const Crystal = { state: {}, ui: { esc: s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`) }, plus: { addFeature() {} } };
+const Crystal = { lang: { say: text => (text === "Показать еще раз" ? "Show again" : text) }, state: {}, ui: { esc: s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`) }, plus: { addFeature() {} } };
 vm.runInContext(read("sparks"), vm.createContext({ Crystal, setTimeout, document: { addEventListener() {} } }));
 const { sparks } = Crystal;
 
@@ -32,7 +32,7 @@ test("a message made of a few emoji is shown big", () => {
 });
 
 test("the last emoji of a live message is a button and the rest stays plain text", () => {
-  assert.equal(sparks.html("<b>ура</b> 🎉", true), '&#60;b&#62;ура&#60;/b&#62; <button type="button" class="spark" data-spark="confetti" title="Повторить">🎉</button>');
+  assert.equal(sparks.html("<b>ура</b> 🎉", true), '&#60;b&#62;ура&#60;/b&#62; <button type="button" class="spark" data-spark="confetti" title="Show again">🎉</button>');
   assert.equal(sparks.html("ура 🎉", false), "ура 🎉");
   assert.equal(sparks.html("<i>", true), "&#60;i&#62;");
 });
