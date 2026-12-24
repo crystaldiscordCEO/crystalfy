@@ -100,6 +100,7 @@ Crystal.tips = (() => {
     return null;
   };
   document.addEventListener("pointerover", e => {
+    if (Crystal.phone?.platform && e.pointerType !== "touch") return;
     const next = targetOf(e.target);
     if (owner && next === owner) return;
     if (owner) leave();
