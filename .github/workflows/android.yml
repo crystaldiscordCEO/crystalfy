@@ -13,9 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: n1, from: iphone-app }
-          - { name: n2, from: iphone-app }
-          - { name: n3, from: iphone-app }
+          - { name: m1, from: iphone-app }
+          - { name: m2, from: iphone-app }
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
