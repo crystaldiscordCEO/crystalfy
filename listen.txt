@@ -1,0 +1,306 @@
+gstreamer1.0-plugins-base:amd64 1.20.1-1ubuntu0.11
+gstreamer1.0-plugins-good:amd64 1.20.3-0ubuntu1.12
+libgstreamer1.0-0:amd64 1.20.3-0ubuntu1.2
+libwebkit2gtk-4.1-0:amd64 2.50.4-0ubuntu0.22.04.1
+engine wry 0.58.2
+spy ["Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Chrome/300.0.0.0 Safari/605.1.15","function","function",6]
+note ["",104.03707399999999,false]
+  0.00 STEP play
+  1.45 load ["#0","",""]
+  1.45 new AudioContext suspended rate 44100 channels 0
+  1.47 context 0 running
+  1.69 new AudioContext suspended rate 44100 channels 0
+  1.70 load ["#0","",""]
+  1.70 pause ["#0"]
+  1.70 load ["#0","",""]
+  1.71 state #0 AUDIO paused ready 0 at 0.00 volume 1.000 buffered  || gains  || contexts running 0.2, suspended 0.0 || taps 
+  1.72 event emptied 0 0
+  1.72 load ["#0","",""]
+  1.72 src = #0 blob:https://w.soundcloud.com/d9752738-62b2-4c17-99a2-8cce3cd8c74c
+  1.72 new AudioContext suspended rate 44100 channels 0
+  1.73 createGain gain 0
+  1.73 createMediaElementSource #0 no address
+  1.73 createGain gain 1
+  1.73 volume = #0 0.1
+  1.73 muted = #0 false
+  1.73 pause ["#0"]
+  1.73 load ["#0","blob:https://w.soundcloud.com/d9752738-62b2-4c17-99a2-8cce3cd8c74c",""]
+  1.74 context 1 running
+  1.74 context 2 running
+  1.74 event emptied 0 0
+  1.74 addSourceBuffer audio/mp4; codecs="mp4a.40.2"
+  1.96 play ["#0",0,"volume",0.1]
+  1.96 event waiting 0 0
+  2.10 event playing 0 1.04
+  2.32 state #0 AUDIO plays ready 4 at 1.23 volume 0.100 buffered 0.0-20.0 || gains 0.100 1.000 || contexts running 0.8, running 0.6, running 0.6 || taps 17
+  2.48 LOUD 1
+  2.81 state #0 AUDIO plays ready 4 at 1.74 volume 0.100 buffered 0.0-20.0 || gains 0.100 1.000 || contexts running 1.3, running 1.1, running 1.1 || taps 185
+  2.98 LOUD 24
+  3.31 state #0 AUDIO plays ready 4 at 2.23 volume 0.100 buffered 0.0-20.0 || gains 0.100 1.000 || contexts running 1.8, running 1.6, running 1.6 || taps 37
+  3.48 LOUD 9
+  3.81 state #0 AUDIO plays ready 4 at 2.74 volume 0.100 buffered 0.0-20.0 || gains 0.100 1.000 || contexts running 2.3, running 2.1, running 2.1 || taps 21
+  3.98 LOUD 2
+  4.32 state #0 AUDIO plays ready 4 at 3.23 volume 0.100 buffered 0.0-20.0 || gains 0.100 1.000 || contexts running 2.8, running 2.6, running 2.6 || taps 85
+  4.48 LOUD 14
+  4.83 state #0 AUDIO plays ready 4 at 3.74 volume 0.100 buffered 0.0-20.0 || gains 0.100 1.000 || contexts running 3.3, running 3.1, running 3.1 || taps 3351
+  4.98 LOUD 271
+  5.34 state #0 AUDIO plays ready 4 at 4.25 volume 0.100 buffered 0.0-20.0 || gains 0.100 1.000 || contexts running 3.8, running 3.6, running 3.6 || taps 2499
+  5.48 LOUD 366
+  5.85 state #0 AUDIO plays ready 4 at 4.76 volume 0.100 buffered 0.0-20.0 || gains 0.100 1.000 || contexts running 4.3, running 4.1, running 4.1 || taps 2841
+  5.98 LOUD 235
+  6.42 state #0 AUDIO plays ready 4 at 5.34 volume 0.100 buffered 0.0-20.0 || gains 0.100 1.000 || contexts running 4.9, running 4.7, running 4.7 || taps 1762
+  6.48 LOUD 202
+  6.93 state #0 AUDIO plays ready 4 at 5.85 volume 0.100 buffered 0.0-30.0 || gains 0.100 1.000 || contexts running 5.4, running 5.2, running 5.2 || taps 5085
+  6.98 LOUD 251
+  7.48 LOUD 528
+  7.52 state #0 AUDIO plays ready 4 at 6.43 volume 0.100 buffered 0.0-30.0 || gains 0.100 1.000 || contexts running 6.0, running 5.8, running 5.8 || taps 2990
+  7.98 LOUD 312
+  8.04 state #0 AUDIO plays ready 4 at 6.97 volume 0.100 buffered 0.0-30.0 || gains 0.100 1.000 || contexts running 6.5, running 6.3, running 6.3 || taps 3041
+  8.48 LOUD 167
+  8.55 state #0 AUDIO plays ready 4 at 7.48 volume 0.100 buffered 0.0-30.0 || gains 0.100 1.000 || contexts running 7.0, running 6.8, running 6.8 || taps 120
+  8.98 LOUD 98
+  9.06 state #0 AUDIO plays ready 4 at 7.99 volume 0.100 buffered 0.0-30.0 || gains 0.100 1.000 || contexts running 7.5, running 7.3, running 7.3 || taps 4258
+  9.48 LOUD 505
+  9.57 state #0 AUDIO plays ready 4 at 8.50 volume 0.100 buffered 0.0-30.0 || gains 0.100 1.000 || contexts running 8.1, running 7.8, running 7.8 || taps 4246
+  9.98 LOUD 297
+ 10.08 state #0 AUDIO plays ready 4 at 9.01 volume 0.100 buffered 0.0-30.0 || gains 0.100 1.000 || contexts running 8.6, running 8.3, running 8.4 || taps 4325
+ 10.48 LOUD 309
+ 10.59 state #0 AUDIO plays ready 4 at 9.52 volume 0.100 buffered 0.0-30.0 || gains 0.100 1.000 || contexts running 9.1, running 8.8, running 8.9 || taps 1255
+ 10.98 LOUD 171
+ 11.10 state #0 AUDIO plays ready 4 at 10.03 volume 0.100 buffered 0.0-30.0 || gains 0.100 1.000 || contexts running 9.6, running 9.3, running 9.4 || taps 1417
+ 11.48 LOUD 130
+ 11.61 state #0 AUDIO plays ready 4 at 10.54 volume 0.100 buffered 0.0-30.0 || gains 0.100 1.000 || contexts running 10.1, running 9.8, running 9.9 || taps 95
+ 11.98 LOUD 9
+ 12.12 state #0 AUDIO plays ready 4 at 11.05 volume 0.100 buffered 0.0-30.0 || gains 0.100 1.000 || contexts running 10.6, running 10.4, running 10.4 || taps 17
+ 12.48 LOUD 2
+ 12.63 state #0 AUDIO plays ready 4 at 11.56 volume 0.100 buffered 0.0-30.0 || gains 0.100 1.000 || contexts running 11.1, running 10.9, running 10.9 || taps 11
+ 12.98 LOUD 1
+ 13.12 STEP seek 40 [0.1,12.025836,false]
+ 13.13 currentTime = #0 40
+ 13.13 abort 
+ 13.13 remove 0 Infinity
+ 13.16 state #0 AUDIO plays SEEKING ready 1 at 40.00 volume 0.100 buffered 0.0-30.0 || gains 0.100 1.000 || contexts running 11.6, running 11.4, running 11.4 || taps 13
+ 13.16 event seeking 0 40
+ 13.16 event waiting 0 40
+ 13.16 currentTime = #0 40.000001
+ 13.16 event seeking 0 40
+ 13.17 event waiting 0 40
+ 13.17 event seeked 0 40
+ 13.18 event playing 0 40
+ 13.48 LOUD 576
+ 13.68 state #0 AUDIO plays ready 4 at 41.52 volume 0.100 buffered 30.0-60.0 || gains 0.100 1.000 || contexts running 12.2, running 11.9, running 12.0 || taps 15128
+ 13.98 LOUD 1134
+ 14.27 state #0 AUDIO plays ready 4 at 42.12 volume 0.100 buffered 30.0-60.0 || gains 0.100 1.000 || contexts running 12.8, running 12.5, running 12.6 || taps 6725
+ 14.48 LOUD 1109
+ 14.79 state #0 AUDIO plays ready 4 at 42.63 volume 0.100 buffered 30.0-60.0 || gains 0.100 1.000 || contexts running 13.3, running 13.0, running 13.1 || taps 4901
+ 14.98 LOUD 787
+ 15.30 state #0 AUDIO plays ready 4 at 43.14 volume 0.100 buffered 30.0-60.0 || gains 0.100 1.000 || contexts running 13.8, running 13.5, running 13.6 || taps 6734
+ 15.48 LOUD 633
+ 15.81 state #0 AUDIO plays ready 4 at 43.65 volume 0.100 buffered 30.0-60.0 || gains 0.100 1.000 || contexts running 14.3, running 14.0, running 14.1 || taps 10934
+ 15.98 LOUD 1126
+ 16.38 state #0 AUDIO plays ready 4 at 44.23 volume 0.100 buffered 30.0-60.0 || gains 0.100 1.000 || contexts running 14.9, running 14.6, running 14.7 || taps 13037
+ 16.48 LOUD 1072
+ 16.89 state #0 AUDIO plays ready 4 at 44.74 volume 0.100 buffered 30.0-60.0 || gains 0.100 1.000 || contexts running 15.4, running 15.1, running 15.2 || taps 12357
+ 16.98 LOUD 1222
+ 17.40 state #0 AUDIO plays ready 4 at 45.26 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 15.9, running 15.6, running 15.7 || taps 7781
+ 17.48 LOUD 779
+ 17.98 LOUD 840
+ 18.07 state #0 AUDIO plays ready 4 at 45.93 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 16.6, running 16.3, running 16.4 || taps 7543
+ 18.48 LOUD 729
+ 18.60 state #0 AUDIO plays ready 4 at 46.44 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 17.1, running 16.8, running 16.9 || taps 19754
+ 18.98 LOUD 1428
+ 19.11 state #0 AUDIO plays ready 4 at 46.95 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 17.6, running 17.3, running 17.4 || taps 9818
+ 19.48 LOUD 836
+ 19.62 state #0 AUDIO plays ready 4 at 47.46 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 18.1, running 17.9, running 17.9 || taps 8870
+ 19.98 LOUD 889
+ 20.13 state #0 AUDIO plays ready 4 at 47.97 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 18.6, running 18.4, running 18.4 || taps 9077
+ 20.14 STEP bands -12 [0.1,47.981125,false]
+ 20.48 LOUD 1156
+ 20.64 state #0 AUDIO plays ready 4 at 48.48 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 19.1, running 18.9, running 18.9 || taps 10024
+ 20.98 LOUD 112
+ 21.15 state #0 AUDIO plays ready 4 at 48.99 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 19.6, running 19.4, running 19.4 || taps 10548
+ 21.48 LOUD 107
+ 21.66 state #0 AUDIO plays ready 4 at 49.50 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 20.1, running 19.9, running 19.9 || taps 7708
+ 21.98 LOUD 97
+ 22.17 state #0 AUDIO plays ready 4 at 50.02 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 20.7, running 20.4, running 20.4 || taps 9557
+ 22.48 LOUD 121
+ 22.68 state #0 AUDIO plays ready 4 at 50.53 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 21.2, running 20.9, running 21.0 || taps 6776
+ 22.98 LOUD 168
+ 23.19 state #0 AUDIO plays ready 4 at 51.04 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 21.7, running 21.4, running 21.5 || taps 17870
+ 23.48 LOUD 189
+ 23.70 state #0 AUDIO plays ready 4 at 51.55 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 22.2, running 21.9, running 22.0 || taps 10411
+ 23.98 LOUD 101
+ 24.16 STEP seek 40 [0.1,51.996477,false]
+ 24.16 currentTime = #0 40
+ 24.17 event seeking 0 40
+ 24.18 event seeked 0 40
+ 24.21 state #0 AUDIO plays ready 4 at 41.08 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 22.7, running 22.4, running 22.5 || taps 8384
+ 24.48 LOUD 104
+ 24.72 state #0 AUDIO plays ready 4 at 41.59 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 23.2, running 23.0, running 23.0 || taps 20187
+ 24.98 LOUD 175
+ 25.23 state #0 AUDIO plays ready 4 at 42.10 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 23.7, running 23.5, running 23.5 || taps 6128
+ 25.48 LOUD 174
+ 25.74 state #0 AUDIO plays ready 4 at 42.61 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 24.2, running 24.0, running 24.0 || taps 5941
+ 25.98 LOUD 90
+ 26.25 state #0 AUDIO plays ready 4 at 43.12 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 24.7, running 24.5, running 24.5 || taps 6413
+ 26.48 LOUD 90
+ 26.76 state #0 AUDIO plays ready 4 at 43.61 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 25.2, running 25.0, running 25.0 || taps 16394
+ 26.98 LOUD 181
+ 27.27 state #0 AUDIO plays ready 4 at 44.12 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 25.8, running 25.5, running 25.6 || taps 18538
+ 27.48 LOUD 167
+ 27.78 state #0 AUDIO plays ready 4 at 44.63 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 26.3, running 26.0, running 26.1 || taps 9162
+ 27.98 LOUD 182
+ 28.29 state #0 AUDIO plays ready 4 at 45.14 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 26.8, running 26.5, running 26.6 || taps 7646
+ 28.48 LOUD 101
+ 28.80 state #0 AUDIO plays ready 4 at 45.65 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 27.3, running 27.0, running 27.1 || taps 9214
+ 28.98 LOUD 100
+ 29.31 state #0 AUDIO plays ready 4 at 46.16 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 27.8, running 27.5, running 27.6 || taps 8202
+ 29.48 LOUD 94
+ 29.82 state #0 AUDIO plays ready 4 at 46.67 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 28.3, running 28.1, running 28.1 || taps 16913
+ 29.98 LOUD 219
+ 30.33 state #0 AUDIO plays ready 4 at 47.18 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 28.8, running 28.6, running 28.6 || taps 7370
+ 30.48 LOUD 112
+ 30.84 state #0 AUDIO plays ready 4 at 47.69 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 29.3, running 29.1, running 29.1 || taps 11031
+ 30.98 LOUD 115
+ 31.17 STEP bands flat [0.1,48.006665,false]
+ 31.35 state #0 AUDIO plays ready 4 at 48.20 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 29.8, running 29.6, running 29.6 || taps 14687
+ 31.48 LOUD 913
+ 31.86 state #0 AUDIO plays ready 4 at 48.72 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 30.3, running 30.1, running 30.1 || taps 8294
+ 31.98 LOUD 920
+ 32.37 state #0 AUDIO plays ready 4 at 49.23 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 30.9, running 30.6, running 30.7 || taps 8230
+ 32.48 LOUD 963
+ 32.88 state #0 AUDIO plays ready 4 at 49.74 volume 0.100 buffered 30.0-70.0 || gains 0.100 1.000 || contexts running 31.4, running 31.1, running 31.2 || taps 8726
+ 32.98 LOUD 786
+ 33.13 remove 30.00018 44.992561
+ 33.39 state #0 AUDIO plays ready 4 at 50.25 volume 0.100 buffered 45.0-70.0 || gains 0.100 1.000 || contexts running 31.9, running 31.6, running 31.7 || taps 9856
+ 33.48 LOUD 887
+ 33.90 state #0 AUDIO plays ready 4 at 50.76 volume 0.100 buffered 45.0-70.0 || gains 0.100 1.000 || contexts running 32.4, running 32.1, running 32.2 || taps 16261
+ 33.98 LOUD 1150
+ 34.41 state #0 AUDIO plays ready 4 at 51.27 volume 0.100 buffered 45.0-70.0 || gains 0.100 1.000 || contexts running 32.9, running 32.7, running 32.7 || taps 7837
+ 34.48 LOUD 1179
+ 34.92 state #0 AUDIO plays ready 4 at 51.78 volume 0.100 buffered 45.0-70.0 || gains 0.100 1.000 || contexts running 33.4, running 33.2, running 33.2 || taps 8528
+ 34.98 LOUD 895
+ 35.20 STEP level 2 [0.1,52.038917,false]
+ 35.20 muted = #0 false
+ 35.20 volume = #0 1
+ 35.43 state #0 AUDIO plays ready 4 at 52.29 volume 1.000 buffered 45.0-70.0 || gains 1.000 1.000 || contexts running 33.9, running 33.7, running 33.7 || taps 8342
+ 35.48 LOUD 5882
+ 35.94 state #0 AUDIO plays ready 4 at 52.80 volume 1.000 buffered 45.0-70.0 || gains 1.000 1.000 || contexts running 34.4, running 34.2, running 34.2 || taps 13835
+ 35.98 LOUD 11715
+ 36.45 state #0 AUDIO plays ready 4 at 53.31 volume 1.000 buffered 45.0-70.0 || gains 1.000 1.000 || contexts running 34.9, running 34.7, running 34.7 || taps 8323
+ 36.48 LOUD 8623
+ 36.96 state #0 AUDIO plays ready 4 at 53.82 volume 1.000 buffered 45.0-70.0 || gains 1.000 1.000 || contexts running 35.4, running 35.2, running 35.2 || taps 9911
+ 36.98 LOUD 12298
+ 37.47 state #0 AUDIO plays ready 4 at 54.33 volume 1.000 buffered 45.0-70.0 || gains 1.000 1.000 || contexts running 36.0, running 35.7, running 35.7 || taps 8871
+ 37.48 LOUD 8922
+ 37.98 LOUD 8494
+ 37.98 state #0 AUDIO plays ready 4 at 54.85 volume 1.000 buffered 45.0-70.0 || gains 1.000 1.000 || contexts running 36.5, running 36.2, running 36.3 || taps 8678
+ 38.20 STEP level 0 [1,55.045091,false]
+ 38.21 muted = #0 false
+ 38.21 volume = #0 0
+ 38.48 LOUD 6111
+ 38.49 state #0 AUDIO plays ready 4 at 55.36 volume 0.000 buffered 45.0-70.0 || gains 0.000 1.000 || contexts running 37.0, running 36.7, running 36.7 || taps 8702
+ 38.98 LOUD 0
+ 39.00 state #0 AUDIO plays ready 4 at 55.87 volume 0.000 buffered 45.0-80.0 || gains 0.000 1.000 || contexts running 37.5, running 37.2, running 37.2 || taps 13377
+ 39.48 LOUD 0
+ 39.51 state #0 AUDIO plays ready 4 at 56.38 volume 0.000 buffered 45.0-80.0 || gains 0.000 1.000 || contexts running 38.0, running 37.7, running 37.7 || taps 7508
+ 39.98 LOUD 0
+ 40.02 state #0 AUDIO plays ready 4 at 56.89 volume 0.000 buffered 45.0-80.0 || gains 0.000 1.000 || contexts running 38.5, running 38.3, running 38.2 || taps 8349
+ 40.48 LOUD 0
+ 40.53 state #0 AUDIO plays ready 4 at 57.40 volume 0.000 buffered 45.0-80.0 || gains 0.000 1.000 || contexts running 39.0, running 38.8, running 38.8 || taps 4820
+ 40.98 LOUD 0
+ 41.04 state #0 AUDIO plays ready 4 at 57.91 volume 0.000 buffered 45.0-80.0 || gains 0.000 1.000 || contexts running 39.5, running 39.3, running 39.3 || taps 3187
+ 41.21 STEP level 1 [0,58.049685999999994,false]
+ 41.21 muted = #0 false
+ 41.21 volume = #0 0.1
+ 41.48 LOUD 446
+ 41.55 state #0 AUDIO plays ready 4 at 58.42 volume 0.100 buffered 45.0-80.0 || gains 0.100 1.000 || contexts running 40.0, running 39.8, running 39.8 || taps 880
+ 41.98 LOUD 487
+ 42.06 state #0 AUDIO plays ready 4 at 58.93 volume 0.100 buffered 45.0-80.0 || gains 0.100 1.000 || contexts running 40.5, running 40.3, running 40.3 || taps 4206
+ 42.48 LOUD 497
+ 42.57 state #0 AUDIO plays ready 4 at 59.44 volume 0.100 buffered 45.0-80.0 || gains 0.100 1.000 || contexts running 41.1, running 40.8, running 40.9 || taps 7359
+ 42.98 LOUD 570
+ 43.08 state #0 AUDIO plays ready 4 at 59.93 volume 0.100 buffered 45.0-80.0 || gains 0.100 1.000 || contexts running 41.6, running 41.3, running 41.4 || taps 4186
+ 43.48 LOUD 540
+ 43.59 state #0 AUDIO plays ready 4 at 60.44 volume 0.100 buffered 45.0-80.0 || gains 0.100 1.000 || contexts running 42.1, running 41.8, running 41.9 || taps 5000
+ 43.98 LOUD 586
+ 44.10 state #0 AUDIO plays ready 4 at 60.95 volume 0.100 buffered 45.0-80.0 || gains 0.100 1.000 || contexts running 42.6, running 42.3, running 42.4 || taps 4795
+ 44.22 STEP seek 90 [0.1,61.05928,false]
+ 44.22 currentTime = #0 90
+ 44.23 abort 
+ 44.23 remove 0 Infinity
+ 44.24 event seeking 0 90
+ 44.24 event waiting 0 90
+ 44.24 event waiting 0 90
+ 44.24 event seeked 0 90
+ 44.25 event playing 0 90
+ 44.48 LOUD 610
+ 44.61 state #0 AUDIO plays ready 4 at 91.39 volume 0.100 buffered 80.0-110.0 || gains 0.100 1.000 || contexts running 43.1, running 42.8, running 42.9 || taps 9431
+ 44.98 LOUD 946
+ 45.12 state #0 AUDIO plays ready 4 at 91.90 volume 0.100 buffered 80.0-110.0 || gains 0.100 1.000 || contexts running 43.6, running 43.4, running 43.4 || taps 8453
+ 45.48 LOUD 699
+ 45.63 state #0 AUDIO plays ready 4 at 92.42 volume 0.100 buffered 80.0-110.0 || gains 0.100 1.000 || contexts running 44.1, running 43.9, running 43.9 || taps 1926
+ 45.98 LOUD 411
+ 46.14 state #0 AUDIO plays ready 4 at 92.93 volume 0.100 buffered 80.0-110.0 || gains 0.100 1.000 || contexts running 44.6, running 44.4, running 44.4 || taps 5231
+ 46.48 LOUD 520
+ 46.65 state #0 AUDIO plays ready 4 at 93.44 volume 0.100 buffered 80.0-110.0 || gains 0.100 1.000 || contexts running 45.1, running 44.9, running 44.9 || taps 6692
+ 46.98 LOUD 553
+ 47.16 state #0 AUDIO plays ready 4 at 93.95 volume 0.100 buffered 80.0-110.0 || gains 0.100 1.000 || contexts running 45.6, running 45.4, running 45.4 || taps 13078
+ 47.48 LOUD 1181
+ 47.67 state #0 AUDIO plays ready 4 at 94.46 volume 0.100 buffered 80.0-110.0 || gains 0.100 1.000 || contexts running 46.2, running 45.9, running 46.0 || taps 9163
+ 47.98 LOUD 947
+ 48.18 state #0 AUDIO plays ready 4 at 94.97 volume 0.100 buffered 80.0-110.0 || gains 0.100 1.000 || contexts running 46.7, running 46.4, running 46.5 || taps 10930
+ 48.48 LOUD 823
+ 48.69 state #0 AUDIO plays ready 4 at 95.48 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 47.2, running 46.9, running 47.0 || taps 2440
+ 48.98 LOUD 587
+ 49.20 state #0 AUDIO plays ready 4 at 95.99 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 47.7, running 47.4, running 47.5 || taps 3058
+ 49.48 LOUD 619
+ 49.71 state #0 AUDIO plays ready 4 at 96.50 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 48.2, running 47.9, running 48.0 || taps 14451
+ 49.98 LOUD 1408
+ 50.22 state #0 AUDIO plays ready 4 at 97.01 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 48.7, running 48.5, running 48.5 || taps 9069
+ 50.48 LOUD 940
+ 50.73 state #0 AUDIO plays ready 4 at 97.52 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 49.2, running 49.0, running 49.0 || taps 3772
+ 50.98 LOUD 717
+ 51.24 state #0 AUDIO plays ready 4 at 98.03 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 49.7, running 49.5, running 49.5 || taps 4846
+ 51.48 LOUD 558
+ 51.75 state #0 AUDIO plays ready 4 at 98.55 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 50.2, running 50.0, running 50.0 || taps 11701
+ 51.98 LOUD 1103
+ 52.26 state #0 AUDIO plays ready 4 at 99.03 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 50.7, running 50.5, running 50.5 || taps 9584
+ 52.48 LOUD 978
+ 52.77 state #0 AUDIO plays ready 4 at 99.54 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 51.3, running 51.0, running 51.1 || taps 12322
+ 52.98 LOUD 1243
+ 53.23 STEP pause [0.1,99.99736200000001,false]
+ 53.24 pause ["#0"]
+ 53.26 event pause 0 100.03
+ 53.28 state #0 AUDIO paused ready 4 at 100.03 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 51.8, running 51.5, running 51.6 || taps 7532
+ 53.48 LOUD 874
+ 53.79 state #0 AUDIO paused ready 4 at 100.03 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 52.3, running 52.0, running 52.1 || taps 8184
+ 53.98 LOUD 902
+ 54.30 state #0 AUDIO paused ready 4 at 100.03 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 52.8, running 52.5, running 52.6 || taps 8572
+ 54.48 LOUD 751
+ 54.81 state #0 AUDIO paused ready 4 at 100.03 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 53.3, running 53.0, running 53.0 || taps 0
+ 54.98 LOUD 0
+ 55.32 state #0 AUDIO paused ready 4 at 100.03 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 53.8, running 53.6, running 53.5 || taps 0
+ 55.48 LOUD 0
+ 55.76 STEP play [0.1,100.031561,true]
+ 55.76 play ["#0",4,"volume",0.0999988466501236]
+ 55.76 new AudioContext suspended rate 44100 channels 0
+ 55.77 event playing 0 100.03
+ 55.78 context 3 running
+ 55.84 state #0 AUDIO plays ready 4 at 100.12 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 54.3, running 54.1, running 54.1, running 0.0 || taps 6295
+ 55.98 LOUD 690
+ 56.48 LOUD 1323
+ 56.51 state #0 AUDIO plays ready 4 at 100.77 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 55.0, running 54.8, running 54.8, running 0.7 || taps 11029
+ 56.98 LOUD 814
+ 57.03 state #0 AUDIO plays ready 4 at 101.31 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 55.5, running 55.3, running 55.3, running 1.2 || taps 6893
+ 57.48 LOUD 944
+ 57.60 state #0 AUDIO plays ready 4 at 101.87 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 56.1, running 55.8, running 55.9, running 1.8 || taps 7720
+ 57.98 LOUD 1240
+ 58.11 state #0 AUDIO plays ready 4 at 102.38 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 56.6, running 56.3, running 56.4, running 2.3 || taps 11938
+ 58.48 LOUD 948
+ 58.62 state #0 AUDIO plays ready 4 at 102.89 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 57.1, running 56.9, running 56.9, running 2.8 || taps 9982
+ 58.98 LOUD 948
+ 59.13 state #0 AUDIO plays ready 4 at 103.40 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 57.6, running 57.4, running 57.4, running 3.3 || taps 7679
+ 59.48 LOUD 528
+ 59.64 state #0 AUDIO plays ready 4 at 103.91 volume 0.100 buffered 80.0-120.0 || gains 0.100 1.000 || contexts running 58.1, running 57.9, running 57.9, running 3.8 || taps 7686
+ 59.76 STEP end

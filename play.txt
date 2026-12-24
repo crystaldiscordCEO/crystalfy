@@ -1,0 +1,19 @@
+open ["tauri://localhost/","Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15","1.2.4"]
+page-themes SHOWN 0.976471
+page-library SHOWN 0.976471
+page-home SHOWN 0.976471
+tone PLAYS {"at":13.437959184,"paused":false,"of":"60","said":[],"shown":"1:00"} loudness 636
+beat {"frames":223,"top":255}
+volume WORKS {"most":6363,"none":0,"usual":636}
+find-soundcloud found 199 ["YASMI","YASMI, MACAN - Sofia Coppola",157.833]
+find-soundcloud PLAYS {"at":12.643994999999999,"paused":false,"of":"157.833","said":[],"shown":"2:37"} loudness 3377
+equalizer IS SILENT {"flat":10323,"low":0,"back":5200,"note":""}
+volume IS IGNORED {"most":0,"none":0,"usual":0}
+find-youtube found 7 ["Imagine Dragons","Believer",0]
+find-youtube SILENT {"at":0,"paused":true,"of":"203","said":[],"shown":"0:00"} loudness 0
+find-youtube [["https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2449690665&auto_play=false&visual=true&show_comments=false&show_reposts=false&h",""," YASMI YASMI, MACAN - Sofia Coppola Like Share SoundCloud privacy policyPrivacy policy"],["https://crystalapps.org/youtube-frame.html","",""]]
+youtube SILENT {"at":0,"paused":true,"of":"1344","said":[],"shown":"3:20"} loudness 0
+youtube [["https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2449690665&auto_play=false&visual=true&show_comments=false&show_reposts=false&h",""," YASMI YASMI, MACAN - Sofia Coppola Like Share SoundCloud privacy policyPrivacy policy"],["https://crystalapps.org/youtube-frame.html","",""]]
+find-audius found 100 ["omgkirby","kirbytape mix vol. 13 - lofi house edition",1690]
+find-audius PLAYS {"at":13.895238095,"paused":false,"of":"1690.416","said":[],"shown":"28:10"} loudness 497
+4 of 8 are broken
