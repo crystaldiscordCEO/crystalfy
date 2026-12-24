@@ -1,11 +1,11 @@
-name: phone app
+name: phone app 27
 on:
   push:
-    branches: [phone-app]
+    branches: [phone-app-27]
 permissions:
   contents: write
 concurrency:
-  group: phone-app
+  group: phone-app-27
   cancel-in-progress: true
 jobs:
   app:
@@ -13,10 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: p1, ios: "26", on: macos-26-intel, ipa: "yes", tests: testApp testRenew }
-          - { name: p2, ios: "26", on: macos-26-intel, ipa: "no", tests: testApp testRenew }
-          - { name: p3, ios: "18", on: macos-15-intel, ipa: "no", tests: testApp }
-          - { name: p4, ios: "26", on: macos-26, ipa: "yes", tests: testApp testRenew }
+          - { name: p7, ios: "27", on: xcode-27, ipa: "no", tests: testApp testRenew }
+          - { name: p8, ios: "27", on: xcode-27, ipa: "no", tests: testApp testRenew }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 75
     steps:
