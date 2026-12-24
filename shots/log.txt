@@ -1,0 +1,14 @@
+Test Case '-[ProbeUITests.AppTests testAwake]' started.
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:131: error: -[ProbeUITests.AppTests testAwake] : failed - lock screen order-pause
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:131: error: -[ProbeUITests.AppTests testAwake] : failed - lock screen order-next
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:131: error: -[ProbeUITests.AppTests testAwake] : failed - lock screen touch-pause
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:131: error: -[ProbeUITests.AppTests testAwake] : failed - lock screen touch-next
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:170: error: -[ProbeUITests.AppTests testAwake] : XCTAssertTrue failed - silent after the return
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:172: error: -[ProbeUITests.AppTests testAwake] : XCTAssertTrue failed
+Test Case '-[ProbeUITests.AppTests testAwake]' failed (936.313 seconds).
+Test Case '-[ProbeUITests.AppTests testFresh]' started.
+Test Case '-[ProbeUITests.AppTests testFresh]' passed (55.252 seconds).
+Test Case '-[ProbeUITests.AppTests testFresh]' started.
+Test Case '-[ProbeUITests.AppTests testFresh]' passed (56.437 seconds).
+Test Case '-[ProbeUITests.AppTests testFresh]' started.
+Test Case '-[ProbeUITests.AppTests testFresh]' passed (54.701 seconds).
