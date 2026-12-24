@@ -137,6 +137,34 @@ const beat = () => js(async () => {
   return { frames, top };
 });
 
+const volume = async () => {
+  const at = async level => {
+    await js(level => { Crystal.audio.level = level; }, level);
+    await wait(700);
+    return loudness(2);
+  };
+  return { most: await at(2), none: await at(0), usual: await at(1) };
+};
+
+const equalizer = async () => {
+  const at = async preset => {
+    await js(async preset => {
+      Crystal.panel.show("eq");
+      await new Promise(done => setTimeout(done, 300));
+      const el = document.querySelector(".eq");
+      if (preset === null) el.querySelector("[data-preset]").click();
+      else el.querySelectorAll("[data-band]").forEach(x => { x.value = preset; x.dispatchEvent(new Event("input", { bubbles: true })); });
+      Crystal.player.seek(40);
+      await new Promise(done => setTimeout(done, 2500));
+    }, preset);
+    return loudness(4);
+  };
+  const flat = await at(null);
+  const low = await at(-12);
+  const back = await at(null);
+  return { flat, low, back, note: await js(() => document.querySelector(".eq-note").textContent) };
+};
+
 let failed = 0;
 const take = async step => {
   const [name, source, what] = step.split("|");
@@ -166,6 +194,16 @@ const take = async step => {
     const seen = await beat();
     if (!(seen.frames > 20 && seen.top > 100)) failed++;
     say("beat", seen);
+    const heard = await volume();
+    const obeys = heard.most > heard.usual * 5 && heard.none < 5;
+    if (!obeys) failed++;
+    say("volume", obeys ? "WORKS" : "IS IGNORED", heard);
+  }
+  if (good && source === "soundcloud") {
+    const heard = await equalizer();
+    const works = heard.low < heard.flat / 2.5 && heard.back > heard.flat / 1.3 && !heard.note;
+    if (!works) failed++;
+    say("equalizer", works ? "WORKS" : "IS SILENT", heard);
   }
   await shot(name);
   if (!good) say(name, await frames());
