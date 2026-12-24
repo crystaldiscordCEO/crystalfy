@@ -67,7 +67,7 @@
       load.call(this);
     };
   };
-  if (!navigator.userAgent.includes("Chrome")) leadPlayers();
+  if (navigator.vendor.startsWith("Apple")) leadPlayers();
 
   window.addEventListener("message", e => {
     if (e.source !== home || e.data?.crystalfy !== "tone") return;
