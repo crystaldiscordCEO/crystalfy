@@ -31,6 +31,7 @@ jobs:
         shell: pwsh
         working-directory: pc-tone
         run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Host "screen stays" }
           npm init -y | Out-Null
           npm install --no-audit --no-fund playwright-core@1.63.0
           node tone.mjs "$PWD\crystalfy.exe" "$PWD\out"

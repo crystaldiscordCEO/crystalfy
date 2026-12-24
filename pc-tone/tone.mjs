@@ -122,7 +122,9 @@ try {
     return (list || []).filter(t => t.engine === "soundcloud" && !t.preview && !t.needsMatch).slice(0, 6);
   });
   say("found", found.length, found.map(t => [t.title, t.duration]));
-  await page.click('[data-tab="eq"]');
+  await page.evaluate(() => Crystal.panel.show("eq"));
+  await wait(1200);
+  say("window", await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio, Crystal.state.tab, !!document.querySelector(".eq")]));
   await page.evaluate(list => { Crystal.player.playList(list.map(t => Crystal.lib.makeTrack(t)), 0); }, found);
   check("a live SoundCloud song plays", await started(), await page.evaluate(() => [Crystal.player.current()?.title, Crystal.audio.currentTime, document.querySelector("#durTime")?.textContent]));
   say("inside the frame", await inside());
