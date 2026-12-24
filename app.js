@@ -72,5 +72,17 @@
     sending = true;
     send(last = text).finally(() => { sending = false; });
   }, 500);
+  const short = url => url.replace(/^https?:\/\//, "").slice(0, 90);
+  const missing = () => {
+    const done = new Set(performance.getEntriesByType("resource").map(r => r.name));
+    const covers = [...document.querySelectorAll("[style*='url(']")].flatMap(x => [...x.getAttribute("style").matchAll(/url\(['"]?([^'")]+)/g)].map(m => m[1])).filter(url => url.startsWith("http") && !done.has(url));
+    const images = [...document.images].filter(x => !x.complete).map(x => x.src);
+    const frames = [...document.querySelectorAll("iframe")].map(x => "frame " + x.src);
+    return [...new Set([...covers, ...images, ...frames])].map(short).join(" , ");
+  };
+  [3, 15, 40, 80].forEach(s => setTimeout(() => { if (document.readyState !== "complete") send(`still loading ${Math.round(performance.now() / 1000)} s: ${missing()}`); }, s * 1000));
+  const loaded = () => send(`page loaded at ${Math.round(performance.timing.loadEventStart - performance.timing.navigationStart)} ms, slowest ${performance.getEntriesByType("resource").sort((a, b) => b.duration - a.duration).slice(0, 4).map(r => short(r.name) + " " + Math.round(r.duration)).join(" , ")}`);
+  if (document.readyState === "complete") loaded();
+  else addEventListener("load", () => setTimeout(loaded, 0));
   send("agent " + navigator.userAgent + " phone " + Crystal.phone.small() + " hover " + [...document.styleSheets].some(s => [...s.cssRules].some(r => r.selectorText?.includes(":hover"))));
 })();
