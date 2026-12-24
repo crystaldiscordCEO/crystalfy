@@ -13,11 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: p1, ios: "26", on: macos-26, ipa: "yes", tests: testApp testRenew }
-          - { name: p2, ios: "26", on: macos-26, ipa: "no", tests: testApp testRenew }
-          - { name: p3, ios: "18", on: macos-15, ipa: "no", tests: testApp }
+          - { name: p1, ios: "26", on: macos-26-intel, ipa: "yes", tests: testApp testRenew }
+          - { name: p2, ios: "26", on: macos-26-intel, ipa: "no", tests: testApp testRenew }
+          - { name: p3, ios: "18", on: macos-15-intel, ipa: "no", tests: testApp }
+          - { name: p4, ios: "26", on: macos-26, ipa: "yes", tests: testApp testRenew }
     runs-on: ${{ matrix.on }}
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -44,7 +45,7 @@ jobs:
           cd /tmp/player/mobile/ios
           export CRYSTALFY_VERSION="$(sed -n 's/^  version: "\(.*\)",/\1/p' ../../app/js/core.js)" CRYSTALFY_BUILD="${{ github.run_number }}" CRYSTALFY_MADE="$(date +%s)"
           /tmp/xcodegen/bin/xcodegen
-          xcodebuild -quiet -project Crystalfy.xcodeproj -scheme Crystalfy -configuration Debug -sdk iphonesimulator -derivedDataPath /tmp/sim CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error|warning: .*\.swift' | tee -a /tmp/shots/build.txt || true
+          xcodebuild -quiet -project Crystalfy.xcodeproj -scheme Crystalfy -configuration Debug -sdk iphonesimulator -derivedDataPath /tmp/sim CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO build 2>&1 | grep -E 'error|warning: .*\.swift' | tee -a /tmp/shots/build.txt || true
           if [ "${{ matrix.ipa }}" = yes ]; then
             xcodebuild -quiet -project Crystalfy.xcodeproj -scheme Crystalfy -configuration Release -sdk iphoneos -derivedDataPath /tmp/device CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E 'error' | tee -a /tmp/shots/build.txt || true
             mkdir -p /tmp/ipa/Payload
