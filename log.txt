@@ -1,0 +1,28 @@
+pages ["about:blank"]
+open ["http://tauri.localhost/","Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0","1.2.4"]
+found 6 [["YASMI, MACAN - Sofia Coppola",157.833],["Нас укроет ночь (feat. Kiliana)",165.434],["MAX",138.68],["Без названия 2",135.499],["Terminal C",179.452],["Кино",184.529]]
+window [1400,880,1,"eq",true]
+ok   a live SoundCloud song plays ["YASMI, MACAN - Sofia Coppola",2.004156,"2:37"]
+inside the frame {"sources":[["blob:",2.011429,false,0.1,"no keys","running"]],"filters":[["lowshelf",32,0],["peaking",64,0],["peaking",125,0],["peaking",250,0],["peaking",500,0],["peaking",1000,0],["peaking",2000,0],["peaking",4000,0],["peaking",8000,0],["highshelf",16000,0]],"channels":2,"errors":[]}
+ok   the equalizer says nothing against it 
+     heard {"n":58,"level":[-100.6,-77.7,-58.5,-57.8,-62.8,-69.5,-66.9,-83.7,-92.5,-101.1],"change":[0,0,0,0,0,0,0,0,0,0]} should be [0,0,0,0,0,0,0,0,0,0]
+ok   flat bands change nothing worst 0.0 dB
+     heard {"n":58,"level":[-102.1,-80.3,-66.1,-58.6,-60,-66.3,-76.6,-87.4,-92.5,-95.9],"change":[4.8,6.6,5.9,3.6,0.9,0.2,0,0,0.1,0]} should be [4.6,6.6,6,3.4,0.8,0.2,0,0,0,0]
+ok   the preset with more bass is heard worst 0.2 dB
+     heard {"n":58,"level":[-113.7,-93.5,-68.9,-62.4,-64.9,-69,-67.2,-74.1,-80.2,-88.7],"change":[-10.3,-14.1,-9.4,-2.6,-0.5,0.4,2,9.1,13.3,6.2]} should be [-9.9,-14.6,-9.8,-2.5,-0.5,0.4,2.3,9,13.6,6.7]
+ok   own sliders are heard worst 0.5 dB
+ok   pause holds the song [16.186991000000013,[true,16.200491]]
+ok   seek and play go on [false,64.96639199999998]
+     heard {"n":58,"level":[-63.4,-61.6,-59.9,-60.9,-54.8,-57.4,-58.5,-54.4,-50.5,-60],"change":[-9.9,-14.2,-10.1,-2.5,-0.5,0.4,2.3,8.8,13.2,6.2]} should be [-9.9,-14.6,-9.8,-2.5,-0.5,0.4,2.3,9,13.6,6.7]
+ok   after the seek the bands are still there worst 0.5 dB
+ok   the next song plays ["Нас укроет ночь (feat. Kiliana)",2.003647]
+inside the frame {"sources":[["blob:",2.020136,false,0.1,"no keys","running"]],"filters":[["lowshelf",32,-12],["peaking",64,-12],["peaking",125,-6],["peaking",250,0],["peaking",500,0],["peaking",1000,0],["peaking",2000,0],["peaking",4000,6],["peaking",8000,12],["highshelf",16000,12]],"channels":2,"errors":[]}
+     heard {"n":58,"level":[-104.6,-102.8,-70.2,-56.8,-55.9,-60.3,-64.7,-60.3,-52.6,-65.1],"change":[-10.2,-14.1,-10.1,-2.5,-0.4,0.4,2.3,8.9,13.3,6.5]} should be [-9.9,-14.6,-9.8,-2.5,-0.5,0.4,2.3,9,13.6,6.7]
+ok   the next song starts with the same bands worst 0.5 dB
+switched off {"sources":[["blob:",7.090794,false,0.1,"no keys","running"]],"filters":[["lowshelf",32,-12],["peaking",64,-12],["peaking",125,-6],["peaking",250,0],["peaking",500,0],["peaking",1000,0],["peaking",2000,0],["peaking",4000,6],["peaking",8000,12],["highshelf",16000,12]],"channels":2,"errors":[]}
+ok   without the equalizer the song goes on 
+     heard {"n":58,"level":[-92.3,-95.5,-70.9,-58.6,-55.3,-52.1,-54.3,-56,-56.2,-65.2],"change":[-10.1,-14.1,-10,-2.5,-0.4,0.4,2.1,8.8,13.2,6.2]} should be [-9.9,-14.6,-9.8,-2.5,-0.5,0.4,2.3,9,13.6,6.7]
+ok   switched on again it is heard at once worst 0.5 dB
+ok   no errors on the page []
+inside the frame {"sources":[["blob:",14.019048,false,0.1,"no keys","running"]],"filters":[["lowshelf",32,-12],["peaking",64,-12],["peaking",125,-6],["peaking",250,0],["peaking",500,0],["peaking",1000,0],["peaking",2000,0],["peaking",4000,6],["peaking",8000,12],["highshelf",16000,12],["lowshelf",32,-12],["peaking",64,-12],["peaking",125,-6],["peaking",250,0],["peaking",500,0],["peaking",1000,0],["peaking",2000,0],["peaking",4000,6],["peaking",8000,12],["highshelf",16000,12]],"channels":2,"errors":[]}
+all fine
