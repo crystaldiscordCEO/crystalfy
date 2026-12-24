@@ -58,12 +58,12 @@ const world = ({ host = "w.soundcloud.com", framed = true, agent = CHROME, broke
   }
   class HTMLMediaElement {
     constructor() {
-      Object.assign(this, { url: "", volume: 1, muted: false, ears: [] });
+      Object.assign(this, { url: "", tag: null, volume: 1, muted: false, ears: [], loads: [] });
     }
     get src() { return this.url; }
-    set src(url) {
-        this.url = url;
-    }
+    set src(url) { this.url = url; }
+    querySelector(name) { return name === "source" ? this.tag : null; }
+    load() { this.loads.push(this.owner ? "led" : "alone"); }
     addEventListener(name, fn) { if (name === "volumechange") this.ears.push(fn); }
     hush(change) {
       Object.assign(this, change);
@@ -183,6 +183,21 @@ inside("on Linux, where the widget has no sound path of its own, a song gets one
   assert.deepEqual(w.told.map(x => x.data.caught), [false, true]);
 });
 
+inside("a song that comes in a source tag gets its path before it loads", { agent: LINUX }, w => {
+  const song = new w.Audio();
+  w.send({ crystalfy: "tone", bands: BASS });
+  song.load();
+  song.tag = { src: "blob:https://w.soundcloud.com/1" };
+  song.load();
+  song.tag = { src: "blob:https://w.soundcloud.com/2" };
+  song.load();
+  assert.deepEqual(song.loads, ["alone", "led", "led"]);
+  const all = ways(song.owner, song.owner.context.destination);
+  assert.equal(all.length, 1);
+  assert.deepEqual(filters(all[0]), [["lowshelf", 32, 6], ["highshelf", 16000, -3]]);
+  assert.deepEqual(w.told.map(x => x.data.caught), [false, true]);
+});
+
 inside("the engine on Linux forgets the volume on that path, the script does not", { agent: LINUX }, w => {
   const song = new w.Audio();
   song.volume = 0.1;
@@ -217,12 +232,17 @@ inside("a song the widget leads itself is left to it, whatever the engine", { ag
 inside("in Windows and Android the script leaves the players alone", {}, w => {
   const song = new w.Audio();
   song.src = "blob:https://w.soundcloud.com/1";
+  song.tag = { src: "blob:https://w.soundcloud.com/2" };
+  song.load();
   assert.equal(song.owner, undefined);
 });
 
 inside("a song from another server is not touched, it would fall silent", { agent: LINUX }, w => {
   const song = new w.Audio();
   song.src = "https://cf-media.sndcdn.com/song.mp3";
+  song.load();
+  song.tag = { src: "https://cf-media.sndcdn.com/song.mp3" };
+  song.load();
   assert.equal(song.owner, undefined);
   assert.equal(song.src, "https://cf-media.sndcdn.com/song.mp3");
 });
@@ -230,7 +250,10 @@ inside("a song from another server is not touched, it would fall silent", { agen
 inside("without a sound card the song still gets its address", { agent: LINUX, broken: true }, w => {
   const song = new w.Audio();
   song.src = "blob:https://w.soundcloud.com/1";
+  song.tag = { src: "blob:https://w.soundcloud.com/2" };
+  song.load();
   assert.equal(song.src, "blob:https://w.soundcloud.com/1");
+  assert.deepEqual(song.loads, ["alone"]);
 });
 
 for (const [name, options] of [["another page", { host: "www.youtube.com" }], ["the widget opened on its own", { framed: false }]]) {

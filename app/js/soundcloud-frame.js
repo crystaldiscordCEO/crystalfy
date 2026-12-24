@@ -44,27 +44,28 @@
   AudioNode.prototype.disconnect = through(disconnect);
 
   const leadPlayers = () => {
-    const src = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
+    const media = HTMLMediaElement.prototype;
+    const { load } = media;
+    const src = Object.getOwnPropertyDescriptor(media, "src");
     const led = new WeakSet();
     let own = null;
-    const lead = element => {
-      own ||= new AudioContext({ latencyHint: "playback" });
-      const volume = own.createGain();
-      const follow = () => { volume.gain.value = element.muted ? 0 : element.volume; };
-      led.add(element);
-      element.addEventListener("volumechange", follow);
-      follow();
-      own.createMediaElementSource(element).connect(volume).connect(own.destination);
+    const lead = (element, url) => {
+      if (led.has(element) || !own && doors.size || !String(url).startsWith("blob:")) return;
+      try {
+        own ||= new AudioContext({ latencyHint: "playback" });
+        const volume = own.createGain();
+        const follow = () => { volume.gain.value = element.muted ? 0 : element.volume; };
+        led.add(element);
+        element.addEventListener("volumechange", follow);
+        follow();
+        own.createMediaElementSource(element).connect(volume).connect(own.destination);
+      } catch (e) { console.warn("[equalizer]", e.message); }
     };
-    Object.defineProperty(HTMLMediaElement.prototype, "src", {
-      ...src,
-      set(url) {
-        try {
-          if (!led.has(this) && (own || !doors.size) && String(url).startsWith("blob:")) lead(this);
-        } catch (e) { console.warn("[equalizer]", e.message); }
-        src.set.call(this, url);
-      }
-    });
+    Object.defineProperty(media, "src", { ...src, set(url) { lead(this, url); src.set.call(this, url); } });
+    media.load = function () {
+      lead(this, this.querySelector("source")?.src);
+      load.call(this);
+    };
   };
   if (!navigator.userAgent.includes("Chrome")) leadPlayers();
 
