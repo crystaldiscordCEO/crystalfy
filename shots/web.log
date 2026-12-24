@@ -1,0 +1,464 @@
+06:32:19 test not alive yet
+06:32:20 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+06:32:20 app answer 1798093939x2 1.2.1
+06:32:20 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+06:32:21 app answer 1798093940x3 1.2.1
+06:32:21 app answer 1798093941x4 1.2.1
+06:32:21 app answer 1798093941x5 1.2.1
+06:32:21 app answer 1798093941x6 1.2.1
+06:32:22 app answer 1798093941x7 1.2.1
+06:32:22 app answer 1798093942x8 1.2.1
+06:32:22 app answer 1798093942x9 1.2.1
+06:32:23 app answer 1798093942x10 1.2.1
+06:32:23 app answer 1798093943x11 1.2.1
+06:32:23 app answer 1798093943x12 1.2.1
+06:32:23 app answer 1798093943x13 1.2.1
+06:32:24 app answer 1798093944x14 1.2.1
+06:32:24 app answer 1798093944x15 1.2.1
+06:32:24 app answer 1798093944x16 1.2.1
+06:32:25 app answer 1798093944x17 1.2.1
+06:32:25 app answer 1798093945x18 1.2.1
+06:32:25 app answer 1798093945x19 1.2.1
+06:32:26 app answer 1798093946x20 1.2.1
+06:32:26 app answer 1798093946x21 calm
+06:32:26 test calm
+06:32:26 app answer 1798093946x22 206 bytes 2-5/21402 4
+06:32:26 test part of a file: 206 bytes 2-5/21402 4
+06:32:27 app {"version":"1.2.1","paused":true,"time":0,"song":"","engine":"","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"0 0 0 0","dock":"0 760 393 852","hidden":false}
+06:32:28 app answer 1798093946x23 Кино | Кино | Спокойная ночь | Кино | Перемотка — Старое Кино (Peremotka — Staroe Kino) | Перемотка – Старое кино
+06:32:28 test songs Кино | Кино | Спокойная ночь | Кино | Перемотка — Старое Кино (Peremotka — Staroe Kino) | Перемотка – Старое кино
+06:32:28 app {"version":"1.2.1","paused":true,"time":0,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:30 app event trackchange
+06:32:31 app event play
+06:32:31 app event play
+06:32:31 app {"version":"1.2.1","paused":false,"time":0,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:32 app event play
+06:32:32 app {"version":"1.2.1","paused":false,"time":1,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:33 app {"version":"1.2.1","paused":false,"time":2,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:34 app {"version":"1.2.1","paused":false,"time":3,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:35 app {"version":"1.2.1","paused":false,"time":4,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:36 app {"version":"1.2.1","paused":false,"time":5,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:37 app {"version":"1.2.1","paused":false,"time":6,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:38 app {"version":"1.2.1","paused":false,"time":7,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:39 app {"version":"1.2.1","paused":false,"time":8,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:40 app {"version":"1.2.1","paused":false,"time":9,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:41 app {"version":"1.2.1","paused":false,"time":10,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:42 app {"version":"1.2.1","paused":false,"time":11,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:43 test in front: Кино 3 -> Кино 11 paused 0 hidden 0
+06:32:43 app answer 1798093963x24 149 792
+06:32:43 app {"version":"1.2.1","paused":false,"time":12,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:44 app {"version":"1.2.1","paused":false,"time":13,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:45 app chime made suspended hidden false
+06:32:45 app chime is running hidden false
+06:32:46 app {"version":"1.2.1","paused":false,"time":13,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:32:46 test touch .dock [data-view=search]  at 149.0 792.0
+06:32:46 app {"version":"1.2.1","paused":false,"time":14,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:32:48 app {"version":"1.2.1","paused":false,"time":15,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:32:48 app chime is suspended hidden false
+06:32:49 app {"version":"1.2.1","paused":false,"time":17,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:32:49 app answer 1798093969x25 none
+06:32:49 app {"version":"1.2.1","paused":false,"time":18,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:32:50 app answer 1798093970x26 none
+06:32:50 app {"version":"1.2.1","paused":false,"time":19,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:32:51 app answer 1798093971x27 none
+06:32:51 app {"version":"1.2.1","paused":false,"time":20,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:32:52 app {"version":"1.2.1","paused":false,"time":21,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:32:53 app answer 1798093973x28 none
+06:32:53 app {"version":"1.2.1","paused":false,"time":22,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:32:54 app answer 1798093974x29 none
+06:32:54 app {"version":"1.2.1","paused":false,"time":23,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:32:55 app answer 1798093975x30 none
+06:32:55 app {"version":"1.2.1","paused":false,"time":24,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:32:57 app {"version":"1.2.1","paused":false,"time":25,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:32:57 app answer 1798093976x31 none
+06:32:58 app {"version":"1.2.1","paused":false,"time":26,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:32:59 app answer 1798093978x32 none
+06:32:59 app {"version":"1.2.1","paused":false,"time":27,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:00 app {"version":"1.2.1","paused":false,"time":28,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:00 app answer 1798093980x33 none
+06:33:01 app {"version":"1.2.1","paused":false,"time":29,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:01 app {"version":"1.2.1","paused":false,"time":30,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:02 app answer 1798093982x34 none
+06:33:02 app {"version":"1.2.1","paused":false,"time":31,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:04 app {"version":"1.2.1","paused":false,"time":32,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:04 app answer 1798093983x35 none
+06:33:05 app {"version":"1.2.1","paused":false,"time":33,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:05 app answer 1798093985x36 none
+06:33:06 app {"version":"1.2.1","paused":false,"time":34,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:06 app answer 1798093986x37 none
+06:33:07 app {"version":"1.2.1","paused":false,"time":35,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:07 app {"version":"1.2.1","paused":false,"time":36,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:08 app answer 1798093987x38 none
+06:33:09 app {"version":"1.2.1","paused":false,"time":37,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:09 test miss .dock [data-view=home] 
+06:33:09 app {"version":"1.2.1","paused":false,"time":38,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:10 app {"version":"1.2.1","paused":false,"time":39,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:11 app {"version":"1.2.1","paused":false,"time":40,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:12 app {"version":"1.2.1","paused":false,"time":41,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:14 test home pressed
+06:33:14 app {"version":"1.2.1","paused":false,"time":42,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:15 app {"version":"1.2.1","paused":false,"time":43,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:15 app {"version":"1.2.1","paused":false,"time":44,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 516 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":false}
+06:33:16 app {"version":"1.2.1","paused":false,"time":44,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:17 app {"version":"1.2.1","paused":false,"time":45,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:19 app {"version":"1.2.1","paused":false,"time":46,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:19 app {"version":"1.2.1","paused":false,"time":47,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:20 app chime ring true
+06:33:20 app chime is running hidden true
+06:33:20 app chime is interrupted hidden true
+06:33:20 app {"version":"1.2.1","paused":false,"time":48,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:21 app {"version":"1.2.1","paused":false,"time":49,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:22 app {"version":"1.2.1","paused":false,"time":50,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:23 app {"version":"1.2.1","paused":false,"time":51,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:24 app {"version":"1.2.1","paused":false,"time":52,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:25 app {"version":"1.2.1","paused":false,"time":53,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:26 app {"version":"1.2.1","paused":false,"time":54,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:27 app {"version":"1.2.1","paused":false,"time":55,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:28 app {"version":"1.2.1","paused":false,"time":56,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:29 app {"version":"1.2.1","paused":false,"time":57,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:30 app {"version":"1.2.1","paused":false,"time":58,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:31 app {"version":"1.2.1","paused":false,"time":59,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:32 app {"version":"1.2.1","paused":false,"time":60,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:33 app {"version":"1.2.1","paused":false,"time":61,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:34 test behind: Кино 53 -> Кино 61 paused 0 hidden 1
+06:33:35 app {"version":"1.2.1","paused":false,"time":62,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:35 app chime ring true
+06:33:35 app chime is running hidden true
+06:33:35 app {"version":"1.2.1","paused":false,"time":63,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:37 app {"version":"1.2.1","paused":false,"time":64,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:37 app chime is suspended hidden true
+06:33:38 app {"version":"1.2.1","paused":false,"time":65,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:38 app {"version":"1.2.1","paused":false,"time":66,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:40 app {"version":"1.2.1","paused":false,"time":67,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:41 app {"version":"1.2.1","paused":false,"time":68,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:41 app {"version":"1.2.1","paused":false,"time":69,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:43 app {"version":"1.2.1","paused":false,"time":70,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:44 app {"version":"1.2.1","paused":false,"time":71,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:45 app {"version":"1.2.1","paused":false,"time":72,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:45 app {"version":"1.2.1","paused":false,"time":73,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:46 app {"version":"1.2.1","paused":false,"time":74,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:47 app {"version":"1.2.1","paused":false,"time":75,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:48 app {"version":"1.2.1","paused":false,"time":76,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:49 app {"version":"1.2.1","paused":false,"time":77,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:50 app chime ring true
+06:33:50 app chime is running hidden true
+06:33:50 app chime is interrupted hidden true
+06:33:50 app {"version":"1.2.1","paused":false,"time":78,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:51 app {"version":"1.2.1","paused":false,"time":79,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:53 app {"version":"1.2.1","paused":false,"time":80,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:53 test locked: Кино 72 -> Кино 80 paused 0 hidden 1
+06:33:53 test lock screen pause: none
+06:33:54 app {"version":"1.2.1","paused":false,"time":81,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:55 app {"version":"1.2.1","paused":false,"time":82,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:56 app {"version":"1.2.1","paused":false,"time":83,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:56 app {"version":"1.2.1","paused":false,"time":84,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:58 app {"version":"1.2.1","paused":false,"time":85,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:59 app {"version":"1.2.1","paused":false,"time":86,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:33:59 app {"version":"1.2.1","paused":false,"time":87,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:00 test lock screen after pause: paused 0 song Кино time 87
+06:34:00 test lock screen pause: none
+06:34:01 app {"version":"1.2.1","paused":false,"time":88,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:02 app {"version":"1.2.1","paused":false,"time":89,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:03 app {"version":"1.2.1","paused":false,"time":90,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:03 app {"version":"1.2.1","paused":false,"time":91,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:04 app {"version":"1.2.1","paused":false,"time":92,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:06 app chime ring true
+06:34:06 app {"version":"1.2.1","paused":false,"time":93,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:06 app chime is running hidden true
+06:34:07 app {"version":"1.2.1","paused":false,"time":94,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:07 test lock screen after pause: paused 0 song Кино time 94
+06:34:08 test lock screen pause: none
+06:34:09 app {"version":"1.2.1","paused":false,"time":95,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:09 app chime is suspended hidden true
+06:34:10 app {"version":"1.2.1","paused":false,"time":97,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:11 app {"version":"1.2.1","paused":false,"time":98,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:12 app {"version":"1.2.1","paused":false,"time":99,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:13 app {"version":"1.2.1","paused":false,"time":100,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:14 app {"version":"1.2.1","paused":false,"time":101,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:14 test lock screen after pause: paused 0 song Кино time 101
+06:34:15 app {"version":"1.2.1","paused":false,"time":102,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:15 test lock screen pause: none
+06:34:17 app {"version":"1.2.1","paused":false,"time":103,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:17 app {"version":"1.2.1","paused":false,"time":105,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:18 app {"version":"1.2.1","paused":false,"time":106,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:19 app {"version":"1.2.1","paused":false,"time":107,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:20 app {"version":"1.2.1","paused":false,"time":108,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:22 app chime ring true
+06:34:22 app {"version":"1.2.1","paused":false,"time":109,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:22 app chime is running hidden true
+06:34:22 app chime is interrupted hidden true
+06:34:22 test lock screen after pause: paused 0 song Кино time 109
+06:34:23 app {"version":"1.2.1","paused":false,"time":110,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:23 app {"version":"1.2.1","paused":false,"time":111,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:24 app {"version":"1.2.1","paused":false,"time":112,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:25 app {"version":"1.2.1","paused":false,"time":113,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:26 app {"version":"1.2.1","paused":false,"time":114,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:27 app {"version":"1.2.1","paused":false,"time":115,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:28 app {"version":"1.2.1","paused":false,"time":116,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:29 app {"version":"1.2.1","paused":false,"time":117,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:30 app {"version":"1.2.1","paused":false,"time":118,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:31 app {"version":"1.2.1","paused":false,"time":119,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:32 app {"version":"1.2.1","paused":false,"time":120,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:33 app {"version":"1.2.1","paused":false,"time":121,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:34 app {"version":"1.2.1","paused":false,"time":122,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:36 app {"version":"1.2.1","paused":false,"time":123,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:36 app {"version":"1.2.1","paused":false,"time":124,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:38 app chime ring true
+06:34:38 app {"version":"1.2.1","paused":false,"time":125,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:38 app chime is running hidden true
+06:34:38 app {"version":"1.2.1","paused":false,"time":126,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:39 app {"version":"1.2.1","paused":false,"time":127,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:39 app chime is suspended hidden true
+06:34:40 app {"version":"1.2.1","paused":false,"time":128,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:41 app {"version":"1.2.1","paused":false,"time":129,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:42 app {"version":"1.2.1","paused":false,"time":130,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:43 app {"version":"1.2.1","paused":false,"time":131,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:44 app {"version":"1.2.1","paused":false,"time":132,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:45 app {"version":"1.2.1","paused":false,"time":133,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:46 app {"version":"1.2.1","paused":false,"time":134,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:47 app {"version":"1.2.1","paused":false,"time":135,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:48 app {"version":"1.2.1","paused":false,"time":136,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:49 app {"version":"1.2.1","paused":false,"time":137,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:50 app {"version":"1.2.1","paused":false,"time":138,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:51 app {"version":"1.2.1","paused":false,"time":139,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:52 app {"version":"1.2.1","paused":false,"time":140,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:54 app chime ring true
+06:34:54 app {"version":"1.2.1","paused":false,"time":141,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:54 app chime is running hidden true
+06:34:54 app chime is interrupted hidden true
+06:34:54 app {"version":"1.2.1","paused":false,"time":142,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:55 app {"version":"1.2.1","paused":false,"time":143,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:56 app {"version":"1.2.1","paused":false,"time":144,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:58 app {"version":"1.2.1","paused":false,"time":145,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:34:58 app {"version":"1.2.1","paused":false,"time":146,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:00 app {"version":"1.2.1","paused":false,"time":147,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:01 app {"version":"1.2.1","paused":false,"time":149,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:02 app {"version":"1.2.1","paused":false,"time":150,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:05 app {"version":"1.2.1","paused":false,"time":151,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:05 app {"version":"1.2.1","paused":false,"time":153,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:07 app {"version":"1.2.1","paused":false,"time":154,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:07 app {"version":"1.2.1","paused":false,"time":155,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:09 app {"version":"1.2.1","paused":false,"time":156,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:10 app chime ring true
+06:35:10 app {"version":"1.2.1","paused":false,"time":157,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:10 app chime is running hidden true
+06:35:10 app {"version":"1.2.1","paused":false,"time":158,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:11 app {"version":"1.2.1","paused":false,"time":159,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:11 app chime is suspended hidden true
+06:35:12 test the screen is dark
+06:35:13 app {"version":"1.2.1","paused":false,"time":160,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:13 app {"version":"1.2.1","paused":false,"time":161,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:14 app {"version":"1.2.1","paused":false,"time":162,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:15 app {"version":"1.2.1","paused":false,"time":163,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:17 app {"version":"1.2.1","paused":false,"time":164,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:18 app {"version":"1.2.1","paused":false,"time":165,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:18 test lock screen play: none
+06:35:19 app {"version":"1.2.1","paused":false,"time":166,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:19 app {"version":"1.2.1","paused":false,"time":167,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:21 app {"version":"1.2.1","paused":false,"time":168,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:21 app {"version":"1.2.1","paused":false,"time":169,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:22 app {"version":"1.2.1","paused":false,"time":170,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:24 app {"version":"1.2.1","paused":false,"time":171,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:24 app {"version":"1.2.1","paused":false,"time":172,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:25 test lock screen after play: paused 0 song Кино time 172
+06:35:26 app chime ring true
+06:35:26 app chime is interrupted hidden true
+06:35:26 app {"version":"1.2.1","paused":false,"time":173,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:26 app chime is running hidden true
+06:35:26 app {"version":"1.2.1","paused":false,"time":174,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:27 app {"version":"1.2.1","paused":false,"time":175,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:28 app {"version":"1.2.1","paused":false,"time":176,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:29 app {"version":"1.2.1","paused":false,"time":177,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:30 app {"version":"1.2.1","paused":false,"time":178,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:31 app {"version":"1.2.1","paused":false,"time":179,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:32 app {"version":"1.2.1","paused":false,"time":180,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:33 app {"version":"1.2.1","paused":false,"time":181,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:33 test played again: Кино 172 -> Кино 181 paused 0 hidden 1
+06:35:34 test lock screen next: none
+06:35:35 app {"version":"1.2.1","paused":false,"time":182,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:35 app {"version":"1.2.1","paused":false,"time":183,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:37 app event pause
+06:35:37 app {"version":"1.2.1","paused":true,"time":185,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:38 app event ended
+06:35:38 app event play
+06:35:39 app {"version":"1.2.1","paused":false,"time":0,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:40 app event trackchange
+06:35:40 app event play
+06:35:41 test lock screen after next: paused 0 song Кино time 0
+06:35:42 app event play
+06:35:42 test lock screen next: none
+06:35:42 app chime ring true
+06:35:42 app {"version":"1.2.1","paused":false,"time":1,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:42 app chime is running hidden true
+06:35:44 app {"version":"1.2.1","paused":false,"time":2,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:44 app chime is suspended hidden true
+06:35:45 app {"version":"1.2.1","paused":false,"time":3,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:46 app {"version":"1.2.1","paused":false,"time":4,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:47 app {"version":"1.2.1","paused":false,"time":5,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:48 app {"version":"1.2.1","paused":false,"time":6,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:49 app {"version":"1.2.1","paused":false,"time":7,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:49 test lock screen after next: paused 0 song Кино time 6
+06:35:49 test lock screen next: none
+06:35:52 app {"version":"1.2.1","paused":false,"time":8,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:53 app {"version":"1.2.1","paused":false,"time":11,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:54 app {"version":"1.2.1","paused":false,"time":12,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:55 app {"version":"1.2.1","paused":false,"time":13,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:56 app {"version":"1.2.1","paused":false,"time":14,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:56 test lock screen after next: paused 0 song Кино time 14
+06:35:57 app {"version":"1.2.1","paused":false,"time":15,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:57 test lock screen next: none
+06:35:58 app chime ring true
+06:35:59 app {"version":"1.2.1","paused":false,"time":16,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:35:59 app chime is running hidden true
+06:35:59 app chime is interrupted hidden true
+06:36:00 app {"version":"1.2.1","paused":false,"time":18,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:01 app {"version":"1.2.1","paused":false,"time":19,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:02 app {"version":"1.2.1","paused":false,"time":20,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:03 app {"version":"1.2.1","paused":false,"time":21,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:04 app {"version":"1.2.1","paused":false,"time":22,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:04 test lock screen after next: paused 0 song Кино time 22
+06:36:05 app {"version":"1.2.1","paused":false,"time":23,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:05 app {"version":"1.2.1","paused":false,"time":24,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:06 app {"version":"1.2.1","paused":false,"time":25,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:07 app {"version":"1.2.1","paused":false,"time":26,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:08 app {"version":"1.2.1","paused":false,"time":27,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:09 app {"version":"1.2.1","paused":false,"time":28,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:10 app {"version":"1.2.1","paused":false,"time":29,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:11 app {"version":"1.2.1","paused":false,"time":30,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:12 app {"version":"1.2.1","paused":false,"time":31,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:13 test next song: Кино 22 -> Кино 31 paused 0 hidden 1
+06:36:13 test done
+06:36:14 app chime ring true
+06:36:14 app {"version":"1.2.1","paused":false,"time":32,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:14 app chime is running hidden true
+06:36:14 app {"version":"1.2.1","paused":false,"time":33,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:15 app {"version":"1.2.1","paused":false,"time":34,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:15 app chime is suspended hidden true
+06:36:17 app {"version":"1.2.1","paused":false,"time":35,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:17 app {"version":"1.2.1","paused":false,"time":36,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:18 app {"version":"1.2.1","paused":false,"time":37,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:20 app {"version":"1.2.1","paused":false,"time":38,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:20 app {"version":"1.2.1","paused":false,"time":39,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:22 app {"version":"1.2.1","paused":false,"time":40,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:22 app {"version":"1.2.1","paused":false,"time":41,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:23 app {"version":"1.2.1","paused":false,"time":42,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:24 app {"version":"1.2.1","paused":false,"time":43,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:25 app {"version":"1.2.1","paused":false,"time":44,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:26 app {"version":"1.2.1","paused":false,"time":45,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:27 app {"version":"1.2.1","paused":false,"time":46,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:28 app {"version":"1.2.1","paused":false,"time":47,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:29 app chime ring true
+06:36:29 app chime is running hidden true
+06:36:30 app {"version":"1.2.1","paused":false,"time":48,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:30 app chime is interrupted hidden true
+06:36:30 app {"version":"1.2.1","paused":false,"time":49,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:31 app {"version":"1.2.1","paused":false,"time":50,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:32 app {"version":"1.2.1","paused":false,"time":51,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:33 app {"version":"1.2.1","paused":false,"time":52,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:34 app {"version":"1.2.1","paused":false,"time":53,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:35 app {"version":"1.2.1","paused":false,"time":54,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:36 app {"version":"1.2.1","paused":false,"time":55,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:37 app {"version":"1.2.1","paused":false,"time":56,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:38 app {"version":"1.2.1","paused":false,"time":57,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:39 app {"version":"1.2.1","paused":false,"time":58,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:40 app {"version":"1.2.1","paused":false,"time":59,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:41 app {"version":"1.2.1","paused":false,"time":60,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:42 app {"version":"1.2.1","paused":false,"time":61,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:43 app {"version":"1.2.1","paused":false,"time":62,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:46 app {"version":"1.2.1","paused":false,"time":63,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:46 app chime is running hidden true
+06:36:46 app chime ring true
+06:36:47 app {"version":"1.2.1","paused":false,"time":65,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:48 app {"version":"1.2.1","paused":false,"time":66,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:48 app chime is suspended hidden true
+06:36:48 app {"version":"1.2.1","paused":false,"time":67,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:49 app {"version":"1.2.1","paused":false,"time":68,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:51 app {"version":"1.2.1","paused":false,"time":69,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:36:51 app {"version":"1.2.1","paused":false,"time":70,"song":"Кино","engine":"soundcloud","view":"search","place":"search","card":false,"panel":false,"menu":false,"modal":0,"typing":true,"keys":"336px","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"79 99","mini":"0 0 0 0","dock":"0 0 0 0","hidden":true}
+06:37:04 test not alive yet
+06:37:04 app {"version":"1.2.1","paused":true,"time":0,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:37:04 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+06:37:04 app answer 1798094219x1 1.2.1
+06:37:05 app answer 1798094224x2 1.2.1
+06:37:05 app answer 1798094225x3 1.2.1
+06:37:05 app answer 1798094225x4 1.2.1
+06:37:05 app answer 1798094225x5 1.2.1
+06:37:06 app answer 1798094226x6 1.2.1
+06:37:06 app answer 1798094226x7 1.2.1
+06:37:06 app answer 1798094226x8 1.2.1
+06:37:07 app answer 1798094226x9 1.2.1
+06:37:07 app answer 1798094227x10 1.2.1
+06:37:07 app answer 1798094227x11 1.2.1
+06:37:08 app answer 1798094227x12 1.2.1
+06:37:08 app answer 1798094228x13 1.2.1
+06:37:08 app answer 1798094228x14 1.2.1
+06:37:09 app answer 1798094228x15 1.2.1
+06:37:09 app answer 1798094229x16 1.2.1
+06:37:09 app answer 1798094229x17 1.2.1
+06:37:09 app answer 1798094229x18 1.2.1
+06:37:10 app answer 1798094230x19 1.2.1
+06:37:10 app answer 1798094230x20 1.2.1
+06:37:10 app answer 1798094230x21 1.2.1
+06:37:11 test own version 1.2.1
+06:37:11 app answer 1798094231x22 1
+06:37:11 app answer 1798094231x23 1
+06:37:11 app answer 1798094231x24 1
+06:37:12 app answer 1798094231x25 1
+06:37:12 app answer 1798094232x26 1
+06:37:12 app answer 1798094232x27 1
+06:37:12 app answer 1798094232x28 1
+06:37:13 app answer 1798094232x29 1
+06:37:13 app answer 1798094233x30 1
+06:37:13 app answer 1798094233x31 1
+06:37:14 app answer 1798094233x32 1
+06:37:14 app answer 1798094234x33 1
+06:37:14 app answer 1798094234x34 1
+06:37:15 app answer 1798094234x35 1
+06:37:15 app answer 1798094235x36 1
+06:37:15 app answer 1798094235x37 1
+06:37:15 app answer 1798094235x38 1
+06:37:16 app answer 1798094236x39 1
+06:37:16 app answer 1798094236x40 1
+06:37:16 app answer 1798094236x41 1
+06:37:18 app answer 1798094238x42 107 149
+06:37:20 test touch .knock button Перезапустить at 107.0 149.0
+06:37:22 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+06:37:23 app {"version":"9.9.9","paused":true,"time":0,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:37:23 app answer 1798094238x42 none
+06:37:24 test renew-2-new version 9.9.9
+06:37:32 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+06:37:32 test not alive yet
+06:37:33 app {"version":"9.9.9","paused":true,"time":0,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:37:33 app answer 1798094252x44 9.9.9
+06:37:33 app answer 1798094253x45 9.9.9
+06:37:33 app answer 1798094253x46 9.9.9
+06:37:33 app answer 1798094253x47 9.9.9
+06:37:34 app answer 1798094253x48 9.9.9
+06:37:34 app answer 1798094254x49 9.9.9
+06:37:34 app answer 1798094254x50 9.9.9
+06:37:35 app answer 1798094255x51 9.9.9
+06:37:35 app answer 1798094255x52 9.9.9
+06:37:35 app answer 1798094255x53 9.9.9
+06:37:36 app answer 1798094255x54 9.9.9
+06:37:36 app answer 1798094256x55 9.9.9
+06:37:36 app answer 1798094256x56 9.9.9
+06:37:36 app answer 1798094256x57 9.9.9
+06:37:37 app answer 1798094257x58 9.9.9
+06:37:37 app answer 1798094257x59 9.9.9
+06:37:37 app answer 1798094257x60 9.9.9
+06:37:38 app answer 1798094257x61 9.9.9
+06:37:38 app answer 1798094258x62 9.9.9
+06:37:38 test renew-3-kept version 9.9.9
+06:37:39 app answer 1798094258x63 107 149
+06:37:40 test touch .knock button Перезапустить at 107.0 149.0
+06:37:41 app error ReferenceError: Can't find variable: Crystal http://localhost:47653/index.html:14
+06:37:54 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+06:37:55 app answer 1798094258x63 none
+06:37:55 app {"version":"1.2.1","paused":true,"time":0,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:37:55 test renew-5-back version 1.2.1
+06:38:02 app error ReferenceError: Can't find variable: Crystal http://localhost:47653/index.html:14
+06:38:08 app error ReferenceError: Can't find variable: Crystal http://localhost:47653/index.html:14
+06:38:16 app agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 phone true hover false
+06:38:16 app answer 1798094258x63 none
+06:38:16 app {"version":"1.2.1","paused":true,"time":0,"song":"Кино","engine":"soundcloud","view":"home","place":"home","card":false,"panel":false,"menu":false,"modal":1,"typing":false,"keys":"","port":"393 852 852 852 0 1","scroll":0,"top":0,"field":"","mini":"8 688 385 752","dock":"0 760 393 852","hidden":false}
+06:38:19 test renew-6-own version 1.2.1
