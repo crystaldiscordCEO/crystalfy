@@ -1,0 +1,36 @@
+name: sdk look
+on:
+  push:
+    branches: [sdk-look]
+permissions:
+  contents: write
+jobs:
+  look:
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [macos-26-intel, macos-15]
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 10
+    steps:
+      - run: |
+          mkdir -p /tmp/shots
+          sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
+          {
+            echo "$sdk"
+            xcodebuild -version
+            ls /Applications | grep Xcode
+            for h in "$sdk"/System/Library/Frameworks/AVFAudio.framework/Headers/AVAudioSession*.h; do
+              echo "== $h"
+              grep -n -i "NowPlayingCandidate\|Now Playing" -B 14 -A 4 "$h"
+            done
+            grep -rn "backgroundTimeRemaining" "$sdk"/System/Library/Frameworks/UIKit.framework/Headers/UIApplication.h
+          } > /tmp/shots/look.txt 2>&1 || true
+          cd /tmp/shots
+          git init -q -b out
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -qm "What the iPhone SDK says about the playing app"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:web-shots-sdk-${{ matrix.on }}"
+        env: { TOKEN: "${{ github.token }}" }
