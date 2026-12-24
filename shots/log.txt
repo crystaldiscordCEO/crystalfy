@@ -1,0 +1,2 @@
+Test Case '-[ProbeUITests.AppTests testAwake]' started.
+Test Case '-[ProbeUITests.AppTests testAwake]' passed (636.804 seconds).
