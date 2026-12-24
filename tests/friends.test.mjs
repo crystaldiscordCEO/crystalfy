@@ -143,10 +143,17 @@ test("profile actions follow friendship state and are cleared on logout", async 
   assert.match(buttons("carol"), /data-pro-look/);
   assert.doesNotMatch(w.Crystal.friends.profileButtons({ id: "eve" }, true), /data-pro-look/);
   assert.equal(buttons("alice"), "");
+  const corner = id => w.Crystal.friends.profileCorner({ id });
+  assert.match(corner("bob"), /data-friend-profile-gift="bob"/);
+  for (const id of ["carol", "dave", "eve", "alice"]) assert.equal(corner(id), "", id);
+  assert.deepEqual(plain(w.Crystal.friends.list().map(p => p.id)), ["bob"]);
   w.Crystal.account = null;
   w.hooks.account();
   assert.equal(buttons("bob"), "");
+  assert.equal(corner("bob"), "");
+  assert.deepEqual(plain(w.Crystal.friends.list()), []);
   w.hooks.dispose();
+  assert.deepEqual(plain(w.Crystal.friends.list()), []);
 });
 
 test("sharing is off until opted in and pause or exit clears the private track/room", async () => {

@@ -59,11 +59,17 @@ test("the friend sees who gave it until the card is closed, the giver sees that 
   assert.equal(mine.given[0].to, mira.id);
   assert.equal(mine.given[0].name, "mira");
   assert.deepEqual(await gifts(kai), { got: [], given: [] });
-  await kai.sql("select public.plus_gift_seen()");
+  const seen = (who: User, ids: unknown[]) => who.sql("select public.plus_gift_seen($1)", [ids]);
+  await seen(kai, [got[0].id]);
   assert.equal((await gifts(mira)).got.length, 1);
-  await mira.sql("select public.plus_gift_seen()");
+  await gift(db, luna, mira, "g2");
+  await seen(mira, [got[0].id]);
+  const left = (await gifts(mira)).got;
+  assert.equal(left.length, 1);
+  assert.notEqual(left[0].id, got[0].id);
+  await seen(mira, left.map(g => g.id));
   assert.equal((await gifts(mira)).got.length, 0);
-  assert.equal((await gifts(luna)).given.length, 1);
+  assert.equal((await gifts(luna)).given.length, 2);
 });
 
 test("a gift does not switch off or on the friend's own renewal", async db => {
@@ -103,7 +109,7 @@ test("nobody can make a gift without paying", async db => {
   await friends(db, luna, mira);
   await denied(luna.sql("select public.plus_gifted('x', $1, $2, '1', 'year', 1)", [mira.id, luna.id]));
   await denied(luna.sql("select public.plus_gift_to($1, $2)", [luna.id, mira.id]));
-  for (const call of ["plus_gifts()", "plus_gift_seen()"]) await denied(db.anon(`select public.${call}`));
+  for (const call of ["plus_gifts()", "plus_gift_seen('{}')"]) await denied(db.anon(`select public.${call}`));
   await denied(luna.sql("select giver from public.plus_payments"));
 });
 

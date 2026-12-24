@@ -55,21 +55,21 @@ as $$
   from (select auth.uid() as id) me;
 $$;
 
-create or replace function public.plus_gift_seen()
+create or replace function public.plus_gift_seen(ids text[])
 returns void
 language sql volatile security definer
 set search_path = ''
 as $$
   update public.plus_payments y set seen_at = now()
-  where y.id = (select auth.uid()) and y.gift and y.seen_at is null;
+  where y.id = (select auth.uid()) and y.gift and y.seen_at is null and md5(y.charge) = any(ids);
 $$;
 
 revoke execute on function
   public.plus_gift_to(uuid, uuid),
   public.plus_gifted(text, uuid, uuid, text, text, integer),
   public.plus_gifts(),
-  public.plus_gift_seen()
+  public.plus_gift_seen(text[])
 from public, anon, authenticated;
 
-grant execute on function public.plus_gifts(), public.plus_gift_seen() to authenticated;
+grant execute on function public.plus_gifts(), public.plus_gift_seen(text[]) to authenticated;
 grant execute on function public.plus_gift_to(uuid, uuid), public.plus_gifted(text, uuid, uuid, text, text, integer) to service_role;

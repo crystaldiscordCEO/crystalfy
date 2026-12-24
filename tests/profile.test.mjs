@@ -23,7 +23,7 @@ const world = ({ video = null } = {}) => {
     people: { of: p => p, load: async () => false, clip: (v, n) => String(v ?? "").slice(0, n), safeUrl: u => u || "", photo: () => "", movingOf: () => "", me: { id: "me" }, preview: () => ({}), unpack: s => s },
     player: { playList() {} },
     events: { on(name, fn) { hooks[name] = fn; } },
-    friends: { profileButtons: (p, whole) => `<button data-friend-profile-chat="${p.id}">${whole ? "весь" : "мини"}</button>`, profileNow: () => '<button class="pro-now">Сейчас</button>' }
+    friends: { profileButtons: (p, whole) => `<button data-friend-profile-chat="${p.id}">${whole ? "весь" : "мини"}</button>`, profileNow: () => '<button class="pro-now">Сейчас</button>', profileCorner: () => '<button class="pro-gift"></button>' }
   };
   vm.runInContext(code, vm.createContext({ Crystal, document, innerWidth: 1400, innerHeight: 900, console }));
   return { profile: Crystal.profile, added, hooks, fire: (name, e) => (outside[name] || []).forEach(fn => fn({ stopPropagation() {}, preventDefault() {}, ...e })) };
@@ -42,6 +42,7 @@ test("the mini-profile shows the person, the song of the moment and what to do",
   assert.match(html, /pro-now/);
   assert.match(html, />мини</);
   assert.equal(amount(html, "data-pro-song"), 0);
+  assert.equal(amount(html, "pro-gift"), 1);
 });
 
 test("the whole profile tells everything and replaces the mini one", () => {

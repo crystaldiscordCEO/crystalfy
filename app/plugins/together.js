@@ -92,6 +92,7 @@ Crystal.plugin({
       inbox = client.channel("inbox:" + me.id, { config: { broadcast: { self: false } } })
         .on("broadcast", { event: "invite" }, ({ payload }) => showInvite(payload))
         .on("broadcast", { event: "ping" }, () => friends?.ping())
+        .on("broadcast", { event: "gift" }, () => Crystal.events.emit("gift"))
         .subscribe();
     };
 

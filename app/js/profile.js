@@ -53,7 +53,7 @@ Crystal.profile = (() => {
   };
 
   const card = p => shell(p, "", pins(p, 26), title(p) + about(p) + song(p) + since(p));
-  const mini = (p, { buttons, now }) => shell(p, "mini", pins(p, 22), title(p) + about(p) + now + deck(buttons));
+  const mini = (p, { buttons, now, corner }) => shell(p, "mini", pins(p, 22), title(p) + about(p) + now + deck(buttons), corner);
   const big = (p, { buttons, now }) => {
     const worn = badges.shown(p).map(id => [id, badges.about(id)]);
     return shell(p, "big", deck(buttons), `${title(p)}${about(p)}${now}${song(p)}
@@ -94,10 +94,10 @@ Crystal.profile = (() => {
     people.load([person]).then(got => { if (got && shown?.el === el) shown.draw(); });
     return el;
   };
-  const social = (p, whole) => ({ buttons: Crystal.friends?.profileButtons(p, whole) || "", now: Crystal.friends?.profileNow(p) || "" });
+  const social = (p, whole) => ({ buttons: Crystal.friends?.profileButtons(p, whole) || "", now: Crystal.friends?.profileNow(p) || "", corner: Crystal.friends?.profileCorner(p) || "" });
   const open = (person, anchor, buttons = () => "") => show(person, "pro-pop", (el, p) => {
-    const { buttons: more, now } = social(p, false);
-    el.innerHTML = mini(p, { buttons: buttons(p) + more, now });
+    const { buttons: more, ...rest } = social(p, false);
+    el.innerHTML = mini(p, { buttons: buttons(p) + more, ...rest });
     if (anchor.isConnected) place(el, anchor);
   });
   const whole = person => show(person, "pro-whole", (el, p) => { el.innerHTML = big(p, social(p, true)); });
