@@ -1,11 +1,11 @@
-name: phone awake three
+name: phone awake 18
 on:
   push:
-    branches: [phone-awake-three]
+    branches: [phone-awake-18]
 permissions:
   contents: write
 concurrency:
-  group: phone-awake-three
+  group: phone-awake-18
   cancel-in-progress: true
 jobs:
   app:
@@ -14,8 +14,6 @@ jobs:
       matrix:
         include:
           - { name: p30, ios: "18", on: macos-15, ipa: "no", tests: testAwake, player: iphone-keeper }
-          - { name: p31, ios: "26", on: macos-15, ipa: "no", tests: testAwake, player: iphone-keeper }
-          - { name: p32, ios: "26", on: macos-26, ipa: "no", tests: testAwake, player: iphone-keeper }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 75
     steps:
