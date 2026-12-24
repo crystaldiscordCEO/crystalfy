@@ -1,0 +1,6 @@
+Test Case '-[ProbeUITests.AppTests testAwake]' started.
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:131: error: -[ProbeUITests.AppTests testAwake] : failed - lock screen touch-play
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:131: error: -[ProbeUITests.AppTests testAwake] : failed - lock screen touch-next
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:169: error: -[ProbeUITests.AppTests testAwake] : XCTAssertTrue failed - paused after the return
+/Users/runner/work/crystalfy/crystalfy/Tests/AppTests.swift:170: error: -[ProbeUITests.AppTests testAwake] : XCTAssertTrue failed - silent after the return
+Test Case '-[ProbeUITests.AppTests testAwake]' failed (781.278 seconds).
