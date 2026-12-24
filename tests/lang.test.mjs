@@ -102,6 +102,8 @@ test("numbers, names and whole sentences read as English", () => {
     ["1 трек", "1 track"], ["2 трека", "2 tracks"], ["21 трек", "21 tracks"], ["25 треков", "25 tracks"], [" · 1 трек", " · 1 track"],
     ["2 ч 15 мин", "2 h 15 min"], ["Плейлист · 5", "Playlist · 5"], ["Добавлено в «Дождь»", "Added to “Дождь”"], ["Слушать: Закат", "Play: Закат"],
     ["Целиком играют 5 из 7", "Playing in full: 5 of 7"], ["Crystalfy · идея из SoundCloud API и Widget API", "Crystalfy · idea from SoundCloud API and Widget API"],
+    ["Если передумаешь в первые 14 дней после оплаты, вернем звезды. Вопросы по оплате: ", "If you change your mind in the first 14 days after payment, we will return the stars. Payment questions: "],
+    ["Надето 2 из 6. Нажми на полученный значок, чтобы надеть его или снять.", "Wearing 2 of 6. Click a badge you have earned to put it on or take it off."],
     ["\n  Настройки ", "\n  Settings "], ["Song name", "Song name"], ["Просто чужие слова", "Просто чужие слова"],
   ]) assert.equal(say(from), to);
 });
