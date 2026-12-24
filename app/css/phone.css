@@ -280,6 +280,11 @@ html[data-way="tab"]::view-transition-new(page) { animation-duration: .18s; }
 @keyframes page-from-left { from { transform: translateX(-48px); opacity: 0; } }
 ::view-transition-old(bar), ::view-transition-old(dock), ::view-transition-old(mini) { display: none; }
 ::view-transition-new(bar), ::view-transition-new(dock), ::view-transition-new(mini) { animation: none; }
+html[data-menu] body.phone .sidebar { view-transition-name: menu; }
+::view-transition-old(menu) { display: none; }
+::view-transition-new(menu) { animation: none; }
+html[data-over]:not([data-way="pop"])::view-transition-old(page) { display: none; }
+html[data-over][data-way="pop"]::view-transition-new(page) { display: none; }
 body.phone .imp-box { padding: 14px; gap: 10px; }
 body.phone .imp-line { flex-direction: column; align-items: stretch; gap: 10px; }
 body.phone .imp-line .imp-ico { display: none; }

@@ -80,12 +80,16 @@
   });
   $("#socialTop").addEventListener("click", e => { if (e.target.closest("button")) { sheet(false); Crystal.panel.leave(); } });
   let fromMenu = false;
-  document.addEventListener("click", () => { fromMenu = false; }, true);
-  $(".sidebar").addEventListener("click", e => {
-    if (!e.target.closest("button")) return;
-    fromMenu = sheetOpen();
-    sheet(false);
-  });
+  const hidden = (menu, page = menu) => {
+    fromMenu = menu;
+    document.documentElement.toggleAttribute("data-menu", menu);
+    document.documentElement.toggleAttribute("data-over", page);
+  };
+  document.addEventListener("click", () => {
+    const menu = sheetOpen();
+    hidden(menu, menu || small.matches && (Crystal.card.isOpen() || Crystal.panel.isOpen() || !!document.querySelector(".modal")));
+  }, true);
+  $(".sidebar").addEventListener("click", e => { if (e.target.closest("button")) sheet(false); });
   queueChip.addEventListener("click", () => {
     Crystal.card.close();
     Crystal.panel.show("queue");
@@ -133,6 +137,7 @@
     else if (small.matches && Crystal.panel.isOpen()) Crystal.panel.leave();
     else if (trail.deep()) {
       const to = trail.back();
+      hidden(to.menu);
       ui.navigate(to.view, to.param);
     } else if (state.view !== "home") ui.navigate("home");
     else return false;
