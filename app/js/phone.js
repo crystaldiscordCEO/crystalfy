@@ -100,7 +100,7 @@
     const gone = !!head && head.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom - 6;
     body.classList.toggle("scrolled", view.scrollTop > 6);
     body.classList.toggle("titled", gone);
-    if (gone) barTitle.textContent = head.textContent;
+    if (gone) barTitle.textContent = (state.view === "page" && Crystal.registry.pages.get(state.param)?.title) || head.textContent;
   };
   view.addEventListener("scroll", () => {
     trail.scrolled(view.scrollTop);

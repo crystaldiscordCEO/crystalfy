@@ -159,7 +159,7 @@ body.phone .edge { display: none; }
 body.phone .mix-acts { max-width: 90px; margin-left: 0; opacity: 1; }
 body.phone.video .panel-body { margin-bottom: 0; }
 
-body.phone .phone-only { display: inline-flex; }
+body.phone :where(.phone-only) { display: inline-flex; }
 body.phone .fullscreen.open { animation: phone-up .4s var(--slide); }
 body.phone .fs-wave { height: 46vh; opacity: .5; }
 body.phone .fs-close { top: calc(var(--top) + 4px); left: 14px; right: auto; background: none; }
