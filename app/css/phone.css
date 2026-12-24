@@ -203,6 +203,7 @@ body.phone .news { inset: auto 8px calc(var(--dock) + var(--mini) + var(--low) +
 body.phone .toasts { bottom: calc(var(--dock) + var(--mini) + var(--low) + 24px); width: calc(100vw - 32px); }
 body.phone .toast { max-width: 100%; text-wrap: balance; }
 body.phone .badge-news { left: 16px; right: 16px; bottom: calc(var(--dock) + var(--mini) + var(--low) + 24px); }
+body.phone:has(#fullscreen.open) :is(.badge-news, .toasts) { bottom: auto; top: calc(var(--top) + 12px); }
 body.phone .knocks { top: calc(var(--top) + 8px); left: 10px; right: 10px; width: auto; }
 body.phone .modal, body.phone .modal.middle { display: flex; align-items: flex-end; justify-content: center; padding: calc(var(--top) + 10px) 0 0; overflow: hidden; }
 body.phone .modal-card { width: 100%; max-width: 620px; max-height: 100%; padding: 30px 18px calc(var(--low) + 18px) !important; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: 26px 26px 0 0; background: color-mix(in srgb, var(--bg) 92%, var(--text)); animation: phone-up .4s var(--slide); transition: transform .3s var(--slide); }
