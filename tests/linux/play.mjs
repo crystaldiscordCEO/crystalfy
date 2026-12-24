@@ -106,7 +106,8 @@ const play = track => js(async track => {
   await new Promise(done => setTimeout(done, 14000));
   return {
     at: audio.currentTime,
-    of: audio.duration,
+    of: String(audio.duration),
+    shown: document.querySelector("#durTime").textContent,
     paused: audio.paused,
     said: [...document.querySelectorAll(".toast")].map(x => x.textContent)
   };
@@ -137,44 +138,55 @@ const beat = () => js(async () => {
 });
 
 let failed = 0;
+const take = async step => {
+  const [name, source, what] = step.split("|");
+  if (source === "page") {
+    const seen = await light(name, what);
+    if (!(seen > 0.6)) failed++;
+    say(name, seen > 0.6 ? "SHOWN" : "EMPTY", seen);
+    return;
+  }
+  let track = { id: `t_${name}`, title: name, artist: "Crystalfy", album: "", duration: 200, source, engine: source, ref: what, link: what };
+  if (source === "tone") track = { ...track, source: "audius", engine: undefined, duration: 20, src: `http://127.0.0.1:${TONE}/tone.wav` };
+  if (name.startsWith("find")) {
+    const found = await find(source, what);
+    say(name, "found", found.all ?? found, found.first ? [found.first.artist, found.first.title, found.first.duration] : "nothing");
+    track = found.first;
+  }
+  if (!track) {
+    failed++;
+    return;
+  }
+  const state = await play(track);
+  const loud = await loudness(3);
+  const good = state.at > 3 && loud > 100;
+  if (!good) failed++;
+  say(name, good ? "PLAYS" : "SILENT", state, "loudness", loud);
+  if (source === "tone") {
+    const seen = await beat();
+    if (!(seen.frames > 20 && seen.top > 100)) failed++;
+    say("beat", seen);
+  }
+  await shot(name);
+  if (!good) say(name, await frames());
+  await js(() => Crystal.audio.pause());
+  await wait(800);
+};
+
 try {
   await wait(6000);
   say("open", await js(() => [location.href, navigator.userAgent, Crystal.version]));
   await shot("home");
   await js(() => document.querySelector(".onb")?.closest(".modal").remove());
   for (const step of steps) {
-    const [name, source, what] = step.split("|");
-    if (source === "page") {
-      const seen = await light(name, what);
-      if (!(seen > 0.6)) failed++;
-      say(name, seen > 0.6 ? "SHOWN" : "EMPTY", seen);
-      continue;
-    }
-    let track = { id: `t_${name}`, title: name, artist: "Crystalfy", album: "", duration: 200, source, engine: source, ref: what, link: what };
-    if (source === "tone") track = { ...track, source: "audius", engine: undefined, duration: 20, src: `http://127.0.0.1:${TONE}/tone.wav` };
-    if (name.startsWith("find")) {
-      const found = await find(source, what);
-      say(name, "found", found.all ?? found, found.first ? [found.first.artist, found.first.title, found.first.duration] : "nothing");
-      track = found.first;
-    }
-    if (!track) {
+    try {
+      await take(step);
+    } catch (e) {
       failed++;
-      continue;
+      say(step.split("|")[0], "BROKEN", e.message);
+      await shot(`${step.split("|")[0]}-broken`).catch(() => {});
+      say(await js(() => [Crystal.audio.currentTime, Crystal.audio.duration, document.querySelector("#durTime").textContent].map(String)).catch(e => e.message));
     }
-    const state = await play(track);
-    const loud = await loudness(3);
-    const good = state.at > 3 && loud > 100;
-    if (!good) failed++;
-    say(name, good ? "PLAYS" : "SILENT", state, "loudness", loud);
-    if (source === "tone") {
-      const seen = await beat();
-      if (!(seen.frames > 20 && seen.top > 100)) failed++;
-      say("beat", seen);
-    }
-    await shot(name);
-    if (!good) say(name, await frames());
-    await js(() => Crystal.audio.pause());
-    await wait(800);
   }
 } catch (e) {
   failed++;
