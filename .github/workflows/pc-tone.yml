@@ -1,0 +1,62 @@
+name: pc tone
+on:
+  push:
+    branches: [pc-tone]
+permissions:
+  contents: read
+concurrency:
+  group: pc-tone
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: window engine
+        shell: pwsh
+        run: |
+          $key = "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+          $has = (Get-ItemProperty $key -ErrorAction SilentlyContinue).pv
+          if (-not $has) {
+            Invoke-WebRequest "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile "$env:RUNNER_TEMP\webview.exe"
+            Start-Process "$env:RUNNER_TEMP\webview.exe" -ArgumentList "/silent /install" -Wait
+            $has = (Get-ItemProperty $key -ErrorAction SilentlyContinue).pv
+          }
+          Write-Host "WebView2 $has"
+          Get-CimInstance Win32_SoundDevice | Format-List Name, Status
+      - name: play
+        shell: pwsh
+        working-directory: pc-tone
+        run: |
+          npm init -y | Out-Null
+          npm install --no-audit --no-fund playwright-core@1.63.0
+          node tone.mjs "$PWD\crystalfy.exe" "$PWD\out"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pc-tone
+          path: pc-tone/out
+  keep:
+    needs: windows
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pc-tone
+          path: shots
+      - env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd shots
+          git init -q -b out
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -qm "PC tone, run $GITHUB_RUN_ID"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/pc-tone-files
