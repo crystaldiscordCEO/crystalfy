@@ -25,12 +25,18 @@ const example = text => REAL[text] || text.replace(/\{[a-z]\}(?=\p{L})|(?<=\p{L}
 
 const note = (data, own = false) => ({ nodeType: 3, data, parentElement: { closest: () => (own ? {} : null) } });
 const mark = (values, own = false) => ({ values, getAttribute: name => values[name] ?? null, setAttribute: (name, text) => { values[name] = text; }, closest: () => (own ? {} : null) });
-const open = ({ saved = {}, system = "en-US", texts = [], marks = [] } = {}) => {
+const COMPUTER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0";
+const PHONES = {
+  "Android": ["Mozilla/5.0 (Linux; Android 16; Pixel 9 Build/BP2A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36", 5],
+  "iPhone": ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1", 5],
+  "iPad": ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Safari/605.1.15", 5]
+};
+const open = ({ saved = {}, system = "en-US", device: [userAgent, maxTouchPoints] = [COMPUTER, 0], texts = [], marks = [] } = {}) => {
   const store = new Map(Object.entries(saved));
   const written = [];
   const world = {
-    localStorage: { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) },
-    navigator: { language: system, languages: [system] },
+    localStorage: { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value), removeItem: key => store.delete(key) },
+    navigator: { language: system, languages: [system], userAgent, maxTouchPoints },
     location: { times: 0, reload() { this.times++; } },
     NodeFilter: { SHOW_TEXT: 4 },
     MutationObserver: class {
@@ -55,7 +61,7 @@ const { say } = open().lang;
 const book = {};
 vm.runInNewContext(ENGLISH, { CRYSTALFY_LANG: { learn: all => Object.assign(book, all) } });
 
-test("a new person gets the language of the system and it is remembered", () => {
+test("on a computer a new person gets the language of the system and it is remembered", () => {
   for (const [system, code] of [["en-US", "en"], ["de-DE", "en"], ["pl", "en"], ["ru-RU", "ru"], ["uk-UA", "ru"], ["be", "ru"], ["kk-KZ", "ru"], ["kab", "en"]]) {
     const { lang, store } = open({ system });
     assert.equal(lang.code, code, system);
@@ -63,7 +69,7 @@ test("a new person gets the language of the system and it is remembered", () => 
   }
 });
 
-test("a choice wins, the site knows better than the system, those who already listen stay in Russian", () => {
+test("on a computer a choice wins, the site knows better than the system, those who already listen stay in Russian", () => {
   assert.equal(open({ system: "ru-RU", saved: { "cf.language": '"en"' } }).lang.code, "en");
   assert.equal(open({ system: "en-US", saved: { "cf.language": '"ru"' } }).lang.code, "ru");
   assert.equal(open({ system: "en-US", saved: { "cd-lang": "ru" } }).lang.code, "ru");
@@ -71,6 +77,33 @@ test("a choice wins, the site knows better than the system, those who already li
   assert.equal(open({ system: "en-US", saved: { "cf.appVersion": '"1.2.5"' } }).lang.code, "ru");
   assert.equal(open({ system: "en-US", saved: { "cf.appVersion": '"1.2.5"', "cf.language": '"en"' } }).lang.code, "en");
   assert.equal(open({ system: "ru-RU", saved: { "cf.language": '"xx"' } }).lang.code, "ru");
+});
+
+test("a phone speaks the language of the device, those who already listen included", () => {
+  const before = [{}, { "cf.appVersion": '"1.2.5"' }, { "cf.appVersion": '"1.2.6"', "cf.language": '"ru"' }, { "cf.appVersion": '"1.2.6"', "cf.language": '"en"' }, { "cd-lang": "ru" }, { "cd-lang": "en" }];
+  for (const [name, device] of Object.entries(PHONES)) {
+    for (const [system, code] of [["en-US", "en"], ["de-DE", "en"], ["ru-RU", "ru"], ["uk-UA", "ru"], ["kk-KZ", "ru"]]) {
+      for (const saved of before) assert.equal(open({ system, device, saved }).lang.code, code, `${name} ${system} ${JSON.stringify(saved)}`);
+    }
+  }
+  assert.equal(open({ system: "en-US", device: [PHONES.iPad[0], 0], saved: { "cf.appVersion": '"1.2.5"' } }).lang.code, "ru");
+});
+
+test("a phone keeps the other language only when it is chosen by hand", () => {
+  const device = PHONES.iPhone;
+  const start = (system, store = new Map()) => open({ system, device, saved: Object.fromEntries(store) });
+  const german = start("de-DE");
+  assert.equal(start("ru-RU", german.store).lang.code, "ru");
+  german.lang.set("ru");
+  assert.equal(german.world.location.times, 1);
+  const chosen = start("de-DE", german.store);
+  assert.equal(chosen.lang.code, "ru");
+  assert.equal(start("en-US", chosen.store).lang.code, "ru");
+  chosen.lang.set("en");
+  assert.equal(chosen.world.location.times, 1);
+  const back = start("de-DE", chosen.store);
+  assert.equal(back.lang.code, "en");
+  assert.equal(start("ru-RU", back.store).lang.code, "ru");
 });
 
 test("Russian loads no dictionary and changes nothing", () => {
