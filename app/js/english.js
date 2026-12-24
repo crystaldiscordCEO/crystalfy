@@ -17,6 +17,7 @@ CRYSTALFY_LANG.learn({
     "Вернуться к полному плееру": "Return to full player",
     "Полный плеер": "Full player",
     "Не удалось переключить режим рабочего стола": "Could not switch desktop widget mode",
+    "Не удалось переключить трек": "Could not switch tracks",
     "Развернуть": "Maximize",
     "Закрыть": "Close",
     "Артист, название или слова из песни": "Artist, title or words from a song",
