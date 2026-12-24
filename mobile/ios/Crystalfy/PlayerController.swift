@@ -115,6 +115,9 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
         case "ready":
             renewal.settle()
             uncover()
+            #if DEBUG
+            probe()
+            #endif
         case "fresh":
             return try await renewal.check()
         case "renew":
@@ -176,9 +179,12 @@ final class PlayerController: UIViewController, WKNavigationDelegate, WKUIDelega
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         uncover()
-        #if DEBUG
-        guard let script = ProcessInfo.processInfo.environment["CRYSTALFY_EVAL"] else { return }
-        webView.evaluateJavaScript(script) { _, error in if let error { print("PAGE", error) } }
-        #endif
     }
+
+    #if DEBUG
+    private func probe() {
+        guard let script = ProcessInfo.processInfo.environment["CRYSTALFY_EVAL"] else { return }
+        web.evaluateJavaScript(script) { _, error in if let error { print("PAGE", error) } }
+    }
+    #endif
 }
