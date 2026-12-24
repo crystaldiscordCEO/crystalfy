@@ -2,7 +2,7 @@
   if (location.hostname !== "w.soundcloud.com" || window.tap) return;
   const listen = node => {
     const ear = node.context.createAnalyser();
-    ear.fftSize = 8192;
+    ear.fftSize = 32768;
     ear.smoothingTimeConstant = 0;
     node.connect(ear);
     return ear;
