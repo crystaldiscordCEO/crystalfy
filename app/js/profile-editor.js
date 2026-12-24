@@ -1,7 +1,7 @@
 "use strict";
 
 Crystal.profileEditor = (() => {
-  const { ui, looks, badges, people, profile, plus, events, player, state, cropper, entrance } = Crystal;
+  const { ui, looks, badges, people, profile, plus, events, cropper, entrance, showcase } = Crystal;
   const { esc, toast } = ui;
   const TABS = { main: "Профиль", sets: "Образы", frame: "Рамка", nick: "Ник", card: "Карточка", social: "Чат и комнаты", badges: "Значки", account: "Аккаунт" };
   const SHOTS = {
@@ -10,11 +10,10 @@ Crystal.profileEditor = (() => {
     mark: { title: "Свой значок", width: 64, height: 64, limit: 200 * 1024, type: "image/webp" }
   };
   const TINTS = ["#6b4fd8", "#2a6bd8", "#12a38b", "#3f9142", "#c98a1b", "#d8572a", "#c2255c", "#8a8a8a"];
-  const SONGS = 40;
 
   const el = document.createElement("div");
   el.className = "pro-page";
-  el.innerHTML = '<div class="seg" data-tabs></div><div class="pro-edit"><div data-pane></div></div><aside><div data-preview></div><p class="hint">Так тебя видят в комнатах, в чате и в поиске</p><div data-offer></div></aside>';
+  el.innerHTML = '<div class="seg" data-tabs></div><div class="pro-edit"><div data-pane></div></div><aside><div data-preview></div><p class="hint">Так тебя видят в комнатах, в чате и в поиске</p><button class="btn ghost" data-whole>Открыть профиль целиком</button><div data-offer></div></aside>';
   const at = name => el.querySelector(`[data-${name}]`);
   const chooser = document.createElement("input");
   chooser.type = "file";
@@ -35,6 +34,11 @@ Crystal.profileEditor = (() => {
   const kept = () => looks.clean(people.preview().look);
   const only = list => Object.fromEntries(Object.entries(looks.rings).filter(([id]) => list(id)));
 
+  const shelf = () => {
+    const slots = showcase.slots();
+    return slots && `<h4>Витрина любимых песен${plus.active() ? "" : ` ${plus.tag}`}</h4>${slots}<p class="hint">До шести песен в твоем полном профиле. Друг нажимает на обложку, и она играет.</p>`;
+  };
+
   const panes = {
     main() {
       const me = people.me;
@@ -47,7 +51,7 @@ Crystal.profileEditor = (() => {
           <label><span>Ник</span><input class="field" data-nick maxlength="24" value="${esc(text.nickname)}" autocomplete="off" spellcheck="false"></label>
           ${people.full ? `<label><span>О себе <i data-left>${190 - text.about.length}</i></span><textarea class="field" data-about maxlength="190" rows="3" placeholder="Что слушаешь, кого искать на концертах">${esc(text.about)}</textarea></label>` : ""}
           <button class="btn" data-save-text ${changed() ? "" : "disabled"}>Сохранить</button></form>
-        ${people.full ? `<h4>Любимый трек</h4><div class="soc-row"><button class="btn ghost" data-song-pick>${me.song ? "Выбрать другой" : "Выбрать"}</button>${me.song ? '<button class="btn ghost" data-song-drop>Убрать</button>' : ""}</div><p class="hint">Друзья увидят его в профиле и смогут включить.</p>` : ""}`;
+        ${people.full ? `<h4>Любимый трек</h4><div class="soc-row"><button class="btn ghost" data-song-pick>${me.song ? "Выбрать другой" : "Выбрать"}</button>${me.song ? '<button class="btn ghost" data-song-drop>Убрать</button>' : ""}</div><p class="hint">Друзья увидят его в профиле и смогут включить.</p>` : ""}${shelf()}`;
     },
     sets() {
       const now = kept();
@@ -108,6 +112,7 @@ Crystal.profileEditor = (() => {
     const shown = people.full ? TABS : Object.fromEntries(Object.entries(TABS).filter(([id]) => id !== "badges"));
     at("tabs").innerHTML = Object.entries(shown).map(([id, title]) => `<button class="${id === tab ? "active" : ""}" data-tab="${id}">${title}</button>`).join("");
     at("pane").dataset.pane = tab;
+    if (tab === "main") showcase.load(people.me.id).then(fresh => { if (fresh) paint(); });
     at("pane").innerHTML = (["sets", "frame", "nick", "card", "social"].includes(tab) && !plus.active() ? `<p class="pro-note">${plus.tag} Примеряй сколько хочешь. Чтобы увидели друзья, нужен Plus.</p>` : "") + panes[tab]();
   };
   const paint = () => {
@@ -159,13 +164,7 @@ Crystal.profileEditor = (() => {
     paint();
   };
 
-  const pickSong = anchor => {
-    const now = player.current();
-    const liked = state.tracks.filter(t => state.liked.has(t.id)).slice(0, SONGS);
-    const list = [...(now ? [now] : []), ...liked.filter(t => t.id !== now?.id)].filter(t => !people.pack(t).local);
-    if (!list.length) { toast("Включи песню или поставь лайк, и она появится здесь"); return; }
-    ui.popover(anchor, list.map(t => ({ label: t.title, hint: t === now ? "сейчас играет" : t.artist, run: () => job(() => people.save({ song: people.songOf(t) }), "Любимый трек сохранен") })), "Любимый трек");
-  };
+  const pickSong = anchor => showcase.pick(anchor, "Любимый трек", [], t => job(() => people.save({ song: people.songOf(t) }), "Любимый трек сохранен"));
 
   const wear = id => {
     const me = people.own();
@@ -197,6 +196,8 @@ Crystal.profileEditor = (() => {
     if (on("drop")) { job(() => people.drop(on("drop").dataset.drop), "Убрал"); return; }
     if (on("song-pick")) { pickSong(on("song-pick")); return; }
     if (on("song-drop")) { job(() => people.save({ song: null })); return; }
+    if (on("case-slot")) { showcase.choose(on("case-slot"), +on("case-slot").dataset.caseSlot); return; }
+    if (on("whole")) { profile.whole(people.me); return; }
     if (on("look-plus")) { plus.need(tab === "social" ? "rooms" : "profile"); return; }
     if (on("go")) ui.navigate("page", on("go").dataset.go);
   });
@@ -214,7 +215,7 @@ Crystal.profileEditor = (() => {
     else if (e.target === chooser && chooser.files[0]) takeFile(wanted, chooser.files[0]);
   });
 
-  events.on("profile", () => { if (!busy) paint(); });
+  ["profile", "showcase"].forEach(name => events.on(name, () => { if (!busy) paint(); }));
   events.on("profile-tab", next => { if (Object.hasOwn(TABS, next)) { tab = next; paint(); } });
   events.on("badges", fresh => {
     if (!people.me) return;

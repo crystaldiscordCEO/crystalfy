@@ -1,7 +1,7 @@
 "use strict";
 
 Crystal.profile = (() => {
-  const { ui, looks, badges, people, player, events } = Crystal;
+  const { ui, looks, badges, people, player, events, state } = Crystal;
   const { esc } = ui;
   const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
   const CALENDAR = '<svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 8H5v9h14z"/></svg>';
@@ -56,7 +56,7 @@ Crystal.profile = (() => {
   const mini = (p, { buttons, now, corner }) => shell(p, "mini", pins(p, 22), title(p) + about(p) + now + deck(buttons), corner);
   const big = (p, { buttons, now }) => {
     const worn = badges.shown(p).map(id => [id, badges.about(id)]);
-    return shell(p, "big", deck(buttons), `${title(p)}${about(p)}${now}${song(p)}
+    return shell(p, "big", deck(buttons), `${title(p)}${about(p)}${now}${song(p)}<div class="pro-case" data-case>${Crystal.showcase?.view(p.id) || ""}</div>
       ${worn.length ? `<div class="pro-worn">${worn.map(([id, b]) => `<span>${badges.art(id, 40)}<span><b>${esc(b.title)}</b><small>${esc(b.text)}</small></span></span>`).join("")}</div>` : ""}${since(p)}`, `<button class="icon pro-shut" data-pro-shut title="Закрыть" aria-label="Закрыть">${SHUT}</button>`);
   };
 
@@ -88,7 +88,7 @@ Crystal.profile = (() => {
     el.className = kind;
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-label", "Профиль");
-    shown = { el, person, id: person.id, draw: () => draw(el, people.of(person)) };
+    shown = { el, person, id: person.id, view: state.view, param: state.param, draw: () => draw(el, people.of(person)) };
     document.body.appendChild(el);
     shown.draw();
     people.load([person]).then(got => { if (got && shown?.el === el) shown.draw(); });
@@ -100,7 +100,10 @@ Crystal.profile = (() => {
     el.innerHTML = mini(p, { buttons: buttons(p) + more, ...rest });
     if (anchor.isConnected) place(el, anchor);
   });
-  const whole = person => show(person, "pro-whole", (el, p) => { el.innerHTML = big(p, social(p, true)); });
+  const whole = person => {
+    const el = show(person, "pro-whole", (box, p) => { box.innerHTML = big(p, social(p, true)); });
+    Crystal.showcase?.load(person.id).then(fresh => { if (fresh && shown?.el === el) el.querySelector("[data-case]").innerHTML = Crystal.showcase.view(person.id); });
+  };
 
   const edit = tab => {
     ui.navigate("page", "account").then(() => events.emit("profile-tab", tab));
@@ -120,7 +123,7 @@ Crystal.profile = (() => {
     if (p.song) player.playList([people.unpack(p.song)], 0);
   });
   events.on("profile", () => { if (shown && shown.id === people.me?.id) shown.draw(); });
-  events.on("render", close);
+  events.on("render", () => { if (shown && (shown.view !== state.view || shown.param !== state.param)) close(); });
 
   const swap = (e, name) => {
     const box = e.target.closest?.("[data-hover]");
