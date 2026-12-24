@@ -1,0 +1,392 @@
+Test Case '-[ProbeUITests.AppTests testLock]' started (Iteration 1 of 2).
+2026-12-24 06:04:59.666256+0000 ProbeUITests-Runner[12497:38892] [connection] nw_protocol_socket_set_no_wake_from_sleep [C1.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:04:59.666414+0000 ProbeUITests-Runner[12497:38892] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:04:59.666589+0000 ProbeUITests-Runner[12497:38892] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:05:01.522050+0000 ProbeUITests-Runner[12497:39454] [connection] nw_protocol_socket_set_no_wake_from_sleep [C1.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:01.522331+0000 ProbeUITests-Runner[12497:39454] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:01.522991+0000 ProbeUITests-Runner[12497:39454] [connection] nw_protocol_socket_set_no_wake_from_sleep [C1.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:01.523061+0000 ProbeUITests-Runner[12497:39454] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:07.391670+0000 ProbeUITests-Runner[12497:38525] [connection] nw_protocol_socket_set_no_wake_from_sleep [C2.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:07.392718+0000 ProbeUITests-Runner[12497:38525] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:07.395177+0000 ProbeUITests-Runner[12497:38525] [connection] nw_endpoint_flow_failed_with_error [C2.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:05:07.897554+0000 ProbeUITests-Runner[12497:40341] [connection] nw_protocol_socket_set_no_wake_from_sleep [C3.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:07.897692+0000 ProbeUITests-Runner[12497:40341] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:07.897876+0000 ProbeUITests-Runner[12497:40341] [connection] nw_endpoint_flow_failed_with_error [C3.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:05:07.903507+0000 ProbeUITests-Runner[12497:38525] [connection] nw_protocol_socket_set_no_wake_from_sleep [C3.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:07.903634+0000 ProbeUITests-Runner[12497:38525] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:07.903751+0000 ProbeUITests-Runner[12497:38525] [connection] nw_protocol_socket_set_no_wake_from_sleep [C3.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:07.903818+0000 ProbeUITests-Runner[12497:38525] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:12.277049+0000 ProbeUITests-Runner[12497:38525] [connection] nw_protocol_socket_set_no_wake_from_sleep [C4.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:12.277118+0000 ProbeUITests-Runner[12497:38525] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:12.277456+0000 ProbeUITests-Runner[12497:38525] [connection] nw_endpoint_flow_failed_with_error [C4.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:05:28.572656+0000 ProbeUITests-Runner[12497:40341] [connection] nw_protocol_socket_set_no_wake_from_sleep [C5.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:28.573547+0000 ProbeUITests-Runner[12497:40341] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:28.574945+0000 ProbeUITests-Runner[12497:40341] [connection] nw_endpoint_flow_failed_with_error [C5.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:05:28.597713+0000 ProbeUITests-Runner[12497:38525] [connection] nw_protocol_socket_set_no_wake_from_sleep [C5.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:28.597831+0000 ProbeUITests-Runner[12497:38525] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:29.476003+0000 ProbeUITests-Runner[12497:40341] [connection] nw_protocol_socket_set_no_wake_from_sleep [C6.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:29.476286+0000 ProbeUITests-Runner[12497:40341] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:29.476617+0000 ProbeUITests-Runner[12497:40341] [connection] nw_endpoint_flow_failed_with_error [C6.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:05:50.412338+0000 ProbeUITests-Runner[12497:38525] [connection] nw_protocol_socket_set_no_wake_from_sleep [C7.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:50.412868+0000 ProbeUITests-Runner[12497:38525] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:50.413646+0000 ProbeUITests-Runner[12497:38525] [connection] nw_endpoint_flow_failed_with_error [C7.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:05:50.427314+0000 ProbeUITests-Runner[12497:38525] [connection] nw_protocol_socket_set_no_wake_from_sleep [C7.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:50.427473+0000 ProbeUITests-Runner[12497:38525] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:50.427640+0000 ProbeUITests-Runner[12497:38525] [connection] nw_protocol_socket_set_no_wake_from_sleep [C7.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:05:50.427909+0000 ProbeUITests-Runner[12497:38525] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:06:11.231941+0000 ProbeUITests-Runner[12497:38520] [connection] nw_protocol_socket_set_no_wake_from_sleep [C8.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:06:11.232021+0000 ProbeUITests-Runner[12497:38520] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:06:11.233321+0000 ProbeUITests-Runner[12497:38520] [connection] nw_endpoint_flow_failed_with_error [C8.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:06:11.248113+0000 ProbeUITests-Runner[12497:38520] [connection] nw_protocol_socket_set_no_wake_from_sleep [C8.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:06:11.248349+0000 ProbeUITests-Runner[12497:38520] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:06:11.248570+0000 ProbeUITests-Runner[12497:38520] [connection] nw_protocol_socket_set_no_wake_from_sleep [C8.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:06:11.248674+0000 ProbeUITests-Runner[12497:38520] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:06:12.070909+0000 ProbeUITests-Runner[12497:46045] [connection] nw_protocol_socket_set_no_wake_from_sleep [C9.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:06:12.072039+0000 ProbeUITests-Runner[12497:46045] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:06:12.072912+0000 ProbeUITests-Runner[12497:46045] [connection] nw_endpoint_flow_failed_with_error [C9.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:06:12.094194+0000 ProbeUITests-Runner[12497:46045] [connection] nw_protocol_socket_set_no_wake_from_sleep [C9.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:06:12.094509+0000 ProbeUITests-Runner[12497:46045] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:06:12.094771+0000 ProbeUITests-Runner[12497:46045] [connection] nw_protocol_socket_set_no_wake_from_sleep [C9.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:06:12.095389+0000 ProbeUITests-Runner[12497:46045] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:06:19.626591+0000 ProbeUITests-Runner[12497:38520] [connection] nw_protocol_socket_set_no_wake_from_sleep [C10.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:06:19.627507+0000 ProbeUITests-Runner[12497:38520] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:06:19.629682+0000 ProbeUITests-Runner[12497:38520] [connection] nw_endpoint_flow_failed_with_error [C10.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:07:10.987818+0000 ProbeUITests-Runner[12497:47872] [connection] nw_protocol_socket_set_no_wake_from_sleep [C11.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:10.989030+0000 ProbeUITests-Runner[12497:47872] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:10.992074+0000 ProbeUITests-Runner[12497:47872] [connection] nw_endpoint_flow_failed_with_error [C11.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:07:18.458508+0000 ProbeUITests-Runner[12497:48599] [connection] nw_protocol_socket_set_no_wake_from_sleep [C12.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:18.459047+0000 ProbeUITests-Runner[12497:48599] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:18.460140+0000 ProbeUITests-Runner[12497:48599] [connection] nw_endpoint_flow_failed_with_error [C12.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:07:18.933194+0000 ProbeUITests-Runner[12497:48579] [connection] nw_protocol_socket_set_no_wake_from_sleep [C12.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:19.030400+0000 ProbeUITests-Runner[12497:48579] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:19.031077+0000 ProbeUITests-Runner[12497:48579] [connection] nw_protocol_socket_set_no_wake_from_sleep [C12.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:19.031376+0000 ProbeUITests-Runner[12497:48579] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:27.198247+0000 ProbeUITests-Runner[12497:48599] [connection] nw_protocol_socket_set_no_wake_from_sleep [C13.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:27.198321+0000 ProbeUITests-Runner[12497:48599] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:27.198556+0000 ProbeUITests-Runner[12497:48599] [connection] nw_endpoint_flow_failed_with_error [C13.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:07:27.203172+0000 ProbeUITests-Runner[12497:48599] [connection] nw_protocol_socket_set_no_wake_from_sleep [C13.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:27.203273+0000 ProbeUITests-Runner[12497:48599] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:27.203800+0000 ProbeUITests-Runner[12497:48599] [connection] nw_protocol_socket_set_no_wake_from_sleep [C13.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:27.203979+0000 ProbeUITests-Runner[12497:48599] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:37.147070+0000 ProbeUITests-Runner[12497:38517] [connection] nw_protocol_socket_set_no_wake_from_sleep [C14.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:37.159124+0000 ProbeUITests-Runner[12497:38517] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:37.161232+0000 ProbeUITests-Runner[12497:38517] [connection] nw_endpoint_flow_failed_with_error [C14.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:07:38.527060+0000 ProbeUITests-Runner[12497:50109] [connection] nw_protocol_socket_set_no_wake_from_sleep [C15.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:38.527113+0000 ProbeUITests-Runner[12497:50109] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:38.527314+0000 ProbeUITests-Runner[12497:50109] [connection] nw_endpoint_flow_failed_with_error [C15.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:07:46.274466+0000 ProbeUITests-Runner[12497:48579] [connection] nw_protocol_socket_set_no_wake_from_sleep [C16.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:46.274661+0000 ProbeUITests-Runner[12497:48579] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:46.274742+0000 ProbeUITests-Runner[12497:48579] [connection] nw_endpoint_flow_failed_with_error [C16.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:07:48.192898+0000 ProbeUITests-Runner[12497:48579] [connection] nw_protocol_socket_set_no_wake_from_sleep [C17.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:48.192972+0000 ProbeUITests-Runner[12497:48579] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:48.193069+0000 ProbeUITests-Runner[12497:48579] [connection] nw_endpoint_flow_failed_with_error [C17.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:07:49.001525+0000 ProbeUITests-Runner[12497:50109] [connection] nw_protocol_socket_set_no_wake_from_sleep [C17.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:49.001996+0000 ProbeUITests-Runner[12497:50109] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:56.854575+0000 ProbeUITests-Runner[12497:50109] [connection] nw_protocol_socket_set_no_wake_from_sleep [C18.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:56.854948+0000 ProbeUITests-Runner[12497:50109] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:56.855162+0000 ProbeUITests-Runner[12497:50109] [connection] nw_endpoint_flow_failed_with_error [C18.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:07:56.861060+0000 ProbeUITests-Runner[12497:50109] [connection] nw_protocol_socket_set_no_wake_from_sleep [C18.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:56.861774+0000 ProbeUITests-Runner[12497:50109] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:56.862220+0000 ProbeUITests-Runner[12497:50109] [connection] nw_protocol_socket_set_no_wake_from_sleep [C18.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:07:56.862644+0000 ProbeUITests-Runner[12497:50109] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:08:07.072174+0000 ProbeUITests-Runner[12497:50109] [connection] nw_protocol_socket_set_no_wake_from_sleep [C19.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:08:07.075411+0000 ProbeUITests-Runner[12497:50109] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:08:07.076838+0000 ProbeUITests-Runner[12497:50109] [connection] nw_endpoint_flow_failed_with_error [C19.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:08:09.791972+0000 ProbeUITests-Runner[12497:38517] [connection] nw_protocol_socket_set_no_wake_from_sleep [C20.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:08:09.792160+0000 ProbeUITests-Runner[12497:38517] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:08:09.793775+0000 ProbeUITests-Runner[12497:38517] [connection] nw_endpoint_flow_failed_with_error [C20.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:08:09.812253+0000 ProbeUITests-Runner[12497:50109] [connection] nw_protocol_socket_set_no_wake_from_sleep [C20.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:08:09.812957+0000 ProbeUITests-Runner[12497:50109] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:08:09.813759+0000 ProbeUITests-Runner[12497:50109] [connection] nw_protocol_socket_set_no_wake_from_sleep [C20.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:08:09.814731+0000 ProbeUITests-Runner[12497:50109] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+Test Case '-[ProbeUITests.AppTests testLock]' passed (200.232 seconds).
+Test Suite 'AppTests' passed at 2026-12-24 06:08:11.647.
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-24 06:08:11.650.
+Test Suite 'Selected tests' passed at 2026-12-24 06:08:11.651.
+Test Case '-[ProbeUITests.AppTests testApp]' started (Iteration 1 of 2).
+2026-12-24 06:11:02.581213+0000 ProbeUITests-Runner[20312:60731] [connection] nw_protocol_socket_set_no_wake_from_sleep [C1.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:02.582025+0000 ProbeUITests-Runner[20312:60731] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:02.582324+0000 ProbeUITests-Runner[20312:60731] [connection] nw_endpoint_flow_failed_with_error [C1.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:11:03.404487+0000 ProbeUITests-Runner[20312:60731] [connection] nw_protocol_socket_set_no_wake_from_sleep [C1.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:03.429119+0000 ProbeUITests-Runner[20312:60731] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:03.479827+0000 ProbeUITests-Runner[20312:60731] [connection] nw_protocol_socket_set_no_wake_from_sleep [C1.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:03.483967+0000 ProbeUITests-Runner[20312:60731] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:11.279720+0000 ProbeUITests-Runner[20312:60734] [connection] nw_protocol_socket_set_no_wake_from_sleep [C2.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:11.280067+0000 ProbeUITests-Runner[20312:60734] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:11.280242+0000 ProbeUITests-Runner[20312:60734] [connection] nw_endpoint_flow_failed_with_error [C2.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:11:11.295870+0000 ProbeUITests-Runner[20312:60734] [connection] nw_protocol_socket_set_no_wake_from_sleep [C2.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:11.296487+0000 ProbeUITests-Runner[20312:60734] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:11.297866+0000 ProbeUITests-Runner[20312:60734] [connection] nw_protocol_socket_set_no_wake_from_sleep [C2.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:11.298195+0000 ProbeUITests-Runner[20312:60734] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:12.737825+0000 ProbeUITests-Runner[20312:62247] [connection] nw_protocol_socket_set_no_wake_from_sleep [C3.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:12.737953+0000 ProbeUITests-Runner[20312:62247] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:12.738237+0000 ProbeUITests-Runner[20312:62247] [connection] nw_endpoint_flow_failed_with_error [C3.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:11:14.513916+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C4.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:14.578408+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:14.660075+0000 ProbeUITests-Runner[20312:60732] [connection] nw_endpoint_flow_failed_with_error [C4.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:11:14.990302+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C4.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:14.997917+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:15.039095+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C4.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:15.039288+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:16.045102+0000 ProbeUITests-Runner[20312:60734] [connection] nw_protocol_socket_set_no_wake_from_sleep [C5.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:16.045278+0000 ProbeUITests-Runner[20312:60734] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:16.045966+0000 ProbeUITests-Runner[20312:60734] [connection] nw_endpoint_flow_failed_with_error [C5.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:11:16.092799+0000 ProbeUITests-Runner[20312:60734] [connection] nw_protocol_socket_set_no_wake_from_sleep [C5.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:16.092909+0000 ProbeUITests-Runner[20312:60734] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:16.096444+0000 ProbeUITests-Runner[20312:60734] [connection] nw_protocol_socket_set_no_wake_from_sleep [C5.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:16.096615+0000 ProbeUITests-Runner[20312:60734] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:17.284322+0000 ProbeUITests-Runner[20312:62249] [connection] nw_protocol_socket_set_no_wake_from_sleep [C6.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:17.284428+0000 ProbeUITests-Runner[20312:62249] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:17.284561+0000 ProbeUITests-Runner[20312:62249] [connection] nw_endpoint_flow_failed_with_error [C6.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:11:17.334625+0000 ProbeUITests-Runner[20312:62249] [connection] nw_protocol_socket_set_no_wake_from_sleep [C6.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:17.334753+0000 ProbeUITests-Runner[20312:62249] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:17.335320+0000 ProbeUITests-Runner[20312:62249] [connection] nw_protocol_socket_set_no_wake_from_sleep [C6.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:17.335414+0000 ProbeUITests-Runner[20312:62249] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:18.212384+0000 ProbeUITests-Runner[20312:62247] [connection] nw_protocol_socket_set_no_wake_from_sleep [C7.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:18.217608+0000 ProbeUITests-Runner[20312:62247] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:18.222724+0000 ProbeUITests-Runner[20312:62247] [connection] nw_endpoint_flow_failed_with_error [C7.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:11:18.281153+0000 ProbeUITests-Runner[20312:60734] [connection] nw_protocol_socket_set_no_wake_from_sleep [C7.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:18.281267+0000 ProbeUITests-Runner[20312:60734] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:18.281804+0000 ProbeUITests-Runner[20312:60734] [connection] nw_protocol_socket_set_no_wake_from_sleep [C7.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:18.282059+0000 ProbeUITests-Runner[20312:60734] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:27.508052+0000 ProbeUITests-Runner[20312:62350] [connection] nw_protocol_socket_set_no_wake_from_sleep [C8.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:27.508446+0000 ProbeUITests-Runner[20312:62350] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:27.508608+0000 ProbeUITests-Runner[20312:62350] [connection] nw_endpoint_flow_failed_with_error [C8.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:11:32.057166+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C9.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:32.057204+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:32.057333+0000 ProbeUITests-Runner[20312:60732] [connection] nw_endpoint_flow_failed_with_error [C9.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:11:32.080867+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C9.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:32.082840+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:32.083074+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C9.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:32.083530+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:33.383802+0000 ProbeUITests-Runner[20312:62350] [connection] nw_protocol_socket_set_no_wake_from_sleep [C10.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:33.385420+0000 ProbeUITests-Runner[20312:62350] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:33.386311+0000 ProbeUITests-Runner[20312:62350] [connection] nw_endpoint_flow_failed_with_error [C10.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:11:36.241020+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C11.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:36.241265+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:36.241378+0000 ProbeUITests-Runner[20312:62935] [connection] nw_endpoint_flow_failed_with_error [C11.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:11:37.214609+0000 ProbeUITests-Runner[20312:60728] [connection] nw_protocol_socket_set_no_wake_from_sleep [C12.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:37.214710+0000 ProbeUITests-Runner[20312:60728] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:37.214786+0000 ProbeUITests-Runner[20312:60728] [connection] nw_endpoint_flow_failed_with_error [C12.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:11:37.381205+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C12.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:37.381291+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:37.381502+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C12.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:37.381549+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:51.870159+0000 ProbeUITests-Runner[20312:60728] [connection] nw_protocol_socket_set_no_wake_from_sleep [C13.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:51.870401+0000 ProbeUITests-Runner[20312:60728] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:51.870579+0000 ProbeUITests-Runner[20312:60728] [connection] nw_endpoint_flow_failed_with_error [C13.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:11:59.120051+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C14.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:59.120185+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:59.120249+0000 ProbeUITests-Runner[20312:62935] [connection] nw_endpoint_flow_failed_with_error [C14.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:11:59.174881+0000 ProbeUITests-Runner[20312:62350] [connection] nw_protocol_socket_set_no_wake_from_sleep [C14.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:59.175091+0000 ProbeUITests-Runner[20312:62350] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:59.175301+0000 ProbeUITests-Runner[20312:62350] [connection] nw_protocol_socket_set_no_wake_from_sleep [C14.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:11:59.175446+0000 ProbeUITests-Runner[20312:62350] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:05.845761+0000 ProbeUITests-Runner[20312:63338] [connection] nw_protocol_socket_set_no_wake_from_sleep [C15.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:05.845904+0000 ProbeUITests-Runner[20312:63338] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:05.846021+0000 ProbeUITests-Runner[20312:63338] [connection] nw_endpoint_flow_failed_with_error [C15.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:12:05.864647+0000 ProbeUITests-Runner[20312:63338] [connection] nw_protocol_socket_set_no_wake_from_sleep [C15.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:05.864747+0000 ProbeUITests-Runner[20312:63338] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:05.865349+0000 ProbeUITests-Runner[20312:63338] [connection] nw_protocol_socket_set_no_wake_from_sleep [C15.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:05.865420+0000 ProbeUITests-Runner[20312:63338] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:07.677403+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C16.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:07.677579+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:07.677728+0000 ProbeUITests-Runner[20312:60732] [connection] nw_endpoint_flow_failed_with_error [C16.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:12:09.462751+0000 ProbeUITests-Runner[20312:62350] [connection] nw_protocol_socket_set_no_wake_from_sleep [C17.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:09.462922+0000 ProbeUITests-Runner[20312:62350] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:09.463154+0000 ProbeUITests-Runner[20312:62350] [connection] nw_endpoint_flow_failed_with_error [C17.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:12:09.532183+0000 ProbeUITests-Runner[20312:63338] [connection] nw_protocol_socket_set_no_wake_from_sleep [C17.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:09.532327+0000 ProbeUITests-Runner[20312:63338] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:09.532561+0000 ProbeUITests-Runner[20312:63338] [connection] nw_protocol_socket_set_no_wake_from_sleep [C17.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:09.532652+0000 ProbeUITests-Runner[20312:63338] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:34.596213+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C18.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:34.596429+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:34.596626+0000 ProbeUITests-Runner[20312:62935] [connection] nw_endpoint_flow_failed_with_error [C18.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:12:34.618446+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C18.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:34.618851+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:34.619293+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C18.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:34.619406+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:34.685478+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C19.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:34.685627+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:34.685793+0000 ProbeUITests-Runner[20312:62935] [connection] nw_endpoint_flow_failed_with_error [C19.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:12:35.935022+0000 ProbeUITests-Runner[20312:63338] [connection] nw_protocol_socket_set_no_wake_from_sleep [C20.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:35.935073+0000 ProbeUITests-Runner[20312:63338] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:35.935140+0000 ProbeUITests-Runner[20312:63338] [connection] nw_endpoint_flow_failed_with_error [C20.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:12:35.937590+0000 ProbeUITests-Runner[20312:63338] [connection] nw_protocol_socket_set_no_wake_from_sleep [C20.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:35.937687+0000 ProbeUITests-Runner[20312:63338] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:35.937817+0000 ProbeUITests-Runner[20312:63338] [connection] nw_protocol_socket_set_no_wake_from_sleep [C20.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:35.937875+0000 ProbeUITests-Runner[20312:63338] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:44.378654+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C21.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:44.378887+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:44.379593+0000 ProbeUITests-Runner[20312:60732] [connection] nw_endpoint_flow_failed_with_error [C21.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:12:46.708269+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C22.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:46.708377+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:46.708567+0000 ProbeUITests-Runner[20312:62935] [connection] nw_endpoint_flow_failed_with_error [C22.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:12:46.731020+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C22.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:46.731126+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:46.731614+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C22.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:46.732107+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:49.486100+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C23.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:49.487511+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:49.488187+0000 ProbeUITests-Runner[20312:60732] [connection] nw_endpoint_flow_failed_with_error [C23.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:12:49.515665+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C23.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:49.516203+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:49.516493+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C23.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:49.516561+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:53.392833+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C24.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:53.393271+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:53.393847+0000 ProbeUITests-Runner[20312:65172] [connection] nw_endpoint_flow_failed_with_error [C24.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:12:53.434118+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C24.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:53.434519+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:53.436022+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C24.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:53.437284+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:55.766361+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C25.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:55.768142+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:55.768684+0000 ProbeUITests-Runner[20312:60732] [connection] nw_endpoint_flow_failed_with_error [C25.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:12:55.841543+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C25.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:55.842335+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:55.842842+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C25.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:55.842947+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:57.721070+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C26.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:57.721127+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:57.721241+0000 ProbeUITests-Runner[20312:65172] [connection] nw_endpoint_flow_failed_with_error [C26.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:12:57.758430+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C26.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:57.758603+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:57.758904+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C26.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:57.759166+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:58.964856+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C27.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:58.965879+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:58.968946+0000 ProbeUITests-Runner[20312:60732] [connection] nw_endpoint_flow_failed_with_error [C27.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:12:59.014971+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C27.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:59.015313+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:59.015687+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C27.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:59.017021+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:59.753051+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C28.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:59.753375+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:59.753986+0000 ProbeUITests-Runner[20312:65172] [connection] nw_endpoint_flow_failed_with_error [C28.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:12:59.782574+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C28.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:59.783163+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:59.786348+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C28.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:12:59.786744+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:00.951887+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C29.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:00.951980+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:00.952058+0000 ProbeUITests-Runner[20312:60732] [connection] nw_endpoint_flow_failed_with_error [C29.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:03.198053+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C30.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:03.198089+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:03.198160+0000 ProbeUITests-Runner[20312:60732] [connection] nw_endpoint_flow_failed_with_error [C30.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:03.206306+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C30.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:03.206420+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:03.206534+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C30.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:03.206602+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:04.139862+0000 ProbeUITests-Runner[20312:69158] [connection] nw_protocol_socket_set_no_wake_from_sleep [C31.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:04.140329+0000 ProbeUITests-Runner[20312:69158] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:04.140441+0000 ProbeUITests-Runner[20312:69158] [connection] nw_endpoint_flow_failed_with_error [C31.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:04.225219+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C31.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:04.225916+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:04.228253+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C31.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:04.229927+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:05.389344+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C32.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:05.389833+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:05.391114+0000 ProbeUITests-Runner[20312:62935] [connection] nw_endpoint_flow_failed_with_error [C32.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:05.396797+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C32.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:05.397014+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:05.397414+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C32.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:05.397511+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:07.232842+0000 ProbeUITests-Runner[20312:69158] [connection] nw_protocol_socket_set_no_wake_from_sleep [C33.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:07.243489+0000 ProbeUITests-Runner[20312:69158] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:07.244997+0000 ProbeUITests-Runner[20312:69158] [connection] nw_endpoint_flow_failed_with_error [C33.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:08.577587+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C34.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:08.577746+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:08.577846+0000 ProbeUITests-Runner[20312:62935] [connection] nw_endpoint_flow_failed_with_error [C34.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:08.607839+0000 ProbeUITests-Runner[20312:69158] [connection] nw_protocol_socket_set_no_wake_from_sleep [C34.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:08.608266+0000 ProbeUITests-Runner[20312:69158] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:09.409439+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C35.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:09.409517+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:09.409595+0000 ProbeUITests-Runner[20312:65172] [connection] nw_endpoint_flow_failed_with_error [C35.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:09.521534+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C35.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:09.522023+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:09.522499+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C35.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:09.523030+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:18.907775+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C36.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:18.908024+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:18.908647+0000 ProbeUITests-Runner[20312:65172] [connection] nw_endpoint_flow_failed_with_error [C36.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:18.931664+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C36.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:18.932026+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:18.932369+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C36.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:18.932510+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:20.068181+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C37.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:20.068225+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:20.068537+0000 ProbeUITests-Runner[20312:65172] [connection] nw_endpoint_flow_failed_with_error [C37.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:20.086468+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C37.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:20.086614+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:20.086735+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C37.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:20.086804+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:21.357154+0000 ProbeUITests-Runner[20312:69158] [connection] nw_protocol_socket_set_no_wake_from_sleep [C38.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:21.360643+0000 ProbeUITests-Runner[20312:69158] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:21.360905+0000 ProbeUITests-Runner[20312:69158] [connection] nw_endpoint_flow_failed_with_error [C38.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:23.753268+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C39.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:23.753847+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:23.755559+0000 ProbeUITests-Runner[20312:60732] [connection] nw_endpoint_flow_failed_with_error [C39.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:23.812835+0000 ProbeUITests-Runner[20312:69158] [connection] nw_protocol_socket_set_no_wake_from_sleep [C39.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:23.812955+0000 ProbeUITests-Runner[20312:69158] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:23.813084+0000 ProbeUITests-Runner[20312:69158] [connection] nw_protocol_socket_set_no_wake_from_sleep [C39.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:23.813151+0000 ProbeUITests-Runner[20312:69158] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:24.660055+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C40.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:24.660688+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:24.662395+0000 ProbeUITests-Runner[20312:65172] [connection] nw_endpoint_flow_failed_with_error [C40.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:24.679873+0000 ProbeUITests-Runner[20312:69158] [connection] nw_protocol_socket_set_no_wake_from_sleep [C40.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:24.680368+0000 ProbeUITests-Runner[20312:69158] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:24.680970+0000 ProbeUITests-Runner[20312:69158] [connection] nw_protocol_socket_set_no_wake_from_sleep [C40.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:24.681118+0000 ProbeUITests-Runner[20312:69158] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:25.562360+0000 ProbeUITests-Runner[20312:69158] [connection] nw_protocol_socket_set_no_wake_from_sleep [C41.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:25.563098+0000 ProbeUITests-Runner[20312:69158] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:25.564279+0000 ProbeUITests-Runner[20312:69158] [connection] nw_endpoint_flow_failed_with_error [C41.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:25.875941+0000 ProbeUITests-Runner[20312:69158] [connection] nw_protocol_socket_set_no_wake_from_sleep [C41.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:25.878529+0000 ProbeUITests-Runner[20312:69158] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:25.886054+0000 ProbeUITests-Runner[20312:69158] [connection] nw_protocol_socket_set_no_wake_from_sleep [C41.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:25.887326+0000 ProbeUITests-Runner[20312:69158] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:27.093624+0000 ProbeUITests-Runner[20312:63338] [connection] nw_protocol_socket_set_no_wake_from_sleep [C42.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:27.094130+0000 ProbeUITests-Runner[20312:63338] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:27.094456+0000 ProbeUITests-Runner[20312:63338] [connection] nw_endpoint_flow_failed_with_error [C42.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:27.121470+0000 ProbeUITests-Runner[20312:69158] [connection] nw_protocol_socket_set_no_wake_from_sleep [C42.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:27.121686+0000 ProbeUITests-Runner[20312:69158] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:27.122615+0000 ProbeUITests-Runner[20312:69158] [connection] nw_protocol_socket_set_no_wake_from_sleep [C42.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:27.122724+0000 ProbeUITests-Runner[20312:69158] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:28.041614+0000 ProbeUITests-Runner[20312:69158] [connection] nw_protocol_socket_set_no_wake_from_sleep [C43.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:28.041686+0000 ProbeUITests-Runner[20312:69158] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:28.109575+0000 ProbeUITests-Runner[20312:69158] [connection] nw_endpoint_flow_failed_with_error [C43.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:29.111283+0000 ProbeUITests-Runner[20312:63338] [connection] nw_protocol_socket_set_no_wake_from_sleep [C43.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:29.117196+0000 ProbeUITests-Runner[20312:63338] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:29.124999+0000 ProbeUITests-Runner[20312:63338] [connection] nw_protocol_socket_set_no_wake_from_sleep [C43.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:29.126438+0000 ProbeUITests-Runner[20312:63338] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:30.503865+0000 ProbeUITests-Runner[20312:63338] [connection] nw_protocol_socket_set_no_wake_from_sleep [C44.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:30.506245+0000 ProbeUITests-Runner[20312:63338] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:30.506534+0000 ProbeUITests-Runner[20312:63338] [connection] nw_endpoint_flow_failed_with_error [C44.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:30.739273+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C44.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:30.739432+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:30.740218+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C44.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:30.740630+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:31.547972+0000 ProbeUITests-Runner[20312:69158] [connection] nw_protocol_socket_set_no_wake_from_sleep [C45.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:31.549218+0000 ProbeUITests-Runner[20312:69158] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:31.551738+0000 ProbeUITests-Runner[20312:69158] [connection] nw_endpoint_flow_failed_with_error [C45.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:33.354699+0000 ProbeUITests-Runner[20312:62935] [connection] nw_protocol_socket_set_no_wake_from_sleep [C46.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:33.354877+0000 ProbeUITests-Runner[20312:62935] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:33.354989+0000 ProbeUITests-Runner[20312:62935] [connection] nw_endpoint_flow_failed_with_error [C46.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:34.119724+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C47.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:34.120294+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:34.120756+0000 ProbeUITests-Runner[20312:60732] [connection] nw_endpoint_flow_failed_with_error [C47.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:34.169931+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C47.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:34.170033+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:34.173999+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C47.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:34.174100+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:34.188586+0000 ProbeUITests-Runner[20312:60732] [connection] nw_protocol_socket_set_no_wake_from_sleep [C48.1.1:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:34.309392+0000 ProbeUITests-Runner[20312:60732] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:34.309814+0000 ProbeUITests-Runner[20312:60732] [connection] nw_endpoint_flow_failed_with_error [C48.1.1 ::1.8099 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-24 06:13:34.346342+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C48.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:34.346440+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:34.347066+0000 ProbeUITests-Runner[20312:65172] [connection] nw_protocol_socket_set_no_wake_from_sleep [C48.1.2:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-24 06:13:34.347191+0000 ProbeUITests-Runner[20312:65172] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+Test Case '-[ProbeUITests.AppTests testApp]' passed (163.216 seconds).
+Test Suite 'AppTests' passed at 2026-12-24 06:13:35.389.
+Test Suite 'ProbeUITests.xctest' passed at 2026-12-24 06:13:35.392.
+Test Suite 'Selected tests' passed at 2026-12-24 06:13:35.393.
