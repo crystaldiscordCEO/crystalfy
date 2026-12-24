@@ -163,12 +163,20 @@ final class AppTests: XCTestCase {
     start()
     alive()
     tools.note(ask("calm()"))
+    if ask("document.querySelectorAll('.onb').length") == "1" {
+      touch(".genre", "Лоу-фай")
+      touch(".onb [data-next]")
+      sleep(2)
+      touch(".onb [data-done]")
+      sleep(6)
+    }
     tools.note("songs " + ask("song('кино')", 60))
     until(60, "music") { $0["paused"] as? Bool == false && ($0["time"] as? Int ?? 0) > 2 }
     round("order")
     start()
     alive()
     _ = ask("calm()")
+    tools.note("windows open " + ask("document.querySelectorAll('.modal').length"))
     touch("#playBtn")
     XCTAssertTrue(until(30, "music") { $0["paused"] as? Bool == false })
     round("touch")

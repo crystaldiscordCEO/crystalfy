@@ -13,9 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: p23, ios: "26", on: macos-15, ipa: "no", tests: testAwake }
-          - { name: p24, ios: "18", on: macos-15, ipa: "no", tests: testAwake }
-          - { name: p25, ios: "26", on: macos-26, ipa: "yes", tests: testAwake }
+          - { name: p23, ios: "26", on: macos-15, ipa: "no", tests: testAwake, player: iphone-keeper }
+          - { name: p24, ios: "18", on: macos-15, ipa: "no", tests: testAwake, player: iphone-keeper }
+          - { name: p25, ios: "26", on: macos-26, ipa: "yes", tests: testAwake, player: iphone-keeper }
+          - { name: p26, ios: "26", on: macos-15, ipa: "no", tests: testAwake, player: iphone-app }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 75
     steps:
@@ -25,11 +26,11 @@ jobs:
           unzip -q /tmp/xcodegen.zip -d /tmp
           mkdir -p /tmp/shots
           cp app.js /tmp/app.js
-          git fetch -q --depth 1 origin iphone-keeper
+          git fetch -q --depth 1 origin ${{ matrix.player }}
           git worktree add -q /tmp/player FETCH_HEAD
           git -C /tmp/player rev-parse HEAD | tee /tmp/shots/player.txt
           perl -pi -e 's|^(\s*)(guard UIApplication.shared.backgroundTimeRemaining)|$1NSLog("SILENCE left %f", UIApplication.shared.backgroundTimeRemaining)\n$1$2|; s|^(\s*)(started = true)|$1NSLog("SILENCE starts")\n$1$2|; s|^(\s*)(started = false)|$1NSLog("SILENCE stops")\n$1$2|' /tmp/player/mobile/ios/Crystalfy/Silence.swift
-          grep -c NSLog /tmp/player/mobile/ios/Crystalfy/Silence.swift
+          grep -c NSLog /tmp/player/mobile/ios/Crystalfy/Silence.swift || true
           runtime="$(xcrun simctl list runtimes -j | jq -r '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS ${{ matrix.ios }}")))]|sort_by(.version|split(".")|map(tonumber))|last|.identifier')"
           echo "$runtime" | tee /tmp/shots/runtime.txt
           id="$(xcrun simctl create probe "iPhone 16" "$runtime")"
