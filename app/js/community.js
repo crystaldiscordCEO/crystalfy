@@ -128,7 +128,13 @@ Crystal.community = (() => {
     box.querySelector("[data-community-pref] input").addEventListener("change",e=>toggle(e.target.checked));
     parent.prepend(box);mounted.add(box);draw();refresh();
   };
-  events.on("home",mount);
+  events.on("home", el => {
+    // The taste plug-in replaces the contents of homeExtra when recommendations change.
+    // Keep an independent host so the live panel survives those updates.
+    let slot = el.parentNode.querySelector(":scope > #communityExtra");
+    if (!slot) { slot = document.createElement("div"); slot.id = "communityExtra"; el.before(slot); }
+    mount(slot);
+  });
   events.on("account",onAccount);
   for(const name of ["play","pause","trackchange"])events.on(name,()=>beat());
   setInterval(()=>{beat();draw();refresh();},PERIOD);
