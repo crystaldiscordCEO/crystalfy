@@ -1,11 +1,11 @@
-name: phone awake two
+name: phone awake three
 on:
   push:
-    branches: [phone-awake-two]
+    branches: [phone-awake-three]
 permissions:
   contents: write
 concurrency:
-  group: phone-awake-two
+  group: phone-awake-three
   cancel-in-progress: true
 jobs:
   app:
@@ -13,8 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: p24, ios: "18", on: macos-15, ipa: "no", tests: testAwake, player: iphone-keeper }
-          - { name: p25, ios: "26", on: macos-26-intel, ipa: "no", tests: testAwake, player: iphone-keeper }
+          - { name: p30, ios: "18", on: macos-15, ipa: "no", tests: testAwake, player: iphone-keeper }
+          - { name: p31, ios: "26", on: macos-15, ipa: "no", tests: testAwake, player: iphone-keeper }
+          - { name: p32, ios: "26", on: macos-26, ipa: "no", tests: testAwake, player: iphone-keeper }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 75
     steps:
@@ -27,7 +28,7 @@ jobs:
           git fetch -q --depth 1 origin ${{ matrix.player }}
           git worktree add -q /tmp/player FETCH_HEAD
           git -C /tmp/player rev-parse HEAD | tee /tmp/shots/player.txt
-          perl -pi -e 's|^(\s*)(guard UIApplication.shared.backgroundTimeRemaining)|$1NSLog("SILENCE left %f", UIApplication.shared.backgroundTimeRemaining)\n$1$2|; s|^(\s*)(started = true)|$1NSLog("SILENCE starts")\n$1$2|; s|^(\s*)(started = false)|$1NSLog("SILENCE stops")\n$1$2|' /tmp/player/mobile/ios/Crystalfy/Silence.swift
+          perl -pi -e 's|^(\s*)(guard wanted else)|$1NSLog("SILENCE leave %@", wanted ? "wanted" : "not wanted")\n$1$2|; s|^(\s*)(try AVAudioSession.*mixWithOthers.*)|$1NSLog("SILENCE starts")\n$1$2|; s|^(\s*)(player = fresh)|$1NSLog("SILENCE plays %@", fresh.isPlaying ? "yes" : "no")\n$1$2|; s|^(\s*)(old.stop..)|$1NSLog("SILENCE stops")\n$1$2|' /tmp/player/mobile/ios/Crystalfy/Silence.swift
           grep -c NSLog /tmp/player/mobile/ios/Crystalfy/Silence.swift || true
           runtime="$(xcrun simctl list runtimes -j | jq -r '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS ${{ matrix.ios }}")))]|sort_by(.version|split(".")|map(tonumber))|last|.identifier')"
           echo "$runtime" | tee /tmp/shots/runtime.txt
