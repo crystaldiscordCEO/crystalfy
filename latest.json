@@ -1,7 +1,7 @@
 {
-  "version": "1.2.5",
-  "notes": "На главной странице появилась песня от Crystalfy: night, blooming wax. Нажми на карточку, и она заиграет.",
-  "size": 5464576,
-  "sha256": "23138968effb9f956e9be361814127552626e90697607228f07f524148de4ea9",
-  "signature": "a7c4d942a186cc7808b7af10e7a7d679c00a618c94443d721c39782f4da68b3020093cd79b17eb01a73cd036c3827a901df7370b2b13ea2b79b2bace46f2a00f"
+  "version": "1.2.6",
+  "notes": "Crystalfy теперь говорит и по-английски. Язык меняется в «Оформлении», в самом верху страницы.",
+  "size": 5511680,
+  "sha256": "89600855d68ae999cedb2de85a6b496e5876278a0ed783c0cb36fa1759195b6d",
+  "signature": "f6d37adba499d870fdfaea2830229d30aa3c236a02614df5fd3ab9bb9dd6d97cc10a29f5e130cc8246e992c2d43c8f24a8a82bcf9acc516b9895edc7426ed409"
 }
