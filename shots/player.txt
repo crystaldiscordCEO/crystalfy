@@ -1,0 +1,4 @@
+b301f77aa999924aa93bfbe2448d9efe285b9728
+Generating 2,048 bit RSA key pair and self-signed certificate (SHA256withRSA) with a validity of 30 days
+	for: CN=test
+package: name='app.crystalfy.player' versionCode='1020401' versionName='1.2.4' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'

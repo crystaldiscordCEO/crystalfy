@@ -1,0 +1,19 @@
+All files should be loaded. Notifying the device.
+https://appassets.androidplatform.net/app/index.html
+Mozilla/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build/AE3A.240806.043; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36
+{"w":412,"h":839,"phone":"phone quiet shell android mono panel-shut flowing"}
+PASS native network 200
+PASS song plays {"platform":"android","found":5,"title":"The Weeknd - Blinding lights (Lee Wright Remake)","engine":"soundcloud","time":2.574597999999994,"paused":false,"hidden":false}
+PASS flat bands leave the song as it is [0,-0.2,0,0,0,0]
+PASS the equalizer changes a SoundCloud song [-10.2,-14.7,-0.3,0.5,13.5,7.2] should be [-9.9,-14.6,-0.5,0.4,13.6,6.7]
+PASS the equalizer has no excuses 
+PASS plays in background 29.726894999999995 -> 49.63404299999998
+PASS media session 
+PASS pause from system 
+PASS play from system 
+PASS next song in background 10.205843000000005
+PASS plays with the screen off 10.258742999999999 -> 30.126061000000004
+PASS goes to the next song with the screen off 14.737969000000017
+Warning: Activity not started, its current task has been brought to the front
+PASS back closes the card 
+code 0
