@@ -5,6 +5,7 @@ import vm from "node:vm";
 
 const code = fs.readFileSync(new URL("../app/js/friends-view.js", import.meta.url), "utf8");
 const Crystal = {
+  lang: { code: "ru", locale: "ru", say: text => text, own: text => text, now() {} },
   ui: { esc: s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`) },
   profile: { avatar: p => `(${p.nickname[0]})`, nameOf: p => p.nickname },
   looks: { bubble: look => (look?.bubble ? ` bub bub-${look.bubble}` : "") },

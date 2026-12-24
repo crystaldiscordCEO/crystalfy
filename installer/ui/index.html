@@ -191,6 +191,7 @@ h1 { font-size: 46px; line-height: 1.02; letter-spacing: -1.8px; font-weight: 70
   </div>
 </div>
 
+<script src="lang.js"></script>
 <script>
 (() => {
   const T = window.__TAURI__;
@@ -247,7 +248,7 @@ h1 { font-size: 46px; line-height: 1.02; letter-spacing: -1.8px; font-weight: 70
 
   T.event.listen("progress", e => {
     setProgress(e.payload.pct);
-    setLabel(e.payload.label);
+    setLabel(say(e.payload.label));
   });
 
   const canvas = $("sparks");
@@ -290,7 +291,7 @@ h1 { font-size: 46px; line-height: 1.02; letter-spacing: -1.8px; font-weight: 70
   };
 
   const fail = err => {
-    $("errText").textContent = String(err);
+    $("errText").textContent = say(String(err));
     show("failed");
   };
 
@@ -313,8 +314,8 @@ h1 { font-size: 46px; line-height: 1.02; letter-spacing: -1.8px; font-weight: 70
 
   const install = () => run("install", { dir: state.dir, desktop: $("desktop").checked, startMenu: $("startMenu").checked }, () => {});
   const uninstall = () => run("uninstall", { wipeData: $("wipe").checked }, () => {
-    $("doneTitle").textContent = "Crystalfy удалён";
-    $("doneLead").textContent = "Спасибо, что слушал с нами. Возвращайся в любой момент.";
+    $("doneTitle").textContent = say("Crystalfy удалён");
+    $("doneLead").textContent = say("Спасибо, что слушал с нами. Возвращайся в любой момент.");
     $("launch").remove();
     $("close").className = "btn primary";
   });
@@ -324,7 +325,7 @@ h1 { font-size: 46px; line-height: 1.02; letter-spacing: -1.8px; font-weight: 70
   $("retry").addEventListener("click", () => (state.info.mode === "uninstall" ? uninstall() : install()));
   $("more").addEventListener("click", () => {
     const open = $("options").classList.toggle("open");
-    $("more").textContent = open ? "Скрыть" : "Параметры";
+    $("more").textContent = say(open ? "Скрыть" : "Параметры");
   });
   $("pick").addEventListener("click", async () => {
     const dir = await invoke("pick_dir", { current: state.dir });
@@ -344,11 +345,11 @@ h1 { font-size: 46px; line-height: 1.02; letter-spacing: -1.8px; font-weight: 70
     state.dir = info.installDir;
     $("dir").textContent = info.installDir;
     $("eyebrow").textContent = "Crystalfy " + info.version;
-    const meta = [info.sizeMb ? info.sizeMb.toFixed(1) + " МБ" : "", "Без рекламы", "Без трекеров"].filter(Boolean);
+    const meta = [info.sizeMb ? info.sizeMb.toFixed(1) + " МБ" : "", "Без рекламы", "Без трекеров"].filter(Boolean).map(say);
     $("meta").replaceChildren(...meta.map(t => Object.assign(document.createElement("span"), { textContent: t })));
     if (info.installedVersion) {
-      $("go").textContent = info.installedVersion === info.version ? "Переустановить" : "Обновить";
-      $("lead").textContent = "Найдена версия " + info.installedVersion + ". Обновим плеер, а твои плейлисты, темы и настройки останутся на месте.";
+      $("go").textContent = say(info.installedVersion === info.version ? "Переустановить" : "Обновить");
+      $("lead").textContent = say("Найдена версия " + info.installedVersion + ". Обновим плеер, а твои плейлисты, темы и настройки останутся на месте.");
     }
     show(info.mode === "uninstall" ? "confirmUninstall" : "welcome");
   });

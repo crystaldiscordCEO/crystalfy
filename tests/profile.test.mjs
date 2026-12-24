@@ -18,6 +18,7 @@ const world = ({ video = null } = {}) => {
   const document = { body: { appendChild(el) { el.isConnected = true; added.push(el); } }, createElement: make, querySelector: () => (video ? { getBoundingClientRect: () => video } : null), addEventListener(name, fn) { (outside[name] ||= []).push(fn); } };
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const Crystal = {
+    lang: { code: "ru", locale: "ru", say: text => text, own: text => text, now() {} },
     state: { view: "page", param: "friends" },
     ui: { esc, navigate: async () => {} },
     looks: { frame: html => html, name: s => esc(s) },

@@ -18,6 +18,7 @@ const world = ({ plus = true, rows = {}, liked = [], now = null } = {}) => {
     return { data: it.rows[args.who] ?? null, error: null };
   };
   const Crystal = {
+    lang: { code: "ru", locale: "ru", say: text => text, own: text => text, now() {} },
     account: { id: "me", client: { rpc } },
     ui: { esc: s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), toast: text => it.toasts.push(text), sourceName: s => (s.provider === "audius" ? "Audius" : "Crystalfy"), popover: (anchor, items, title) => it.pops.push({ items, title }) },
     lib: { coverFor: key => ({ css: `cover(${key})` }) },
