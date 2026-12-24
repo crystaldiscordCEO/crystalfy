@@ -156,6 +156,23 @@ final class AppTests: XCTestCase {
     let song = last()["song"] as? String
     lockButton(["Следующая дорожка"], "\(way)-next") { $0["song"] as? String != song }
     beat("\(way) next song")
+    comeBack(way)
+  }
+  func comeBack(_ way: String) {
+    app.activate()
+    sleep(8)
+    let from = last()["time"] as? Int ?? 0
+    beat("\(way) back in front")
+    let now = last()
+    tools.shot("back-\(way)", home)
+    XCTAssertTrue(now["paused"] as? Bool == false, "paused after the return")
+    XCTAssertTrue(now["time"] as? Int ?? 0 != from, "silent after the return")
+    touch("#playBtn")
+    XCTAssertTrue(until(20, "pause after the return") { $0["paused"] as? Bool == true })
+    sleep(3)
+    touch("#playBtn")
+    XCTAssertTrue(until(20, "play after the return") { $0["paused"] as? Bool == false })
+    beat("\(way) back again")
   }
 
   func testAwake() {
