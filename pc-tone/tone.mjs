@@ -36,15 +36,23 @@ const child = spawn(binary, [], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BRO
 child.on("exit", code => say("the app left", String(code)));
 process.on("exit", () => { try { child.kill(); } catch {} });
 
+process.on("uncaughtException", e => { say("uncaught", e.stack || String(e)); process.exit(1); });
+process.on("unhandledRejection", e => { say("unhandled", e?.stack || String(e)); process.exit(1); });
 let browser = null;
-for (let i = 0; i < 60 && !browser; i++) {
+let page = null;
+for (let i = 0; i < 60 && !page; i++) {
   await wait(1000);
-  browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`).catch(() => null);
+  browser ||= await chromium.connectOverCDP(`http://127.0.0.1:${port}`).catch(e => { if (i % 10 === 9) say("not yet", e.message.slice(0, 200)); return null; });
+  page = browser?.contexts().flatMap(c => c.pages()).find(p => /tauri/.test(p.url())) || null;
+  if (browser && !page && i % 5 === 4) {
+    say("pages", browser.contexts().flatMap(c => c.pages()).map(p => p.url()));
+    await browser.close().catch(() => {});
+    browser = null;
+  }
 }
-if (!browser) { say("no window to talk to"); process.exit(1); }
-const context = browser.contexts()[0];
+if (!page) { say("no window to talk to"); process.exit(1); }
+const context = page.context();
 await context.addInitScript(PROBE);
-const page = context.pages().find(p => /tauri/.test(p.url())) || context.pages()[0];
 const problems = [];
 page.on("pageerror", e => problems.push(e.message));
 await page.waitForFunction(() => window.Crystal?.player && document.querySelector("#playBtn"), null, { timeout: 30000 });
