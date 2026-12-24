@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Word">
+</head>
+<body>
+<h1>Word</h1>
+<script>
+const empty = Object.assign(document.createElement("input"), { required: true });
+const mail = Object.assign(document.createElement("input"), { type: "email", value: "x" });
+const seen = {
+  language: navigator.language,
+  languages: navigator.languages,
+  dates: Intl.DateTimeFormat().resolvedOptions().locale,
+  numbers: Intl.NumberFormat().resolvedOptions().locale,
+  day: new Date(0).toLocaleDateString(undefined, { weekday: "long", month: "long" }),
+  empty: empty.validationMessage,
+  mail: mail.validationMessage,
+  version: /Version\/\S+/.exec(navigator.userAgent)?.[0]
+};
+const name = location.search.slice(1) || "own";
+fetch("/log", { method: "POST", body: `page ${navigator.standalone ? "home" : "tab"} ${name} ${JSON.stringify(seen)}` });
+</script>
+</body>
+</html>

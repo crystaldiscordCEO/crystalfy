@@ -1,0 +1,80 @@
+name: phone language
+on:
+  push:
+    branches: [phone-language]
+permissions:
+  contents: read
+concurrency:
+  group: phone-language
+  cancel-in-progress: true
+jobs:
+  ask:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: ru26, ios: "26", lang: ru-RU, locale: ru_RU }
+          - { name: de26, ios: "26", lang: de-DE, locale: de_DE }
+          - { name: uk26, ios: "26", lang: uk-UA, locale: uk_UA }
+          - { name: ru18, ios: "18", lang: ru-RU, locale: ru_RU }
+          - { name: de18, ios: "18", lang: de-DE, locale: de_DE }
+    runs-on: macos-15
+    timeout-minutes: 30
+    env: { NAME: "${{ matrix.name }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: a phone in this language
+        run: |
+          curl -sSfL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d /tmp
+          xcrun simctl list runtimes -j | jq '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS ${{ matrix.ios }}")))]|sort_by(.version|split(".")|map(tonumber))|last' > /tmp/runtime.json
+          runtime="$(jq -r .identifier /tmp/runtime.json)"
+          web="$(jq -r .runtimeRoot /tmp/runtime.json)/Applications/Web.app"
+          nohup python3 serve.py web > /tmp/serve.log 2>&1 &
+          sleep 1
+          echo "test $runtime Web.app $(ls "$web" | grep lproj | tr '\n' ' ') $(plutil -extract CFBundleLocalizations json -o - "$web/Info.plist") $(plutil -extract CFBundleDevelopmentRegion raw -o - "$web/Info.plist")" >> /tmp/web.log
+          id="$(xcrun simctl create probe "iPhone 16" "$runtime")"
+          echo "ID=$id" >> "$GITHUB_ENV"
+          data="$HOME/Library/Developer/CoreSimulator/Devices/$id/data/Library"
+          mkdir -p "$data/Preferences" "$data/WebClips/5C2F0A1B7D3E4F60.webclip"
+          plutil -create xml1 "$data/Preferences/.GlobalPreferences.plist"
+          plutil -insert AppleLanguages -json '["${{ matrix.lang }}"]' "$data/Preferences/.GlobalPreferences.plist"
+          plutil -insert AppleLocale -string ${{ matrix.locale }} "$data/Preferences/.GlobalPreferences.plist"
+          clip="$data/WebClips/5C2F0A1B7D3E4F60.webclip"
+          plutil -create xml1 "$clip/Info.plist"
+          plutil -insert Title -string Clip "$clip/Info.plist"
+          plutil -insert URL -string "http://localhost:8099/index.html?clip" "$clip/Info.plist"
+          plutil -insert FullScreen -bool true "$clip/Info.plist"
+          plutil -insert ClassicMode -bool false "$clip/Info.plist"
+          plutil -insert IconIsPrecomposed -bool false "$clip/Info.plist"
+          plutil -insert IgnoreManifestScope -bool false "$clip/Info.plist"
+          xcrun simctl boot "$id"
+      - name: build
+        run: |
+          /tmp/xcodegen/bin/xcodegen
+          xcodebuild build-for-testing -quiet -project Probe.xcodeproj -scheme Probe -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/built CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO ARCHS="$(uname -m)" 2>&1 | grep -E 'error' | tee -a /tmp/web.log || true
+          xcrun simctl bootstatus "$ID" | tail -1
+      - name: the app
+        run: |
+          try() {
+            rm -rf /tmp/Probe.app
+            cp -R /tmp/built/Build/Products/Debug-iphonesimulator/Probe.app /tmp/Probe.app
+            plutil -replace CFBundleDevelopmentRegion -string "$2" /tmp/Probe.app/Info.plist
+            plutil -replace CFBundleLocalizations -json "$3" /tmp/Probe.app/Info.plist
+            xcrun simctl uninstall "$ID" app.crystalfy.probe || true
+            xcrun simctl install "$ID" /tmp/Probe.app
+            SIMCTL_CHILD_VARIANT="$1" xcrun simctl launch "$ID" app.crystalfy.probe
+            for _ in $(seq 25); do grep -q "tab $1" /tmp/web.log && break; sleep 1; done
+            xcrun simctl terminate "$ID" app.crystalfy.probe || true
+          }
+          try one ru '["ru"]'
+          try two en '["en","ru"]'
+          try many en '["en","ru","uk","be","kk","ky","uz","tg","tk","tt","az","hy","ka"]'
+      - name: Safari and the Home Screen
+        run: |
+          xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/LanguageTests/testLanguage 2>&1 | grep -E 'error|failed|passed' | tail -5 | tee -a /tmp/web.log
+      - name: answers
+        if: always()
+        run: |
+          grep '^page\|Web.app' /tmp/web.log | sort -u | head -9 | cut -c1-900 | while IFS= read -r line; do echo "::notice title=$NAME::${line//%/%25}"; done
+          grep -v '^page\|Web.app' /tmp/web.log | cut -c1-1500 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | sed "s/^/::warning title=$NAME steps::/"
