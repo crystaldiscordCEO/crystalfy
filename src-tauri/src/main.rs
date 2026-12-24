@@ -21,7 +21,7 @@ use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
     plugin::{self, TauriPlugin},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Emitter, Manager, RunEvent, Runtime, WindowEvent,
+    AppHandle, Emitter, Manager, RunEvent, Runtime, WindowEvent, Wry,
 };
 
 struct CloseToTray(AtomicBool);
@@ -110,6 +110,13 @@ fn set_tray_tooltip(app: AppHandle, text: String) {
     }
 }
 
+#[tauri::command]
+fn set_tray_language(app: AppHandle, english: bool) -> Result<(), String> {
+    let Some(tray) = app.tray_by_id("main") else { return Ok(()) };
+    let menu = tray_menu(&app, english).map_err(|e| e.to_string())?;
+    tray.set_menu(Some(menu)).map_err(|e| e.to_string())
+}
+
 #[cfg(target_os = "linux")]
 #[tauri::command]
 fn has_tray() -> bool {
@@ -136,13 +143,18 @@ fn show_main(app: &AppHandle) {
     }
 }
 
-fn build_tray(app: &AppHandle) -> tauri::Result<()> {
-    let show = MenuItem::with_id(app, "show", "Открыть Crystalfy", true, None::<&str>)?;
-    let prev = MenuItem::with_id(app, "prev", "Предыдущий трек", true, None::<&str>)?;
-    let toggle = MenuItem::with_id(app, "toggle", "Пауза или играть", true, None::<&str>)?;
-    let next = MenuItem::with_id(app, "next", "Следующий трек", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Выйти", true, None::<&str>)?;
-    let menu = Menu::with_items(
+fn tray_menu(app: &AppHandle, english: bool) -> tauri::Result<Menu<Wry>> {
+    let words = if english {
+        ["Open Crystalfy", "Previous track", "Pause or play", "Next track", "Quit"]
+    } else {
+        ["Открыть Crystalfy", "Предыдущий трек", "Пауза или играть", "Следующий трек", "Выйти"]
+    };
+    let show = MenuItem::with_id(app, "show", words[0], true, None::<&str>)?;
+    let prev = MenuItem::with_id(app, "prev", words[1], true, None::<&str>)?;
+    let toggle = MenuItem::with_id(app, "toggle", words[2], true, None::<&str>)?;
+    let next = MenuItem::with_id(app, "next", words[3], true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", words[4], true, None::<&str>)?;
+    Menu::with_items(
         app,
         &[
             &show,
@@ -153,7 +165,11 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
             &PredefinedMenuItem::separator(app)?,
             &quit,
         ],
-    )?;
+    )
+}
+
+fn build_tray(app: &AppHandle) -> tauri::Result<()> {
+    let menu = tray_menu(app, false)?;
     let mut tray = TrayIconBuilder::with_id("main")
         .tooltip("Crystalfy")
         .menu(&menu)
@@ -237,6 +253,7 @@ fn main() {
             discord_state,
             set_close_to_tray,
             set_tray_tooltip,
+            set_tray_language,
             has_tray,
             icon::set_app_icon,
             files::save_file,

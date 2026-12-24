@@ -22,6 +22,8 @@ pub struct Presence {
     pub source: String,
     pub source_art: Option<String>,
     pub paused: bool,
+    #[serde(default)]
+    pub english: bool,
     pub art: Option<String>,
     pub link: Option<String>,
     pub join: Option<String>,
@@ -75,15 +77,21 @@ fn is_web(url: &Option<String>) -> Option<&str> {
 }
 
 fn captions(p: &Presence) -> (String, String) {
-    let from = if p.paused { "пауза".to_string() } else { format!("через {}", p.source) };
+    let from = match (p.paused, p.english) {
+        (true, true) => "paused".to_string(),
+        (true, false) => "пауза".to_string(),
+        (false, true) => format!("on {}", p.source),
+        (false, false) => format!("через {}", p.source),
+    };
     match p.line.as_deref().map(str::trim).filter(|l| !l.is_empty()) {
         Some(line) => (fit(&format!("♪ {line}")), fit(&format!("{} · {from}", p.artist))),
         None => (fit(&p.artist), fit(&from)),
     }
 }
 
-fn label(own: Option<&str>) -> String {
-    let mut text = own.map(str::trim).filter(|t| !t.is_empty()).unwrap_or("Присоединиться").to_string();
+fn label(own: Option<&str>, english: bool) -> String {
+    let usual = if english { "Join" } else { "Присоединиться" };
+    let mut text = own.map(str::trim).filter(|t| !t.is_empty()).unwrap_or(usual).to_string();
     while text.len() > 32 {
         text.pop();
     }
@@ -91,8 +99,8 @@ fn label(own: Option<&str>) -> String {
 }
 
 fn buttons(p: &Presence) -> Vec<(String, &str)> {
-    let join = is_web(&p.join).map(|url| (label(p.join_text.as_deref()), url));
-    let open = is_web(&p.link).map(|url| (format!("Открыть в {}", p.source), url));
+    let join = is_web(&p.join).map(|url| (label(p.join_text.as_deref(), p.english), url));
+    let open = is_web(&p.link).map(|url| (format!("{} {}", if p.english { "Open in" } else { "Открыть в" }, p.source), url));
     join.into_iter().chain(open).collect()
 }
 
@@ -183,6 +191,7 @@ mod tests {
             source: "SoundCloud".into(),
             source_art: None,
             paused,
+            english: false,
             art: None,
             link: None,
             join: None,
@@ -209,6 +218,19 @@ mod tests {
         assert_eq!(list[0], ("Присоединиться".into(), "https://example.com/"));
         assert_eq!(list[1], ("Открыть в SoundCloud".into(), "https://soundcloud.com/a/b"));
         assert!(list.iter().all(|(text, _)| text.len() <= 32));
+    }
+
+    #[test]
+    fn speaks_english_when_asked() {
+        let mut p = sample(None, false);
+        p.english = true;
+        assert_eq!(captions(&p).1, "on SoundCloud");
+        p.link = Some("https://soundcloud.com/a/b".into());
+        p.join = Some("https://example.com/".into());
+        let list = buttons(&p);
+        assert_eq!((list[0].0.as_str(), list[1].0.as_str()), ("Join", "Open in SoundCloud"));
+        p.paused = true;
+        assert_eq!(captions(&p).1, "paused");
     }
 
     #[test]

@@ -45,7 +45,7 @@ test("an own badge needs a real person and replaces the gem", () => {
   assert.match(looks.name("asd", { nick: "", mark: "webp", mv: 3 }, { id: ID }), /avatars-plus\/11111111-2222-3333-4444-555555555555\/mark\.webp\?v=3/);
   assert.match(looks.name("asd", { nick: "", mark: "webp", mv: 3 }, { id: "../../x" }), /class="gem"/);
   assert.match(looks.name("asd", { nick: "" }, { id: ID }), /class="gem"/);
-  assert.equal(looks.name("asd", null), "asd");
+  assert.equal(looks.name("asd", null), '<bdi translate="no">asd</bdi>');
 });
 
 test("every ready look is made of real parts", () => {
