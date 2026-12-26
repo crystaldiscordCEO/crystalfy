@@ -1,7 +1,7 @@
 {
-  "version": "1.2.6",
-  "notes": "Crystalfy теперь говорит и по-английски. Язык меняется в «Оформлении», в самом верху страницы.",
-  "size": 5511680,
-  "sha256": "89600855d68ae999cedb2de85a6b496e5876278a0ed783c0cb36fa1759195b6d",
-  "signature": "f6d37adba499d870fdfaea2830229d30aa3c236a02614df5fd3ab9bb9dd6d97cc10a29f5e130cc8246e992c2d43c8f24a8a82bcf9acc516b9895edc7426ed409"
+  "version": "1.2.8",
+  "notes": "Лишние песни убираются из плейлиста одним нажатием, и их можно вернуть",
+  "size": 5515264,
+  "sha256": "15c9d6d760f1e9f2a54421ec16176c6f50a98671846ad3367d0b11cbdda8f42b",
+  "signature": "53acd8ed90ea14bd3600b6addefb2323e3bbbb8650ddf5afbf4d7627cc908e452cac6609c8f60dfc2bdb699300680bf44f28aad210c83229cec620e9d1f91403"
 }
