@@ -64,6 +64,19 @@ test("a removed song does not come back because its full version was found elsew
   }
 });
 
+test("songs removed from one imported playlist on two computers are remembered together", () => {
+  const key = "plugin.playlist-import.playlists";
+  const list = (gone, ...songs) => ({ [key]: [{ id: "p", name: "Дорога", art: "", ...(gone && { gone }), tracks: songs.map(id => T(id)) }] });
+  const both = go(list(null, 1, 2, 3, 4), list(["l1"], 2, 3, 4), list(["l3"], 1, 2, 4))[key][0];
+  assert.equal(ids(both.tracks), "2 4");
+  assert.deepEqual(both.gone.sort(), ["l1", "l3"]);
+  const returned = go(list(["l1", "l3"], 2, 4), list(["l3"], 1, 2, 4), list(["l1", "l3", "l4"], 2))[key][0];
+  assert.equal(ids(returned.tracks), "1 2");
+  assert.deepEqual(returned.gone.sort(), ["l3", "l4"]);
+  assert.equal("gone" in go(list(null, 1, 2), list(null, 1), list(null, 2))[key][0], false);
+  assert.equal(ids(go(list(null, 1, 2, 3), list(7, 1, 2), list({ a: 1 }, 2, 3))[key][0].tracks), "2");
+});
+
 test("a deleted playlist does not come back because its full versions were found elsewhere", () => {
   const box = (id, more) => ({ id, name: id, tracks: [T(1, more)] });
   const base = { playlists: [box("p"), box("q")] };
