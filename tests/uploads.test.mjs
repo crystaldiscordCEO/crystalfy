@@ -9,10 +9,14 @@ const HER = "22222222-2222-4222-8222-222222222222";
 const SONG = "33333333-3333-4333-8333-333333333333";
 const plain = x => JSON.parse(JSON.stringify(x));
 
-const world = ({ account = "me", answers = {} } = {}) => {
-  const it = { calls: [], asked: [], pops: [], hooks: {}, ticks: [], paused: false };
+const world = ({ account = "me", answers = {}, later = fn => fn() } = {}) => {
+  const it = { calls: [], asked: [], pops: [], hooks: {}, ticks: [], measured: [], paused: false };
   const nothing = () => {};
-  const node = () => ({ addEventListener: nothing, append: nothing });
+  const node = () => ({ addEventListener(name, fn) { this[name] = fn; }, append: nothing });
+  class Sound {
+    duration = 90;
+    set src(blob) { it.measured.push(blob.type); this.onloadedmetadata(); }
+  }
   const registry = { search: new Map(), pages: new Map() };
   const Crystal = {
     account: account && { id: account, client: { rpc: async (name, args) => { it.calls.push([name, plain(args)]); return { data: null, error: null }; } } },
@@ -24,7 +28,9 @@ const world = ({ account = "me", answers = {} } = {}) => {
     events: { on(name, fn) { it.hooks[name] = fn; } }
   };
   const fetch = async (url, { body }) => { it.asked.push([url, JSON.parse(body)]); return { ok: true, json: async () => answers[url.split("/").at(-1)] || [] }; };
-  vm.runInContext(code, vm.createContext({ Crystal, window: { CRYSTALFY_CONFIG: { supabaseUrl: BASE, supabaseKey: "key" } }, document: { ...node(), createElement: node, body: node() }, fetch, AbortSignal, TextDecoder, setInterval: fn => it.ticks.push(fn), setTimeout: fn => fn(), console }));
+  vm.runInContext(code, vm.createContext({ Crystal, window: { CRYSTALFY_CONFIG: { supabaseUrl: BASE, supabaseKey: "key" } }, document: { ...node(), createElement: () => it.last = node(), body: node() }, fetch, AbortSignal, TextDecoder, Blob, Audio: Sound, URL: { createObjectURL: blob => blob, revokeObjectURL: nothing }, setInterval: fn => it.ticks.push(fn), setTimeout: later, clearTimeout: nothing, console }));
+  const chooser = it.last;
+  it.choose = file => { chooser.files = [file]; return chooser.change(); };
   it.uploads = Crystal.uploads;
   it.source = registry.search.get("crystalfy");
   it.wait = n => { for (let i = 0; i < n; i++) it.ticks.forEach(fn => fn()); };
@@ -43,6 +49,15 @@ test("the file is known by its beginning, not by its name", () => {
   assert.equal(kindOf(bytes(Buffer.from("RIFF1234WAVE"))), null);
   assert.equal(kindOf(bytes(Buffer.from("fLaC"))), null);
   assert.equal(kindOf(bytes([0xff, 0xf1, 0x50])), null);
+});
+
+test("the player is told the kind found inside the file, an iPhone does not open M4A without it", async () => {
+  const it = world({ later: () => {} });
+  const m4a = [0, 0, 0, 32, ...Buffer.from("ftypM4A "), 0, 0, 0, 0];
+  for (const [bytes, name, type] of [[m4a, "song.m4a", ""], [m4a, "song.m4a", "audio/x-m4a"], [m4a, "song.mp3", "audio/mpeg"], [Buffer.from("ID3"), "song", ""]]) {
+    await it.choose(new File([new Uint8Array(bytes)], name, { type }));
+  }
+  assert.deepEqual(it.measured, ["audio/mp4", "audio/mp4", "audio/mp4", "audio/mpeg"]);
 });
 
 test("title and artist are read from the tags in every encoding", () => {
