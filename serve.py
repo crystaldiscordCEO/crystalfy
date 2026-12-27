@@ -5,6 +5,8 @@ import os
 import re
 import sys
 import time
+import urllib.parse
+import urllib.request
 
 LOG = "/tmp/web.log"
 ORDER = "/tmp/order.txt"
@@ -15,6 +17,12 @@ SLOW = {"102": 4}
 plain = {"on": False}
 OWNER = "11111111-1111-4111-8111-111111111111"
 SHELF = [{"id": f"00000000-0000-4000-8000-00000000000{n}", "owner": OWNER, "kind": kind, "title": title, "artist": "luna", "art": False, "seconds": 14, "plays": 3} for n, kind, title in ((1, "mp3", "Own"), (2, "m4a", "Next"))]
+
+
+def twins(words, most=5):
+    with urllib.request.urlopen(f"https://api.deezer.com/search?limit={most}&q={urllib.parse.quote(words)}", timeout=8) as answer:
+        found = json.load(answer).get("data", [])
+    return [{"id": str(800000000 + x["id"] % 99999999), "title": x["title"], "user": {"username": x["artist"]["name"]}, "duration": x["duration"] * 1000, "playback_count": 5000000, "permalink_url": f"https://soundcloud.com/x/{x['id']}"} for x in found]
 
 
 def write(text):
@@ -52,9 +60,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if "Tube" in body.get("q", ""):
                 time.sleep(2.2)
                 return self.answer(200, json.dumps({"next": None, "tracks": [{"id": "105", "title": "Tube", "user": {"username": "luna"}, "duration": 262000, "permalink_url": "https://soundcloud.com/luna/tube"}]}))
-            if body.get("q"):
-                time.sleep(2)
-                return self.answer(200, json.dumps({"next": None, "tracks": [{"id": "103", "title": "Blinding Lights", "user": {"username": "The Weeknd"}, "duration": 200000, "permalink_url": "https://soundcloud.com/theweeknd/blinding-lights"}]}))
+            if body.get("q") or body.get("like"):
+                time.sleep(1)
+                return self.answer(200, json.dumps({"next": None, "tracks": twins(body.get("q") or "Rihanna", 5 if body.get("q") else 25)}))
             return self.answer(400, json.dumps({"error": "question"}))
         if self.path.startswith("/rest/v1/rpc/"):
             return self.answer(200, json.dumps(SHELF if self.path.endswith("track_shelf") else None))

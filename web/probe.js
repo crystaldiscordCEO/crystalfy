@@ -76,12 +76,19 @@
     mark("quizspot", document.querySelector('[data-quiz="pop"]'));
     mark("cupspot", [...document.querySelectorAll("[data-cup]")].find(b => b.textContent === "Real"));
     mark("hearspot", document.querySelector("[data-hear]"));
-    mark("savespot", document.querySelector("[data-gem-save]"));
+    mark("wavespot", document.querySelector("[data-wave-play]"));
+    mark("wavelike", document.querySelector("[data-wave-like]"));
+    if (only === "skipspot") say("skipspot", document.querySelector("#nextBtn"));
     const fresh = document.querySelector("[data-up-new]");
     if (fresh) say("newspot", fresh);
     if (Crystal.card.isOpen()) say("bigspot", document.querySelector(".fs-controls .play"));
   };
   window.spots = spots;
+  let wave = "";
+  setInterval(() => {
+    const now = `wave ${document.querySelector("[data-wave-sub]")?.textContent} | ${document.querySelector("[data-wave-why]")?.textContent} | next ${[...document.querySelectorAll(".wave-row b")].map(b => b.textContent.slice(0, 22)).join(", ")} | hearts ${document.querySelectorAll(".wave-row .icon.on").length}`;
+    if (now !== wave) send(wave = now);
+  }, 500);
   let game = "";
   setInterval(() => {
     const at = document.querySelector(".quiz-top span")?.textContent || document.querySelector(".duel-top span")?.innerText;

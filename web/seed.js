@@ -14,9 +14,9 @@
     { ...base, id: "dz_1", title: "Blinding Lights", artist: "The Weeknd", duration: 200, engine: undefined, needsMatch: true, source: "deezer", provider: "deezer" }
   ];
   const put = (key, value) => localStorage.setItem(key, JSON.stringify(value));
-  put("cf.appVersion", "1.5.0");
+  put("cf.appVersion", "1.6.0");
   put("crystalfy.plugin.taste.profile", { done: true });
-  put("cf.plugin.taste.profile", { done: true });
+  put("cf.plugin.taste.profile", { done: true, created: 1, updated: 1, genres: { pop: 20, rock: 12 }, artists: { "The Weeknd": 18, "Dua Lipa": 14, "Linkin Park": 12, "Daft Punk": 10 } });
   const real = [["Blinding Lights", "The Weeknd", 200], ["Levitating", "Dua Lipa", 203], ["Numb", "Linkin Park", 187], ["One More Time", "Daft Punk", 320]].map(([title, artist, duration], i) => ({ ...base, id: `sc_90${i}`, ref: `90${i}`, title, artist, duration }));
   put("cf.plugin.stats.data", { days: {}, months: {}, artists: {}, tracks: Object.fromEntries(real.map((t, i) => [`k${i}`, { title: t.title, artist: t.artist, sec: 400 * (i + 1) ** 2, plays: 3 }])) });
   put("cf.playlists", [{ id: "my-real", name: "Real", art: "", tracks: real }, { id: "my-tap", name: "Tap", art: "", tracks: tracks.filter(t => !window.PLAIN || t.id !== "dz_1") }]);

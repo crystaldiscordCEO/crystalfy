@@ -131,17 +131,31 @@ final class TapTests: XCTestCase {
     sleep(3)
   }
 
+  func picture(_ name: String) {
+    try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/after-\(name).png"))
+  }
+
   func testTaps() {
     continueAfterFailure = true
     if open() {
-      order(member)
+      order("Crystal.ui.navigate('home'), 'home'")
+      sleep(6)
+      note("CASE the first tap of the visit is the wave")
+      press("wavespot")
+      sleep(20)
+      picture("wave")
+      note("CASE two skips")
+      press("skipspot")
+      sleep(9)
+      press("skipspot")
+      sleep(9)
+      note("CASE a heart in the list")
+      press("wavelike")
       sleep(4)
-      for file in ["a", "b", "c", "d"] { trial("as it is", file) }
-      for kinds in ["audio/mpeg,audio/mp4,audio/x-m4a,audio/m4a,audio/aac", ".mp3,.m4a,audio/*", "audio/*", ".mp3,.m4a", ""] {
-        order("window.chooser ||= document.querySelector('body > input[accept^=\".mp3\"]'), chooser.accept = '\(kinds)', 'accept [' + chooser.accept + ']'")
-        sleep(2)
-        trial("[\(kinds)]", "b")
-      }
+      picture("list")
+      note("CASE the next song by itself")
+      order("Crystal.player.seek((Crystal.audio.duration || 60) - 5), 'near the end'")
+      sleep(18)
     }
     note("done")
   }
