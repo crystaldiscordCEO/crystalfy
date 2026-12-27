@@ -43,7 +43,7 @@ const make = (count, server = null) => {
     const { play } = JSON.parse(init.body);
     asked.push(play);
     const { status = 200, ...body } = await server(play);
-    return { ok: status === 200, json: async () => body };
+    return { ok: status === 200, status, json: async () => body };
   };
 
   const Widget = frame => {
@@ -360,6 +360,18 @@ test("when the server is out of addresses, songs play in their windows as before
   world.pass(91);
   await world.song(8);
   assert.deepEqual(world.asked, ["1", "9"]);
+});
+
+test("a server that does not give addresses yet is asked only once", async () => {
+  const world = make(10, () => ({ status: 400, error: "question" }));
+  await world.tap();
+  await world.song(0);
+  assert.equal(world.ask.hidden, false);
+  await world.tap(() => world.ask.press());
+  assert.deepEqual(world.playing(), [1]);
+  world.pass(3600);
+  await world.song(8);
+  assert.deepEqual(world.asked, ["1"]);
 });
 
 test("a short break of the network does not stop the songs", async () => {
