@@ -1743,6 +1743,8 @@ CRYSTALFY_LANG.learn({
 
     "Язык": "Language",
     "Меню и кнопки. Песни, тексты и сообщения остаются как есть": "Menus and buttons. Songs, lyrics and messages stay as they are",
+    "Песня играет с первого нажатия": "Songs play from the first tap",
+    "На iPhone больше не нужно открывать песню и нажимать «Играть» второй раз": "On iPhone you no longer have to open a song and press “Play” a second time",
     "Лишнее из плейлиста одним нажатием": "Clean up a playlist in one click",
     "Корзина рядом с песней убирает ее из плейлиста. Если поспешил, внизу есть кнопка «Вернуть»": "The bin next to a song removes it from the playlist. If that was too quick, there is a “Restore” button below",
     "Crystalfy на английском": "Crystalfy in English",
