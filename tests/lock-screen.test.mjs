@@ -14,7 +14,7 @@ const make = ({ platform = "ios", engine = "soundcloud", app = false } = {}) => 
 
   class Audio {
     constructor(src) {
-      Object.assign(this, { src, loop: false, paused: true, readyState: 0, starts: 0, touched: 0, order: 0, duration: 10, at: 0, turning: 0, seeks: 0, error: null, on: [] });
+      Object.assign(this, { src, loop: false, paused: true, free: false, readyState: 0, starts: 0, touched: 0, order: 0, duration: 10, at: 0, turning: 0, seeks: 0, error: null, on: [] });
       world.sounds.push(this);
     }
     addEventListener(name, fn) { this.on.push({ name, fn }); }
@@ -32,11 +32,16 @@ const make = ({ platform = "ios", engine = "soundcloud", app = false } = {}) => 
       this.seeks++;
       world.timers.push({ fn: () => { this.seeks--; if (this.turning === turn) this.turning = 0; this.tell("seeked"); }, at: world.now + 50 });
     }
-    load() { Object.assign(this, { readyState: 4, error: null, paused: true, at: 0, turning: 0, duration: 10 }); }
+    load() {
+      this.free ||= world.now < world.trusted;
+      Object.assign(this, { readyState: 4, error: null, paused: true, at: 0, turning: 0, duration: 10 });
+    }
     fail() { Object.assign(this, { error: { code: 2 } }); this.tell("error"); }
     lose() { Object.assign(this, { duration: 8e-6, at: 8e-6 }); }
     async play() {
       this.starts++;
+      this.free ||= world.now < world.trusted;
+      if (!this.free) throw new Error("not allowed");
       if (!this.readyState || this.error) throw new Error("nothing to play");
       this.touch();
       if (!this.paused) return;
@@ -153,6 +158,30 @@ test("the silent sound is longer than the wait after a pause", () => {
   const seconds = bytes.readUInt32BE(head + 16) / bytes.readUInt32BE(head + 12);
   const [, minutes] = fs.readFileSync(file, "utf8").match(/AWAKE = (\d+) \* 60000/);
   assert.ok(seconds > minutes * 60);
+});
+
+test("a song that starts long after the first tap gets its silent sound too", () => {
+  const world = make();
+  world.sounds.forEach(x => x.load());
+  world.pass(5000);
+  world.tap();
+  world.pass(6000);
+  world.play();
+  world.pass(1000);
+  assert.equal(world.hush.paused, false);
+  world.pause();
+  world.pass(9 * 60000);
+  assert.equal(world.awake(), true);
+});
+
+test("a tap does not start the silent sounds over", () => {
+  const world = make();
+  world.tap();
+  world.play();
+  world.pass(4000);
+  world.tap();
+  world.pass(1000);
+  assert.ok(world.hush.currentTime > 4);
 });
 
 test("after every tap the lock screen goes back to the song that plays", () => {

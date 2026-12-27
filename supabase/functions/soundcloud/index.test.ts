@@ -296,3 +296,113 @@ Deno.test("one address can not spend the whole limit", async () => {
   assert.equal(it.searches.length, 60);
   assert.equal((await ask({ q: "abc" }, { ip: "10.0.0.8" })).status, 200);
 });
+
+Deno.test("gives a phone the address of the whole song in the best sound", async () => {
+  const it = world();
+  const ask = await boot();
+  const res = await ask({ play: "77" });
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, { url: it.leads });
+  assert.deepEqual(it.streamed, ["GET /tracks/soundcloud:tracks:77/streams", "HEAD /tracks/soundcloud:tracks:77/streams/aac/hls"]);
+});
+
+Deno.test("takes the older format when the best one is not made yet", async () => {
+  const it = world();
+  delete it.streams.hls_aac_160_url;
+  const ask = await boot();
+  assert.equal((await ask({ play: "77" })).body.url, it.leads);
+  assert.equal(it.streamed[1], "HEAD /tracks/soundcloud:tracks:77/streams/mp3/hls");
+});
+
+Deno.test("a song with only a cut of it has no address", async () => {
+  const it = world();
+  it.streams = { preview_mp3_128_url: it.streams.preview_mp3_128_url };
+  const ask = await boot();
+  assert.deepEqual((await ask({ play: "77" })).body, { url: null });
+  assert.equal(it.streamed.length, 1);
+});
+
+Deno.test("a deleted or closed song has no address", async () => {
+  const it = world();
+  const ask = await boot();
+  for (const status of [403, 404]) {
+    it.streamStatus = status;
+    const res = await ask({ play: "77" });
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body, { url: null });
+  }
+});
+
+Deno.test("the token goes only to SoundCloud and never comes back in the address", async () => {
+  const it = world();
+  const ask = await boot();
+  it.streams = { hls_aac_160_url: "https://evil.test/tracks/1/hls" };
+  assert.deepEqual((await ask({ play: "77" })).body, { url: null });
+  it.streams = { hls_aac_160_url: it.leads };
+  assert.deepEqual((await ask({ play: "77" })).body, { url: it.leads });
+  it.streams = { hls_aac_160_url: "https://api.soundcloud.com/tracks/soundcloud:tracks:77/streams/aac/hls" };
+  it.leads = "https://evil.test/playlist.m3u8";
+  assert.deepEqual((await ask({ play: "77" })).body, { url: null });
+  it.leads = "https://evil.test/?a=https://x.sndcdn.com/";
+  assert.deepEqual((await ask({ play: "77" })).body, { url: null });
+});
+
+Deno.test("the spent limit of songs leaves the search alone", async () => {
+  const it = world();
+  it.streamStatus = 429;
+  it.streamHeaders = { "Retry-After": "900" };
+  const ask = await boot();
+  const res = await ask({ play: "77" });
+  assert.equal(res.status, 429);
+  assert.deepEqual(res.body, { error: "busy", wait: 900 });
+  assert.equal((await ask({ play: "78" })).status, 429);
+  assert.equal(it.streamed.length, 1);
+  assert.equal((await ask({ q: "abc" })).status, 200);
+});
+
+Deno.test("the spent limit of searches leaves the songs alone", async () => {
+  const it = world();
+  it.searchStatus = 429;
+  const ask = await boot();
+  assert.equal((await ask({ q: "abc" })).status, 429);
+  assert.equal((await ask({ play: "77" })).status, 200);
+});
+
+Deno.test("a refused song spends no new tokens and leaves the search alone", async () => {
+  const it = world();
+  it.streamStatus = 401;
+  const ask = await boot();
+  assert.equal((await ask({ q: "abc" })).status, 200);
+  assert.deepEqual([(await ask({ play: "77" })).status, (await ask({ play: "78" })).status], [502, 502]);
+  assert.equal(it.streamed.length, 1);
+  assert.equal(it.logins.length, 1);
+  assert.equal((await ask({ q: "abd" })).status, 200);
+});
+
+Deno.test("a failure of SoundCloud on a song is its own error", async () => {
+  const it = world();
+  it.streamStatus = 500;
+  const ask = await boot();
+  const res = await ask({ play: "77" });
+  assert.equal(res.status, 502);
+  assert.equal(res.body.error, "down");
+});
+
+Deno.test("a song to play is only a number", async () => {
+  const it = world();
+  const ask = await boot();
+  for (const play of ["1/../../me", "77?x=1", "abc", "", "9".repeat(21), 77]) assert.equal((await ask({ play })).status, 400);
+  assert.equal(it.streamed.length + it.logins.length, 0);
+});
+
+Deno.test("one address can not spend the songs of everyone", async () => {
+  const it = world();
+  const ask = await boot();
+  const all = [];
+  for (let i = 0; i < 21; i++) all.push(await ask({ play: "77" }, { ip: "10.0.0.9" }));
+  assert.equal(all.filter(x => x.status === 200).length, 20);
+  assert.equal(all[20].status, 429);
+  assert.equal(it.streamed.length, 40);
+  assert.equal((await ask({ q: "abc" }, { ip: "10.0.0.9" })).status, 200);
+  assert.equal((await ask({ play: "77" }, { ip: "10.0.0.8" })).status, 200);
+});

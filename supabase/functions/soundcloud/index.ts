@@ -14,11 +14,13 @@ type Sound = {
 
 const SEARCH = "https://api.soundcloud.com/tracks";
 const LOGIN = "https://secure.soundcloud.com/oauth/token";
+const SOUND = /^https:\/\/[\w-]+(\.[\w-]+)*\.(sndcdn\.com|soundcloud\.cloud)\//;
 const FIXED = { access: "playable", limit: "200", linked_partitioning: "true" };
 const PRIVATE = ["client_id", "client_secret", "oauth_token"];
 const SPARE = 120_000;
 const PAUSE = 60;
-const PER_MINUTE = 60;
+const LONG_PAUSE = 600;
+const PER_MINUTE = { search: 60, play: 20 };
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "apikey, authorization, content-type, x-client-info",
@@ -37,12 +39,19 @@ const keysOf = (name: string): string[] => Object.values(JSON.parse(env(name) ||
 const reply = (status: number, body: unknown) => Response.json(body, { status, headers: CORS });
 const secondsTo = (time: number) => Math.ceil((time - Date.now()) / 1000);
 
-let halted = { until: 0, status: 0, reason: "" };
-const halt = (status: number, reason: string, wait: number) => {
-  halted = { until: Date.now() + wait * 1000, status, reason };
+type Work = "search" | "play";
+const halted = new Map<Work | "login", { until: number; status: number; reason: string }>();
+const halt = (what: Work | "login", status: number, reason: string, wait: number) => {
+  halted.set(what, { until: Date.now() + wait * 1000, status, reason });
   return new Refusal(status, reason, wait);
 };
-const busy = (r: Response) => halt(429, "busy", Math.min(3600, Number(r.headers.get("Retry-After")) || PAUSE));
+const busy = (what: Work | "login", r: Response) => halt(what, 429, "busy", Math.min(3600, Number(r.headers.get("Retry-After")) || PAUSE));
+const rested = (work: Work) => {
+  for (const what of ["login", work] as const) {
+    const stop = halted.get(what);
+    if (stop && stop.until > Date.now()) throw new Refusal(stop.status, stop.reason, secondsTo(stop.until));
+  }
+};
 
 const table = (query: string, init: RequestInit = {}) =>
   fetch(`${env("SUPABASE_URL")}/rest/v1/soundcloud_token?${query}`, {
@@ -59,7 +68,7 @@ const savedToken = async (): Promise<Token | null> => {
 
 const login = async (form: Record<string, string>, headers: Record<string, string> = {}): Promise<Token | null> => {
   const r = await fetch(LOGIN, { method: "POST", headers: { Accept: "application/json; charset=utf-8", ...headers }, body: new URLSearchParams(form), signal: AbortSignal.timeout(10_000) });
-  if (r.status === 429) throw busy(r);
+  if (r.status === 429) throw busy("login", r);
   const got = r.ok ? await r.json() : null;
   if (!got?.access_token) {
     console.error("soundcloud login", form.grant_type, r.status);
@@ -84,7 +93,7 @@ const renew = async (refused?: string): Promise<Token> => {
     if (next) return next;
   }
   const next = await login({ grant_type: "client_credentials" }, { Authorization: "Basic " + btoa(`${client_id}:${client_secret}`) });
-  if (!next) throw halt(502, "rejected", PAUSE);
+  if (!next) throw halt("login", 502, "rejected", PAUSE);
   return next;
 };
 
@@ -97,14 +106,16 @@ const tokenFor = async (refused?: string) => {
   return token = await renewing;
 };
 
+const send = (url: string, { access_token }: Token, init: RequestInit = {}) =>
+  fetch(url, { ...init, headers: { Authorization: "OAuth " + access_token, Accept: "application/json; charset=utf-8" }, signal: AbortSignal.timeout(12_000) });
+
 const search = async (question: string) => {
-  if (halted.until > Date.now()) throw new Refusal(halted.status, halted.reason, secondsTo(halted.until));
-  const ask = ({ access_token }: Token) => fetch(SEARCH + question, { headers: { Authorization: "OAuth " + access_token, Accept: "application/json; charset=utf-8" }, signal: AbortSignal.timeout(12_000) });
+  rested("search");
   const first = await tokenFor();
-  let r = await ask(first);
-  if (r.status === 401) r = await ask(await tokenFor(first.access_token));
-  if (r.status === 401) throw halt(502, "rejected", PAUSE);
-  if (r.status === 429) throw busy(r);
+  let r = await send(SEARCH + question, first);
+  if (r.status === 401) r = await send(SEARCH + question, await tokenFor(first.access_token));
+  if (r.status === 401) throw halt("search", 502, "rejected", PAUSE);
+  if (r.status === 429) throw busy("search", r);
   if (r.status === 404) return {};
   if (!r.ok) {
     console.error("soundcloud search", r.status);
@@ -113,19 +124,44 @@ const search = async (question: string) => {
   return await r.json();
 };
 
+const soundOf = async (id: string): Promise<string | null> => {
+  rested("play");
+  const token = await tokenFor();
+  const ask = async (url: string, init?: RequestInit) => {
+    const r = await send(url, token, init);
+    if (r.status === 429) throw busy("play", r);
+    if (r.status === 401) throw halt("play", 502, "rejected", LONG_PAUSE);
+    return r;
+  };
+  const list = await ask(`${SEARCH}/soundcloud:tracks:${id}/streams`);
+  if (list.status === 403 || list.status === 404) return null;
+  if (!list.ok) {
+    console.error("soundcloud streams", list.status);
+    throw new Refusal(502, "down");
+  }
+  const { hls_aac_160_url, hls_mp3_128_url } = await list.json();
+  const url = String(hls_aac_160_url ?? hls_mp3_128_url ?? "");
+  const to = url.startsWith(SEARCH + "/") ? (await ask(url, { method: "HEAD", redirect: "manual" })).headers.get("Location") ?? "" : url;
+  return SOUND.test(to) ? to : null;
+};
+
 const visits = new Map<string, { until: number; count: number }>();
-const admit = (who: string) => {
+const admit = (work: Work, req: Request) => {
+  const who = work + (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
   const seen = visits.get(who);
   if (seen && seen.until > Date.now()) {
-    if (++seen.count > PER_MINUTE) throw new Refusal(429, "busy", secondsTo(seen.until));
+    if (++seen.count > PER_MINUTE[work]) throw new Refusal(429, "busy", secondsTo(seen.until));
     return;
   }
   if (visits.size > 5000) visits.clear();
   visits.set(who, { until: Date.now() + 60_000, count: 1 });
 };
 
-const questionOf = (body: { q?: unknown; next?: unknown; like?: unknown } | null) => {
-  if (typeof body?.like === "string" && /^\d{1,20}$/.test(body.like)) return `/soundcloud:tracks:${body.like}/related?${new URLSearchParams({ ...FIXED, limit: "50" })}`;
+type Body = { q?: unknown; next?: unknown; like?: unknown; play?: unknown } | null;
+const songOf = (x: unknown) => typeof x === "string" && /^\d{1,20}$/.test(x) ? x : null;
+
+const questionOf = (body: Body) => {
+  if (songOf(body?.like)) return `/soundcloud:tracks:${body?.like}/related?${new URLSearchParams({ ...FIXED, limit: "50" })}`;
   const q = typeof body?.q === "string" ? body.q.trim() : "";
   const next = typeof body?.next === "string" ? body.next : "";
   if (!q && !next || q.length > 200 || next.length > 2000) throw new Refusal(400, "question");
@@ -159,9 +195,12 @@ Deno.serve(async req => {
   try {
     if (req.method !== "POST") throw new Refusal(405, "method");
     if (!keysOf("SUPABASE_PUBLISHABLE_KEYS").includes(req.headers.get("apikey") ?? "")) throw new Refusal(401, "app");
-    const question = questionOf(await req.json().catch(() => null));
+    const body: Body = await req.json().catch(() => null);
+    const song = songOf(body?.play);
+    const question = song ? "" : questionOf(body);
     if (!env("SOUNDCLOUD_CLIENT_ID") || !env("SOUNDCLOUD_CLIENT_SECRET")) throw new Refusal(503, "keys");
-    admit((req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim());
+    admit(song ? "play" : "search", req);
+    if (song) return reply(200, { url: await soundOf(song) });
     const found = await search(question);
     return reply(200, { tracks: (found.collection ?? []).map(brief), next: cursorOf(found.next_href) });
   } catch (e) {
