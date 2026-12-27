@@ -195,7 +195,19 @@ test("a like on one device and a removal on the other both count", async () => {
   for (const device of [pc, phone]) assert.deepEqual(device.get("likedIds"), [2, 3]);
 });
 
-test("without Plus only likes and playlists leave the device", async () => {
+test("taste follows the account without Plus", async () => {
+  const server = makeServer();
+  const key = "plugin.taste.profile";
+  const taste = artists => ({ done: true, genres: {}, artists });
+  const pc = makeDevice(server, { library: { ...LIBRARY, [key]: taste({ a: 8 }), "plugin.wave.banned": ["x"] } });
+  await pc.signIn("asd");
+  const phone = makeDevice(server);
+  await phone.signIn("asd");
+  assert.equal(phone.get(key).artists.a, 8);
+  assert.deepEqual(phone.get("plugin.wave.banned"), ["x"]);
+});
+
+test("without Plus only likes, playlists and taste leave the device", async () => {
   const server = makeServer();
   const pc = makeDevice(server, { library: { ...LIBRARY, "plugin.stats.data": { tracks: {}, artists: { a: 5 }, days: {} } } });
   await pc.signIn("asd");

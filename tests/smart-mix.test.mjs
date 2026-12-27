@@ -72,7 +72,7 @@ test("songs of one performer do not come in a row", () => {
 });
 
 test("the performer is read from the title of a reupload", () => {
-  assert.deepEqual(plain(nameOf(song("miraj", "Playboi Carti - Magnolia (Official Audio)"))), { who: "playboi carti", title: "Magnolia", plain: "magnolia", key: "playboi carti|magnolia", altered: false });
+  assert.deepEqual(plain(nameOf(song("miraj", "Playboi Carti - Magnolia (Official Audio)"))), { who: "playboi carti", performer: "Playboi Carti", title: "Magnolia", plain: "magnolia", key: "playboi carti|magnolia", altered: false });
   assert.equal(nameOf(song("Playboi Carti", "Magnolia")).key, "playboi carti|magnolia");
   assert.equal(nameOf(song("Queen", "Killer Queen - Remastered 2011", { source: "deezer" })).key, "queen|killer queen");
   assert.equal(nameOf(song("PHARAOH", "Лаллипап (feat. Mnogoznaal)")).key, "pharaoh|лаллипап");
