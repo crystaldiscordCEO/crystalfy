@@ -146,6 +146,18 @@ test("history is sorted by time and has a limit", () => {
   assert.equal(ids(go(null, { [key]: [h(1), h(2)] }, { [key]: [h(3)] })[key]), "1 2 3");
 });
 
+test("taste learned on two devices adds up, a reset and a broken value are respected", () => {
+  const key = "plugin.taste.profile";
+  const taste = (artists, genres = { rock: 10 }) => ({ done: true, created: 1, updated: 1, genres, artists });
+  const base = { [key]: taste({ a: 5, b: 5, old: 2 }) };
+  const out = go(base, { [key]: taste({ a: 9, b: 5 }) }, { [key]: taste({ a: 6, b: 1, old: 2, c: 3 }) })[key];
+  assert.deepEqual(out.artists, { a: 10, b: 1, c: 3 });
+  assert.equal(out.genres.rock, 10);
+  assert.equal(go(base, { [key]: null }, { [key]: taste({ a: 6 }) })[key], null);
+  assert.deepEqual(go(null, { [key]: "x" }, { [key]: taste({ a: 6 }) })[key].artists, { a: 6 });
+  assert.deepEqual(go(null, { [key]: taste({ a: 6, b: -8 }) }, { [key]: taste({ a: 4, b: 2 }) }, { copy: true })[key].artists, { a: 6, b: -8 });
+});
+
 test("plugin switches and trash merge by name", () => {
   const out = go({ "plugins.enabled": { a: true, b: true }, "plugin.trash.data": { songs: { x: "X" }, artists: {} } },
     { "plugins.enabled": { a: false, b: true }, "plugin.trash.data": { songs: {}, artists: { z: "Z" } } },
