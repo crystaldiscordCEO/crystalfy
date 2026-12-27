@@ -532,7 +532,7 @@ body.eco .lyrics p.active { color: var(--lit); background: none; }
 .rec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .rec-head h3 { margin: 0; }
 .rec-head small { color: var(--muted); }
-.rec-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: 168px; gap: 14px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
+.rec-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: 168px; gap: 14px; overflow-x: auto; margin-top: -6px; padding: 6px 0 8px; scroll-snap-type: x proximity; }
 .rec-scroll .card { scroll-snap-align: start; }
 .rec-skel { padding-top: calc(100% + 50px); border-radius: 18px; background: linear-gradient(90deg, var(--surface), var(--surface-2), var(--surface)); background-size: 200% 100%; animation: skel 1.4s linear infinite; }
 @keyframes skel { to { background-position: -200% 0; } }
