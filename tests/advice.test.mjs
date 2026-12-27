@@ -18,8 +18,9 @@ const world = async ({ kept = null, file = FILE, away = false } = {}) => {
   card.setAttribute = (name, value) => { card[name] = value; };
   card.remove = () => {};
   let plugin = null;
+  const places = new Map();
   const api = {
-    ui: { css() {}, esc: x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;"), fmt: s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` },
+    ui: { $: name => places.get(name), css() {}, esc: x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;"), fmt: s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` },
     lib: { byId: () => null, makeTrack: t => ({ ...t, cover: { tile: `url(${t.art})` } }) },
     storage: { get: (key, fallback) => saved[key] ?? fallback, set: (key, value) => { saved[key] = value; } },
     player: { current: () => state.current, playList: (list, at) => { played.push(list[at]); }, toggle: () => played.push("toggle") },
@@ -36,11 +37,11 @@ const world = async ({ kept = null, file = FILE, away = false } = {}) => {
       if (away) throw new Error("no internet");
       return { ok: true, json: async () => file };
     },
-    console: { warn() {} }, queueMicrotask, Date
+    console: { warn() {} }, Date
   });
   plugin.start(api);
   await later();
-  return { card, played, saved, asked, on, state, press: () => card.listeners.click() };
+  return { card, places, played, saved, asked, on, state, press: () => card.listeners.click() };
 };
 
 test("the file in the repository puts the song on the home page", async () => {
@@ -89,15 +90,10 @@ test("a strange file can not put its own code on the page", async () => {
   assert.equal((await world({ file: { song: { ...FILE.song, ref: "1&x=2" } } })).card.hidden, true);
 });
 
-test("the card stands above the song of the day and the recommendations", async () => {
+test("the card stands at the top of the home page under the wave", async () => {
   const w = await world();
-  const order = [];
-  const hero = { before: x => order.push(["hero", x]) };
-  w.on.home({ parentNode: { querySelector: () => hero }, before: x => order.push(["list", x]) });
-  await later();
-  assert.equal(order[0][0], "hero");
-  w.on.home({ parentNode: { querySelector: () => null }, before: x => order.push(["list", x]) });
-  await later();
-  assert.equal(order[1][0], "list");
-  assert.equal(order[1][1], w.card);
+  const top = ["wave"];
+  w.places.set("#homeTop", { append: x => top.push(x) });
+  w.on.home();
+  assert.deepEqual(top, ["wave", w.card]);
 });
