@@ -6,7 +6,7 @@ import vm from "node:vm";
 const Crystal = { lib: { untwin: s => s }, store: { get: (k, d) => d, set() {} }, events: { on() {} } };
 const box = vm.createContext({ Crystal, setTimeout, clearTimeout });
 ["artists.js", "smart-mix.js", "my-wave.js"].forEach(name => vm.runInContext(fs.readFileSync(new URL(`../app/js/${name}`, import.meta.url), "utf8"), box));
-const { learn, session, seedsOf, choose, favorites, blend, spread, prepare, narrow, speaks } = Crystal.myWave;
+const { learn, session, seedsOf, choose, favorites, blend, spread, prepare, lineUp, narrow, speaks } = Crystal.myWave;
 
 const song = (artist, n, more) => ({ id: `${artist}${n}`, title: `${artist} song ${n}`, artist, duration: 200, source: "deezer", ...more });
 const some = (artist, n) => Array.from({ length: n }, (_, i) => song(artist, i));
@@ -139,4 +139,15 @@ test("a wave from a song is built around that song and does not repeat it", () =
   assert.ok(seeds.length >= 3);
   assert.ok(seeds.every(s => (s.value.artist || s.value) === "Home"));
   assert.equal(pickFrom([[home, song("Other", 1)]], taste, { now }), "Other1");
+});
+
+test("a full batch settles in its own order: heard songs do not come back, older ones stay in front or behind", () => {
+  const batch = some("New", 4).map(track => ({ track, why: "song|A" }));
+  const loved = some("Loved", 2);
+  const names = list => [...list].map(t => t.id).join(" ");
+  const heard = [loved[0].id, batch[0].track.id];
+  const waiting = [batch[2].track, loved[1], batch[1].track];
+  assert.equal(names(lineUp(batch, { after: waiting, heard })), "New1 New2 New3 Loved1");
+  assert.equal(names(lineUp(batch, { before: waiting, heard })), "Loved1 New1 New2 New3");
+  assert.equal(names(lineUp([], { before: loved })), "Loved0 Loved1");
 });

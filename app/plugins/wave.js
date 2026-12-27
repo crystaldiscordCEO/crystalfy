@@ -43,7 +43,7 @@ Crystal.plugin({
     const tongue = () => api.storage.get("tongue", "any");
     const mood = () => api.storage.get("mood", "mix");
     const picks = Crystal.picks;
-    const { learn, session, seedsOf, choose, favorites, blend, spread, prepare, narrow, speaks, draw: sample, whoOf } = Crystal.myWave;
+    const { learn, session, seedsOf, choose, favorites, blend, spread, prepare, lineUp, narrow, speaks, draw: sample, whoOf } = Crystal.myWave;
     const { nameOf } = Crystal.mixing;
     const { norm, lead } = Crystal.artists;
     const whys = new Map();
@@ -191,9 +191,32 @@ Crystal.plugin({
       return spread(blend(fresh, lovedOnes(scene), mood()), upcoming().slice(-2)).map(({ track, why }) => ({ track: own(track), why }));
     };
 
+    let ours = false;
+    const playOwn = (list, i) => {
+      ours = true;
+      const job = api.player.playList(list, i, { mix: "off" });
+      ours = false;
+      return job;
+    };
+
     const upcoming = () => {
       const { ids, index } = api.player.queue();
       return ids.slice(index + 1).filter(id => whys.has(id)).map(id => api.lib.byId(id)).filter(Boolean);
+    };
+
+    const join = x => {
+      if (api.player.queue().ids.includes(x.track.id) || now.unfit(x.track, x.why)) return;
+      whys.set(x.track.id, x.why);
+      api.player.enqueue([x.track]);
+      paint();
+    };
+
+    const settle = (list, place) => {
+      const { ids, index } = api.player.queue();
+      const line = lineUp(list.filter(x => !now.unfit(x.track, x.why)), { [place]: upcoming(), heard: ids.slice(0, index + 1) });
+      list.forEach(x => { if (line.includes(x.track)) whys.set(x.track.id, x.why); });
+      api.player.dequeue(line.map(t => t.id));
+      api.player.enqueue(line);
     };
 
     const refill = async () => {
@@ -202,13 +225,8 @@ Crystal.plugin({
       const going = () => mine === now && filling === job && active;
       const job = candidates().then(async list => {
         if (!going()) return;
-        const whole = await prepare(list, findWhole, { want: BATCH, going });
-        if (!going()) return;
-        list = whole.deaf ? list.slice(0, BATCH) : whole.list;
-        const queued = new Set(api.player.queue().ids);
-        list = list.filter(x => !queued.has(x.track.id) && !now.unfit(x.track, x.why));
-        list.forEach(x => whys.set(x.track.id, x.why));
-        api.player.enqueue(list.map(x => x.track));
+        const whole = await prepare(list, findWhole, { want: BATCH, going, ready: x => { if (going()) join(x); } });
+        if (going()) settle(whole.deaf ? list.slice(0, BATCH) : whole.list, "before");
       }).catch(e => console.warn("[wave]", e.message)).finally(() => {
         if (filling === job) filling = null;
         paint();
@@ -248,29 +266,30 @@ Crystal.plugin({
           return;
         }
         loading = false;
-        opening = api.player.playList([x.track], 0, { mix: "off" });
+        opening = playOwn([x.track], 0);
         paint();
+      };
+      const other = x => nameOf(x.track).key !== nameOf(opened.track).key;
+      const follow = x => {
+        if (!opened) open(x);
+        else if (going() && active && other(x)) join(x);
       };
       if (stays) open({ track: home, why: "home|" });
       paint();
       let job = null;
       try {
         const scene = around();
-        const soon = prepare(lovedOnes(scene).slice(0, OPENERS[mood()] || 0).map(x => ({ ...x, track: own(x.track) })), findWhole, { want: 1, going, ready: open });
+        const soon = prepare(lovedOnes(scene).slice(0, OPENERS[mood()] || 0).map(x => ({ ...x, track: own(x.track) })), findWhole, { going, ready: follow });
         job = filling = candidates(scene).then(async list => {
           if (!going()) return;
-          const whole = await prepare(list, findWhole, { want: BATCH, going, ready: open });
+          const whole = await prepare(list, findWhole, { want: BATCH, going, ready: follow });
           await soon;
           if (!going()) return;
           list = whole.deaf ? list.slice(0, BATCH) : whole.list;
           if (!opened && list.length) open(list[0]);
           if (!opened) { api.ui.toast("Не нашлось треков. Добавь источник или проверь интернет"); return; }
           if (!active) return;
-          const queued = new Set(api.player.queue().ids);
-          const first = nameOf(opened.track).key;
-          const more = list.filter(x => x !== opened && nameOf(x.track).key !== first && !queued.has(x.track.id) && !now.unfit(x.track, x.why));
-          more.forEach(x => whys.set(x.track.id, x.why));
-          api.player.enqueue(more.map(x => x.track));
+          settle(list.filter(other), "after");
         });
         await job;
         await opening;
@@ -424,6 +443,11 @@ Crystal.plugin({
       }
       paint();
     });
+    api.on("list", () => {
+      if (ours) return;
+      whys.clear();
+      now = session();
+    });
     api.on("play", paint);
     api.on("pause", paint);
     api.on("matched", paint);
@@ -488,7 +512,7 @@ Crystal.plugin({
       if (go) {
         const list = upcoming();
         const i = list.findIndex(t => t.id === go.dataset.waveGo);
-        if (i >= 0) api.player.playList(list, i, { mix: "off" });
+        if (i >= 0) playOwn(list, i);
       }
     };
     const onInput = e => {
