@@ -1,7 +1,7 @@
 {
-  "version": "1.2.8",
-  "notes": "Лишние песни убираются из плейлиста одним нажатием, и их можно вернуть",
-  "size": 5515264,
-  "sha256": "15c9d6d760f1e9f2a54421ec16176c6f50a98671846ad3367d0b11cbdda8f42b",
-  "signature": "53acd8ed90ea14bd3600b6addefb2323e3bbbb8650ddf5afbf4d7627cc908e452cac6609c8f60dfc2bdb699300680bf44f28aad210c83229cec620e9d1f91403"
+  "version": "1.3.0",
+  "notes": "Новая главная: миксы под твой вкус, альбомы и плейлисты других слушателей. Свой плейлист можно показать всем",
+  "size": 5557760,
+  "sha256": "c3e9247ab0d541d1cfa23378915d6beb98365bdb4e1ed221e3eb83fb87846ff9",
+  "signature": "53cbaf2ec5900c0e85b0059cb9ab5989b206f4fb4b43c1ab5c7c467b5d11d96600921b4b8dcbf217af1d9917c960ac4c3f7b1992e91b504d3ca156a8f60e1d0d"
 }
