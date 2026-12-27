@@ -52,7 +52,7 @@ final class TapTests: XCTestCase {
   }
 
   func press(_ name: String) {
-    order("spots()")
+    order("spots('\(name)')")
     sleep(2)
     let at = send("last?\(name)").1.split(separator: " ").compactMap { Double($0) }
     guard at.count == 2 else { note("no place for \(name)"); return }
@@ -125,6 +125,27 @@ final class TapTests: XCTestCase {
 
   func testTaps() {
     continueAfterFailure = true
+    note("CASE quiz")
+    if open() {
+      order("Crystal.ui.navigate('page', 'games'), 'games'")
+      sleep(4)
+      press("quizspot")
+      sleep(42)
+      note("CASE battle")
+      order("document.querySelector('[data-quit]')?.click(), 'quit'")
+      sleep(2)
+      press("cupspot")
+      sleep(3)
+      press("hearspot")
+      sleep(9)
+      note("CASE save")
+      order("Crystal.ui.navigate('page', 'crystals'), 'crystals'")
+      sleep(4)
+      press("savespot")
+      sleep(7)
+      tell("save")
+      try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/after-save.png"))
+    }
     note("CASE real picker")
     if open() {
       order(member)

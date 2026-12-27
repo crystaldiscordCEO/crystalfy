@@ -64,7 +64,7 @@
   };
   setInterval(state, 1000);
   const lift = navigator.standalone ? screen.height - innerHeight : 0;
-  const spots = () => {
+  const spots = only => {
     const say = (name, el) => {
       const r = el.getBoundingClientRect();
       send(`${name} ${Math.round(r.left + r.width / 2)} ${Math.round(r.top + r.height / 2 + lift)}`);
@@ -72,11 +72,23 @@
     document.querySelectorAll("#view tr.row").forEach((row, i) => say(`row-${row.querySelector(".t-main b").textContent.split(" ")[0]}`, row.querySelector(".t-main b")));
     const ask = document.querySelector(".sc-ask");
     if (ask && !ask.hidden) say("askspot", ask);
+    const mark = (name, el) => { if (!el || only !== name) return; el.scrollIntoView({ block: "center" }); say(name, el); };
+    mark("quizspot", document.querySelector('[data-quiz="pop"]'));
+    mark("cupspot", [...document.querySelectorAll("[data-cup]")].find(b => b.textContent === "Real"));
+    mark("hearspot", document.querySelector("[data-hear]"));
+    mark("savespot", document.querySelector("[data-gem-save]"));
     const fresh = document.querySelector("[data-up-new]");
     if (fresh) say("newspot", fresh);
     if (Crystal.card.isOpen()) say("bigspot", document.querySelector(".fs-controls .play"));
   };
   window.spots = spots;
+  let game = "";
+  setInterval(() => {
+    const at = document.querySelector(".quiz-top span")?.textContent || document.querySelector(".duel-top span")?.innerText;
+    const now = at && `game ${at.replace(/\s+/g, " ")} | sound ${Crystal.games.snippet.busy()} | ${document.querySelector(".quiz-stage")?.className || document.querySelector("[data-hear]")?.textContent} | blocked ${!!document.querySelector("[data-sound]")}`;
+    if (now && now !== game) send(game = now);
+  }, 500);
+  ["visibilitychange", "pagehide"].forEach(name => document.addEventListener(name, () => send(`page ${name} ${document.visibilityState}`)));
   let done = "";
   setInterval(async () => {
     const order = await fetch("/order").then(r => r.text()).catch(() => "");
