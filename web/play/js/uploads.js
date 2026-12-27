@@ -118,7 +118,7 @@ Crystal.uploads = (() => {
     const bytes = new Uint8Array(await file.slice(0, 262144).arrayBuffer());
     const kind = kindOf(bytes);
     if (!kind) throw new Error("kind");
-    const seconds = Math.round(await lengthOf(file));
+    const seconds = Math.round(await lengthOf(new Blob([file], { type: KINDS[kind] })));
     if (!(seconds >= SHORTEST && seconds <= LONGEST)) throw new Error("long");
     const tags = tagsOf(bytes);
     const name = file.name.replace(/\.[^.]+$/, "").replace(/_/g, " ").trim();

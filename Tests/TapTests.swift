@@ -98,37 +98,42 @@ final class TapTests: XCTestCase {
     return false
   }
 
+  func answered(_ words: String, _ limit: Int) {
+    for _ in 0..<limit where !send("last?answer").1.contains(words) { sleep(1) }
+  }
+
   func pick(_ kind: String) {
     press("newspot")
-    sleep(6)
-    _ = choose(["Обзор", "Browse"])
-    let one = web.cells.matching(NSPredicate(format: "label CONTAINS[c] 'song' AND label CONTAINS[c] %@", kind)).firstMatch
-    note("cell \(kind) exists \(one.exists) hittable \(one.exists && one.isHittable) enabled \(one.exists && one.isEnabled) at \(one.exists ? "\(one.frame)" : "none")")
-    if one.exists { one.tap() }
+    let browse = web.buttons.matching(NSPredicate(format: "label IN {'Обзор', 'Browse'}")).firstMatch
+    note("browse \(browse.waitForExistence(timeout: 40))")
+    browse.tap()
+    let words = NSPredicate(format: "label BEGINSWITH[c] 'song' AND label CONTAINS[c] %@", kind)
+    let cell = web.cells.matching(words).firstMatch
+    note("cell \(kind) \(cell.waitForExistence(timeout: 40))")
+    let one = cell.exists ? cell : web.descendants(matching: .any).matching(words).firstMatch
+    guard one.exists else { tell("lost \(kind)"); return }
+    note("tap on \(one.elementType.rawValue) \(one.label) enabled \(one.isEnabled) at \(one.frame)")
+    one.tap()
     order("taken()")
-    sleep(5)
+    sleep(4)
     tell("after \(kind)")
-    let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-    shot.name = "after-\(kind)"
-    shot.lifetime = .keepAlways
-    add(shot)
     try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/after-\(kind).png"))
-    until("never", 22)
+    answered("CHOSEN", 30)
   }
 
   func testTaps() {
     continueAfterFailure = true
-    note("CASE kinds")
+    note("CASE files without a kind")
     if open() {
-      order("kinds()")
-      sleep(60)
-    }
-    for kind in ["mp3", "m4a"] {
-      note("CASE real picker \(kind)")
-      if open() {
-        order(member)
-        sleep(4)
+      order(member)
+      sleep(4)
+      order(files)
+      answered("FILES", 45)
+      for kind in ["m4a", "mp3"] {
+        note("CASE real picker \(kind)")
         pick(kind)
+        order("document.querySelector('.up-form [data-x]')?.click()")
+        sleep(3)
       }
     }
     note("done")
