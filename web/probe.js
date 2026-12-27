@@ -3,6 +3,10 @@
   addEventListener("error", e => send(`error ${e.message} ${e.filename}:${e.lineno}`));
   addEventListener("unhandledrejection", e => send(`refused ${e.reason?.name} ${e.reason?.message}`));
   addEventListener("click", e => send(`click ${Math.round(e.clientX)} ${Math.round(e.clientY)} trusted=${e.isTrusted} on ${e.target.closest("tr.row, button, a")?.className || e.target.tagName}`), true);
+  ["touchstart", "touchend", "touchcancel", "pointercancel", "mousemove"].forEach(name => addEventListener(name, e => {
+    const at = e.changedTouches?.[0] || e;
+    send(`finger ${name} ${Math.round(at.clientX)} ${Math.round(at.clientY)} on ${e.target.closest?.("tr.row, button, a")?.className || e.target.tagName}`);
+  }, { capture: true, passive: true }));
   const { play } = HTMLMediaElement.prototype;
   HTMLMediaElement.prototype.play = function () {
     const what = (this.src || this.currentSrc || "nothing").split("?")[0].split("/").filter((part, i, all) => i === 2 || i === all.length - 1).join(" ... ").slice(0, 80);

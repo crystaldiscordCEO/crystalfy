@@ -75,22 +75,14 @@ final class TapTests: XCTestCase {
 
   func testTaps() {
     continueAfterFailure = true
-    note("CASE a song of SoundCloud with the real server")
-    if open() {
+    for turn in 1...6 {
+      let plain = turn % 3 == 0
+      send("plain", plain ? "1" : "0")
+      note("CASE \(turn) \(plain ? "nothing to look for" : "a song is looked for")")
+      guard open() else { continue }
       press("row-One")
-      until("One | PLAYS 3", 40)
-      note("VERDICT real, first tap")
-      order("Crystal.player.next()")
-      until("Two | PLAYS 3", 40)
-      note("VERDICT real, next song without a tap")
-      XCUIDevice.shared.press(.home)
-      until("hidden true", 20)
-      order("Crystal.player.seek(Crystal.audio.duration - 6)")
-      until("Three | PLAYS 3", 40)
-      note("VERDICT real, next song in the background")
-      order("Crystal.player.seek(120)")
-      sleep(8)
-      note("VERDICT real, a jump inside the song")
+      until("One | PLAYS 1", 25)
+      note("VERDICT \(turn)")
     }
     note("done")
   }

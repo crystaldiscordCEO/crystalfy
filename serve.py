@@ -12,6 +12,7 @@ START = time.time()
 SONG = os.environ.get("SONG", "list.m3u8")
 REFUSED = {"1316258221"}
 SLOW = {"102": 4}
+plain = {"on": False}
 
 
 def write(text):
@@ -53,7 +54,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 time.sleep(2)
                 return self.answer(200, json.dumps({"next": None, "tracks": [{"id": "103", "title": "Blinding Lights", "user": {"username": "The Weeknd"}, "duration": 200000, "permalink_url": "https://soundcloud.com/theweeknd/blinding-lights"}]}))
             return self.answer(400, json.dumps({"error": "question"}))
-        if self.path == "/order":
+        if self.path == "/plain":
+            plain["on"] = text == "1"
+        elif self.path == "/order":
             open(ORDER, "w", encoding="utf-8").write(text)
         else:
             write(text)
@@ -79,6 +82,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return io.BytesIO(part)
 
     def do_GET(self):
+        if self.path == "/seed.js":
+            seed = open(os.path.join(sys.argv[1], "seed.js"), encoding="utf-8").read()
+            return self.answer(200, f"window.PLAIN = {'true' if plain['on'] else 'false'};\n{seed}", "text/javascript")
         if self.path == "/order":
             return self.answer(200, open(ORDER, encoding="utf-8").read() if os.path.exists(ORDER) else "", "text/plain")
         if self.path == "/fresh":
