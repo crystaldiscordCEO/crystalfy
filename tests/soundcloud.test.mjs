@@ -52,8 +52,9 @@ const world = () => {
     addEventListener: (name, fn) => { if (name === "message") ears.add(fn); },
     removeEventListener: (_, fn) => ears.delete(fn)
   };
+  const navigator = { onLine: true };
   vm.runInContext(read("app/plugins/soundcloud.js"), vm.createContext({
-    Crystal, window, SC, localStorage: { removeItem() {} },
+    navigator, Crystal, window, SC, localStorage: { removeItem() {} },
     document: { createElement: frame, head: { appendChild() {} }, body: { appendChild() {} }, addEventListener() {} },
     indexedDB: { open: () => ({}) }, Date: { now: () => now },
     setTimeout: (fn, ms) => { return setTimeout(fn, ms / 500); }, clearTimeout,
@@ -61,6 +62,7 @@ const world = () => {
   }));
   plugin.start.call(plugin, api);
   return {
+    online: on => { navigator.onLine = on; },
     engine, heard, posted, ears,
     say: (data, source = iframe.contentWindow) => ears.forEach(fn => fn({ data, source, origin: WIDGET, stopImmediatePropagation() {} })),
     tell: (name, data) => bound[name](data),
@@ -155,6 +157,16 @@ test("the next song goes into the same frame, a frame that hangs is replaced", a
   w.hang();
   await w.engine.load({ ...SONG, ref: "103" });
   assert.equal(w.frames(), 2);
+});
+
+test("without internet a song says so at once and plays when the internet is back", async () => {
+  const w = world();
+  await w.engine.load(SONG);
+  w.online(false);
+  await assert.rejects(w.engine.load({ ...SONG, ref: "102" }), e => e.kind === "network" || /интернет/.test(e.message));
+  w.online(true);
+  await w.engine.load({ ...SONG, ref: "102" });
+  assert.equal(w.frames(), 1);
 });
 
 test("the window of SoundCloud goes away as soon as the song sounds", async () => {
