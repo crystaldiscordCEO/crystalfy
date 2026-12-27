@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const adb = (...args) => execFileSync("adb", args, { maxBuffer: 1 << 26 });
 const text = (...args) => adb(...args).toString();
@@ -142,6 +143,37 @@ check("back closes the card", !(await run("Crystal.card.isOpen()")));
 await run('Crystal.ui.navigate("home")');
 await wait(1500);
 shot("6-home-page");
+
+const FILE = "crystal-song.mp3";
+const press = async name => {
+  for (let i = 0; i < 8; i++) {
+    try { adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); } catch { continue; }
+    const [, left, top, right, bottom] = text("shell", "cat", "/sdcard/ui.xml").match(new RegExp(`text="${name}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`))?.map(Number) || [];
+    if (right) { adb("shell", "input", "tap", `${(left + right) / 2}`, `${(top + bottom) / 2}`); return true; }
+    await wait(1500);
+  }
+  return false;
+};
+adb("push", fileURLToPath(new URL("song.mp3", import.meta.url)), `/sdcard/Download/${FILE}`);
+adb("shell", "content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary");
+await run(`(() => {
+  Crystal.account = { id: "11111111-1111-4111-8111-111111111111", client: { rpc: async () => ({ data: null, error: null }) } };
+  Crystal.plus.need = () => true;
+  Object.defineProperty(Crystal.people, "me", { get: () => ({ nickname: "luna" }) });
+  Crystal.ui.navigate("page", "uploads");
+})()`);
+await wait(2500);
+await call("Runtime.evaluate", { expression: 'document.querySelector("[data-up-new]").click()', userGesture: true });
+await wait(3000);
+shot("7-files");
+const found = await press(FILE);
+await wait(3000);
+shot("8-track");
+const track = await run(`(async () => {
+  const [file] = document.querySelector('body > input[accept^=".mp3"]').files;
+  return JSON.stringify({ title: document.querySelector(".up-form .field")?.value, size: file && (await file.arrayBuffer()).byteLength });
+})()`);
+check("a song from the phone is ready to upload", track === JSON.stringify({ title: "Тихий дождь", size: 28384 }), `${found} ${track}`);
 over = true;
 socket.close();
 
