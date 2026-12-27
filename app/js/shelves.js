@@ -158,10 +158,11 @@ Crystal.shelves = (() => {
     const { genres: [first, second], artists } = likes();
     const others = (first?.artists || []).filter(name => !artists.some(a => norm(a) === norm(name)));
     const voiced = others.length > 2 ? others : first?.artists || [];
-    const row = (id, title, hint, make) => ({ id, title, hint, load: () => remember(id, make) });
+    const ready = basis().rows;
+    const row = (id, title, hint, make) => ({ id, title, hint, cards: ready[id], load: () => remember(id, make) });
     return [
       row("mixes", "Кристальные миксы", "Собраны под твой вкус, каждый день новые", mixes),
-      { id: "shared", title: "Плейлисты слушателей", hint: "Их показали всем другие люди, сначала самые прослушиваемые", none: () => (Crystal.shared.ready() ? "Пока никто не показал свой плейлист. Стань первым: открой любой свой и нажми «Показать всем»" : ""), load: () => Crystal.shared.top() },
+      { id: "shared", title: "Плейлисты слушателей", hint: "Их показали всем сами слушатели, сначала самые прослушиваемые", cards: Crystal.shared.known(), none: () => (Crystal.shared.ready() ? "Пока никто не показал свой плейлист. Стань первым: открой любой свой и нажми «Показать всем»" : ""), load: () => Crystal.shared.top() },
       ...(!catalog() ? [] : [
         row("albums", "Альбомы в твоем вкусе", "Самые любимые у твоих и похожих артистов", async () => loved(await near())),
         row("lists", "Популярные плейлисты", "С твоими и похожими артистами, у первых больше всего поклонников", async () => catalog().listsWith(await near())),

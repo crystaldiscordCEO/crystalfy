@@ -87,23 +87,23 @@ Crystal.plugin({
     const SKELETONS = '<div class="rec-skel"></div>'.repeat(6);
     const ARROW = '<svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5L8 17l5-5-5-5z"/></svg>';
     const ARROWS = `<button class="icon" data-shelf-go="-1" title="Листать влево">${ARROW}</button><button class="icon" data-shelf-go="1" title="Листать вправо">${ARROW}</button>`;
+    const places = new Map();
     let watch = null;
     api.onDispose(() => watch?.disconnect());
 
-    const fillRow = async (el, box, row) => {
-      const cards = await row.load().catch(e => { console.warn(`[shelf ${row.id}]`, e.message); return null; });
-      if (!box.isConnected) return;
+    const fill = (el, box, row, cards) => {
       const seen = new Set([...el.querySelectorAll("[data-open]")].map(x => x.dataset.open));
       const fresh = (cards || []).filter(x => !seen.has(`${x.type}:${x.id}`));
       const line = box.querySelector(".rec-scroll");
-      if (fresh.length) {
-        line.innerHTML = fresh.map(explore.card).join("");
-        box.classList.toggle("short", line.scrollWidth <= line.clientWidth);
-      } else if (cards && row.none?.()) {
-        line.outerHTML = `<div class="empty">${row.none()}</div>`;
-        box.classList.add("short");
-      } else box.remove();
+      if (fresh.length) line.innerHTML = fresh.map(explore.card).join("");
+      else if (cards && row.none?.()) line.outerHTML = `<div class="empty">${row.none()}</div>`;
+      else box.remove();
       if (!el.querySelector(".rec-row")) el.innerHTML = '<div class="rec-row"><div class="empty">Каталог сейчас не отвечает<br><br><button class="btn ghost" data-taste-refresh>Обновить</button></div></div>';
+    };
+    const settle = box => {
+      const line = box.querySelector(".rec-scroll");
+      box.classList.toggle("short", !line || line.scrollWidth <= line.clientWidth);
+      if (line) line.scrollLeft = places.get(box.dataset.shelf) || 0;
     };
 
     const renderHome = el => {
@@ -114,11 +114,19 @@ Crystal.plugin({
       }
       const rows = new Map(shelves.rows().map(row => [row.id, row]));
       el.innerHTML = [...rows.values()].map((r, i) => `<div class="rec-row" data-shelf="${r.id}"><div class="rec-head"><div><h3>${esc(r.title)}</h3><small>${esc(r.hint)}</small></div><div class="rec-tools">${i ? "" : '<button class="chip" data-taste-refresh>Обновить</button>'}${ARROWS}</div></div><div class="rec-scroll">${SKELETONS}</div></div>`).join("");
-      watch = new IntersectionObserver(list => list.filter(x => x.isIntersecting).forEach(({ target }) => {
-        watch.unobserve(target);
-        fillRow(el, target, rows.get(target.dataset.shelf));
+      watch = new IntersectionObserver(list => list.filter(x => x.isIntersecting).forEach(async ({ target: box }) => {
+        watch.unobserve(box);
+        const row = rows.get(box.dataset.shelf);
+        const cards = await row.load().catch(e => { console.warn(`[shelf ${row.id}]`, e.message); return null; });
+        if (!box.isConnected) return;
+        fill(el, box, row, cards);
+        settle(box);
       }), { root: api.ui.$("#view"), rootMargin: "500px 0px" });
-      el.querySelectorAll("[data-shelf]").forEach(box => watch.observe(box));
+      const boxes = [...el.querySelectorAll("[data-shelf]")].map(box => [box, rows.get(box.dataset.shelf)]);
+      const known = boxes.filter(([, row]) => row.cards);
+      known.forEach(([box, row]) => fill(el, box, row, row.cards));
+      known.forEach(([box]) => settle(box));
+      boxes.filter(([, row]) => !row.cards).forEach(([box]) => watch.observe(box));
     };
 
     Object.keys(localStorage).filter(k => k.startsWith("cf.plugin.taste.rc.")).forEach(k => localStorage.removeItem(k));
@@ -132,6 +140,7 @@ Crystal.plugin({
       if (e.target.closest("[data-taste-start]")) { onboarding(); return; }
       if (e.target.closest("[data-taste-refresh]")) {
         shelves.forget(1);
+        places.clear();
         api.ui.render();
         return;
       }
@@ -140,6 +149,12 @@ Crystal.plugin({
       const line = go.closest(".rec-row").querySelector(".rec-scroll");
       line.scrollBy({ left: go.dataset.shelfGo * line.clientWidth * 0.85, behavior: api.state.eco ? "auto" : "smooth" });
     };
+    const onSlide = e => {
+      const shelf = e.target.closest?.("[data-shelf]");
+      if (shelf) places.set(shelf.dataset.shelf, e.target.scrollLeft);
+    };
+    api.ui.$("#view").addEventListener("scroll", onSlide, { capture: true, passive: true });
+    api.onDispose(() => api.ui.$("#view").removeEventListener("scroll", onSlide, { capture: true }));
     document.addEventListener("click", onClick);
     api.onDispose(() => document.removeEventListener("click", onClick));
 

@@ -45,7 +45,7 @@ const world = ({ profile = { genres: { rap: 9, rock: 4 }, artists: { "Скрип
     lang: { code: "ru", own: x => x },
     explore: { plural: n => `${n} треков`, addPlace: (type, place) => places.set(type, place) },
     picks: { banned: t => t.title === "Drake 0", heard: t => t.title.endsWith(" 1") },
-    shared: { ready: () => true, top: async () => [] },
+    shared: { ready: () => true, known: () => null, top: async () => [] },
     services: {
       ...(catalog ? { catalog: deezer } : {}),
       similar: { radio: async name => { await ask("radio", name); return [song(`Радио ${name}`, 1)]; } },
@@ -159,7 +159,9 @@ test("a joint release stands on the shelf once", async () => {
 
 test("a filled shelf waits for half a day without asking the catalog", async () => {
   const w = world({ albums: { "Drake": [album("Drake", "Views", 50)] } });
+  assert.equal(w.row("albums").cards, undefined);
   await w.cards("albums");
+  assert.deepEqual(titles(plain(w.row("albums").cards)), ["Views"]);
   const before = w.asked.length;
   await w.cards("albums");
   assert.equal(w.asked.length, before);

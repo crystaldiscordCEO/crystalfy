@@ -8,7 +8,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
 const settle = () => new Promise(done => setImmediate(done));
 const song = (n, more) => ({ id: `s${n}`, title: `Песня ${n}`, artist: "Луна", duration: 200, engine: "youtube", ref: `r${n}`, ...more });
 
-const world = async ({ mine = [], tracks = [1, 2, 3].map(n => song(n)), answers = {}, session = true, signed = true } = {}) => {
+const world = async ({ mine = [], tracks = [1, 2, 3].map(n => song(n)), answers = {}, session = true, signed = true, kept = {} } = {}) => {
   const calls = [];
   const toasts = [];
   const on = {};
@@ -31,7 +31,7 @@ const world = async ({ mine = [], tracks = [1, 2, 3].map(n => song(n)), answers 
   const player = { now: null, current: () => player.now };
   const Crystal = {
     account: null, registry, events, player, state,
-    store: { raw: k => (k === "auth" ? (session ? "{}" : null) : saved[k] ?? null) },
+    store: { raw: k => (k === "auth" ? (session ? "{}" : null) : saved[k] ?? null), get: (k, d) => kept[k] ?? d, set: (k, v) => { kept[k] = plain(v); } },
     ui: { esc: String, render() {}, navigate: (...to) => pages.push(to.join(":")), toast: text => toasts.push(text), confirmInline: btn => btn.armed || ((btn.armed = true), false) },
     lang: { own: x => x },
     explore: { plural: (n, one, few, many) => `${n} ${n === 1 ? one : n > 1 && n < 5 ? few : many}`, addPlace: (type, x) => { place = x; } },
@@ -53,7 +53,7 @@ const world = async ({ mine = [], tracks = [1, 2, 3].map(n => song(n)), answers 
   const btn = { dataset: { shareList: "my_a" } };
   const press = async () => { click({ target: { closest: () => btn } }); await settle(); };
   const listen = (seconds, from = 0) => { for (let at = from; at <= from + seconds; at++) events.emit("time", at); };
-  return { Crystal, shared: Crystal.shared, calls, toasts, pages, registry, saved, state, player, events, list, press, listen, enter, open: id => place.open(id), names: () => calls.map(c => c[0]) };
+  return { Crystal, shared: Crystal.shared, kept, calls, toasts, pages, registry, saved, state, player, events, list, press, listen, enter, open: id => place.open(id), names: () => calls.map(c => c[0]) };
 };
 
 const shown = { data: [{ name: "Ночь", author: "luna", plays: 4, songs: [1, 2, 3].map(n => ({ title: `Песня ${n}`, artist: "Луна", art: `https://x/${n}.jpg` })) }], error: null };
@@ -113,6 +113,33 @@ test("a changed playlist is saved again and an unchanged one is not", async () =
   assert.match(w.shared.button("my_a"), /Показать всем/);
 });
 
+test("songs added right before closing the player reach everyone on the next start", async () => {
+  const tracks = [1, 2, 3].map(n => song(n));
+  const mine = [{ local: "my_a", plays: 0 }];
+  const first = await world({ mine, tracks });
+  tracks.push(song(4));
+  const next = await world({ mine, tracks, kept: first.kept });
+  await settle();
+  assert.equal(next.calls.find(c => c[0] === "shared_save")[1].list.length, 4);
+  assert.ok(!(await world({ mine, tracks, kept: next.kept })).names().includes("shared_save"));
+});
+
+test("a press during a save is not lost", async () => {
+  const tracks = [1, 2, 3].map(n => song(n));
+  let finish = null;
+  const w = await world({ mine: [{ local: "my_a", plays: 0 }], tracks, answers: { shared_save: () => new Promise(done => { finish = () => done({ data: "id", error: null }); }) } });
+  tracks.push(song(4));
+  const job = w.shared.follow();
+  await settle();
+  await w.press();
+  await w.press();
+  assert.ok(!w.names().includes("shared_drop"));
+  finish();
+  await job;
+  await settle();
+  assert.equal(w.names().at(-1), "shared_drop");
+});
+
 test("a deleted playlist is hidden from everyone, an unloaded one is not", async () => {
   const w = await world({ mine: [{ local: "my_a", plays: 0 }] });
   w.registry.playlists.delete("my_a");
@@ -155,8 +182,10 @@ test("a jump along the song and another list do not count", async () => {
 
 test("the most played lists are asked once in five minutes", async () => {
   const w = await world({ answers: { shared_top: { data: [{ id: "a", name: "Ночь", author: "luna", size: 9, plays: 0, arts: ["https://x/1.jpg", "javascript:1"] }], error: null } } });
+  assert.equal(w.shared.known(), null);
   const [card] = plain(await w.shared.top());
   await w.shared.top();
+  assert.equal(w.shared.known().length, 1);
   assert.equal(w.names().filter(n => n === "shared_top").length, 1);
   assert.deepEqual([card.type, card.title, card.sub, card.arts], ["shared", "Ночь", "luna · 9 треков", ["https://x/1.jpg"]]);
 });

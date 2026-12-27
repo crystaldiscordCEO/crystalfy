@@ -10,15 +10,17 @@ Crystal.shared = (() => {
   const LOOK = 15000;
   const ENTRY = 15000;
   const KEPT = ["playlists", "plugin.playlist-import.playlists"];
+  const SENT = "sharedSent";
   const GLOBE = '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm6.9 8h-3a14 14 0 0 0-1.3-5.2A7 7 0 0 1 18.9 11zM12 5c.8 1 1.7 3.1 1.9 6h-3.8c.2-2.9 1.1-5 1.9-6zM9.4 5.8A14 14 0 0 0 8.1 11h-3a7 7 0 0 1 4.3-5.2zM5.1 13h3c.1 2 .6 3.8 1.3 5.2A7 7 0 0 1 5.1 13zm6.9 6c-.8-1-1.7-3.1-1.9-6h3.8c-.2 2.9-1.1 5-1.9 6zm2.6-.8c.7-1.4 1.2-3.2 1.3-5.2h3a7 7 0 0 1-4.3 5.2z"/></svg>';
 
   let mine = new Map();
   let missing = false;
-  let busy = false;
-  let best = { at: -Infinity, job: null };
+  let turn = Promise.resolve();
+  let checking = false;
+  let best = { at: -Infinity, job: null, cards: null };
   let now = null;
   let clock = null;
-  const sent = new Map();
+  const sent = store.get(SENT, {});
   const opened = new Map();
 
   const songs = n => explore.plural(n, "трек", "трека", "треков");
@@ -34,6 +36,7 @@ Crystal.shared = (() => {
     throw error;
   };
   const quietly = job => job.catch(e => console.warn("[shared]", e.message));
+  const inTurn = run => (turn = turn.then(run, run));
 
   const songOf = t => {
     const song = people.songOf(t);
@@ -47,18 +50,23 @@ Crystal.shared = (() => {
     }
     return out;
   };
-  const signOf = (name, list) => JSON.stringify([name, list.map(s => [s.title, s.artist])]);
-  const forget = () => { best = { at: -Infinity, job: null }; };
+  const signOf = (name, list) => [...JSON.stringify([name, list.map(s => [s.title, s.artist])])].reduce((h, c) => Math.imul(h ^ c.codePointAt(0), 16777619), 2166136261);
+  const note = (id, sign) => {
+    if (sign === undefined) delete sent[id];
+    else sent[id] = sign;
+    store.set(SENT, sent);
+  };
+  const forget = () => { best = { at: -Infinity, job: null, cards: null }; };
 
   const save = async (id, name, list) => {
     await call("shared_save", { place: id, title: people.clip(name, 80), list });
-    sent.set(id, signOf(name, list));
+    note(id, signOf(name, list));
     forget();
   };
   const drop = async id => {
     await call("shared_drop", { place: id });
     mine.delete(id);
-    sent.delete(id);
+    note(id);
     forget();
   };
   const redraw = () => { if (state.view === "playlist") ui.render(); };
@@ -73,7 +81,7 @@ Crystal.shared = (() => {
   const toggle = async btn => {
     const id = btn.dataset.shareList;
     const p = registry.playlists.get(id);
-    if (!p || busy) return;
+    if (!p) return;
     if (!Crystal.account) {
       toast("Войди в аккаунт, чтобы показать плейлист всем");
       ui.navigate("page", "account");
@@ -83,48 +91,46 @@ Crystal.shared = (() => {
     const list = pack(p.tracks());
     if (!open && list.length < LEAST) { toast("Для общего плейлиста нужно хотя бы три песни"); return; }
     if (!ui.confirmInline(btn, open ? "Плейлист пропадет у всех вместе с прослушиваниями. Нажми еще раз, чтобы скрыть" : "Плейлист увидят все слушатели, рядом будет твой ник. Нажми еще раз, чтобы показать")) return;
-    busy = true;
+    btn.disabled = true;
     try {
-      if (open) await drop(id);
-      else {
+      await inTurn(async () => {
+        if (open) { await drop(id); return; }
         await save(id, p.name, list);
         mine.set(id, 0);
-      }
+      });
       toast(open ? "Плейлист снова видишь только ты" : `Готово, плейлист видят все: ${songs(list.length)}`);
     } catch (e) {
       toast(e.message === "many" ? "Можно показать не больше 20 плейлистов" : "Не получилось, проверь интернет");
     } finally {
-      busy = false;
+      btn.disabled = false;
       redraw();
     }
   };
 
   const gone = id => !KEPT.some(key => (store.raw(key) || "").includes(JSON.stringify(id)));
 
-  const follow = async () => {
-    if (busy || !Crystal.account || !mine.size) return;
-    busy = true;
-    try {
-      for (const id of [...mine.keys()]) {
-        const p = registry.playlists.get(id);
-        if (!p) {
-          if (sent.has(id) && gone(id)) await drop(id);
-          continue;
-        }
-        const list = pack(p.tracks());
-        const sign = signOf(p.name, list);
-        if (!sent.has(id)) sent.set(id, sign);
-        if (sent.get(id) === sign) continue;
-        if (list.length >= LEAST) { await save(id, p.name, list); continue; }
-        await drop(id);
-        toast(`В «${lang.own(p.name)}» меньше трех песен, теперь его видишь только ты`);
-        redraw();
+  const check = async () => {
+    for (const id of [...mine.keys()]) {
+      const p = registry.playlists.get(id);
+      if (!p) {
+        if (id in sent && gone(id)) await drop(id);
+        continue;
       }
-    } catch (e) {
-      console.warn("[shared]", e.message);
-    } finally {
-      busy = false;
+      const list = pack(p.tracks());
+      const sign = signOf(p.name, list);
+      if (!(id in sent)) note(id, sign);
+      if (sent[id] === sign) continue;
+      if (list.length >= LEAST) { await save(id, p.name, list); continue; }
+      await drop(id);
+      toast(`В «${lang.own(p.name)}» меньше трех песен, теперь его видишь только ты`);
+      redraw();
     }
+  };
+  const follow = async () => {
+    if (checking || !Crystal.account || !mine.size) return;
+    checking = true;
+    await quietly(inTurn(check));
+    checking = false;
   };
 
   const cardOf = l => ({ type: "shared", id: l.id, title: l.name, sub: `${lang.own(l.author)} · ${l.plays ? plays(l.plays) : songs(l.size)}`, art: "", arts: (Array.isArray(l.arts) ? l.arts : []).map(people.safeUrl).filter(Boolean) });
@@ -140,12 +146,14 @@ Crystal.shared = (() => {
     await entered();
     if (!ready()) return [];
     if (Date.now() - best.at >= FRESH) {
-      const job = call("shared_top", { most: 20 }).then(list => list.map(cardOf));
-      best = { at: Date.now(), job };
-      job.catch(() => { if (best.job === job) forget(); });
+      const next = { at: Date.now(), cards: null };
+      next.job = call("shared_top", { most: 20 }).then(list => (next.cards = list.map(cardOf)));
+      next.job.catch(() => { if (best === next) forget(); });
+      best = next;
     }
     return best.job;
   };
+  const known = () => (ready() && Date.now() - best.at < FRESH ? best.cards : null);
 
   const open = async id => {
     if (!Crystal.account) throw new Error("Войди в аккаунт, чтобы слушать плейлисты других");
@@ -178,7 +186,6 @@ Crystal.shared = (() => {
 
   events.on("account", me => {
     mine = new Map();
-    sent.clear();
     forget();
     if (!me) return;
     quietly(call("shared_mine").then(list => {
@@ -194,5 +201,5 @@ Crystal.shared = (() => {
     if (btn) toggle(btn);
   });
 
-  return { top, open, ready, button, follow };
+  return { top, known, open, ready, button, follow };
 })();

@@ -1811,7 +1811,7 @@ CRYSTALFY_LANG.learn({
     "Кристальные миксы": "Crystal mixes",
     "Собраны под твой вкус, каждый день новые": "Made for your taste, new every day",
     "Плейлисты слушателей": "Playlists by listeners",
-    "Их показали всем другие люди, сначала самые прослушиваемые": "Shared by other people, the most played first",
+    "Их показали всем сами слушатели, сначала самые прослушиваемые": "Shared by listeners themselves, the most played first",
     "Альбомы в твоем вкусе": "Albums for your taste",
     "Самые любимые у твоих и похожих артистов": "The most loved ones by your artists and similar ones",
     "Плейлисты: {a}": "Playlists: {a}",
