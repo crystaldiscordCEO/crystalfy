@@ -20,6 +20,7 @@ Crystal.plugin({
     api.ui.css(".sc-holder { position: fixed; left: 0; top: 0; width: 300px; height: 166px; opacity: 0; pointer-events: none; z-index: -1; }");
 
     const SERVER_WAIT = 60;
+    const OLD_SERVER_WAIT = 86400;
     const SECOND_TRY = 1500;
     const rests = { search: 0, play: 0 };
     const resting = what => !window.CRYSTALFY_CONFIG?.supabaseUrl || Date.now() < rests[what];
@@ -31,7 +32,7 @@ Crystal.plugin({
         const r = await api.lib.netFetch(`${supabaseUrl}/functions/v1/soundcloud`, { method: "POST", headers: { apikey: supabaseKey, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(9000) });
         const answer = await r.json();
         if (r.ok) return answer;
-        wait = answer.wait || SERVER_WAIT;
+        wait = answer.wait || (what === "play" && r.status === 400 ? OLD_SERVER_WAIT : SERVER_WAIT);
       } catch (e) {
         console.warn("[soundcloud]", e.message);
         if (tries > 1) {
