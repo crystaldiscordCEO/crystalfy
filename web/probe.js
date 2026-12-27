@@ -35,7 +35,7 @@
       const r = el.getBoundingClientRect();
       send(`${name} ${Math.round(r.left + r.width / 2)} ${Math.round(r.top + r.height / 2 + lift)}`);
     };
-    document.querySelectorAll("#view tr.row").forEach((row, i) => say(`row${i}`, row.querySelector(".t-main b") || row));
+    document.querySelectorAll("#view tr.row").forEach((row, i) => say(`row-${row.querySelector(".t-main b").textContent.split(" ")[0]}`, row.querySelector(".t-main b")));
     const ask = document.querySelector(".sc-ask");
     if (ask && !ask.hidden) say("askspot", ask);
     if (Crystal.card.isOpen()) say("bigspot", document.querySelector(".fs-controls .play"));

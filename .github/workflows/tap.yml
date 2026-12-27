@@ -1,11 +1,11 @@
-name: phone tap yt
+name: phone tap 27
 on:
   push:
-    branches: [phone-tap-yt]
+    branches: [phone-tap-27]
 permissions:
   contents: read
 concurrency:
-  group: phone-tap-yt
+  group: phone-tap-27
   cancel-in-progress: true
 jobs:
   tap:
@@ -13,11 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: t18, on: macos-15, ios: "18" }
-          - { name: t26, on: macos-26, ios: "26" }
           - { name: t27, on: xcode-27, ios: "27" }
     runs-on: ${{ matrix.on }}
-    timeout-minutes: 30
+    timeout-minutes: 40
     env: { NAME: "${{ matrix.name }}" }
     steps:
       - uses: actions/checkout@v4
@@ -25,12 +23,13 @@ jobs:
         run: |
           curl -sSfL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
           unzip -q /tmp/xcodegen.zip -d /tmp
-          xcrun simctl list runtimes -j | jq '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS ${{ matrix.ios }}")))]|sort_by(.version|split(".")|map(tonumber))|last' > /tmp/runtime.json
+          xcrun simctl list runtimes | cut -c1-120
+          xcrun simctl list runtimes -j | jq '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS ${{ matrix.ios }}")) and any(.supportedDeviceTypes[]; .name|test("^iPhone 1[678]$")))]|sort_by(.version|split(".")|map(tonumber))|last' > /tmp/runtime.json
           runtime="$(jq -r .identifier /tmp/runtime.json)"
           ulimit -n 4096
           nohup python3 serve.py web > /tmp/serve.log 2>&1 &
           sleep 1
-          kind="$(jq -r '[.supportedDeviceTypes[]|select(.productFamily=="iPhone")]|(map(select(.name=="iPhone 16"))+map(select(.name|test("^iPhone 1[78]$")))+reverse)|first|.identifier' /tmp/runtime.json)"
+          kind="$(jq -r '[.supportedDeviceTypes[]|select(.productFamily=="iPhone")]|map(select(.name|test("^iPhone 1[678]$")))|first|.identifier' /tmp/runtime.json)"
           echo "$runtime $kind"
           id="$(xcrun simctl create probe "$kind" "$runtime")"
           echo "ID=$id" >> "$GITHUB_ENV"
@@ -59,5 +58,5 @@ jobs:
       - name: answers
         if: always()
         run: |
-          grep -v "waiting$\| row[0-9] " /tmp/web.log | cut -c1-260
+          grep -v "waiting$\| row-[A-Z][a-z]* [0-9]" /tmp/web.log | cut -c1-260
           tail -5 /tmp/serve.log
