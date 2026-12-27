@@ -9,7 +9,7 @@ const later = () => new Promise(done => setImmediate(done));
 
 const anything = () => new Proxy(function () {}, { get: (_, key) => (key === Symbol.toPrimitive ? () => "" : key === "then" ? undefined : anything()), apply: () => anything() });
 
-const world = ({ slow = true, safari = false, stuck = false, twin = async () => null } = {}) => {
+const world = ({ slow = true, safari = false, folded = safari, stuck = false, twin = async () => null } = {}) => {
   const said = [];
   const heard = [];
   const told = [];
@@ -52,7 +52,7 @@ const world = ({ slow = true, safari = false, stuck = false, twin = async () => 
     playVideo() {
       said.push(["play"]);
       if (!this.video) this.events.onError({ data: 2 });
-      else if (!this.cueing) this.become(1);
+      else if (!this.cueing) this.become(stuck ? 3 : 1);
     }
     cued() {
       this.cueing = false;
@@ -73,7 +73,7 @@ const world = ({ slow = true, safari = false, stuck = false, twin = async () => 
   const card = { hidden: true, classList, dataset: {}, style: {}, querySelector: () => ({ ...button(), innerHTML: "" }), getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), addEventListener() {}, animate: () => ({ cancel() {} }) };
   const api = {
     ui: { esc: String, element: () => card, addPlayerButton: button, syncLyrics() {}, toast() {}, slot: anything() },
-    storage: { get: (_, fallback) => fallback, set() {}, watch() {} },
+    storage: { get: (key, fallback) => (key === "folded" ? folded : fallback), set() {}, watch() {} },
     audio: { volume: 1, get paused() { return engine.paused; }, get currentTime() { return engine.currentTime; } },
     state: { eco: true },
     player: {
@@ -162,6 +162,18 @@ test("a video that refuses to start is not asked again and again", async () => {
 
 const soon = job => Promise.race([job.then(() => true), later().then(later).then(() => false)]);
 
+test("a song left while YouTube was still loading does not spoil the next one", async () => {
+  const w = world();
+  const left = w.engine.load(SONG);
+  w.engine.stop();
+  assert.equal(await soon(left), true);
+  assert.equal(await soon(w.engine.load({ ...SONG, ref: "jNQXAC9IVRw" })), true);
+  w.engine.play();
+  await later();
+  assert.equal(w.engine.paused, false);
+  assert.equal(w.heard.includes("error"), false);
+});
+
 test("on the iPhone YouTube gets ready with the first tap, and a song tapped later plays", async () => {
   const w = world({ safari: true });
   w.tap();
@@ -198,9 +210,7 @@ const lateCopy = () => {
 
 test("a song that is found on SoundCloud before its video starts goes on there without a new tap", async () => {
   const copy = lateCopy();
-  const w = world({ safari: true, stuck: true, twin: copy.twin });
-  w.tap();
-  await later();
+  const w = world({ slow: false, folded: true, stuck: true, twin: copy.twin });
   await w.engine.load(w.song);
   w.begin();
   w.engine.play();
@@ -212,9 +222,7 @@ test("a song that is found on SoundCloud before its video starts goes on there w
 
 test("a song that was stopped before its copy is found stays silent", async () => {
   const copy = lateCopy();
-  const w = world({ safari: true, stuck: true, twin: copy.twin });
-  w.tap();
-  await later();
+  const w = world({ slow: false, folded: true, stuck: true, twin: copy.twin });
   await w.engine.load(w.song);
   w.begin();
   w.engine.play();
@@ -225,9 +233,7 @@ test("a song that was stopped before its copy is found stays silent", async () =
 
 test("a video that already plays is handed over to its copy", async () => {
   const copy = lateCopy();
-  const w = world({ safari: true, twin: copy.twin });
-  w.tap();
-  await later();
+  const w = world({ slow: false, folded: true, twin: copy.twin });
   await w.engine.load(w.song);
   w.begin();
   w.engine.play();
