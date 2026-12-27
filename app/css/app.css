@@ -1695,7 +1695,7 @@ body.video .gift-stage { padding-right: 364px; }
 .game-tools { justify-content: center; margin-top: 14px; }
 .duel { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 18px; max-width: 780px; margin: 22px auto 0; }
 .duel em { font-style: normal; font-size: 22px; font-weight: 800; color: var(--muted); }
-.duel-side { display: grid; justify-items: center; gap: 12px; min-width: 0; }
+.duel-side { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; min-width: 0; }
 .duel-side > button:first-child { width: 100%; padding: 14px; border-radius: 26px; background: var(--surface); border: 1px solid var(--line); text-align: center; transition: transform .35s var(--spring), border-color .2s; }
 .duel-side > button:first-child:hover { transform: translateY(-4px); border-color: var(--text); }
 .duel-side .cover { display: block; width: 100%; aspect-ratio: 1; border-radius: 16px; margin-bottom: 12px; }
