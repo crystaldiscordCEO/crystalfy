@@ -9,12 +9,22 @@ const later = () => new Promise(done => setImmediate(done));
 
 const anything = () => new Proxy(function () {}, { get: (_, key) => (key === Symbol.toPrimitive ? () => "" : key === "then" ? undefined : anything()), apply: () => anything() });
 
-const world = ({ slow = true } = {}) => {
+const world = ({ slow = true, folded = false, stuck = false, twin = async () => null } = {}) => {
   const said = [];
   const heard = [];
+  const told = [];
+  const events = {};
   let made = null;
+  let broken = false;
   class Player {
-    constructor(place, { events }) {
+    constructor(place, options) {
+      const { events } = options;
+      this.video = "videoId" in options ? String(options.videoId) : "";
+      if (this.video && !/^[\w-]{11}$/.test(this.video)) {
+        broken = true;
+        throw new Error("Invalid video id");
+      }
+      if (broken) return;
       made = this;
       this.events = events;
       this.state = -1;
@@ -28,11 +38,20 @@ const world = ({ slow = true } = {}) => {
     cueVideoById(id) {
       said.push(["cue", id]);
       this.cueing = slow;
-      if (!slow) this.become(5);
+      if (slow) return;
+      this.video = id;
+      this.become(5);
+    }
+    loadVideoById(id) {
+      said.push(["load", id]);
+      this.video = id;
+      this.cueing = false;
+      this.become(stuck ? 3 : 1);
     }
     playVideo() {
       said.push(["play"]);
-      if (!this.cueing) this.become(1);
+      if (!this.video) this.events.onError({ data: 2 });
+      else if (!this.cueing) this.become(stuck ? 3 : 1);
     }
     cued() {
       this.cueing = false;
@@ -45,6 +64,7 @@ const world = ({ slow = true } = {}) => {
     getDuration() { return 200; }
     destroy() {}
   }
+  const song = { ...SONG, engine: "youtube" };
   let engine = null;
   let plugin = null;
   const classList = { toggle() {}, add() {}, remove() {}, contains: () => false };
@@ -52,17 +72,24 @@ const world = ({ slow = true } = {}) => {
   const card = { hidden: true, classList, dataset: {}, style: {}, querySelector: () => ({ ...button(), innerHTML: "" }), getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), addEventListener() {}, animate: () => ({ cancel() {} }) };
   const api = {
     ui: { esc: String, element: () => card, addPlayerButton: button, syncLyrics() {}, toast() {}, slot: anything() },
-    storage: { get: (_, fallback) => fallback, set() {}, watch() {} },
-    audio: { volume: 1 },
+    storage: { get: (key, fallback) => (key === "folded" ? folded : fallback), set() {}, watch() {} },
+    audio: { volume: 1, get paused() { return engine.paused; }, get currentTime() { return engine.currentTime; } },
     state: { eco: true },
+    player: {
+      queue: () => ({ ids: [SONG.id], index: 0 }),
+      current: () => song,
+      load: (...args) => told.push(["load", ...args]),
+      park: at => told.push(["park", at]),
+      passTo: async via => { told.push(["pass", via.ref]); return true; }
+    },
     lib: anything(),
-    on() {},
+    on: (name, fn) => { events[name] = fn; },
     onDispose() {},
     addSearchProvider() {},
     addUpgrader() {},
     addEngine(_, made) { engine = made; return name => heard.push(name); }
   };
-  const Crystal = { plugin: p => { plugin = p; }, artists: anything(), store: { get: (_, fallback) => fallback, set() {} } };
+  const Crystal = { plugin: p => { plugin = p; }, artists: anything(), services: { soundcloud: { twin } }, store: { get: (_, fallback) => fallback, set() {} } };
   const body = { classList, append() {}, appendChild() {} };
   const window = { YT: { Player }, addEventListener() {} };
   vm.runInContext(read("app/plugins/youtube.js"), vm.createContext({
@@ -74,7 +101,7 @@ const world = ({ slow = true } = {}) => {
     console, URL, Map, Set, Promise, performance, queueMicrotask, localStorage: { getItem: () => null, setItem() {} }
   }));
   plugin.start.call(plugin, api);
-  return { engine, said, heard, get player() { return made; } };
+  return { engine, said, heard, told, song, begin: () => events.trackchange(song), get player() { return made; } };
 };
 
 test("a song starts even when play is asked before the video is ready", async () => {
@@ -130,4 +157,60 @@ test("a video that refuses to start is not asked again and again", async () => {
   w.player.cued();
   await later();
   assert.equal(w.said.filter(([x]) => x === "play").length, 2);
+});
+
+const soon = job => Promise.race([job.then(() => true), later().then(later).then(() => false)]);
+
+test("a song left while YouTube was still loading does not spoil the next one", async () => {
+  const w = world();
+  const left = w.engine.load(SONG);
+  w.engine.stop();
+  assert.equal(await soon(left), true);
+  assert.equal(await soon(w.engine.load({ ...SONG, ref: "jNQXAC9IVRw" })), true);
+  w.engine.play();
+  await later();
+  assert.equal(w.engine.paused, false);
+  assert.equal(w.heard.includes("error"), false);
+});
+
+const COPY = { engine: "soundcloud", ref: "77" };
+const lateCopy = () => {
+  const box = {};
+  box.twin = () => new Promise(done => { box.find = () => { done(COPY); return later().then(later); }; });
+  return box;
+};
+
+test("a song that is found on SoundCloud before its video starts goes on there without a new tap", async () => {
+  const copy = lateCopy();
+  const w = world({ slow: false, folded: true, stuck: true, twin: copy.twin });
+  await w.engine.load(w.song);
+  w.begin();
+  w.engine.play();
+  await later();
+  assert.equal(w.engine.paused, true);
+  await copy.find();
+  assert.deepEqual(w.told, [["load", true]]);
+});
+
+test("a song that was stopped before its copy is found stays silent", async () => {
+  const copy = lateCopy();
+  const w = world({ slow: false, folded: true, stuck: true, twin: copy.twin });
+  await w.engine.load(w.song);
+  w.begin();
+  w.engine.play();
+  w.engine.pause();
+  await copy.find();
+  assert.deepEqual(w.told, [["park", 0]]);
+});
+
+test("a video that already plays is handed over to its copy", async () => {
+  const copy = lateCopy();
+  const w = world({ slow: false, folded: true, twin: copy.twin });
+  await w.engine.load(w.song);
+  w.begin();
+  w.engine.play();
+  await later();
+  assert.equal(w.engine.paused, false);
+  await copy.find();
+  assert.deepEqual(w.told, [["pass", "77"]]);
 });
