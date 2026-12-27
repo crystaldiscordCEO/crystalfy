@@ -28,7 +28,7 @@ Crystal.plugin({
       try {
         const r = await api.lib.netFetch(`${supabaseUrl}/functions/v1/soundcloud`, { method: "POST", headers: { apikey: supabaseKey, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(9000) });
         const answer = await r.json();
-        if (r.ok) return { list: answer.tracks.map(mapTrack), next: answer.next };
+        if (r.ok) return { list: (Array.isArray(answer.tracks) ? answer.tracks : []).filter(x=>x?.title&&x?.id).map(mapSound), next: answer.next };
         wait = answer.wait || SERVER_WAIT;
       } catch (e) { console.warn("[soundcloud]", e.message); }
       serverRests = Date.now() + wait * 1000;
@@ -57,7 +57,7 @@ Crystal.plugin({
       const t = mapTrack(x);
       if (x.full_duration) t.duration = x.full_duration / 1000;
       if (x.policy === "SNIP") t.preview = true;
-      if (x.policy === "BLOCK") Object.assign(t, { engine: undefined, ref: undefined, needsMatch: true });
+      if (x.policy === "BLOCK") Object.assign(t, { engine: undefined, ref: undefined, needsMatch: true, playbackDenied: true });
       return t;
     };
 
@@ -364,6 +364,18 @@ Crystal.plugin({
       }
     });
 
+
+    // The widget API can report READY without playback being permitted by the
+    // browser. Give the user the official visible player instead of retrying.
+    const manualPanel = () => {
+      holder.classList.add("sc-manual");
+      api.ui.toast("Нажми Play в официальном плеере SoundCloud");
+    };
+    const closeManual = () => holder.classList.remove("sc-manual");
+    let pendingPlay = null;
+    const finishPlay = value => {if(!pendingPlay)return;const p=pendingPlay;pendingPlay=null;clearTimeout(p.timer);p.resolve(value);};
+    api.ui.css(".sc-holder.sc-manual{left:auto;top:auto;right:18px;bottom:110px;width:min(420px,calc(100vw - 36px));height:210px;opacity:1;pointer-events:auto;z-index:10000;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 12px 40px #0008}");
+
     const WIDGET = "https://w.soundcloud.com";
     const PATIENCE = 2000;
     const tone = { bands: [], listens: false, caught: false, deaf: false, since: 0 };
@@ -374,7 +386,7 @@ Crystal.plugin({
       emit("tonechange");
     };
     const hear = e => {
-      if (!iframe || e.source !== iframe.contentWindow || e.data?.crystalfy !== "tone") return;
+      if (!iframe || e.origin !== WIDGET || e.source !== iframe.contentWindow || e.data?.crystalfy !== "tone") return;
       Object.assign(tone, { listens: true, caught: e.data.caught });
       if (tone.caught) judge(false);
       tune();
@@ -387,30 +399,53 @@ Crystal.plugin({
     const loadScript = () => apiReady ||= new Promise((resolve, reject) => {
       if (window.SC?.Widget) { resolve(); return; }
       const s = document.createElement("script");
-      const fail = () => { clearTimeout(timer); apiReady = null; s.remove(); reject(new Error("SoundCloud недоступен, проверь интернет или VPN")); };
+      const fail = () => { clearTimeout(timer); apiReady = null; s.remove(); reject(new Error("SoundCloud недоступен, проверь интернет")); };
       const timer = setTimeout(fail, 7000);
       s.src = "https://w.soundcloud.com/player/api.js";
-      s.onload = () => { clearTimeout(timer); resolve(); };
+      s.onload = () => { if (!window.SC?.Widget) { fail(); return; } clearTimeout(timer); resolve(); };
       s.onerror = fail;
       document.head.appendChild(s);
     });
 
-    const bind = () => {
+
+    const bind = (w, epoch) => {
       const E = SC.Widget.Events;
-      widget.bind(E.PLAY, () => {
-        paused = false;
+      const active=()=>widget===w&&epoch===loadEpoch;
+      w.bind(E.PLAY, () => {
+        if(!active())return;
+        paused = false; finishPlay("playing");
         tone.since = Date.now();
-        widget.getDuration(ms => { dur = ms / 1000; emit("loadedmetadata"); });
+        w.getDuration(ms => { if(active()&&Number.isFinite(ms)&&ms>0){dur = ms / 1000; emit("loadedmetadata");} });
         emit("play");
       });
-      widget.bind(E.PAUSE, () => { paused = true; emit("pause"); });
-      widget.bind(E.FINISH, () => { paused = true; emit("ended"); });
-      widget.bind(E.PLAY_PROGRESS, e => {
+      w.bind(E.PAUSE, () => { if(active()){paused = true; emit("pause");} });
+      w.bind(E.FINISH, () => { if(active()){paused = true; closeManual(); emit("ended");} });
+      w.bind(E.PLAY_PROGRESS, e => {
+        if(!active()||!Number.isFinite(e?.currentPosition))return;
         cur = e.currentPosition / 1000;
         if (!tone.caught && Date.now() - tone.since > PATIENCE) judge(true);
         emit("timeupdate");
       });
-      widget.bind(E.ERROR, () => emit("error"));
+      w.bind(E.ERROR, () => { if(active()){finishPlay("error");closeManual();emit("error");} });
+    };
+
+    let loadEpoch = 0, cancelReady = null;
+    const widgetReady = (w, ms = 10000) => new Promise((resolve, reject) => {
+      const E=SC.Widget.Events;
+      let done=false;
+      const settle=error=>{if(done)return;done=true;if(cancelReady===cancel)cancelReady=null;clearTimeout(timer);try{w.unbind?.(E.READY);w.unbind?.(E.ERROR);}catch{}error?reject(error):resolve();};
+      const cancel=()=>settle(Object.assign(new Error("Запрос отменён"),{kind:"cancelled"})); cancelReady=cancel; const timer=setTimeout(()=>settle(Object.assign(new Error("SoundCloud не ответил вовремя"),{kind:"timeout"})),ms);
+      try{
+        w.bind(E.ERROR,()=>settle(Object.assign(new Error("SoundCloud не разрешил или не смог открыть трек"),{kind:"playback"})));
+        w.bind(E.READY,()=>settle());
+      }catch(e){settle(e);}
+    });
+
+    const discardWidget=()=>{
+      cancelReady?.(); finishPlay("cancelled");closeManual();
+      const old=widget,frame=iframe;widget=iframe=null;
+      tone.listens=false;tone.caught=false;tone.since=0;tone.deaf=true;
+      try{old?.pause();}catch{}frame?.remove();
     };
 
     const engine = {
@@ -422,36 +457,49 @@ Crystal.plugin({
       set volume(v) { volume = v; widget?.setVolume(v * 100); },
       get deaf() { return tone.deaf; },
       tone(bands) { tone.bands = bands; tune(); },
+
       async load(t) {
-        cur = 0;
-        dur = t.duration || 0;
-        paused = true;
+        const epoch = ++loadEpoch, started=performance.now();
+        discardWidget();
+        cur = 0; dur = t.duration || 0; paused = true;
+        const ref=String(t.ref||"");
+        if(!/^\d+$/.test(ref))throw Object.assign(new Error("Некорректный трек SoundCloud"),{kind:"playback"});
         await loadScript();
-        if (!widget) {
-          iframe = document.createElement("iframe");
-          iframe.allow = "autoplay; encrypted-media";
-          iframe.src = trackUrl(t.ref);
-          iframe.tabIndex = -1;
-          iframe.style.cssText = "width:100%;height:100%;border:0";
-          holder.appendChild(iframe);
-          widget = SC.Widget(iframe);
-          await new Promise(r => widget.bind(SC.Widget.Events.READY, r));
-          bind();
-        } else {
-          await new Promise(r => widget.load("https://api.soundcloud.com/tracks/" + t.ref, { auto_play: false, visual: true, show_comments: false, hide_related: true, callback: r }));
+        if (epoch !== loadEpoch) throw Object.assign(new Error("Запрос отменён"), { kind: "cancelled" });
+        try {
+          const frame=document.createElement("iframe");
+          frame.allow="autoplay; encrypted-media";
+          frame.src=trackUrl(ref);
+          frame.title="Официальный плеер SoundCloud";
+          frame.tabIndex=-1;
+          frame.style.cssText="width:100%;height:100%;border:0";
+          iframe=frame;
+          holder.appendChild(frame);
+          const w=widget=SC.Widget(frame);
+          await widgetReady(w,Math.max(500,Math.min(9000,11000-(performance.now()-started))));
+          if(epoch!==loadEpoch||widget!==w)throw Object.assign(new Error("Запрос отменён"),{kind:"cancelled"});
+          bind(w,epoch);
+          w.setVolume(volume*100);
+        } catch(e) {
+          if(epoch===loadEpoch)discardWidget();
+          throw e;
         }
-        widget.setVolume(volume * 100);
       },
-      play() { widget?.play(); return Promise.resolve(); },
-      pause() { widget?.pause(); },
-      stop() { paused = true; widget?.pause(); },
-      rest() {
-        iframe?.remove();
-        iframe = widget = null;
-        tone.listens = false;
-      }
+
+      play() {
+        if (!widget) return Promise.reject(Object.assign(new Error("SoundCloud не готов к воспроизведению"),{kind:"network"}));
+        if (!paused) return Promise.resolve("playing");
+        finishPlay("cancelled");
+        return new Promise(resolve => {
+          pendingPlay={resolve,timer:setTimeout(()=>{if(paused)manualPanel();finishPlay("manual");},3500)};
+          try { widget.play(); } catch { manualPanel(); finishPlay("manual"); }
+        });
+      },
+      pause() { finishPlay("cancelled"); closeManual(); widget?.pause(); },
+      stop() { ++loadEpoch; paused=true;discardWidget(); },
+      rest() { ++loadEpoch; paused=true;discardWidget(); }
     };
 
-    const emit = api.addEngine("soundcloud", engine);
+    const emit = api.addEngine("soundcloud", engine); api.onDispose(()=>{++loadEpoch;discardWidget();});
   }
 });

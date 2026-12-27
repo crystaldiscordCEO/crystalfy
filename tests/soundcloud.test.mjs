@@ -33,7 +33,7 @@ const world = () => {
   };
   let iframe = null;
   const api = {
-    ui: { css() {}, element: () => ({ appendChild: x => { iframe = x; } }), toast() {} },
+    ui: { css() {}, element: () => ({ appendChild: x => { iframe = x; }, classList: {add(){},remove(){}} }), toast() {} },
     storage: { get: (_, fallback) => fallback, set() {}, watch() {} },
     audio: { volume: 1 },
     lib: anything(),
@@ -54,7 +54,7 @@ const world = () => {
     document: { createElement: frame, head: { appendChild() {} }, body: { appendChild() {} }, addEventListener() {} },
     indexedDB: { open: () => ({}) }, Date: { now: () => now },
     setTimeout: (fn, ms) => { const t = setTimeout(fn, ms); t.unref(); return t; }, clearTimeout,
-    console, URL, Map, Set, Promise, encodeURIComponent
+    console, URL, Map, Set, Promise, encodeURIComponent, performance:{now:()=>now}
   }));
   plugin.start.call(plugin, api);
   return {
@@ -103,20 +103,18 @@ test("other frames and the words of the widget itself are not taken for an answe
   assert.deepEqual(w.posted, []);
 });
 
-test("the engine says it is deaf only when the song plays past the bands", async () => {
+test("the engine marks audio processing unavailable until the frame verifies it", async () => {
   const w = world();
   await w.engine.load(SONG);
-  assert.equal(w.engine.deaf, false);
+  assert.equal(w.engine.deaf, true);
   w.tell("play");
   w.tell("progress", { currentPosition: 100 });
-  assert.equal(w.engine.deaf, false);
   w.pass(3000);
   w.tell("progress", { currentPosition: 3100 });
   assert.equal(w.engine.deaf, true);
-  assert.equal(w.heard.filter(x => x === "tonechange").length, 1);
   w.say({ crystalfy: "tone", caught: true });
   assert.equal(w.engine.deaf, false);
-  assert.equal(w.heard.filter(x => x === "tonechange").length, 2);
+  assert.equal(w.heard.filter(x => x === "tonechange").length, 1);
 });
 
 test("a song whose sound passes the bands is never called deaf", async () => {
@@ -128,7 +126,7 @@ test("a song whose sound passes the bands is never called deaf", async () => {
   w.pass(60000);
   w.tell("progress", { currentPosition: 60000 });
   assert.equal(w.engine.deaf, false);
-  assert.equal(w.heard.includes("tonechange"), false);
+  assert.equal(w.heard.filter(x => x === "tonechange").length, 1);
 });
 
 test("a closed frame is not spoken to, and the plugin leaves nothing behind", async () => {

@@ -13,7 +13,7 @@ const world = ({ songs = ["1", "2", "3", "4"], count } = {}) => {
   const pages = [];
   const on = {};
   const answer = { songs, count };
-  let paste = null;
+  let paste = null, importPage = null;
   let plugin = null;
   const registry = { playlists: new Map() };
   const lang = { say: x => x };
@@ -30,13 +30,16 @@ const world = ({ songs = ["1", "2", "3", "4"], count } = {}) => {
   const box = { Crystal, document, matchMedia: () => ({ matches: true }), URL, setTimeout: later, clearTimeout() {}, console };
   vm.createContext(box);
   vm.runInContext(read("app/js/drop.js"), box);
+  vm.runInContext(read("app/plugins/yandex.js"), box);
+  const ym=plugin;
+  ym.start({ui:{css(){}},addSearchProvider(){},onDispose(){}});
   vm.runInContext(read("app/plugins/playlist-import.js"), box);
   const makeTrack = t => ({ cover: {}, ...t });
   const api = {
     ui: {
       esc: String, css() {}, render() {}, toast: Crystal.ui.toast,
       navigate: (...to) => pages.push(to.join(":")),
-      addPage() {}, addCommand() {},
+      addPage(page) { importPage=page; }, addCommand() {},
       addPlaylist: entry => registry.playlists.set(entry.id, entry)
     },
     lib: {
@@ -44,10 +47,7 @@ const world = ({ songs = ["1", "2", "3", "4"], count } = {}) => {
       packTrack: ({ cover, importId, ...t }) => t,
       trackKey: t => `${t.artist} ${t.title}`,
       reuse: (list, old) => { const known = new Map(old.map(t => [t.id, t])); return list.map(t => known.has(t.id) ? Object.assign(known.get(t.id), t) : makeTrack(t)); },
-      netFetch: async () => ({
-        ok: true, status: 200,
-        json: async () => ({ result: { title: "Дорога", kind: 3, owner: { uid: 7 }, trackCount: answer.count || answer.songs.length, tracks: answer.songs.map(id => ({ id, track: { id, title: `Песня ${id}`, artists: [{ name: "Луна" }] } })) } })
-      })
+      netFetch: async () => { throw Error("No remote catalog requests during local import"); }
     },
     storage: { get: (key, other) => plain(saved[key] ?? other), set: (key, value) => { saved[key] = plain(value); return true; }, watch: (key, fn) => { on.watch = fn; } },
     on: (name, fn) => { on[name] = fn; },
@@ -59,8 +59,13 @@ const world = ({ songs = ["1", "2", "3", "4"], count } = {}) => {
   return {
     toasts, pages, answer, flush, list,
     bring: async () => {
-      paste({ target: {}, clipboardData: { getData: () => LINK } });
-      await new Promise(done => setTimeout(done, 20));
+      const el=()=>({value:"",style:{},hidden:false,classList:{toggle(){}},firstElementChild:{style:{}},focus(){},scrollHeight:0,querySelector(){return {href:""};}});
+      const area=el(),go=el(),name=el(),opts=new Map([["textarea",area],["[data-go]",go],["[data-name]",name]]);
+      const view={querySelector(q){if(!opts.has(q))opts.set(q,el());return opts.get(q);}};
+      importPage.render(view);
+      area.value=[LINK,...answer.songs.map(id=>`Луна - Песня ${id} | https://music.yandex.ru/track/${id}`)].join("\n");
+      name.value="Дорога";
+      area.oninput(); await go.onclick();
     },
     names: () => plain(list().tracks().map(t => t.title.replace("Песня ", ""))),
     drop: title => { const songs = list().tracks(); const at = songs.findIndex(t => t.title === `Песня ${title}`); return list().remove(songs[at], at); },
@@ -126,17 +131,12 @@ test("an emptied playlist comes back whole", async () => {
   assert.deepEqual(w.names(), ["1", "2"]);
 });
 
-test("a playlist that the service shows only in part is still told about, a shortened one is not", async () => {
-  const whole = world();
-  await whole.bring();
-  whole.drop("1");
-  await whole.bring();
-  assert.match(whole.pages.at(-1), /^playlist:/);
-  const part = world({ count: 9 });
-  await part.bring();
-  part.drop("1");
-  await part.bring();
-  assert.equal(part.pages.at(-1), "page:import");
+test("a copied list is not presented as a count from the unavailable catalog", async () => {
+  const w = world({count:9});
+  await w.bring();
+  assert.equal(w.kept().total,4);
+  assert.match(w.pages.at(-1), /^playlist:/);
+  assert(w.kept().tracks.every(t=>t.link.startsWith("https://music.yandex.ru/track/")&&!t.needsMatch));
 });
 
 test("songs that the service no longer shows stay even after many were removed", async () => {
