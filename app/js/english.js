@@ -1962,7 +1962,7 @@ CRYSTALFY_LANG.learn({
     "Все места": "All places",
     "Остановить": "Stop",
     "Послушать": "Listen",
-    "Нажми на песню, которая нравится больше": "Click the song you like more",
+    "Нажми на песню, которая нравится больше": "Pick the song you like more",
     "пара {a} из {b}": "pair {a} of {b}",
     "Проверь, как хорошо ты знаешь свою музыку": "See how well you know your music",
     "Включить отрывок": "Play the clip",
