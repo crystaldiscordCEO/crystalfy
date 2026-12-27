@@ -1656,7 +1656,8 @@ body.video .gift-stage { padding-right: 364px; }
 .game-card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); }
 .game-card h2 { font-size: 26px; letter-spacing: -.6px; }
 .game-card p { color: var(--muted); line-height: 1.45; }
-.game-card .chips { margin: 0; }
+.game-card .chips { margin: 0; max-width: 100%; }
+.game-card .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .game-wait { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 260px; color: var(--muted); }
 .quiz { max-width: 760px; margin: 0 auto; }
 .quiz-top, .duel-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; color: var(--muted); font-weight: 600; }
