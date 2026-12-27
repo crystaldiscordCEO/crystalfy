@@ -226,5 +226,12 @@ Crystal.myWave = (() => {
     return { list: found.filter(Boolean), deaf: !got && deaf > 0 };
   };
 
-  return { learn, session, seedsOf, choose, favorites, blend, spread, prepare, narrow, speaks, draw, whoOf };
+  const lineUp = (batch, { before = [], after = [], heard = [] } = {}) => {
+    const past = new Set(heard);
+    const own = new Set(batch.map(x => x.track.id));
+    const others = list => list.filter(t => !own.has(t.id));
+    return [...others(before), ...batch.map(x => x.track).filter(t => !past.has(t.id)), ...others(after)];
+  };
+
+  return { learn, session, seedsOf, choose, favorites, blend, spread, prepare, lineUp, narrow, speaks, draw, whoOf };
 })();
