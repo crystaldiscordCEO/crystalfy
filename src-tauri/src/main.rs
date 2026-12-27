@@ -15,7 +15,7 @@ use std::{
     time::Duration,
 };
 
-use reqwest::header::CONTENT_TYPE;
+use reqwest::header::{CONTENT_TYPE, RETRY_AFTER};
 use serde::{Deserialize, Serialize};
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
@@ -26,7 +26,7 @@ use tauri::{
 
 struct CloseToTray(AtomicBool);
 
-const ALLOWED_HOSTS: [&str; 10] = [
+const ALLOWED_HOSTS: [&str; 9] = [
     "api.soundcloud.com",
     "secure.soundcloud.com",
     "soundcloud.com",
@@ -34,7 +34,6 @@ const ALLOWED_HOSTS: [&str; 10] = [
     "open.spotify.com",
     "spotify.link",
     "music.apple.com",
-    "api.music.yandex.net",
     "musicbrainz.org",
     "www.youtube.com",
 ];
@@ -53,6 +52,7 @@ struct NetResponse {
     status: u16,
     url: String,
     content_type: String,
+    retry_after: Option<String>,
     body: String,
 }
 
@@ -61,7 +61,7 @@ async fn net_fetch(
     client: tauri::State<'_, reqwest::Client>,
     req: NetRequest,
 ) -> Result<NetResponse, String> {
-    let url = reqwest::Url::parse(&req.url).map_err(|e| e.to_string())?;
+    let url = reqwest::Url::parse(&req.url).map_err(|_| "invalid URL".to_string())?;
     let host = url.host_str().unwrap_or_default();
     if url.scheme() != "https" || !ALLOWED_HOSTS.contains(&host) {
         return Err(format!("host {host} is not allowed"));
@@ -74,7 +74,7 @@ async fn net_fetch(
     if !req.body.is_empty() {
         builder = builder.body(req.body);
     }
-    let res = builder.send().await.map_err(|e| e.to_string())?;
+    let res = builder.send().await.map_err(|e| e.without_url().to_string())?;
     let status = res.status().as_u16();
     let url = res.url().to_string();
     let content_type = res
@@ -83,8 +83,9 @@ async fn net_fetch(
         .and_then(|v| v.to_str().ok())
         .unwrap_or_default()
         .to_string();
-    let body = res.text().await.map_err(|e| e.to_string())?;
-    Ok(NetResponse { status, url, content_type, body })
+    let retry_after = res.headers().get(RETRY_AFTER).and_then(|v| v.to_str().ok()).map(str::to_owned);
+    let body = res.text().await.map_err(|e| e.without_url().to_string())?;
+    Ok(NetResponse { status, url, content_type, retry_after, body })
 }
 
 #[tauri::command]
@@ -206,6 +207,7 @@ fn main() {
         .user_agent(concat!("Crystalfy/", env!("CARGO_PKG_VERSION"), " (+https://github.com/crystaldiscordCEO/crystalfy)"))
         .connect_timeout(Duration::from_secs(8))
         .read_timeout(Duration::from_secs(15))
+        .timeout(Duration::from_secs(15))
         .build()
         .expect("http client");
 

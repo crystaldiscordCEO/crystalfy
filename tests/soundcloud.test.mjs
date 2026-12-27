@@ -22,7 +22,7 @@ const world = () => {
   const Events = { READY: "ready", PLAY: "play", PAUSE: "pause", FINISH: "finish", PLAY_PROGRESS: "progress", ERROR: "error" };
   const widget = {
     bind(name, fn) { bound[name] = fn; if (name === "ready") queueMicrotask(fn); },
-    load(_, { callback }) { queueMicrotask(callback); },
+    load(_, { callback }) { if (!hangs) queueMicrotask(callback); },
     getDuration: fn => fn(200000),
     play() {}, pause() {}, seekTo() {}, setVolume() {}
   };
@@ -32,8 +32,11 @@ const world = () => {
     return { contentWindow, style: {}, remove() { this.contentWindow = null; } };
   };
   let iframe = null;
+  let frames = 0;
+  let hangs = false;
+  const marks = new Set();
   const api = {
-    ui: { css() {}, element: () => ({ appendChild: x => { iframe = x; } }), toast() {} },
+    ui: { css() {}, element: () => ({ appendChild: x => { iframe = x; frames++; }, classList: { add: x => marks.add(x), remove: x => marks.delete(x) } }), toast() {} },
     storage: { get: (_, fallback) => fallback, set() {}, watch() {} },
     audio: { volume: 1 },
     lib: anything(),
@@ -53,14 +56,15 @@ const world = () => {
     Crystal, window, SC, localStorage: { removeItem() {} },
     document: { createElement: frame, head: { appendChild() {} }, body: { appendChild() {} }, addEventListener() {} },
     indexedDB: { open: () => ({}) }, Date: { now: () => now },
-    setTimeout: (fn, ms) => { const t = setTimeout(fn, ms); t.unref(); return t; }, clearTimeout,
-    console, URL, Map, Set, Promise, encodeURIComponent
+    setTimeout: (fn, ms) => { return setTimeout(fn, ms / 500); }, clearTimeout,
+    console, URL, Map, Set, Promise, encodeURIComponent, performance:{now:()=>now}
   }));
   plugin.start.call(plugin, api);
   return {
     engine, heard, posted, ears,
     say: (data, source = iframe.contentWindow) => ears.forEach(fn => fn({ data, source, origin: WIDGET, stopImmediatePropagation() {} })),
     tell: (name, data) => bound[name](data),
+    frames: () => frames, hang() { hangs = true; }, shown: () => marks.has("sc-manual"),
     pass(ms) { now += ms; },
     end: () => ends.forEach(fn => fn())
   };
@@ -141,4 +145,23 @@ test("a closed frame is not spoken to, and the plugin leaves nothing behind", as
   assert.equal(w.posted.length, before);
   w.end();
   assert.equal(w.ears.size, 0);
+});
+
+test("the next song goes into the same frame, a frame that hangs is replaced", async () => {
+  const w = world();
+  await w.engine.load(SONG);
+  await w.engine.load({ ...SONG, ref: "102" });
+  assert.equal(w.frames(), 1);
+  w.hang();
+  await w.engine.load({ ...SONG, ref: "103" });
+  assert.equal(w.frames(), 2);
+});
+
+test("the window of SoundCloud goes away as soon as the song sounds", async () => {
+  const w = world();
+  await w.engine.load(SONG);
+  assert.equal(await w.engine.play(), "manual");
+  assert.equal(w.shown(), true);
+  w.tell("play");
+  assert.equal(w.shown(), false);
 });

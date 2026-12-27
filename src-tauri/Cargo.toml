@@ -1,6 +1,6 @@
 [package]
 name = "crystalfy"
-version = "1.6.0"
+version = "1.7.0"
 description = "Crystalfy music player"
 edition = "2021"
 
@@ -20,6 +20,7 @@ crystalfy-updater = { path = "../updater" }
 
 [target.'cfg(windows)'.dependencies]
 wasapi = "0.28"
+webview2-com = "0.39"
 windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
