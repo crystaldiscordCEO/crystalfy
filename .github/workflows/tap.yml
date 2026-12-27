@@ -27,9 +27,12 @@ jobs:
           unzip -q /tmp/xcodegen.zip -d /tmp
           xcrun simctl list runtimes -j | jq '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS ${{ matrix.ios }}")))]|sort_by(.version|split(".")|map(tonumber))|last' > /tmp/runtime.json
           runtime="$(jq -r .identifier /tmp/runtime.json)"
+          ulimit -n 4096
           nohup python3 serve.py web > /tmp/serve.log 2>&1 &
           sleep 1
-          id="$(xcrun simctl create probe "iPhone 16" "$runtime")"
+          kind="$(jq -r '[.supportedDeviceTypes[]|select(.productFamily=="iPhone")]|(map(select(.name=="iPhone 16"))+map(select(.name|test("^iPhone 1[78]$")))+reverse)|first|.identifier' /tmp/runtime.json)"
+          echo "$runtime $kind"
+          id="$(xcrun simctl create probe "$kind" "$runtime")"
           echo "ID=$id" >> "$GITHUB_ENV"
           echo "$runtime"
           data="$HOME/Library/Developer/CoreSimulator/Devices/$id/data/Library"

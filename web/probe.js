@@ -11,6 +11,16 @@
     return job;
   };
   ["trackchange", "play", "pause", "ended", "matched"].forEach(name => Crystal.events.on(name, () => send(`event ${name}`)));
+  let told = 0;
+  addEventListener("message", e => {
+    if (!/youtube/.test(e.origin) || told > 25) return;
+    let say = e.data;
+    try { say = JSON.parse(e.data); } catch {}
+    const { event, info } = say;
+    if (event === "infoDelivery" && info?.playerState === undefined) return;
+    told++;
+    send(`youtube says ${event} ${JSON.stringify(info?.playerState ?? info ?? "").slice(0, 80)}`);
+  });
   let last = "";
   const state = () => {
     const { player, audio } = Crystal;

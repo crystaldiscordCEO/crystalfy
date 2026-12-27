@@ -59,47 +59,62 @@ final class TapTests: XCTestCase {
     home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: at[0], dy: at[1])).tap()
   }
 
+  func until(_ words: String, _ limit: Int) {
+    for _ in 0..<limit {
+      if send("last?state").1.contains(words) { break }
+      sleep(1)
+    }
+    sleep(2)
+  }
+
   func testTaps() {
     continueAfterFailure = true
     note("CASE a song of the server, slow answer, first tap in the app")
     if open() {
       press("row0")
-      sleep(12)
+      until("Slow answer | PLAYS 1", 40)
       note("VERDICT own first tap")
       order("Crystal.player.next()")
-      sleep(7)
+      until("Second | PLAYS 1", 30)
       note("VERDICT own next song without a tap")
       XCUIDevice.shared.press(.home)
-      sleep(8)
+      until("hidden true", 20)
       order("Crystal.player.seek(Crystal.audio.duration - 4)")
-      sleep(14)
+      until("Third | PLAYS 1", 30)
       note("VERDICT own next song in the background")
+      order("Crystal.player.pause()")
+      sleep(40)
+      order("Crystal.player.play()")
+      until("Third | PLAYS", 20)
+      note("VERDICT own plays again after 40 seconds of silence in the background")
     }
     note("CASE a song that has to be found first")
     if open() {
       press("row6")
-      sleep(12)
+      until("Blinding Lights | PLAYS 1", 40)
       note("VERDICT found song first tap")
     }
     note("CASE a song with its own file")
     if open() {
       press("row5")
-      sleep(6)
+      until("Plain | PLAYS 1", 20)
       note("VERDICT file first tap")
     }
     note("CASE a YouTube song")
     if open() {
+      home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 200, dy: 640)).tap()
+      sleep(30)
       press("row4")
-      sleep(16)
+      until("Tube | PLAYS 1", 30)
       note("VERDICT youtube first tap")
     }
     note("CASE a song the server refuses, as it is now")
     if open() {
       press("row3")
-      sleep(16)
+      until("ask true", 30)
       note("VERDICT refused first tap")
       press("bigspot")
-      sleep(9)
+      until("Refused | PLAYS 1", 25)
       note("VERDICT refused second tap")
     }
     note("done")

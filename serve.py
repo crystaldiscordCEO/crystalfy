@@ -24,6 +24,8 @@ def seen():
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    timeout = 20
+
     def answer(self, status, text, kind="application/json"):
         data = text.encode()
         self.send_response(status)
