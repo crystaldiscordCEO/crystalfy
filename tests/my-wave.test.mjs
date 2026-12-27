@@ -29,6 +29,16 @@ test("taste is built from everything the account knows", () => {
   assert.ok(taste.songs.some(x => x.track.artist === "Played"));
 });
 
+test("a song known only from the statistics has no address, so it is looked for by name", () => {
+  const stats = { tracks: { k: { title: "Played song 1", artist: "Played", sec: 4000, plays: 2, at: Date.now() } } };
+  const only = () => learn({ stats }).songs[0].track;
+  assert.equal(only().needsMatch, true);
+  assert.equal(only().id, "st_Played_Played_song_1");
+  const both = learn({ stats, lists: [[song("Played", 1, { engine: "soundcloud", ref: "7" })]] }).songs[0].track;
+  assert.equal(both.ref, "7");
+  assert.ok(!both.needsMatch);
+});
+
 test("one huge playlist does not drown the likes", () => {
   const taste = learn({ liked: some("Liked", 6), lists: [some("Dump", 200)] });
   assert.equal(taste.loved[0].name, "Liked");
