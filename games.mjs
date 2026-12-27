@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 
 const adb = (...args) => execFileSync("adb", args, { maxBuffer: 1 << 26 });
 const text = (...args) => adb(...args).toString();
@@ -60,54 +59,43 @@ const time = () => run("Crystal.audio.currentTime");
 const paused = () => run("Crystal.audio.paused");
 
 await wait(4000);
-const FILE = "crystal-song.mp3";
-let seen = "";
-const press = async (...names) => {
-  for (let i = 0; i < 8; i++) {
-    try { adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); } catch { continue; }
-    seen = text("shell", "cat", "/sdcard/ui.xml");
-    console.log(new Date().toISOString().slice(11, 19), "sees", [...seen.matchAll(/ (?:text|content-desc)="([^"]+)"/g)].map(m => m[1]).join(" | ").slice(0, 300));
-    for (const name of names) {
-      const [, left, top, right, bottom] = seen.match(new RegExp(`(?:text|content-desc)="${name}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`))?.map(Number) || [];
-      if (right) { console.log(new Date().toISOString().slice(11, 19), "press", name, left, top, right, bottom); adb("shell", "input", "tap", `${(left + right) / 2}`, `${(top + bottom) / 2}`); console.log("pressed"); return name; }
-    }
-    await wait(1500);
+const press = selector => call("Runtime.evaluate", { expression: `document.querySelector(${JSON.stringify(selector)}).click()`, userGesture: true });
+const until = async (expression, limit) => {
+  for (let i = 0; i < limit * 2; i++) {
+    const value = await run(expression);
+    if (value) return value;
+    await wait(500);
   }
   return null;
 };
-adb("push", fileURLToPath(new URL("phone/mobile/tests/song.mp3", import.meta.url)), `/sdcard/Download/${FILE}`);
-adb("shell", "content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary");
 await run(`(() => {
-  Crystal.account = { id: "11111111-1111-4111-8111-111111111111", client: { rpc: async () => ({ data: null, error: null }) } };
-  Crystal.plus.need = () => true;
-  Object.defineProperty(Crystal.people, "me", { get: () => ({ nickname: "luna" }) });
-  Crystal.ui.navigate("page", "uploads");
+  const real = [["Blinding Lights", "The Weeknd"], ["Levitating", "Dua Lipa"], ["Numb", "Linkin Park"], ["One More Time", "Daft Punk"]];
+  localStorage.setItem("cf.plugin.stats.data", JSON.stringify({ days: {}, months: {}, artists: {}, tracks: Object.fromEntries(real.map(([title, artist], i) => ["k" + i, { title, artist, sec: 400 * (i + 1) ** 2, plays: 3 }])) }));
+  localStorage.setItem("cf.plugin.taste.profile", JSON.stringify({ done: true }));
+  localStorage.setItem("cf.appVersion", JSON.stringify(Crystal.version));
 })()`);
-await wait(2500);
-console.log(new Date().toISOString().slice(11, 19), "press the button");
-await call("Runtime.evaluate", { expression: 'document.querySelector("[data-up-new]").click()', userGesture: true });
-await wait(3000);
-console.log(new Date().toISOString().slice(11, 19), "press waits");
-if (process.argv[3] === "search") {
-  await press("Search");
-  await wait(1500);
-  adb("shell", "input", "text", "crystal");
-  adb("shell", "input", "keyevent", "66");
-  await wait(2500);
-  await press(FILE);
-} else if (await press(FILE, "Show roots") !== FILE) {
-  await wait(1500);
-  await press("Downloads");
-  await wait(2500);
-  await press(FILE);
+await call("Page.reload");
+await wait(8000);
+console.log("version", await run("Crystal.version"));
+await run('document.querySelectorAll(".modal, .home-screen").forEach(m => m.remove())');
+await run('void Crystal.ui.navigate("page", "games")');
+await wait(1500);
+await press('[data-quiz="pop"]');
+const now = '`${document.querySelector(".quiz-top span")?.textContent} | ${document.querySelector(".quiz-stage")?.className} | sound ${Crystal.games.snippet.busy()}`';
+check("an excerpt sounds after one press", await until('document.querySelector(".quiz-stage.live") && Crystal.games.snippet.busy()', 30), await run(now));
+check("the next excerpt sounds by itself", await until('/2/.test(document.querySelector(".quiz-top span")?.textContent.split(" ")[1]) && Crystal.games.snippet.busy()', 25), await run(now));
+await run('void Crystal.ui.navigate("page", "crystals")');
+await wait(1500);
+await press("[data-gem-save]");
+const word = await until('[...document.querySelectorAll(".toast")].map(t => t.innerText).join() || ""', 10);
+const [name] = text("shell", "ls", "/sdcard/Download").split("\n").filter(f => /crystal/.test(f));
+let size = "";
+if (name) {
+  adb("pull", `/sdcard/Download/${name.trim()}`, "/tmp/crystal.png");
+  const file = readFileSync("/tmp/crystal.png");
+  size = `${file.readUInt32BE(16)}x${file.readUInt32BE(20)} ${file.length}`;
 }
-await wait(3000);
-const track = await run(`(async () => {
-  const [file] = document.querySelector('body > input[accept^=".mp3"]').files;
-  return JSON.stringify({ title: document.querySelector(".up-form .field")?.value, size: file && (await file.arrayBuffer()).byteLength });
-})()`);
-check("a song from the phone is ready to upload", track === JSON.stringify({ title: "Тихий дождь", size: 28384 }), `${track} ${[...seen.matchAll(/ (?:text|content-desc)="([^"]+)"/g)].map(m => m[1]).join(" | ").slice(0, 400)}`);
+check("the picture of a crystal is in the downloads", /^1080x1350 /.test(size), `${word} ${name} ${size}`);
 over = true;
 socket.close();
-
 process.exit(results.every(Boolean) ? 0 : 1);

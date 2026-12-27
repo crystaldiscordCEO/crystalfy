@@ -9,9 +9,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   android:
-    strategy:
-      fail-fast: false
-      matrix: { way: [roots, search], api: [35, 33] }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,8 +28,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api }}
+          api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_7
-          script: node pick.mjs phone/mobile/android/app/build/outputs/apk/debug/app-debug.apk ${{ matrix.way }}
+          script: node games.mjs phone/mobile/android/app/build/outputs/apk/debug/app-debug.apk
