@@ -28,7 +28,7 @@ Crystal.plugin({
       try {
         const r = await api.lib.netFetch(`${supabaseUrl}/functions/v1/soundcloud`, { method: "POST", headers: { apikey: supabaseKey, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(9000) });
         const answer = await r.json();
-        if (r.ok) return { list: (Array.isArray(answer.tracks) ? answer.tracks : []).filter(x=>x?.title&&x?.id).map(mapSound), next: answer.next };
+        if (r.ok) return { list: (Array.isArray(answer.tracks) ? answer.tracks : []).filter(x => x?.title && x?.id).map(mapSound), next: answer.next };
         wait = answer.wait || SERVER_WAIT;
       } catch (e) { console.warn("[soundcloud]", e.message); }
       serverRests = Date.now() + wait * 1000;
@@ -57,7 +57,7 @@ Crystal.plugin({
       const t = mapTrack(x);
       if (x.full_duration) t.duration = x.full_duration / 1000;
       if (x.policy === "SNIP") t.preview = true;
-      if (x.policy === "BLOCK") Object.assign(t, { engine: undefined, ref: undefined, needsMatch: true, playbackDenied: true });
+      if (x.policy === "BLOCK") Object.assign(t, { engine: undefined, ref: undefined, needsMatch: true });
       return t;
     };
 
@@ -319,12 +319,22 @@ Crystal.plugin({
       page: nextPage
     });
 
-    const copiesOf = async t => {
+    const COPIES = 200;
+    const copies = new Map();
+    const copiesOf = t => {
       const artist = lead(t.artist);
-      const found = await askServer({ q: `${artist} ${t.title}`.slice(0, 200) });
-      if (!found) throw new Error("поиск не отвечает");
       const who = norm(artist);
-      return found.list.filter(x => ` ${norm(x.artist)} ${norm(x.title)} `.includes(` ${who} `)).sort((a, b) => (norm(b.artist) === who) - (norm(a.artist) === who));
+      const q = `${artist} ${t.title}`.slice(0, 200);
+      if (!copies.has(q)) {
+        if (copies.size >= COPIES) copies.delete(copies.keys().next().value);
+        const job = askServer({ q }).then(found => {
+          if (!found) throw new Error("поиск не отвечает");
+          return found.list.filter(x => x.ref && !x.preview && ` ${norm(x.artist)} ${norm(x.title)} `.includes(` ${who} `)).sort((a, b) => (norm(b.artist) === who) - (norm(a.artist) === who));
+        });
+        copies.set(q, job);
+        job.catch(() => copies.delete(q));
+      }
+      return copies.get(q);
     };
 
     Crystal.services.soundcloud.like = async ref => {
@@ -365,16 +375,21 @@ Crystal.plugin({
     });
 
 
-    // The widget API can report READY without playback being permitted by the
-    // browser. Give the user the official visible player instead of retrying.
+    const START = 9000;
+    let pendingPlay = null;
     const manualPanel = () => {
       holder.classList.add("sc-manual");
       api.ui.toast("Нажми Play в официальном плеере SoundCloud");
     };
     const closeManual = () => holder.classList.remove("sc-manual");
-    let pendingPlay = null;
-    const finishPlay = value => {if(!pendingPlay)return;const p=pendingPlay;pendingPlay=null;clearTimeout(p.timer);p.resolve(value);};
-    api.ui.css(".sc-holder.sc-manual{left:auto;top:auto;right:18px;bottom:110px;width:min(420px,calc(100vw - 36px));height:210px;opacity:1;pointer-events:auto;z-index:10000;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 12px 40px #0008}");
+    const finishPlay = value => {
+      if (!pendingPlay) return;
+      const { timer, resolve } = pendingPlay;
+      pendingPlay = null;
+      clearTimeout(timer);
+      resolve(value);
+    };
+    api.ui.css(".sc-holder.sc-manual { left: auto; top: auto; right: 18px; bottom: 110px; width: min(420px, calc(100vw - 36px)); height: 210px; opacity: 1; pointer-events: auto; z-index: 10000; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 12px 40px #0008; }");
 
     const WIDGET = "https://w.soundcloud.com";
     const PATIENCE = 2000;
@@ -407,46 +422,74 @@ Crystal.plugin({
       document.head.appendChild(s);
     });
 
+    const fault = (kind, text) => Object.assign(new Error(text), { kind });
+    const LOAD = 9000;
+    let loadEpoch = 0;
+    let loading = false;
+    let cancelLoad = null;
 
-    const bind = (w, epoch) => {
+    const bind = w => {
       const E = SC.Widget.Events;
-      const active=()=>widget===w&&epoch===loadEpoch;
-      w.bind(E.PLAY, () => {
-        if(!active())return;
-        paused = false; finishPlay("playing");
+      const on = (name, act) => w.bind(name, e => { if (widget === w && !loading) act(e); });
+      on(E.PLAY, () => {
+        paused = false;
+        closeManual();
+        finishPlay("playing");
         tone.since = Date.now();
-        w.getDuration(ms => { if(active()&&Number.isFinite(ms)&&ms>0){dur = ms / 1000; emit("loadedmetadata");} });
+        w.getDuration(ms => {
+          if (widget !== w || !(ms > 0)) return;
+          dur = ms / 1000;
+          emit("loadedmetadata");
+        });
         emit("play");
       });
-      w.bind(E.PAUSE, () => { if(active()){paused = true; emit("pause");} });
-      w.bind(E.FINISH, () => { if(active()){paused = true; closeManual(); emit("ended");} });
-      w.bind(E.PLAY_PROGRESS, e => {
-        if(!active()||!Number.isFinite(e?.currentPosition))return;
+      on(E.PAUSE, () => { paused = true; emit("pause"); });
+      on(E.FINISH, () => { paused = true; closeManual(); emit("ended"); });
+      on(E.PLAY_PROGRESS, e => {
+        if (!Number.isFinite(e?.currentPosition)) return;
         cur = e.currentPosition / 1000;
         if (!tone.caught && Date.now() - tone.since > PATIENCE) judge(true);
         emit("timeupdate");
       });
-      w.bind(E.ERROR, () => { if(active()){finishPlay("error");closeManual();emit("error");} });
+      on(E.ERROR, () => { finishPlay("error"); closeManual(); emit("error"); });
     };
 
-    let loadEpoch = 0, cancelReady = null;
-    const widgetReady = (w, ms = 10000) => new Promise((resolve, reject) => {
-      const E=SC.Widget.Events;
-      let done=false;
-      const settle=error=>{if(done)return;done=true;if(cancelReady===cancel)cancelReady=null;clearTimeout(timer);try{w.unbind?.(E.READY);w.unbind?.(E.ERROR);}catch{}error?reject(error):resolve();};
-      const cancel=()=>settle(Object.assign(new Error("Запрос отменён"),{kind:"cancelled"})); cancelReady=cancel; const timer=setTimeout(()=>settle(Object.assign(new Error("SoundCloud не ответил вовремя"),{kind:"timeout"})),ms);
-      try{
-        w.bind(E.ERROR,()=>settle(Object.assign(new Error("SoundCloud не разрешил или не смог открыть трек"),{kind:"playback"})));
-        w.bind(E.READY,()=>settle());
-      }catch(e){settle(e);}
+    const answered = (start, ms) => new Promise((resolve, reject) => {
+      const end = (done, value) => { clearTimeout(timer); cancelLoad = null; done(value); };
+      const timer = setTimeout(() => end(reject, fault("timeout", "SoundCloud не ответил вовремя")), ms);
+      cancelLoad = () => end(reject, fault("cancelled", "Запрос отменён"));
+      start(() => end(resolve), () => end(reject, fault("playback", "SoundCloud не разрешил или не смог открыть трек")));
     });
 
-    const discardWidget=()=>{
-      cancelReady?.(); finishPlay("cancelled");closeManual();
-      const old=widget,frame=iframe;widget=iframe=null;
-      tone.listens=false;tone.caught=false;tone.since=0;tone.deaf=true;
-      try{old?.pause();}catch{}frame?.remove();
+    const discardWidget = () => {
+      const [old, frame] = [widget, iframe];
+      cancelLoad?.();
+      finishPlay("cancelled");
+      closeManual();
+      widget = iframe = null;
+      loading = false;
+      Object.assign(tone, { listens: false, caught: false, since: 0, deaf: false });
+      try { old?.pause(); } catch {}
+      frame?.remove();
     };
+
+    const openFrame = async ref => {
+      iframe = document.createElement("iframe");
+      iframe.allow = "autoplay; encrypted-media";
+      iframe.src = trackUrl(ref);
+      iframe.title = "Официальный плеер SoundCloud";
+      iframe.tabIndex = -1;
+      iframe.style.cssText = "width:100%;height:100%;border:0";
+      holder.appendChild(iframe);
+      const w = widget = SC.Widget(iframe);
+      await answered((ready, failed) => {
+        w.bind(SC.Widget.Events.ERROR, failed);
+        w.bind(SC.Widget.Events.READY, ready);
+      }, LOAD);
+      bind(w);
+    };
+
+    const nextSong = ref => answered(ready => widget.load(`https://api.soundcloud.com/tracks/${ref}`, { auto_play: false, visual: true, show_comments: false, hide_related: true, callback: ready }), LOAD / 2);
 
     const engine = {
       get currentTime() { return cur; },
@@ -459,47 +502,66 @@ Crystal.plugin({
       tone(bands) { tone.bands = bands; tune(); },
 
       async load(t) {
-        const epoch = ++loadEpoch, started=performance.now();
-        discardWidget();
-        cur = 0; dur = t.duration || 0; paused = true;
-        const ref=String(t.ref||"");
-        if(!/^\d+$/.test(ref))throw Object.assign(new Error("Некорректный трек SoundCloud"),{kind:"playback"});
+        const epoch = ++loadEpoch;
+        const fresh = () => { if (epoch !== loadEpoch) throw fault("cancelled", "Запрос отменён"); };
+        const ref = String(t.ref || "");
+        cancelLoad?.();
+        finishPlay("cancelled");
+        closeManual();
+        cur = 0;
+        dur = t.duration || 0;
+        paused = true;
+        if (!/^\d+$/.test(ref)) throw fault("playback", "Некорректный трек SoundCloud");
         await loadScript();
-        if (epoch !== loadEpoch) throw Object.assign(new Error("Запрос отменён"), { kind: "cancelled" });
+        fresh();
+        const reused = !!widget && !loading;
+        loading = true;
         try {
-          const frame=document.createElement("iframe");
-          frame.allow="autoplay; encrypted-media";
-          frame.src=trackUrl(ref);
-          frame.title="Официальный плеер SoundCloud";
-          frame.tabIndex=-1;
-          frame.style.cssText="width:100%;height:100%;border:0";
-          iframe=frame;
-          holder.appendChild(frame);
-          const w=widget=SC.Widget(frame);
-          await widgetReady(w,Math.max(500,Math.min(9000,11000-(performance.now()-started))));
-          if(epoch!==loadEpoch||widget!==w)throw Object.assign(new Error("Запрос отменён"),{kind:"cancelled"});
-          bind(w,epoch);
-          w.setVolume(volume*100);
-        } catch(e) {
-          if(epoch===loadEpoch)discardWidget();
+          if (reused) {
+            try { await nextSong(ref); } catch (e) {
+              fresh();
+              console.warn("[soundcloud]", e.message);
+              discardWidget();
+              loading = true;
+              await openFrame(ref);
+            }
+          } else {
+            discardWidget();
+            loading = true;
+            await openFrame(ref);
+          }
+          fresh();
+          loading = false;
+          widget.setVolume(volume * 100);
+        } catch (e) {
+          if (epoch === loadEpoch) discardWidget();
           throw e;
         }
       },
-
       play() {
-        if (!widget) return Promise.reject(Object.assign(new Error("SoundCloud не готов к воспроизведению"),{kind:"network"}));
+        if (!widget) return Promise.reject(fault("network", "SoundCloud не готов к воспроизведению"));
         if (!paused) return Promise.resolve("playing");
         finishPlay("cancelled");
         return new Promise(resolve => {
-          pendingPlay={resolve,timer:setTimeout(()=>{if(paused)manualPanel();finishPlay("manual");},3500)};
-          try { widget.play(); } catch { manualPanel(); finishPlay("manual"); }
+          const timer = setTimeout(() => {
+            if (paused) manualPanel();
+            finishPlay("manual");
+          }, START);
+          pendingPlay = { resolve, timer };
+          widget.play();
         });
       },
       pause() { finishPlay("cancelled"); closeManual(); widget?.pause(); },
-      stop() { ++loadEpoch; paused=true;discardWidget(); },
-      rest() { ++loadEpoch; paused=true;discardWidget(); }
+      stop() {
+        loadEpoch++;
+        paused = true;
+        if (loading) discardWidget();
+        else { finishPlay("cancelled"); closeManual(); widget?.pause(); }
+      },
+      rest() { loadEpoch++; paused = true; discardWidget(); }
     };
 
-    const emit = api.addEngine("soundcloud", engine); api.onDispose(()=>{++loadEpoch;discardWidget();});
+    const emit = api.addEngine("soundcloud", engine);
+    api.onDispose(() => engine.rest());
   }
 });

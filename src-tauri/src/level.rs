@@ -122,14 +122,14 @@ impl Ear {
 }
 
 #[cfg(windows)]
-fn listen(run: Arc<AtomicU32>, id: u32, out: Channel<Vec<u8>>) -> Result<(), Box<dyn std::error::Error>> {
+fn listen(run: Arc<AtomicU32>, id: u32, out: Channel<Vec<u8>>, source: u32) -> Result<(), Box<dyn std::error::Error>> {
     use std::collections::VecDeque;
     use wasapi::{initialize_mta, AudioClient, Direction, SampleType, StreamMode, WaveFormat};
 
     initialize_mta().ok()?;
     let format = WaveFormat::new(32, 32, SampleType::Float, RATE as usize, 2, None);
     let mode = StreamMode::EventsShared { autoconvert: true, buffer_duration_hns: 0 };
-    let mut client = AudioClient::new_application_loopback_client(std::process::id(), true)?;
+    let mut client = AudioClient::new_application_loopback_client(source, true)?;
     client.initialize_client(&format, Direction::Capture, mode, None)?;
     let ready = client.set_get_eventhandle()?;
     let capture = client.get_audiocaptureclient()?;
@@ -153,6 +153,25 @@ fn listen(run: Arc<AtomicU32>, id: u32, out: Channel<Vec<u8>>) -> Result<(), Box
     }
     client.stop_stream()?;
     Ok(())
+}
+
+#[cfg(windows)]
+async fn sound_source(window: &tauri::WebviewWindow) -> u32 {
+    let (tell, told) = std::sync::mpsc::channel();
+    let asked = window.with_webview(move |view| {
+        let mut id = 0;
+        let found = unsafe { view.controller().CoreWebView2().and_then(|web| web.BrowserProcessId(&mut id)) };
+        let _ = tell.send(found.ok().map(|_| id));
+    });
+    let heard = match asked {
+        Ok(()) => tauri::async_runtime::spawn_blocking(move || told.recv_timeout(std::time::Duration::from_millis(800)))
+            .await
+            .ok()
+            .and_then(Result::ok)
+            .flatten(),
+        Err(_) => None,
+    };
+    heard.filter(|id| *id != 0).unwrap_or_else(std::process::id)
 }
 
 #[cfg(target_os = "linux")]
@@ -196,15 +215,19 @@ fn listen(
 }
 
 #[tauri::command]
-pub async fn level_start(meter: tauri::State<'_, Meter>, out: Channel<Vec<u8>>) -> Result<(), String> {
+pub async fn level_start(window: tauri::WebviewWindow, meter: tauri::State<'_, Meter>, out: Channel<Vec<u8>>) -> Result<(), String> {
     let run = meter.run.clone();
     let id = run.fetch_add(1, Ordering::Relaxed) + 1;
     #[cfg(target_os = "linux")]
     let recorder = meter.recorder.clone();
+    #[cfg(target_os = "linux")]
+    drop(window);
+    #[cfg(windows)]
+    let source = sound_source(&window).await;
     let (done, failed) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
         #[cfg(windows)]
-        let heard = listen(run, id, out);
+        let heard = listen(run, id, out, source);
         #[cfg(target_os = "linux")]
         let heard = listen(run, id, out, recorder);
         if let Err(e) = heard {

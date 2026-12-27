@@ -88,3 +88,20 @@ test("the ring moves the same whatever the volume is", () => {
     move(volume).forEach((now, i) => now.forEach((x, k) => assert.ok(Math.abs(x - loud[i][k]) < 1e-3, `${volume}: ${x} instead of ${loud[i][k]}`)));
   }
 });
+
+test("captured silence while a song plays does not freeze the bands and starts the capture again", async () => {
+  const it = make();
+  it.say("play");
+  let at = 0;
+  const seen = new Set();
+  for (; at < 12000; at += 100) {
+    await null;
+    await null;
+    it.audio.currentTime = at / 1000;
+    it.hear(at, 0);
+    const [first] = it.read(at + 1);
+    if (at > 2000) seen.add(first.toFixed(2));
+  }
+  assert.ok(seen.size > 3, [...seen].join());
+  assert.ok(it.asked.filter(x => x === "level_start").length > 1);
+});

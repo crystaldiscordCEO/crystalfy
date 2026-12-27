@@ -260,7 +260,6 @@ async function netFetch(url, opts = {}) {
     catch {
       if (signal?.aborted) throw netFault("cancelled", "Запрос отменён");
       if (controller.signal.aborted) throw netFault("timeout", "Сервис не отвечает, проверь интернет");
-      // A server-side proxy must not be used to circumvent a Yandex regional or authentication restriction.
       const headers = new Headers(req.headers || {});
       if (host === "api.music.yandex.net" || headers.has("Authorization") || headers.has("Cookie") || !location.protocol.startsWith("http") || !proxied)
         throw netFault("network", "Сервис не отвечает, проверь интернет");
@@ -420,7 +419,7 @@ const admit = list => {
 
 function matchAhead() {
   const ahead = byId(state.queue[state.index + 1]);
-  if (ahead && !(ahead.source === "yandex" && Crystal.services?.yandexPlayback?.link(ahead)) && worthMatching(ahead, true)) matchTrack(ahead, true);
+  if (ahead && worthMatching(ahead, true)) matchTrack(ahead, true);
 }
 
 const IDLE = 180000;
@@ -565,8 +564,8 @@ function restore(list, i, { source = null, mix, playlist = null } = {}) {
 const queueInfo = () => ({ ids: [...state.queue], index: state.index, ...origin });
 
 const FALLBACK = 8;
-const MATCH_LIMIT = 12000;
-const MATCH_ATTEMPT = 5000;
+const MATCH_LIMIT = 15000;
+const MATCH_ATTEMPT = 8000;
 const MATCH_PATIENCE = 2500;
 const RETRY_AFTER = 5 * 60 * 1000;
 const matching = new Map();
@@ -581,8 +580,9 @@ const matchers = (t, costly) => registry.upgraders
   .filter(u => u.order < FALLBACK && !failedProviders(t).has(u.id) && (!u.costly || costly && u.ready()) && (!u.onPlay || costly))
   .sort((a, b) => a.order - b.order);
 
-const worthMatching = (t, costly = false) => { if (t.source === "yandex" && Crystal.services?.yandexPlayback?.link(t)) return false;
-  if (!t.preview && !t.needsMatch) return false;
+const officialOnly = t => t.source === "yandex" && !t.engine && !t.src && !!Crystal.services?.yandexPlayback?.link(t);
+const worthMatching = (t, costly = false) => {
+  if (String(t.id).startsWith("ya_link_") || !t.preview && !t.needsMatch && !officialOnly(t)) return false;
   const list = matchers(t, costly);
   const fresh = t.tried && Date.now() - t.tried.at < RETRY_AFTER;
   return list.length > 0 && !(fresh && list.every(u => t.tried.by.includes(u.id)));
@@ -607,7 +607,7 @@ async function findFull(t, costly, signal = null) {
       if (signal?.aborted) return null;
       matchFailures.set(t, faultKind(e));
       playbackDiagnostic("match", u.id, e, began);
-      return null; // transient/denied/invalid responses are not negative-cache evidence
+      return null;
     } finally { controller.abort(); }
   };
   const jobs = free.map(u => look(u).then(hit => { hits.set(u.id, hit); return hit; }));
@@ -656,11 +656,10 @@ async function findPreview(t, token, signal) {
   }
 }
 
-function matchTrack(t, costly = false, signal = null) {
-  const key = signal ? signal : `${t.id}|${costly}`;
+function matchTrack(t, costly = false) {
+  const key = `${t.id}|${costly}`;
   if (matching.has(key)) return matching.get(key);
-  const job = findFull(t, costly, signal).then(({ hit, tried }) => {
-    if (signal?.aborted) return false;
+  const job = findFull(t, costly).then(({ hit, tried }) => {
     if (hit) applyMatch(t, hit);
     else {
       const previous = t.tried && Date.now() - t.tried.at < RETRY_AFTER ? t.tried.by : [];
@@ -750,11 +749,12 @@ const stopPlaybackWatch = () => { clearInterval(playbackWatch); playbackWatch = 
 const clearSkip = () => { clearTimeout(skipTimer); skipTimer = 0; };
 function skipFailed(token) {
   clearSkip();
-  if (state.index + 1 < state.queue.length) skipTimer = setTimeout(() => {
-    if (token === loadToken && state.index + 1 < state.queue.length) {
+  skipTimer = setTimeout(() => {
+    if (token !== loadToken) return;
+    if (state.index + 1 < state.queue.length) {
       state.index++;
       load(true);
-    }
+    } else if (state.repeat !== 1 && extendQueue()) awaitMore(true);
   }, 1200);
 }
 function reportFailure(token, e, stage = "playback") {
@@ -770,7 +770,6 @@ function reportFailure(token, e, stage = "playback") {
   setPlayIcon();
   toast(faultKind(e) === "access" ? "Источник не разрешает воспроизведение" :
     faultKind(e) === "timeout" ? "Источник не ответил вовремя" : "Не удалось воспроизвести трек");
-  // Do not cycle a blocked track through repeat mode.
   skipFailed(token);
 }
 function startPlaybackWatch(token) {
@@ -779,7 +778,7 @@ function startPlaybackWatch(token) {
   playbackWatch = setInterval(() => {
     if (token !== loadToken) { stopPlaybackWatch(); return; }
     const now = media.currentTime;
-    if (Math.abs(now - last) > .04) { last = now; changed = performance.now(); }
+    if (media.paused || Math.abs(now - last) > .04) { last = now; changed = performance.now(); }
     else if (performance.now() - changed > 10000) reportFailure(token, netFault("timeout", "Источник не ответил вовремя"), "no-progress");
   }, 250);
 }
@@ -801,11 +800,13 @@ async function load(autoplay, at = 0) {
   showTime(at);
   showLength(t.duration);
   Crystal.services?.yandexPlayback?.close();
-  if (t.source === "soundcloud" && t.playbackDenied) {
-    media.engine?.stop(); media.engine = null; audio.pause(); audio.removeAttribute("src"); audio.load();
-    reportFailure(token, netFault("access", "SoundCloud не разрешает воспроизведение"), "source-access"); return;
+  if (officialOnly(t) && worthMatching(t, true)) {
+    media.pause();
+    $("#npArtist").textContent = lang.say("Ищу полную версию...");
+    await matchTrack(t, true);
+    if (token !== loadToken) return;
   }
-  if (t.source === "yandex" && Crystal.services?.yandexPlayback?.link(t)) {
+  if (officialOnly(t)) {
     media.engine?.stop(); media.engine = null;
     audio.pause(); audio.removeAttribute("src"); audio.load();
     write("#npArtist", t.artist); setPlayIcon();
@@ -816,7 +817,7 @@ async function load(autoplay, at = 0) {
     media.pause();
     if (worthMatching(t, true)) {
       $("#npArtist").textContent = lang.say("Ищу полную версию...");
-      await matchTrack(t, true, controller.signal);
+      await matchTrack(t, true);
       if (controller.signal.aborted || token !== loadToken) return;
     }
     if (t.preview || t.needsMatch) await findPreview(t, token, controller.signal);
@@ -1236,7 +1237,7 @@ let vizOn = false;
 const slim = matchMedia("(max-width: 1180px)");
 function drawViz(now) {
   const sound = state.viz && !slim.matches ? Crystal.pulse.read(now) : null;
-  if (!sound?.real) { clearViz(); return; }
+  if (!sound || media.paused) { clearViz(); return; }
   vizOn = true;
   const c = $("#viz");
   const g = c.getContext("2d");
@@ -2431,7 +2432,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "1.6.2",
+  version: "1.7.0",
   lang, state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) {

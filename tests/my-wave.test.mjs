@@ -6,7 +6,7 @@ import vm from "node:vm";
 const Crystal = { lib: { untwin: s => s }, store: { get: (k, d) => d, set() {} }, events: { on() {} } };
 const box = vm.createContext({ Crystal, setTimeout, clearTimeout });
 ["artists.js", "smart-mix.js", "my-wave.js"].forEach(name => vm.runInContext(fs.readFileSync(new URL(`../app/js/${name}`, import.meta.url), "utf8"), box));
-const { learn, session, seedsOf, choose, favorites, blend, spread, opener } = Crystal.myWave;
+const { learn, session, seedsOf, choose, favorites, blend, spread, prepare, narrow, speaks } = Crystal.myWave;
 
 const song = (artist, n, more) => ({ id: `${artist}${n}`, title: `${artist} song ${n}`, artist, duration: 200, source: "deezer", ...more });
 const some = (artist, n) => Array.from({ length: n }, (_, i) => song(artist, i));
@@ -94,26 +94,49 @@ test("favorites rest after playing and one artist never plays twice in a row", (
   assert.ok(line.every((a, i) => a !== line[i + 1]));
 });
 
-const unfound = () => some("New", 5).map(t => ({ track: { ...t, preview: true }, why: "" }));
+const waiting = () => some("New", 5).map(t => ({ track: { ...t, preview: true }, why: "" }));
 const order = list => list.map(x => x.track.id).join(" ");
 
-test("a song that can sound right away opens the wave", async () => {
-  const list = unfound();
-  list[2].track.preview = false;
-  const asked = [];
-  assert.equal(order(await opener(list, t => asked.push(t))), "New2 New0 New1 New3 New4");
-  assert.equal(asked.length, 0);
+test("only songs found in full get into the wave and keep their order", async () => {
+  const ready = [];
+  const find = t => new Promise(done => setTimeout(done, t.id === "New0" ? 30 : 5, t.id !== "New2"));
+  const whole = await prepare(waiting(), find, { ready: x => ready.push(x.track.id) });
+  assert.equal(order(whole.list), "New0 New1 New3 New4");
+  assert.equal(ready[0], "New1");
+  assert.equal(whole.deaf, false);
 });
 
-test("when every song has to be looked for, the first one found opens the wave", async () => {
-  const find = t => new Promise(done => { if (t.id === "New1") setTimeout(done, 20, true); });
-  assert.equal(order(await opener(unfound(), find)), "New1 New0 New2 New3 New4");
+test("the search stops when there are enough songs or the wave is over", async () => {
+  let asked = 0;
+  const whole = await prepare(waiting(), async () => { asked++; return true; }, { want: 2 });
+  assert.equal(whole.list.length, 2);
+  assert.ok(asked < 5);
+  assert.equal((await prepare(waiting(), async () => true, { going: () => false })).list.length, 0);
 });
 
-test("songs that nobody has in full do not hold the wave", async () => {
-  const began = Date.now();
-  assert.equal(order(await opener(unfound(), async () => false)), "New0 New1 New2 New3 New4");
-  assert.equal(order(await opener(unfound(), () => new Promise(() => {}), 30)), "New0 New1 New2 New3 New4");
-  assert.equal(order(await opener([], async () => true)), "");
-  assert.ok(Date.now() - began < 1000);
+test("a silent server is told apart from songs that are not there", async () => {
+  assert.equal((await prepare(waiting(), async () => { throw new Error("down"); })).deaf, true);
+  assert.equal((await prepare(waiting(), async () => false)).deaf, false);
+  assert.equal(order((await prepare([], async () => true)).list), "");
+});
+
+test("the language of the wave is told by names and by what else the artist sings", () => {
+  const taste = learn({ liked: [song("Макс", 1), { ...song("Zemfira", 1), title: "Искала" }, song("Muse", 1)], lists: [], stats: {}, profile: {} });
+  assert.equal(speaks(taste, "ru", song("Макс", 2)), true);
+  assert.equal(speaks(taste, "ru", { ...song("Zemfira", 2), title: "PMML" }), true);
+  assert.equal(speaks(taste, "ru", song("Muse", 2)), false);
+  assert.equal(speaks(taste, "foreign", song("Muse", 2)), true);
+  assert.equal(speaks(taste, "any", song("Muse", 2)), true);
+  assert.deepEqual([...narrow(taste, "ru").loved].map(a => a.name).sort(), ["Zemfira", "Макс"]);
+  assert.equal(pickFrom([[song("Muse", 5), song("Макс", 5)]], taste, { tongue: "ru" }), "Макс5");
+});
+
+test("a wave from a song is built around that song and does not repeat it", () => {
+  const home = song("Home", 1);
+  const now = session({ home });
+  const taste = learn({ liked: some("Liked", 9), lists: [], stats: {}, profile: {} });
+  const seeds = seedsOf(taste, "mix", now, { chance: half });
+  assert.ok(seeds.length >= 3);
+  assert.ok(seeds.every(s => (s.value.artist || s.value) === "Home"));
+  assert.equal(pickFrom([[home, song("Other", 1)]], taste, { now }), "Other1");
 });
