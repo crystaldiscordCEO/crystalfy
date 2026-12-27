@@ -20,9 +20,10 @@ Crystal.plugin({
     api.ui.css(".sc-holder { position: fixed; left: 0; top: 0; width: 300px; height: 166px; opacity: 0; pointer-events: none; z-index: -1; }");
 
     const SERVER_WAIT = 60;
+    const SECOND_TRY = 1500;
     const rests = { search: 0, play: 0 };
     const resting = what => !window.CRYSTALFY_CONFIG?.supabaseUrl || Date.now() < rests[what];
-    const callServer = async (what, body) => {
+    const callServer = async (what, body, tries = 1) => {
       if (resting(what)) return null;
       const { supabaseUrl, supabaseKey } = window.CRYSTALFY_CONFIG;
       let wait = SERVER_WAIT;
@@ -31,7 +32,13 @@ Crystal.plugin({
         const answer = await r.json();
         if (r.ok) return answer;
         wait = answer.wait || SERVER_WAIT;
-      } catch (e) { console.warn("[soundcloud]", e.message); }
+      } catch (e) {
+        console.warn("[soundcloud]", e.message);
+        if (tries > 1) {
+          await new Promise(done => setTimeout(done, SECOND_TRY));
+          return callServer(what, body, tries - 1);
+        }
+      }
       rests[what] = Date.now() + wait * 1000;
       return null;
     };
@@ -589,7 +596,7 @@ Crystal.plugin({
           halt();
           now = null;
           const turn = ++turns;
-          const known = barred.has(t.ref) || windows.get(t.ref)?.free ? null : await callServer("play", { play: t.ref });
+          const known = barred.has(t.ref) || windows.get(t.ref)?.free ? null : await callServer("play", { play: t.ref }, 2);
           if (turn !== turns) return;
           if (known?.url) {
             now = Object.assign(own, { song: t, since: Date.now(), at: 0, paused: true, length: t.duration });

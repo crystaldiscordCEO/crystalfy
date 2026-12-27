@@ -362,6 +362,35 @@ test("when the server is out of addresses, songs play in their windows as before
   assert.deepEqual(world.asked, ["1", "9"]);
 });
 
+test("a short break of the network does not stop the songs", async () => {
+  let breaks = 1;
+  const world = make(5, play => {
+    if (breaks-- > 0) throw new TypeError("no network");
+    return address(play);
+  });
+  await world.tap();
+  const song = world.song(0);
+  await settle();
+  await world.wait();
+  await song;
+  assert.deepEqual(world.asked, ["1", "1"]);
+  assert.equal(world.speaker.src, "https://cf-hls-media.sndcdn.com/1.m3u8");
+  assert.equal(world.engine.paused, false);
+  assert.equal(world.windows.size, 0);
+});
+
+test("when the network does not come back, the song goes to its window", async () => {
+  const world = make(5, () => { throw new TypeError("no network"); });
+  await world.tap();
+  const song = world.song(0);
+  await settle();
+  await world.wait();
+  await song;
+  assert.deepEqual(world.asked, ["1", "1"]);
+  assert.deepEqual([...world.windows.keys()], ["1", "2", "3", "4", "5"]);
+  assert.equal(world.ask.hidden, false);
+});
+
 test("a window that may already play is not traded for an address", async () => {
   let open = false;
   const world = make(5, play => (open ? address(play) : { status: 429, wait: 5 }));
