@@ -1783,6 +1783,8 @@ CRYSTALFY_LANG.learn({
     "Миксы под твой вкус, альбомы любимых артистов и плейлисты других слушателей. Миксы меняются каждый день": "Mixes for your taste, albums by artists you love and playlists by other listeners. The mixes change every day",
     "Покажи свой плейлист всем": "Show your playlist to everyone",
     "Открой плейлист и нажми «Показать всем». Чем больше его слушают, тем выше он на главной": "Open a playlist and press “Show to everyone”. The more people play it, the higher it stands on the home page",
+    "Песня играет с первого нажатия": "Songs play from the first tap",
+    "На iPhone песни с SoundCloud приходилось включать дважды. Больше не нужно": "On iPhone, SoundCloud songs had to be started twice. Not anymore",
     "Виден всем": "Visible to everyone",
     "Показать всем": "Show to everyone",
     "Войди в аккаунт, чтобы показать плейлист всем": "Sign in to show the playlist to everyone",
