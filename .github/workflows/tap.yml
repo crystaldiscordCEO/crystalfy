@@ -1,0 +1,60 @@
+name: phone tap
+on:
+  push:
+    branches: [phone-tap]
+permissions:
+  contents: read
+concurrency:
+  group: phone-tap
+  cancel-in-progress: true
+jobs:
+  tap:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: t18, on: macos-15, ios: "18" }
+          - { name: t26, on: macos-26, ios: "26" }
+          - { name: t27, on: xcode-27, ios: "27" }
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 30
+    env: { NAME: "${{ matrix.name }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: a phone with Crystalfy on the Home Screen
+        run: |
+          curl -sSfL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d /tmp
+          xcrun simctl list runtimes -j | jq '[.runtimes[]|select(.isAvailable and (.name|startswith("iOS ${{ matrix.ios }}")))]|sort_by(.version|split(".")|map(tonumber))|last' > /tmp/runtime.json
+          runtime="$(jq -r .identifier /tmp/runtime.json)"
+          nohup python3 serve.py web > /tmp/serve.log 2>&1 &
+          sleep 1
+          id="$(xcrun simctl create probe "iPhone 16" "$runtime")"
+          echo "ID=$id" >> "$GITHUB_ENV"
+          echo "$runtime"
+          data="$HOME/Library/Developer/CoreSimulator/Devices/$id/data/Library"
+          clip="$data/WebClips/5C2F0A1B7D3E4F60.webclip"
+          mkdir -p "$data/Preferences" "$clip"
+          plutil -create xml1 "$data/Preferences/.GlobalPreferences.plist"
+          plutil -insert AppleLanguages -json '["ru-RU"]' "$data/Preferences/.GlobalPreferences.plist"
+          plutil -insert AppleLocale -string ru_RU "$data/Preferences/.GlobalPreferences.plist"
+          plutil -create xml1 "$clip/Info.plist"
+          plutil -insert Title -string Clip "$clip/Info.plist"
+          plutil -insert URL -string "http://localhost:8099/play/index.html" "$clip/Info.plist"
+          plutil -insert FullScreen -bool true "$clip/Info.plist"
+          plutil -insert ClassicMode -bool false "$clip/Info.plist"
+          plutil -insert IconIsPrecomposed -bool false "$clip/Info.plist"
+          plutil -insert IgnoreManifestScope -bool false "$clip/Info.plist"
+          xcrun simctl boot "$id"
+      - name: build
+        run: |
+          /tmp/xcodegen/bin/xcodegen
+          xcodebuild build-for-testing -quiet -project Probe.xcodeproj -scheme Probe -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/built CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO ARCHS="$(uname -m)" 2>&1 | grep -E 'error' || true
+          xcrun simctl bootstatus "$ID" | tail -1
+      - name: taps
+        run: xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/TapTests/testTaps 2>&1 | grep -E 'error|failed|passed' | tail -5
+      - name: answers
+        if: always()
+        run: |
+          grep -v "waiting$\| row[0-9] " /tmp/web.log | cut -c1-260
+          tail -5 /tmp/serve.log

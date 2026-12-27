@@ -1,0 +1,38 @@
+name: Probe
+options:
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  SWIFT_VERSION: "5.0"
+targets:
+  Probe:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: app.crystalfy.probe
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: ru
+        CFBundleLocalizations: [ru]
+        UILaunchScreen: {}
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+  ProbeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Probe
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: app.crystalfy.probe.tests
+schemes:
+  Probe:
+    build:
+      targets:
+        Probe: all
+        ProbeUITests: [test]
+    test:
+      targets: [ProbeUITests]
