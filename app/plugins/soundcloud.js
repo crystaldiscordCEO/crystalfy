@@ -20,20 +20,26 @@ Crystal.plugin({
     api.ui.css(".sc-holder { position: fixed; left: 0; top: 0; width: 300px; height: 166px; opacity: 0; pointer-events: none; z-index: -1; }");
 
     const SERVER_WAIT = 60;
+    const HICCUPS = 3;
     let serverRests = 0;
-    const askServer = async body => {
+    let hiccups = 0;
+    const askServer = async (body, again = true) => {
       const { supabaseUrl, supabaseKey } = window.CRYSTALFY_CONFIG || {};
       if (!supabaseUrl || Date.now() < serverRests) return null;
       let wait = SERVER_WAIT;
       try {
         const r = await api.lib.netFetch(`${supabaseUrl}/functions/v1/soundcloud`, { method: "POST", headers: { apikey: supabaseKey, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(9000) });
         const answer = await r.json();
+        if (r.ok) hiccups = 0;
         if (r.ok) return { list: (Array.isArray(answer.tracks) ? answer.tracks : []).filter(x => x?.title && x?.id).map(mapSound), next: answer.next };
         wait = answer.wait || SERVER_WAIT;
+        if (answer.wait || r.status < 500) hiccups = HICCUPS;
       } catch (e) {
         console.warn("[soundcloud]", e.message);
         if (navigator.onLine === false) return null;
       }
+      if (++hiccups < HICCUPS) return again ? askServer(body, false) : null;
+      hiccups = 0;
       serverRests = Date.now() + wait * 1000;
       return null;
     };
