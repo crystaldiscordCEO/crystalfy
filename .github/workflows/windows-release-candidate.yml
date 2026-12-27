@@ -1,0 +1,43 @@
+name: Crystalfy Windows release candidate
+on:
+  push:
+    branches: [release-candidate-1.6.2-20261227]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: JavaScript regression tests (no external music)
+        run: node --test tests/*.test.mjs tests/*.test.cjs
+      - name: Install Windows cross compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64
+          rustup target add x86_64-pc-windows-gnu
+      - name: Compile player, installer and bootstrap
+        run: |
+          set -euxo pipefail
+          target=x86_64-pc-windows-gnu
+          out="$PWD/target/$target/release"
+          cargo build --locked --release -p crystalfy --features tauri/custom-protocol --target "$target"
+          test -s "$out/crystalfy.exe"
+          test -s "$out/WebView2Loader.dll"
+          export CRYSTALFY_LOADER="$out/WebView2Loader.dll"
+          CRYSTALFY_PAYLOAD="$out/crystalfy.exe" cargo build --locked --release -p crystalfy-setup --features tauri/custom-protocol --target "$target"
+          CRYSTALFY_SETUP="$out/crystalfy-setup.exe" cargo build --locked --release -p crystalfy-bootstrap --target "$target"
+          mkdir -p dist
+          cp "$out/crystalfy-bootstrap.exe" dist/Crystalfy-Setup.exe
+          test -s dist/Crystalfy-Setup.exe
+          file dist/Crystalfy-Setup.exe
+          (cd dist && sha256sum Crystalfy-Setup.exe > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crystalfy-1.6.2-windows-unsigned
+          path: |
+            dist/Crystalfy-Setup.exe
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
