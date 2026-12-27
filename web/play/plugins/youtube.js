@@ -17,6 +17,7 @@ Crystal.plugin({
     let timer = 0;
     let pending = null;
     let wanted = false;
+    let idle = false;
 
     const FOLD = '<svg viewBox="0 0 24 24"><path d="M10.4 12.2H4v-2h3L2.7 5.9l1.4-1.4 4.3 4.3v-3h2zm3.2-.4H20v2h-3l4.3 4.3-1.4 1.4-4.3-4.3v3h-2z"/></svg>';
     const GROW = '<svg viewBox="0 0 24 24"><path d="M20 4h-6.4v2h3l-4.3 4.3 1.4 1.4L18 7.4v3h2zM4 20h6.4v-2h-3l4.3-4.3-1.4-1.4L6 16.6v-3H4z"/></svg>';
@@ -486,10 +487,11 @@ Crystal.plugin({
       if (ready) return ready;
       ready = script().then(() => new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error("YouTube не отвечает")), 12000);
+        idle = !active;
         player = makePlayer("ytMount", {
           width: "316",
           height: "200",
-          videoId: active,
+          videoId: active || "",
           playerVars: { playsinline: 1, rel: 0, modestbranding: 1, ...ORIGIN },
           events: {
             onReady: () => { clearTimeout(timer); player.setVolume(whole(volume)); resolve(); },
@@ -558,7 +560,9 @@ Crystal.plugin({
       play() {
         if (!player) return Promise.resolve();
         wanted = true;
-        player.playVideo();
+        if (idle && active) player.loadVideoById(active);
+        else player.playVideo();
+        idle = false;
         return new Promise(r => { pending = r; setTimeout(r, 3000); });
       },
       pause() {

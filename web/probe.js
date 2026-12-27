@@ -13,7 +13,7 @@
   ["trackchange", "play", "pause", "ended", "matched"].forEach(name => Crystal.events.on(name, () => send(`event ${name}`)));
   let told = 0;
   addEventListener("message", e => {
-    if (!/youtube/.test(e.origin) || told > 25) return;
+    if (!/youtube/.test(e.origin) || told > 60) return;
     let say = e.data;
     try { say = JSON.parse(e.data); } catch {}
     const { event, info } = say;
@@ -44,7 +44,7 @@
   let done = "";
   setInterval(async () => {
     const order = await fetch("/order").then(r => r.text()).catch(() => "");
-    if (!order || order === done) return;
+    if (!order.trim() || order === done) return;
     done = order;
     try { send(`answer ${await (0, eval)(order)}`); } catch (e) { send(`answer trouble ${e.message}`); }
   }, 400);

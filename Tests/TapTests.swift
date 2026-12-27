@@ -31,6 +31,7 @@ final class TapTests: XCTestCase {
 
   func open() -> Bool {
     note("mark")
+    send("order", " ")
     web.terminate()
     XCUIDevice.shared.press(.home)
     sleep(2)
@@ -67,55 +68,40 @@ final class TapTests: XCTestCase {
     sleep(2)
   }
 
+  func warm() {
+    home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 200, dy: 660)).tap()
+    sleep(15)
+  }
+
   func testTaps() {
     continueAfterFailure = true
-    note("CASE a song of the server, slow answer, first tap in the app")
+    note("CASE YouTube is ready, SoundCloud answers at once")
+    if open() {
+      warm()
+      press("row0")
+      until("Quick | PLAYS 1", 25)
+      note("VERDICT ready and quick, first tap")
+      order("Crystal.player.next()")
+      until("Tube | PLAYS 1", 25)
+      note("VERDICT next video without a tap")
+    }
+    note("CASE YouTube is ready, SoundCloud answers late")
+    if open() {
+      warm()
+      press("row1")
+      until("Tube | PLAYS 1", 25)
+      note("VERDICT ready and late, first tap")
+    }
+    note("CASE the first tap in the app is a YouTube song")
     if open() {
       press("row0")
-      until("Slow answer | PLAYS 1", 40)
-      note("VERDICT own first tap")
-      order("Crystal.player.next()")
-      until("Second | PLAYS 1", 30)
-      note("VERDICT own next song without a tap")
-      XCUIDevice.shared.press(.home)
-      until("hidden true", 20)
-      order("Crystal.player.seek(Crystal.audio.duration - 4)")
-      until("Third | PLAYS 1", 30)
-      note("VERDICT own next song in the background")
-      order("Crystal.player.pause()")
-      sleep(40)
-      order("Crystal.player.play()")
-      until("Third | PLAYS", 20)
-      note("VERDICT own plays again after 40 seconds of silence in the background")
-    }
-    note("CASE a song that has to be found first")
-    if open() {
-      press("row6")
-      until("Blinding Lights | PLAYS 1", 40)
-      note("VERDICT found song first tap")
-    }
-    note("CASE a song with its own file")
-    if open() {
-      press("row5")
-      until("Plain | PLAYS 1", 20)
-      note("VERDICT file first tap")
-    }
-    note("CASE a YouTube song")
-    if open() {
-      home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 200, dy: 640)).tap()
-      sleep(30)
-      press("row4")
-      until("Tube | PLAYS 1", 30)
-      note("VERDICT youtube first tap")
-    }
-    note("CASE a song the server refuses, as it is now")
-    if open() {
-      press("row3")
-      until("ask true", 30)
-      note("VERDICT refused first tap")
-      press("bigspot")
-      until("Refused | PLAYS 1", 25)
-      note("VERDICT refused second tap")
+      until("Quick | PLAYS 1", 25)
+      note("VERDICT cold, first tap")
+      if !send("last?state").1.contains("PLAYS") {
+        press("bigspot")
+        until("Quick | PLAYS 1", 20)
+        note("VERDICT cold, second tap")
+      }
     }
     note("done")
   }

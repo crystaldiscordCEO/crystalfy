@@ -1,11 +1,11 @@
-name: phone tap
+name: phone tap yt
 on:
   push:
-    branches: [phone-tap]
+    branches: [phone-tap-yt]
 permissions:
   contents: read
 concurrency:
-  group: phone-tap
+  group: phone-tap-yt
   cancel-in-progress: true
 jobs:
   tap:
