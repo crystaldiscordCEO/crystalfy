@@ -6,12 +6,12 @@ permissions:
   contents: read
 concurrency:
   group: phone-pick
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   android:
     strategy:
       fail-fast: false
-      matrix: { way: [roots, search] }
+      matrix: { way: [roots, search], api: [35, 33] }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,7 +31,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_7

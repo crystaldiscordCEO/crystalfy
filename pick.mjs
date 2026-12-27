@@ -84,9 +84,10 @@ await run(`(() => {
   Crystal.ui.navigate("page", "uploads");
 })()`);
 await wait(2500);
+console.log(new Date().toISOString().slice(11, 19), "press the button");
 await call("Runtime.evaluate", { expression: 'document.querySelector("[data-up-new]").click()', userGesture: true });
 await wait(3000);
-shot("7-files");
+console.log(new Date().toISOString().slice(11, 19), "press waits");
 if (process.argv[3] === "search") {
   await press("Search");
   await wait(1500);
@@ -98,11 +99,9 @@ if (process.argv[3] === "search") {
   await wait(1500);
   await press("Downloads");
   await wait(2500);
-  shot("7-downloads");
   await press(FILE);
 }
 await wait(3000);
-shot("8-track");
 const track = await run(`(async () => {
   const [file] = document.querySelector('body > input[accept^=".mp3"]').files;
   return JSON.stringify({ title: document.querySelector(".up-form .field")?.value, size: file && (await file.arrayBuffer()).byteLength });
