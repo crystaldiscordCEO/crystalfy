@@ -48,7 +48,7 @@
     job.then(() => what.includes("silence") || send(`plays ${what}`), e => send(`play refused ${what} ${e.name}`));
     return job;
   };
-  ["trackchange", "play", "pause", "ended", "matched"].forEach(name => Crystal.events.on(name, () => send(`event ${name}`)));
+  ["trackchange", "play", "pause", "ended", "matched"].forEach(name => Crystal.events.on(name, () => send(`event ${name} at ${Math.round(performance.now() / 100) / 10}`)));
   let told = 0;
   addEventListener("message", e => {
     if (!/youtube/.test(e.origin) || told > 60) return;
@@ -59,6 +59,7 @@
     told++;
     send(`youtube says ${event} ${JSON.stringify(info?.playerState ?? info ?? "").slice(0, 80)}`);
   });
+  new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => n.classList?.contains("toast") && send(`toast ${n.innerText} at ${Math.round(performance.now() / 100) / 10}`)))).observe(document.body, { childList: true, subtree: true });
   let last = "";
   const state = () => {
     const { player, audio } = Crystal;
