@@ -82,15 +82,37 @@ await run('document.querySelectorAll(".modal, .home-screen, .news").forEach(m =>
 await run('void Crystal.ui.navigate("home")');
 await wait(1500);
 const now = '`${document.querySelector("[data-wave-sub]")?.textContent} | ${document.querySelector("[data-wave-why]")?.textContent} | ${Crystal.audio.paused ? "PAUSED" : "PLAYS"} ${Crystal.audio.currentTime.toFixed(1)} of ${Math.round(Crystal.audio.duration || 0)} | engine ${Crystal.player.playing()?.engine} | next ${[...document.querySelectorAll(".wave-row b")].map(b => b.textContent).join(", ")}`';
+await run(`(() => {
+  performance.setResourceTimingBufferSize(3000);
+  window.beats = [];
+  let last = performance.now();
+  const beat = () => { const at = performance.now(); beats.push([at, at - last]); last = at; setTimeout(beat, 50); };
+  beat();
+  window.told = [];
+  ["trackchange", "play", "pause", "matched", "ended"].forEach(name => Crystal.events.on(name, () => told.push([Math.round(performance.now()), name, Crystal.player.current()?.title?.slice(0, 20), Crystal.player.playing()?.engine || "own"].join(" "))));
+  const { warn } = console;
+  console.warn = (...x) => { told.push(Math.round(performance.now()) + " warn " + x.join(" ").slice(0, 90)); warn(...x); };
+  window.pressed = performance.now();
+})()`);
+const report = async () => {
+  console.log("events", await run('told.join(" ; ")'));
+  console.log("busy", await run('(() => { const x = beats.filter(b => b[0] > pressed); return JSON.stringify({ beats: x.length, seconds: Math.round((performance.now() - pressed) / 1000), late: x.filter(b => b[1] > 250).length, worst: Math.round(Math.max(...x.map(b => b[1]))) }); })()'));
+  for (const line of await run('performance.getEntriesByType("resource").filter(r => r.startTime + r.duration > pressed && !/appassets/.test(r.name)).slice(0, 90).map(r => `${Math.round(r.startTime - pressed)} +${Math.round(r.duration)} ${r.name.replace(/^https:..([^/?]+)([^?]{0,48}).*/, "$1$2")}`)')) console.log("net", line);
+};
 const from = Date.now();
 await press("[data-wave-play]");
 const sounds = '!Crystal.audio.paused && Crystal.audio.currentTime > 1';
 check("the wave sounds after one press", await until(sounds, 40), `${Date.now() - from} ms, ${await run(now)}`);
+await wait(6000);
+console.log("later", await run(now));
+await report();
 check("hearts are visible in the list", await run('[...document.querySelectorAll(".wave-row .icon")].length > 5 && [...document.querySelectorAll(".wave-row .icon")].every(b => getComputedStyle(b).opacity === "1")'));
 const first = await run("Crystal.player.current().id");
 await press("#nextBtn");
 await wait(1500);
 check("the next song sounds", await until(`${sounds} && Crystal.player.current().id !== ${JSON.stringify(first)}`, 30), await run(now));
+await wait(6000);
+console.log("later", await run(now), await run('told.slice(-12).join(" ; ")'));
 over = true;
 socket.close();
 process.exit(results.every(Boolean) ? 0 : 1);
