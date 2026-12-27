@@ -94,6 +94,13 @@ Crystal.plugin({
       return ref ? (await cloud().like(ref)).filter(t => !(t.plays < PLAYS)) : [];
     };
 
+    const QUICK = "soundcloud-all";
+    const findQuickly = async t => {
+      const hit = await Crystal.registry.upgraders.find(u => u.id === QUICK)?.find(t);
+      if (hit) Object.assign(t, hit, { preview: false, needsMatch: false, home: t.home || t.link, upgradedFrom: t.provider || t.source, matchedBy: QUICK });
+      return !!hit;
+    };
+
     const genuine = async ({ track, why }) => {
       if (track.source !== "soundcloud" || !shop()) return { track, why };
       const { performer, title, who } = nameOf(track);
@@ -203,7 +210,7 @@ Crystal.plugin({
       try {
         now = session();
         filling = null;
-        const list = await opener(await candidates(), t => api.lib.matchTrack(t, true));
+        const list = await opener(await candidates(), findQuickly);
         if (!list.length) { api.ui.toast("Не нашлось треков. Добавь источник или проверь интернет"); return; }
         whys.clear();
         list.forEach(x => whys.set(x.track.id, x.why));
