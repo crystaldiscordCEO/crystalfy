@@ -3,9 +3,13 @@
   addEventListener("error", e => send(`error ${e.message} ${e.filename}:${e.lineno}`));
   addEventListener("unhandledrejection", e => send(`refused ${e.reason?.name} ${e.reason?.message}`));
   addEventListener("click", e => send(`click ${Math.round(e.clientX)} ${Math.round(e.clientY)} trusted=${e.isTrusted} on ${e.target.closest("tr.row, button, a")?.className || e.target.tagName}`), true);
-  ["touchstart", "touchend", "touchcancel", "pointercancel", "mousemove"].forEach(name => addEventListener(name, e => {
+  let beat = performance.now();
+  let slow = 0;
+  setInterval(() => { slow = Math.max(slow, performance.now() - beat - 100); beat = performance.now(); }, 100);
+  ["touchstart", "touchend", "touchcancel", "pointerdown", "pointerup", "pointercancel", "contextmenu", "dragstart", "selectstart", "mousemove", "scroll", "blur"].forEach(name => addEventListener(name, e => {
     const at = e.changedTouches?.[0] || e;
-    send(`finger ${name} ${Math.round(at.clientX)} ${Math.round(at.clientY)} on ${e.target.closest?.("tr.row, button, a")?.className || e.target.tagName}`);
+    send(`finger ${name} ${Math.round(at.clientX)} ${Math.round(at.clientY)} on ${e.target.closest?.("tr.row, button, a")?.id || e.target.closest?.("tr.row, button, a")?.className || e.target.tagName} | seen after ${Math.round(performance.now() - e.timeStamp)} | slowest beat ${Math.round(slow)}`);
+    slow = 0;
   }, { capture: true, passive: true }));
   addEventListener("change", e => {
     const [file] = e.target.files || [];
@@ -79,6 +83,7 @@
     mark("wavespot", document.querySelector("[data-wave-play]"));
     mark("wavelike", document.querySelector("[data-wave-like]"));
     if (only === "skipspot") say("skipspot", document.querySelector("#nextBtn"));
+    if (only === "barspot") say("barspot", document.querySelector("#playBtn"));
     const fresh = document.querySelector("[data-up-new]");
     if (fresh) say("newspot", fresh);
     if (Crystal.card.isOpen()) say("bigspot", document.querySelector(".fs-controls .play"));

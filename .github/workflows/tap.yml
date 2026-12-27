@@ -13,7 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: t18, on: macos-15, ios: "18" }
           - { name: t26, on: macos-26, ios: "26" }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 40

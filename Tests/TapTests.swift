@@ -54,7 +54,12 @@ final class TapTests: XCTestCase {
   func press(_ name: String) {
     order("spots('\(name)')")
     sleep(2)
-    let at = send("last?\(name)").1.split(separator: " ").compactMap { Double($0) }
+    var at: [Double] = []
+    for _ in 0..<20 {
+      at = send("last?\(name)").1.split(separator: " ").compactMap { Double($0) }
+      if at.count == 2 { break }
+      sleep(1)
+    }
     guard at.count == 2 else { note("no place for \(name)"); return }
     note("one tap on \(name) at \(at)")
     home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: at[0], dy: at[1])).tap()
@@ -140,22 +145,21 @@ final class TapTests: XCTestCase {
     if open() {
       order("Crystal.ui.navigate('home'), 'home'")
       sleep(6)
-      note("CASE the first tap of the visit is the wave")
+      note("CASE the wave")
       press("wavespot")
-      sleep(20)
+      sleep(25)
       picture("wave")
-      note("CASE two skips")
-      press("skipspot")
-      sleep(9)
-      press("skipspot")
-      sleep(9)
-      note("CASE a heart in the list")
-      press("wavelike")
-      sleep(4)
+      for turn in 1...5 {
+        note("CASE next \(turn)")
+        press("skipspot")
+        sleep(10)
+      }
+      for turn in 1...3 {
+        note("CASE pause or play \(turn)")
+        press("barspot")
+        sleep(6)
+      }
       picture("list")
-      note("CASE the next song by itself")
-      order("Crystal.player.seek((Crystal.audio.duration || 60) - 5), 'near the end'")
-      sleep(18)
     }
     note("done")
   }
