@@ -110,10 +110,24 @@ test("when every song has to be looked for, the first one found opens the wave",
   assert.equal(order(await opener(unfound(), find)), "New1 New0 New2 New3 New4");
 });
 
+test("while the first songs are still looked for, the wave asks for the next ones too", async () => {
+  const asked = [];
+  const find = t => { asked.push(t.id); return new Promise(done => { if (t.id === "New4") setTimeout(done, 5, true); }); };
+  assert.equal(order(await opener(unfound(), find, { step: 10, patience: 900 })), "New4 New0 New1 New2 New3");
+  assert.equal(asked.join(" "), "New0 New1 New2 New3 New4");
+});
+
+test("a found song stops the search for the next ones", async () => {
+  const asked = [];
+  await opener(unfound(), async t => asked.push(t.id), { step: 20, patience: 900 });
+  await new Promise(done => setTimeout(done, 80));
+  assert.equal(asked.join(" "), "New0 New1 New2");
+});
+
 test("songs that nobody has in full do not hold the wave", async () => {
   const began = Date.now();
-  assert.equal(order(await opener(unfound(), async () => false)), "New0 New1 New2 New3 New4");
-  assert.equal(order(await opener(unfound(), () => new Promise(() => {}), 30)), "New0 New1 New2 New3 New4");
+  assert.equal(order(await opener(unfound(), async () => false, { step: 5 })), "New0 New1 New2 New3 New4");
+  assert.equal(order(await opener(unfound(), () => new Promise(() => {}), { step: 5, patience: 30 })), "New0 New1 New2 New3 New4");
   assert.equal(order(await opener([], async () => true)), "");
   assert.ok(Date.now() - began < 1000);
 });
