@@ -772,14 +772,21 @@ function reportFailure(token, e, stage = "playback") {
     faultKind(e) === "timeout" ? "Источник не ответил вовремя" : "Не удалось воспроизвести трек");
   skipFailed(token);
 }
+const STALL = 10000;
+const LULL = 30000;
+const NAP = 2000;
 function startPlaybackWatch(token) {
   stopPlaybackWatch();
-  let last = media.currentTime, changed = performance.now();
+  let last = media.currentTime, changed = performance.now(), seen = changed, sounded = false;
   playbackWatch = setInterval(() => {
     if (token !== loadToken) { stopPlaybackWatch(); return; }
-    const now = media.currentTime;
-    if (media.paused || Math.abs(now - last) > .04) { last = now; changed = performance.now(); }
-    else if (performance.now() - changed > 10000) reportFailure(token, netFault("timeout", "Источник не ответил вовремя"), "no-progress");
+    const at = media.currentTime, now = performance.now();
+    const moved = Math.abs(at - last) > .04;
+    const asleep = now - seen > NAP || navigator.onLine === false;
+    seen = now;
+    if (moved) sounded = true;
+    if (media.paused || moved || asleep) { last = at; changed = now; }
+    else if (now - changed > (sounded ? LULL : STALL)) reportFailure(token, netFault("timeout", "Источник не ответил вовремя"), "no-progress");
   }, 250);
 }
 async function load(autoplay, at = 0) {
