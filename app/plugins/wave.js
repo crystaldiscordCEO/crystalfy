@@ -329,6 +329,7 @@ Crystal.plugin({
     </section>`);
     const canvas = card.querySelector("canvas");
     const ctx = canvas.getContext("2d");
+    const beating = card.querySelectorAll(".wave-glow, .wave-play");
 
     const says = t => {
       const [kind, ...name] = (whys.get(t.id) || "own|").split("|");
@@ -395,7 +396,7 @@ Crystal.plugin({
       const beat = sound?.bass || 0;
       phase += passed / 1000 * (sound ? .7 + sound.drive * .9 + beat * 1.1 : .6);
       Crystal.waves.paint(canvas, { time: phase, energy: energy * (sound ? .55 + beat * .95 + sound.high * .25 : 1), color, height: .2 });
-      card.style.setProperty("--beat", beat.toFixed(3));
+      beating.forEach(el => el.style.setProperty("--beat", beat.toFixed(3)));
     };
     function kick() { if (card.isConnected) readColor(); if (!raf) raf = requestAnimationFrame(draw); }
     kick();
