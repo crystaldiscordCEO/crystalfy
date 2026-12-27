@@ -1960,6 +1960,7 @@ CRYSTALFY_LANG.learn({
     "Нажми на песню, которая нравится больше": "Click the song you like more",
     "пара {a} из {b}": "pair {a} of {b}",
     "Проверь, как хорошо ты знаешь свою музыку": "See how well you know your music",
+    "Включить отрывок": "Play the clip",
     "Угадай песню": "Guess the song",
     "Десять отрывков, четыре ответа. Чем быстрее ответишь, тем больше очков": "Ten clips, four answers. The faster you answer, the more points you get",
     "По моей музыке": "From my music",

@@ -41,6 +41,7 @@ Crystal.plugin({
     const best = () => api.storage.get("best", 0);
     const startQuiz = async genre => {
       leave();
+      games.snippet.prime();
       const now = turn;
       notice = "";
       const names = genre ? taste()?.byId[genre]?.artists || [] : mine();
@@ -61,13 +62,14 @@ Crystal.plugin({
 
     const ask = async () => {
       const now = ++turn;
-      Object.assign(play, { picked: null, began: 0, gained: 0 });
+      Object.assign(play, { picked: null, began: 0, gained: 0, blocked: false });
       show();
       try {
         const ok = await games.snippet.play(play.rounds[play.at].answer.src);
         if (!ok || now !== turn) return;
       } catch (e) {
         if (now !== turn) return;
+        if (e.name === "NotAllowedError") { play.blocked = true; show(); return; }
         console.warn("quiz", e.message);
         play.rounds.splice(play.at, 1);
         if (play.rounds.length > play.at) { ask(); return; }
@@ -114,9 +116,9 @@ Crystal.plugin({
         <h3>Песни из игры</h3>${Crystal.ui.trackTable(play.rounds.map(r => r.answer), "games")}`;
       const { answer: right, choices } = play.rounds[play.at];
       const open = play.picked !== null;
-      const mark = (t, i) => (!open ? "" : t === right ? "right" : i === play.picked ? "wrong" : "off");
+      const mark = (t, i) => (!open ? "" : t === right ? "good" : i === play.picked ? "bad" : "off");
       return `<div class="quiz"><div class="quiz-top"><span>Песня ${play.at + 1} из ${play.rounds.length}</span><b>${play.score.toLocaleString(lang.locale)}</b><button class="chip" data-quit>Закончить</button></div>
-        <div class="quiz-stage ${open ? "open" : play.began ? "live" : ""}">${open ? cover(right) : '<div class="quiz-bars"><i></i><i></i><i></i><i></i><i></i></div>'}<p>${open ? (play.gained ? `<span>Верно! +${play.gained}</span>${play.row > 1 ? `<span>Подряд: ${play.row}</span>` : ""}` : play.picked < 0 ? "<span>Время вышло</span>" : "<span>Мимо</span>") : "<span>Что это за песня?</span>"}</p></div>
+        <div class="quiz-stage ${open ? "open" : play.began ? "live" : ""}">${open ? cover(right) : '<div class="quiz-bars"><i></i><i></i><i></i><i></i><i></i></div>'}<p>${open ? (play.gained ? `<span>Верно! +${play.gained}</span>${play.row > 1 ? `<span>Подряд: ${play.row}</span>` : ""}` : play.picked < 0 ? "<span>Время вышло</span>" : "<span>Мимо</span>") : play.blocked ? '<button class="btn" data-sound>Включить отрывок</button>' : "<span>Что это за песня?</span>"}</p></div>
         <div class="quiz-time ${play.began && !open ? "run" : ""}" style="--clip:${games.CLIP}s;--gone:${play.began ? (play.began - performance.now()) / 1000 : 0}s"><i></i></div>
         <div class="quiz-choices">${choices.map((t, i) => `<button class="${mark(t, i)}" data-answer="${i}" ${open ? "disabled" : ""}><kbd>${i + 1}</kbd><span><b translate="no">${esc(t.title)}</b><small translate="no">${esc(t.artist)}</small></span></button>`).join("")}</div></div>`;
     };
@@ -142,6 +144,7 @@ Crystal.plugin({
       show();
     };
     const listen = async i => {
+      games.snippet.prime();
       const mineTurn = ++turn;
       const same = play.hearing === i;
       games.snippet.stop();
@@ -193,6 +196,7 @@ Crystal.plugin({
         if (hit("quiz")) startQuiz(hit("quiz").dataset.quiz);
         else if (hit("cup")) startCup(hit("cup").dataset.cup);
         else if (hit("answer")) answer(+hit("answer").dataset.answer);
+        else if (hit("sound")) ask();
         else if (hit("hear")) listen(+hit("hear").dataset.hear);
         else if (hit("pick")) choose(+hit("pick").dataset.pick);
         else if (hit("again")) again();

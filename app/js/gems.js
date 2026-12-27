@@ -118,11 +118,11 @@ Crystal.gems = (() => {
       const pz = a * sy + c * cy;
       return [px, b * cx - pz * sx, b * sx + pz * cx];
     };
-    const halo = g.createRadialGradient(x, y, 0, x, y, radius * 1.45);
+    const halo = g.createRadialGradient(x, y, 0, x, y, radius * 1.16);
     halo.addColorStop(0, `hsl(${hue} ${depth}% 62% / ${.5 * glow})`);
     halo.addColorStop(1, `hsl(${hue} ${depth}% 50% / 0)`);
     g.fillStyle = halo;
-    g.fillRect(x - radius * 1.5, y - radius * 1.5, radius * 3, radius * 3);
+    g.fillRect(x - radius * 1.2, y - radius * 1.2, radius * 2.4, radius * 2.4);
     g.lineJoin = "round";
     g.lineWidth = Math.max(.6, radius / 130);
     gem.faces.map(f => {
@@ -171,8 +171,8 @@ Crystal.gems = (() => {
     }
     const best = sum.reduce((a, b) => (b[3] > a[3] ? b : a));
     const calm = grey / (pixels.length / 4);
-    if (calm < .06 || !best[3]) return { hue: 225, depth: 12 };
-    return { hue: toHsl(best[0] / best[3], best[1] / best[3], best[2] / best[3]).hue, depth: Math.round(Math.min(94, 52 + calm * 90)) };
+    if (!best[3]) return { hue: 225, depth: 12 };
+    return { hue: toHsl(best[0] / best[3], best[1] / best[3], best[2] / best[3]).hue, depth: Math.round(12 + 82 * Math.min(1, Math.max(0, (calm - .02) / .3)) ** .5) };
   };
 
   return { KINDS, LEVELS, kindOf, levelOf, nextOf, grow, paint, colorOf };

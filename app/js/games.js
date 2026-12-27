@@ -7,6 +7,7 @@ Crystal.games = (() => {
   const CLIP = 12;
   const TOP = 1000;
   const FLOOR = 300;
+  const SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
   const { norm, lead } = Crystal.artists;
 
   const snippet = (() => {
@@ -19,6 +20,11 @@ Crystal.games = (() => {
       const end = done;
       done = null;
       end?.();
+    };
+    const prime = () => {
+      if (sound) return;
+      sound = new Audio(SILENCE);
+      sound.play().catch(() => {});
     };
     const play = async (src, onEnd = null) => {
       stop();
@@ -37,7 +43,7 @@ Crystal.games = (() => {
       return mine === token;
     };
     events.on("play", stop);
-    return { play, stop, busy: () => !!sound && !sound.paused };
+    return { play, prime, stop, busy: () => !!sound && !sound.paused };
   })();
 
   const sample = async t => {

@@ -1668,11 +1668,11 @@ body.video .gift-stage { padding-right: 364px; }
 .quiz-stage p { display: flex; gap: 14px; font-size: 20px; font-weight: 700; }
 .quiz-bars { display: flex; align-items: center; gap: 9px; height: 190px; }
 .quiz-bars i { width: 14px; height: 120px; border-radius: 9px; background: var(--text); opacity: .3; transform: scaleY(.18); }
-.quiz-stage.live .quiz-bars i { opacity: 1; animation: quizBar .9s ease-in-out infinite alternate; }
-.quiz-bars i:nth-child(2) { animation-delay: -.5s; }
-.quiz-bars i:nth-child(3) { animation-delay: -.2s; }
-.quiz-bars i:nth-child(4) { animation-delay: -.75s; }
-.quiz-bars i:nth-child(5) { animation-delay: -.35s; }
+.quiz-stage.live .quiz-bars i { opacity: 1; animation: quizBar .9s ease-in-out var(--late, 0s) infinite alternate; }
+.quiz-bars i:nth-child(2) { --late: -.5s; }
+.quiz-bars i:nth-child(3) { --late: -.2s; }
+.quiz-bars i:nth-child(4) { --late: -.75s; }
+.quiz-bars i:nth-child(5) { --late: -.35s; }
 @keyframes quizBar { from { transform: scaleY(.18); } to { transform: scaleY(1); } }
 .quiz-time { height: 6px; margin-bottom: 16px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
 .quiz-time i { display: block; height: 100%; border-radius: 6px; background: var(--text); transform-origin: left; }
@@ -1684,8 +1684,8 @@ body.video .gift-stage { padding-right: 364px; }
 .quiz-choices span { min-width: 0; }
 .quiz-choices b, .quiz-choices small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quiz-choices small { color: var(--muted); }
-.quiz-choices .right { border-color: #3ddc97; background: #3ddc9733; }
-.quiz-choices .wrong { border-color: #ff6b81; background: #ff6b8133; }
+.quiz-choices .good { border-color: #3ddc97; background: #3ddc9733; }
+.quiz-choices .bad { border-color: #ff6b81; background: #ff6b8133; }
 .quiz-choices .off { opacity: .45; }
 .game-end { display: grid; justify-items: center; gap: 8px; padding: 34px 20px; margin-bottom: 10px; text-align: center; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); }
 .game-end > small, .game-end p { color: var(--muted); font-weight: 600; }
