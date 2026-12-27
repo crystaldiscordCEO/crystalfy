@@ -30,7 +30,10 @@ Crystal.plugin({
         const answer = await r.json();
         if (r.ok) return { list: (Array.isArray(answer.tracks) ? answer.tracks : []).filter(x => x?.title && x?.id).map(mapSound), next: answer.next };
         wait = answer.wait || SERVER_WAIT;
-      } catch (e) { console.warn("[soundcloud]", e.message); }
+      } catch (e) {
+        console.warn("[soundcloud]", e.message);
+        if (navigator.onLine === false) return null;
+      }
       serverRests = Date.now() + wait * 1000;
       return null;
     };
@@ -512,6 +515,7 @@ Crystal.plugin({
         dur = t.duration || 0;
         paused = true;
         if (!/^\d+$/.test(ref)) throw fault("playback", "Некорректный трек SoundCloud");
+        if (navigator.onLine === false) throw fault("network", "Нет интернета");
         await loadScript();
         fresh();
         const reused = !!widget && !loading;

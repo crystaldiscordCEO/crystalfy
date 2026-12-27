@@ -14,7 +14,7 @@ const world = () => {
   let clock = 0;
   let tick = null;
   const box = vm.createContext({
-    media, navigator, performance: { now: () => clock }, loadToken: 1, playbackWatch: 0,
+    media, navigator, performance: { now: () => clock }, loadToken: 1, playbackWatch: 0, lost: 0,
     stopPlaybackWatch: () => { tick = null; }, setInterval: fn => { tick = fn; return 1; },
     netFault: (kind, text) => Object.assign(new Error(text), { kind }),
     reportFailure: (token, e, stage) => { failures.push(`${stage} at ${clock}`); tick = null; }
@@ -73,4 +73,56 @@ test("a paused song is never given up", () => {
   w.media.paused = true;
   w.live(120);
   assert.deepEqual(w.failures, []);
+});
+
+const failing = () => {
+  const said = [], loads = [], waiting = [];
+  const hears = {};
+  const media = { currentTime: 0, pause() {} };
+  const navigator = { onLine: true };
+  const box = vm.createContext({
+    media, navigator, state: { index: 0, queue: ["a", "b", "c", "d", "e", "f"], repeat: 0 },
+    setTimeout: fn => waiting.push(fn), clearTimeout: () => { waiting.length = 0; }, clearInterval() {},
+    addEventListener: (name, fn) => { hears[name] = fn; }, toast: text => said.push(text),
+    load: (autoplay, at = 0) => { box.loadTokens(); loads.push(`${box.state.queue[box.state.index]} at ${at}`); },
+    current: () => ({ title: "song", artist: "artist" }), playing: () => ({}), write() {}, setPlayIcon() {}, playbackDiagnostic() {},
+    faultKind: e => e.kind, leaveVia: () => false, retryElsewhere: () => false, extendQueue: () => false, awaitMore() {}
+  });
+  const start = core.indexOf("let loadToken = 0;");
+  vm.runInContext(`${core.slice(start, core.indexOf("const STALL ="))}\nthis.loadTokens = () => ++loadToken; this.fail = kind => reportFailure(loadToken, { kind }); this.sounds = () => { lost = 0; };`, box);
+  const later = () => waiting.splice(0).forEach(fn => fn());
+  return { box, media, navigator, said, loads, later, online: () => { navigator.onLine = true; hears.online?.(); later(); }, waits: () => waiting.length };
+};
+
+test("without a network the player keeps the song and starts it when the network is back", () => {
+  const w = failing();
+  w.navigator.onLine = false;
+  w.media.currentTime = 42;
+  w.box.fail("network");
+  w.later();
+  assert.deepEqual(w.loads, []);
+  assert.equal(w.said.length, 1);
+  w.online();
+  assert.deepEqual(w.loads, ["a at 42"]);
+});
+
+test("a song chosen while the network was away is not replaced by the old one", () => {
+  const w = failing();
+  w.navigator.onLine = false;
+  w.box.fail("network");
+  w.box.loadTokens();
+  w.online();
+  assert.deepEqual(w.loads, []);
+});
+
+test("a dead connection does not run through the whole queue", () => {
+  const w = failing();
+  for (let i = 0; i < 6; i++) { w.box.fail("timeout"); w.later(); }
+  assert.deepEqual(w.loads, ["b at 0", "c at 0"]);
+});
+
+test("songs without a source are still skipped one after another", () => {
+  const w = failing();
+  for (let i = 0; i < 5; i++) { w.box.fail("access"); w.later(); }
+  assert.deepEqual(w.loads, ["b at 0", "c at 0", "d at 0", "e at 0", "f at 0"]);
 });
