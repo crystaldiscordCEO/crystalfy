@@ -1792,7 +1792,6 @@ CRYSTALFY_LANG.learn({
     "Скрыт по жалобам, команда проверит": "Hidden after reports, the team will check it",
     "Снят по жалобам": "Taken down after reports",
     "Удалить трек": "Delete the track",
-    "Оставить": "Keep",
     "Снять": "Take down",
     "Трек оставлен": "The track stays",
     "Трек снят": "The track is taken down",
