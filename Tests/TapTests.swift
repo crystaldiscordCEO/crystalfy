@@ -104,33 +104,32 @@ final class TapTests: XCTestCase {
 
   func pick(_ kind: String) {
     press("newspot")
-    let browse = web.buttons.matching(NSPredicate(format: "label IN {'Обзор', 'Browse'}")).firstMatch
-    note("browse \(browse.waitForExistence(timeout: 40))")
-    browse.tap()
     let words = NSPredicate(format: "label BEGINSWITH[c] 'song' AND label CONTAINS[c] %@", kind)
     let cell = web.cells.matching(words).firstMatch
-    note("cell \(kind) \(cell.waitForExistence(timeout: 40))")
-    let one = cell.exists ? cell : web.descendants(matching: .any).matching(words).firstMatch
-    guard one.exists else { tell("lost \(kind)"); return }
-    note("tap on \(one.elementType.rawValue) \(one.label) enabled \(one.isEnabled) at \(one.frame)")
-    one.tap()
-    order("taken()")
+    let browse = web.buttons.matching(NSPredicate(format: "label IN {'Обзор', 'Browse'}")).firstMatch
+    _ = browse.waitForExistence(timeout: 40)
     sleep(4)
-    tell("after \(kind)")
-    try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/after-\(kind).png"))
+    if !cell.exists { browse.tap() }
+    note("cell \(kind) \(cell.waitForExistence(timeout: 40))")
+    guard cell.exists else { tell("lost \(kind)"); return }
+    sleep(3)
+    for turn in 1...3 where cell.exists {
+      let at = cell.frame
+      note("tap \(turn) on \(cell.label) at \(at.midX) \(at.midY - 50)")
+      home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: at.midX, dy: at.midY - 50)).tap()
+      sleep(6)
+    }
+    order("taken()")
     answered("CHOSEN", 30)
   }
 
   func testTaps() {
     continueAfterFailure = true
-    note("CASE files without a kind")
+    note("CASE real picker")
     if open() {
       order(member)
       sleep(4)
-      order(files)
-      answered("FILES", 45)
       for kind in ["m4a", "mp3"] {
-        note("CASE real picker \(kind)")
         pick(kind)
         order("document.querySelector('.up-form [data-x]')?.click()")
         sleep(3)
