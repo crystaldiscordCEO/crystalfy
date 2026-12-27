@@ -90,6 +90,8 @@ await run(`(() => {
   beat();
   window.told = [];
   ["trackchange", "play", "pause", "matched", "ended"].forEach(name => Crystal.events.on(name, () => told.push([Math.round(performance.now()), name, Crystal.player.current()?.title?.slice(0, 20), Crystal.player.playing()?.engine || "own"].join(" "))));
+  window.toasts = [];
+  new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => n.classList?.contains("toast") && toasts.push(n.innerText)))).observe(document.body, { childList: true, subtree: true });
   const { warn } = console;
   console.warn = (...x) => { told.push(Math.round(performance.now()) + " warn " + x.join(" ").slice(0, 90)); warn(...x); };
   window.pressed = performance.now();
@@ -115,6 +117,8 @@ await wait(1500);
 check("the next song sounds", await until(`${sounds} && Crystal.player.current().id !== ${JSON.stringify(first)}`, 30), await run(now));
 await wait(6000);
 console.log("later", await run(now), await run('told.slice(-12).join(" ; ")'));
+const said = await run('toasts.join(" | ")');
+check("the wave never says that a song did not start", !/не получилось|не загрузился|could|couldn/i.test(said), said);
 over = true;
 socket.close();
 process.exit(results.every(Boolean) ? 0 : 1);
