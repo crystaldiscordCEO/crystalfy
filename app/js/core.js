@@ -789,6 +789,7 @@ function reportFailure(token, e, stage = "playback") {
 const STALL = 10000;
 const LULL = 30000;
 const NAP = 2000;
+const patience = ms => (Crystal.phone?.any() ? ms * 2.5 : ms);
 function startPlaybackWatch(token) {
   stopPlaybackWatch();
   let last = media.currentTime, changed = performance.now(), seen = changed, sounded = false;
@@ -800,7 +801,7 @@ function startPlaybackWatch(token) {
     seen = now;
     if (moved) { sounded = true; lost = 0; }
     if (media.paused || moved || asleep) { last = at; changed = now; }
-    else if (now - changed > (sounded ? LULL : STALL)) reportFailure(token, netFault("timeout", "Источник не ответил вовремя"), "no-progress");
+    else if (now - changed > (sounded ? LULL : patience(STALL))) reportFailure(token, netFault("timeout", "Источник не ответил вовремя"), "no-progress");
   }, 250);
 }
 async function load(autoplay, at = 0) {
@@ -873,7 +874,7 @@ async function load(autoplay, at = 0) {
     audio.load();
     media.engine = engine;
     engine.volume = goal ? 0 : audio.volume;
-    try { await within(Promise.resolve().then(() => engine.load(from)), 12000, "Источник не ответил вовремя", controller.signal); }
+    try { await within(Promise.resolve().then(() => engine.load(from)), patience(12000), "Источник не ответил вовремя", controller.signal); }
     catch (e) { if (!controller.signal.aborted) reportFailure(token, e, "engine-load"); return; }
     if (token !== loadToken) return;
   } else {
@@ -973,7 +974,7 @@ async function play() {
   events.emit("beforeplay", { prevent: () => { allow = false; } });
   if (!allow) return;
   startPlaybackWatch(token);
-  try { const result = await within(Promise.resolve().then(() => media.play()), 10000, "Источник не ответил вовремя"); if (result === "manual" && token === loadToken && request === playRequest) stopPlaybackWatch(); }
+  try { const result = await within(Promise.resolve().then(() => media.play()), patience(10000), "Источник не ответил вовремя"); if (result === "manual" && token === loadToken && request === playRequest) stopPlaybackWatch(); }
   catch (e) { if (token === loadToken && request === playRequest) reportFailure(token, e, "play"); }
 }
 

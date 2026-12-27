@@ -7,14 +7,14 @@ const core = fs.readFileSync(new URL("../app/js/core.js", import.meta.url), "utf
 const from = core.indexOf("const STALL =");
 const code = core.slice(from < 0 ? core.indexOf("function startPlaybackWatch") : from, core.indexOf("async function load("));
 
-const world = () => {
+const world = ({ phone = false } = {}) => {
   const failures = [];
   const media = { currentTime: 0, paused: false };
   const navigator = { onLine: true };
   let clock = 0;
   let tick = null;
   const box = vm.createContext({
-    media, navigator, performance: { now: () => clock }, loadToken: 1, playbackWatch: 0, lost: 0,
+    Crystal: { phone: { any: () => phone } }, media, navigator, performance: { now: () => clock }, loadToken: 1, playbackWatch: 0, lost: 0,
     stopPlaybackWatch: () => { tick = null; }, setInterval: fn => { tick = fn; return 1; },
     netFault: (kind, text) => Object.assign(new Error(text), { kind }),
     reportFailure: (token, e, stage) => { failures.push(`${stage} at ${clock}`); tick = null; }
@@ -27,7 +27,7 @@ const world = () => {
       tick();
     }
   };
-  return { failures, media, navigator, live };
+  return { failures, media, navigator, live, patience: ms => vm.runInContext(`patience(${ms})`, box) };
 };
 
 test("a song that never starts is given up after ten seconds", () => {
@@ -36,6 +36,16 @@ test("a song that never starts is given up after ten seconds", () => {
   assert.deepEqual(w.failures, []);
   w.live(2);
   assert.equal(w.failures.length, 1);
+});
+
+test("a phone gives the first sound more time, a computer does not", () => {
+  const w = world({ phone: true });
+  w.live(24);
+  assert.deepEqual(w.failures, []);
+  w.live(3);
+  assert.equal(w.failures.length, 1);
+  assert.equal(w.patience(12000), 30000);
+  assert.equal(world().patience(12000), 12000);
 });
 
 test("a song that already sounded waits longer for a weak network", () => {
