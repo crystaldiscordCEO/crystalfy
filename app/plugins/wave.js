@@ -40,7 +40,7 @@ Crystal.plugin({
     const sources = () => api.storage.get("sources", ["soundcloud", "audius", "deezer"]);
     const mood = () => api.storage.get("mood", "mix");
     const picks = Crystal.picks;
-    const { learn, session, seedsOf, choose, favorites, blend, spread, draw: sample, whoOf } = Crystal.myWave;
+    const { learn, session, seedsOf, choose, favorites, blend, spread, opener, draw: sample, whoOf } = Crystal.myWave;
     const { nameOf } = Crystal.mixing;
     const { norm, lead } = Crystal.artists;
     const whys = new Map();
@@ -203,7 +203,7 @@ Crystal.plugin({
       try {
         now = session();
         filling = null;
-        const list = await candidates();
+        const list = await opener(await candidates(), t => api.lib.matchTrack(t, true));
         if (!list.length) { api.ui.toast("Не нашлось треков. Добавь источник или проверь интернет"); return; }
         whys.clear();
         list.forEach(x => whys.set(x.track.id, x.why));

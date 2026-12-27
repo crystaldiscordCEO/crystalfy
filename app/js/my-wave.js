@@ -11,6 +11,8 @@ Crystal.myWave = (() => {
   const COOL = -.6;
   const STRIKES = 2;
   const ENOUGH = 4;
+  const RACE = 3;
+  const PATIENCE = 6000;
   const MOODS = {
     mix: { songs: 3, artists: 2, near: 1, own: 3 },
     favorite: { songs: 0, artists: 4, near: 0, own: 2 },
@@ -175,5 +177,20 @@ Crystal.myWave = (() => {
     return out;
   };
 
-  return { learn, session, seedsOf, choose, favorites, blend, spread, draw, whoOf };
+  const opener = async (list, find, patience = PATIENCE) => {
+    let first = list.find(x => !x.track.preview && !x.track.needsMatch);
+    if (!first) {
+      let timer = 0;
+      const late = new Promise(done => { timer = setTimeout(done, patience); });
+      const found = list.slice(0, RACE).map(async x => {
+        if (!await find(x.track)) throw new Error("not in full");
+        return x;
+      });
+      first = await Promise.race([Promise.any(found).catch(() => null), late]);
+      clearTimeout(timer);
+    }
+    return first ? [first, ...list.filter(x => x !== first)] : list;
+  };
+
+  return { learn, session, seedsOf, choose, favorites, blend, spread, opener, draw, whoOf };
 })();
