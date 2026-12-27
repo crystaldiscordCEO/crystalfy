@@ -8,7 +8,7 @@ const Events = { READY: "ready", PLAY: "play", PAUSE: "pause", FINISH: "finish",
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(done => setImmediate(done)); };
 const anything = new Proxy(function () {}, { get: (_, key) => (key === Symbol.toPrimitive ? () => "" : anything), apply: () => anything });
 
-const make = count => {
+const make = (count, server = null) => {
   const windows = new Map();
   const heard = new Map();
   const silent = new Set();
@@ -20,6 +20,31 @@ const make = count => {
   let ask = null;
   let tapping = false;
   let slow = [];
+  let clock = 1000000;
+  let speaker = null;
+  const asked = [];
+
+  class Speaker {
+    constructor() { Object.assign(this, { on: {}, src: "", currentTime: 0, duration: NaN, paused: true, free: false, volume: 1 }); speaker = this; }
+    addEventListener(name, fn) { this.on[name] = fn; }
+    load() { this.free ||= tapping; }
+    play() {
+      this.free ||= tapping;
+      if (!this.free) return Promise.reject(Object.assign(new Error("a tap is needed"), { name: "NotAllowedError" }));
+      this.paused = false;
+      setImmediate(() => this.on.play());
+      return Promise.resolve();
+    }
+    pause() { if (!this.paused) { this.paused = true; setImmediate(() => this.on.pause()); } }
+    go(seconds) { this.currentTime = seconds; this.on.timeupdate(); }
+  }
+
+  const netFetch = async (url, init) => {
+    const { play } = JSON.parse(init.body);
+    asked.push(play);
+    const { status = 200, ...body } = await server(play);
+    return { ok: status === 200, json: async () => body };
+  };
 
   const Widget = frame => {
     const on = {};
@@ -73,7 +98,7 @@ const make = count => {
   const api = {
     audio: { volume: 1 },
     player: { queue: () => queue, play: () => engine.play() },
-    lib: { byId: id => songs.find(t => t.id === id), netFetch: anything },
+    lib: { byId: id => songs.find(t => t.id === id), netFetch },
     storage: { get: (_, value) => value, set() {} },
     ui: { element, css() {}, toast() {}, navigate() {} },
     on: (name, fn) => heard.set(name, fn),
@@ -81,12 +106,14 @@ const make = count => {
     addEngine: (_, given) => { engine = given; return name => said.push(name); }
   };
   const Crystal = { phone: { safari: true }, services: {}, artists: anything, plugin: def => def.start(api) };
-  const window = { SC: { Widget }, CRYSTALFY_CONFIG: {}, addEventListener() {} };
+  const window = { SC: { Widget }, CRYSTALFY_CONFIG: server ? { supabaseUrl: "https://db.test", supabaseKey: "key" } : {}, addEventListener() {} };
   const later = (fn, ms = 0) => { if (ms) slow.push(fn); else setImmediate(fn); };
-  vm.runInContext(code, vm.createContext({ Crystal, window, SC: window.SC, document, localStorage: { removeItem() {} }, console, setTimeout: later, clearTimeout() {}, AbortSignal, URL }));
+  vm.runInContext(code, vm.createContext({ Crystal, window, SC: window.SC, document, localStorage: { removeItem() {} }, console, setTimeout: later, clearTimeout() {}, AbortSignal, URL, Audio: Speaker, Date: { now: () => clock } }));
 
   return {
-    said, windows, silent, cold, songs, engine, ask, document,
+    said, windows, silent, cold, songs, engine, ask, document, asked,
+    get speaker() { return speaker; },
+    pass: seconds => { clock += seconds * 1000; },
     song: async i => { queue.index = i; await engine.load(songs[i]); await engine.play(); await settle(); },
     tap: async (fn = () => {}) => { tapping = true; heard.get("click")(); await fn(); tapping = false; await settle(); },
     wait: async () => { const due = slow; slow = []; due.forEach(fn => fn()); await settle(); },
@@ -270,4 +297,202 @@ test("the player hears only the current song", async () => {
   assert.deepEqual(world.said, []);
   world.windows.get("1").on.finish();
   assert.deepEqual(world.said, ["ended"]);
+});
+
+const address = play => ({ url: `https://cf-hls-media.sndcdn.com/${play}.m3u8` });
+
+test("a tapped song plays at once when the server knows its address", async () => {
+  const world = make(10, address);
+  await world.tap();
+  await world.song(0);
+  assert.equal(world.speaker.src, "https://cf-hls-media.sndcdn.com/1.m3u8");
+  assert.equal(world.speaker.paused, false);
+  assert.equal(world.engine.paused, false);
+  assert.equal(world.ask.hidden, true);
+  assert.equal(world.windows.size, 0);
+});
+
+test("with addresses the songs after it never need a tap", async () => {
+  const world = make(10, address);
+  await world.tap();
+  for (let i = 0; i < 10; i++) {
+    await world.song(i);
+    assert.equal(world.speaker.src, `https://cf-hls-media.sndcdn.com/${i + 1}.m3u8`);
+    assert.equal(world.engine.paused, false);
+  }
+  assert.deepEqual(world.asked, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
+  assert.equal(world.windows.size, 0);
+});
+
+test("the player follows a song it plays itself", async () => {
+  const world = make(3, address);
+  await world.tap();
+  await world.song(0);
+  world.speaker.duration = 201;
+  world.speaker.on.loadedmetadata();
+  world.speaker.go(12);
+  assert.equal(world.engine.duration, 201);
+  assert.equal(world.engine.currentTime, 12);
+  world.engine.currentTime = 90;
+  assert.equal(world.speaker.currentTime, 90);
+  world.engine.pause();
+  await settle();
+  assert.equal(world.engine.paused, true);
+  await world.engine.play();
+  await settle();
+  assert.equal(world.engine.paused, false);
+  world.speaker.on.ended();
+  assert.deepEqual(world.said, ["play", "loadedmetadata", "timeupdate", "pause", "play", "ended"]);
+});
+
+test("when the server is out of addresses, songs play in their windows as before", async () => {
+  const world = make(10, () => ({ status: 429, error: "busy", wait: 90 }));
+  await world.tap();
+  await world.song(0);
+  assert.equal(world.speaker.src, "");
+  assert.deepEqual([...world.windows.keys()], ["1", "2", "3", "4", "5", "6", "7"]);
+  assert.equal(world.ask.hidden, false);
+  await world.tap(() => world.ask.press());
+  assert.deepEqual(world.playing(), [1]);
+  await world.song(1);
+  assert.deepEqual(world.playing(), [2]);
+  assert.deepEqual(world.asked, ["1"]);
+  world.pass(91);
+  await world.song(8);
+  assert.deepEqual(world.asked, ["1", "9"]);
+});
+
+test("a window that may already play is not traded for an address", async () => {
+  let open = false;
+  const world = make(5, play => (open ? address(play) : { status: 429, wait: 5 }));
+  await world.song(0);
+  await world.tap(() => world.ask.press());
+  open = true;
+  world.pass(6);
+  await world.song(1);
+  assert.deepEqual(world.playing(), [2]);
+  assert.deepEqual(world.asked, ["1"]);
+});
+
+test("a song without an address plays in its window and does not stop the others", async () => {
+  const world = make(5, play => (play === "1" ? { url: null } : address(play)));
+  await world.tap();
+  await world.song(0);
+  assert.equal(world.ask.hidden, false);
+  await world.tap(() => world.ask.press());
+  assert.deepEqual(world.playing(), [1]);
+  await world.song(4);
+  assert.deepEqual(world.playing(), []);
+  assert.equal(world.speaker.src, "https://cf-hls-media.sndcdn.com/5.m3u8");
+  assert.equal(world.engine.paused, false);
+});
+
+test("the song tapped last wins over a slow answer about the one before", async () => {
+  const late = [];
+  const world = make(3, play => (play === "1" ? new Promise(done => late.push(() => done(address(play)))) : address(play)));
+  await world.tap();
+  const first = world.engine.load(world.songs[0]);
+  await settle();
+  await world.song(1);
+  late.forEach(fn => fn());
+  await first;
+  await settle();
+  assert.equal(world.speaker.src, "https://cf-hls-media.sndcdn.com/2.m3u8");
+  assert.equal(world.engine.paused, false);
+});
+
+test("an address that ran out is renewed and the song goes on from the same place", async () => {
+  let n = 0;
+  const world = make(3, play => ({ url: `https://cf-hls-media.sndcdn.com/${play}-${++n}.m3u8` }));
+  await world.tap();
+  await world.song(0);
+  world.speaker.go(150);
+  world.pass(150);
+  world.speaker.on.error();
+  await settle();
+  assert.equal(world.speaker.src, "https://cf-hls-media.sndcdn.com/1-2.m3u8");
+  assert.equal(world.speaker.currentTime, 150);
+  assert.equal(world.engine.paused, false);
+  assert.equal(world.said.includes("error"), false);
+});
+
+test("a new address that does not work gives the song to its window", async () => {
+  const world = make(3, address);
+  await world.tap();
+  await world.song(0);
+  world.speaker.on.error();
+  await settle();
+  assert.deepEqual(world.asked, ["1"]);
+  assert.deepEqual([...world.windows.keys()], ["1", "2", "3"]);
+  assert.equal(world.ask.hidden, false);
+  await world.tap(() => world.ask.press());
+  assert.deepEqual(world.playing(), [1]);
+  await world.song(1);
+  assert.deepEqual(world.playing(), [2]);
+  assert.deepEqual(world.asked, ["1"]);
+});
+
+test("a paused song whose address ran out stays paused", async () => {
+  const world = make(3, address);
+  await world.tap();
+  await world.song(0);
+  world.speaker.go(70);
+  world.engine.pause();
+  await settle();
+  world.pass(120);
+  world.speaker.on.error();
+  await settle();
+  assert.equal(world.engine.paused, true);
+  assert.deepEqual(world.asked, ["1"]);
+  await world.engine.play();
+  await settle();
+  assert.deepEqual(world.asked, ["1", "1"]);
+  assert.equal(world.speaker.currentTime, 70);
+  assert.equal(world.engine.paused, false);
+});
+
+test("after a long pause the address is asked for again", async () => {
+  let n = 0;
+  const world = make(3, play => ({ url: `https://cf-hls-media.sndcdn.com/${play}-${++n}.m3u8` }));
+  await world.tap();
+  await world.song(0);
+  world.speaker.go(40);
+  world.engine.pause();
+  world.pass(30);
+  await world.engine.play();
+  await settle();
+  assert.equal(n, 1);
+  world.engine.pause();
+  await settle();
+  world.pass(3600);
+  await world.engine.play();
+  await settle();
+  assert.equal(n, 2);
+  assert.equal(world.speaker.currentTime, 40);
+  assert.equal(world.engine.paused, false);
+});
+
+test("when Safari does not let the player itself sound, it asks for a tap", async () => {
+  const world = make(3, address);
+  await world.song(0);
+  assert.equal(world.engine.paused, true);
+  await world.wait();
+  assert.equal(world.ask.hidden, false);
+  await world.tap(() => world.ask.press());
+  assert.equal(world.speaker.paused, false);
+  assert.equal(world.engine.paused, false);
+  assert.equal(world.ask.hidden, true);
+});
+
+test("another player taking over stops the song", async () => {
+  const world = make(3, address);
+  await world.tap();
+  await world.song(0);
+  world.engine.stop();
+  await settle();
+  assert.equal(world.speaker.paused, true);
+  assert.equal(world.engine.paused, true);
+  world.said.length = 0;
+  world.speaker.on.timeupdate();
+  assert.deepEqual(world.said, []);
 });

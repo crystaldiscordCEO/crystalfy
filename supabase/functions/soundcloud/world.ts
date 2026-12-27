@@ -38,6 +38,15 @@ export const world = (options: { keys?: boolean; row?: Row | null } = {}) => {
     loginStatus: 200,
     searchStatus: 200,
     searchHeaders: {} as Record<string, string>,
+    streams: {
+      hls_aac_160_url: "https://api.soundcloud.com/tracks/soundcloud:tracks:77/streams/aac/hls",
+      hls_mp3_128_url: "https://api.soundcloud.com/tracks/soundcloud:tracks:77/streams/mp3/hls",
+      preview_mp3_128_url: "https://api.soundcloud.com/tracks/soundcloud:tracks:77/streams/cut/preview"
+    } as Record<string, string>,
+    streamStatus: 200,
+    streamHeaders: {} as Record<string, string>,
+    streamed: [] as string[],
+    leads: "https://playback.media-streaming.soundcloud.cloud/abc/aac_160k/playlist.m3u8?expires=1&Signature=s",
     tableStatus: 0,
     beforeRefresh: null as null | (() => void),
     log: [] as string[]
@@ -70,6 +79,15 @@ export const world = (options: { keys?: boolean; row?: Row | null } = {}) => {
     return json({ collection: it.tracks, next_href: it.next });
   };
 
+  const stream = (req: Request, url: URL) => {
+    it.streamed.push(`${req.method} ${url.pathname}`);
+    if (!it.live.has((req.headers.get("Authorization") ?? "").replace("OAuth ", ""))) return json({ code: 401 }, 401);
+    if (it.streamStatus !== 200) return json({ code: it.streamStatus }, it.streamStatus, it.streamHeaders);
+    if (url.pathname.endsWith("/streams")) return json(it.streams);
+    if (req.redirect !== "manual") throw new Error("the redirect is followed");
+    return new Response(null, { status: 302, headers: { Location: it.leads } });
+  };
+
   const table = async (req: Request) => {
     if (it.tableStatus) return json({ message: "relation does not exist" }, it.tableStatus);
     if (req.headers.get("apikey") !== DB_KEY) return json({ message: "denied" }, 401);
@@ -84,6 +102,7 @@ export const world = (options: { keys?: boolean; row?: Row | null } = {}) => {
     if (url.host === "db.test" && url.pathname === "/rest/v1/soundcloud_token") return await table(req);
     if (url.host === "secure.soundcloud.com" && url.pathname === "/oauth/token") return await login(req);
     if (url.host === "api.soundcloud.com" && /^\/tracks(\/soundcloud:tracks:\d+\/related)?$/.test(url.pathname)) return search(req, url);
+    if (url.host === "api.soundcloud.com" && /^\/tracks\/soundcloud:tracks:\d+\/streams(\/\w+\/\w+)?$/.test(url.pathname)) return stream(req, url);
     throw new Error(`unexpected request to ${url.origin}${url.pathname}`);
   };
 
