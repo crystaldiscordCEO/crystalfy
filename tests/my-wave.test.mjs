@@ -4,9 +4,9 @@ import test from "node:test";
 import vm from "node:vm";
 
 const Crystal = { lib: { untwin: s => s }, store: { get: (k, d) => d, set() {} }, events: { on() {} } };
-const box = vm.createContext({ Crystal });
+const box = vm.createContext({ Crystal, setTimeout, clearTimeout });
 ["artists.js", "smart-mix.js", "my-wave.js"].forEach(name => vm.runInContext(fs.readFileSync(new URL(`../app/js/${name}`, import.meta.url), "utf8"), box));
-const { learn, session, seedsOf, choose, favorites, blend, spread } = Crystal.myWave;
+const { learn, session, seedsOf, choose, favorites, blend, spread, opener } = Crystal.myWave;
 
 const song = (artist, n, more) => ({ id: `${artist}${n}`, title: `${artist} song ${n}`, artist, duration: 200, source: "deezer", ...more });
 const some = (artist, n) => Array.from({ length: n }, (_, i) => song(artist, i));
@@ -82,4 +82,28 @@ test("favorites rest after playing and one artist never plays twice in a row", (
   const line = spread(blend(fresh, own, "mix")).map(x => x.track.artist);
   assert.equal(line.length, 11);
   assert.ok(line.every((a, i) => a !== line[i + 1]));
+});
+
+const unfound = () => some("New", 5).map(t => ({ track: { ...t, preview: true }, why: "" }));
+const order = list => list.map(x => x.track.id).join(" ");
+
+test("a song that can sound right away opens the wave", async () => {
+  const list = unfound();
+  list[2].track.preview = false;
+  const asked = [];
+  assert.equal(order(await opener(list, t => asked.push(t))), "New2 New0 New1 New3 New4");
+  assert.equal(asked.length, 0);
+});
+
+test("when every song has to be looked for, the first one found opens the wave", async () => {
+  const find = t => new Promise(done => { if (t.id === "New1") setTimeout(done, 20, true); });
+  assert.equal(order(await opener(unfound(), find)), "New1 New0 New2 New3 New4");
+});
+
+test("songs that nobody has in full do not hold the wave", async () => {
+  const began = Date.now();
+  assert.equal(order(await opener(unfound(), async () => false)), "New0 New1 New2 New3 New4");
+  assert.equal(order(await opener(unfound(), () => new Promise(() => {}), 30)), "New0 New1 New2 New3 New4");
+  assert.equal(order(await opener([], async () => true)), "");
+  assert.ok(Date.now() - began < 1000);
 });
