@@ -1,6 +1,9 @@
 (() => {
   const base = { artist: "luna", album: "", duration: 60, source: "soundcloud", provider: "soundcloud", engine: "soundcloud" };
   const tracks = [
+    { ...base, id: "sc_1825320069", ref: "1825320069", title: "One", duration: 303 },
+    { ...base, id: "sc_1836767436", ref: "1836767436", title: "Two", duration: 238 },
+    { ...base, id: "sc_1825315365", ref: "1825315365", title: "Three", duration: 237 },
     { ...base, id: "yt_M7lc1UVf-VE", ref: "M7lc1UVf-VE", title: "Quick", duration: 1344, engine: "youtube", source: "youtube", provider: "youtube" },
     { ...base, id: "yt_4NRXx6U8ABQ", ref: "4NRXx6U8ABQ", title: "Tube", duration: 262, engine: "youtube", source: "youtube", provider: "youtube" },
     { ...base, id: "sc_102", ref: "102", title: "Slow answer" },

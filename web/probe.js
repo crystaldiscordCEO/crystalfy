@@ -5,7 +5,7 @@
   addEventListener("click", e => send(`click ${Math.round(e.clientX)} ${Math.round(e.clientY)} trusted=${e.isTrusted} on ${e.target.closest("tr.row, button, a")?.className || e.target.tagName}`), true);
   const { play } = HTMLMediaElement.prototype;
   HTMLMediaElement.prototype.play = function () {
-    const what = (this.src || this.currentSrc || "nothing").split("/").pop().slice(0, 40);
+    const what = (this.src || this.currentSrc || "nothing").split("?")[0].split("/").filter((part, i, all) => i === 2 || i === all.length - 1).join(" ... ").slice(0, 80);
     const job = play.call(this);
     job.then(() => what.includes("silence") || send(`plays ${what}`), e => send(`play refused ${what} ${e.name}`));
     return job;

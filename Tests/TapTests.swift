@@ -75,24 +75,22 @@ final class TapTests: XCTestCase {
 
   func testTaps() {
     continueAfterFailure = true
-    note("CASE YouTube is ready, the copy on SoundCloud is found late")
+    note("CASE a song of SoundCloud with the real server")
     if open() {
-      warm()
-      press("row-Tube")
-      until("Tube | PLAYS 1", 30)
-      note("VERDICT late copy, first tap")
-    }
-    note("CASE the first tap in the app is a YouTube song with a late copy")
-    if open() {
-      press("row-Tube")
-      until("Tube | PLAYS 1", 30)
-      note("VERDICT cold and late copy, first tap")
-    }
-    note("CASE a song that has to be found first")
-    if open() {
-      press("row-Blinding")
-      until("Blinding Lights | PLAYS 1", 40)
-      note("VERDICT found song first tap")
+      press("row-One")
+      until("One | PLAYS 3", 40)
+      note("VERDICT real, first tap")
+      order("Crystal.player.next()")
+      until("Two | PLAYS 3", 40)
+      note("VERDICT real, next song without a tap")
+      XCUIDevice.shared.press(.home)
+      until("hidden true", 20)
+      order("Crystal.player.seek(Crystal.audio.duration - 6)")
+      until("Three | PLAYS 3", 40)
+      note("VERDICT real, next song in the background")
+      order("Crystal.player.seek(120)")
+      sleep(8)
+      note("VERDICT real, a jump inside the song")
     }
     note("done")
   }
