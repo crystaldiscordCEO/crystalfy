@@ -1931,6 +1931,8 @@ CRYSTALFY_LANG.learn({
     "Угадай песню и битва песен": "Guess the song and Song battle",
     "Две игры по твоей музыке на странице «Игры»": "Two games with your music on the “Games” page",
     "Сохранить плейлистом": "Save as a playlist",
+    "Моя волна больше не спотыкается": "My wave no longer stumbles",
+    "Песни из твоей статистики теперь включаются, а первая песня звучит быстрее": "Songs from your statistics now play, and the first song starts sooner",
     "Моя волна знает твой вкус": "My wave knows your taste",
     "Смотрит на лайки, плейлисты и на то, что ты слушаешь. Пропустишь песню, и похожих станет меньше сразу": "It looks at your likes, playlists and what you listen to. Skip a song and there will be fewer like it right away",
     "Вкус переезжает вместе с тобой": "Your taste moves with you",

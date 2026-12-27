@@ -647,13 +647,13 @@ body.native .app { padding-top: 34px; }
 .wave-gear:hover { color: var(--text); transform: rotate(60deg); }
 .wave-settings { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s var(--ease), margin .5s var(--ease); }
 .wave-settings.open { grid-template-rows: 1fr; margin-top: 10px; }
-.wave-settings > div { overflow: hidden; display: grid; gap: 10px; justify-items: center; }
+.wave-settings > div { overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: center; }
 .wave-label { font-size: 11px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
 .wave-src { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .wave-src .chip { display: inline-flex; align-items: center; gap: 7px; }
 .wave-src .chip i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; }
 .wave-src .chip.active i { opacity: 1; }
-.wave-settings .key-field { width: 320px; }
+.wave-settings .key-field { width: min(320px, 100%); }
 .wave-list { display: grid; gap: 2px; margin-top: 8px; }
 .wave-list .wave-label { margin: 6px 0 6px 10px; }
 .wave-row { display: grid; grid-template-columns: 42px 1fr auto auto; align-items: center; gap: 12px; padding: 7px 10px; border-radius: 12px; cursor: pointer; transition: background .2s; animation: rise .45s var(--ease) both; }
