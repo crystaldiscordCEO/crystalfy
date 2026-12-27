@@ -1,0 +1,48 @@
+name: Publish signed Windows 1.6.2
+on:
+  push:
+    branches: [publish-1.6.2-20261227]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: crystalfy-1.6.2-windows-unsigned
+          run-id: 52152349033
+          github-token: ${{ github.token }}
+          path: dist
+      - name: Verify the exact signed release
+        run: |
+          set -euxo pipefail
+          (cd dist && sha256sum -c SHA256SUMS)
+          cp release-manifest-1.6.2.json dist/latest.json
+          node <<'NODE'
+          const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+          const manifest=JSON.parse(fs.readFileSync('dist/latest.json','utf8'));
+          const exe=fs.readFileSync('dist/Crystalfy-Setup.exe');
+          assert.equal(manifest.version,'1.6.2');
+          assert.equal(manifest.size,exe.length);
+          assert.equal(manifest.sha256,crypto.createHash('sha256').update(exe).digest('hex'));
+          assert.equal(manifest.sha256,'2d50be9ba1c827fcfa3357e13901d5dac90d00840feb6da754174db73ebf004d');
+          assert.match(manifest.signature,/^[0-9a-f]{128}$/);
+          const pub=crypto.createPublicKey({key:Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),fs.readFileSync('updater/update.pub')]),format:'der',type:'spki'});
+          const message=Buffer.from('crystalfy-update\n'+manifest.version+'\n'+manifest.size+'\n'+manifest.sha256);
+          assert(crypto.verify(null,message,pub,Buffer.from(manifest.signature,'hex')));
+          console.log('Verified Ed25519 signature, version, byte count and SHA-256.');
+          NODE
+      - name: Publish to the existing signed update feed
+        run: |
+          set -euxo pipefail
+          git fetch origin updates main
+          test "$(git rev-parse origin/main)" = "e4b0b1b64a76f0010fa4421e43644907795789f9"
+          test "$(git show origin/updates:latest.json | jq -r .version)" = "1.6.1"
+          test "$(git show origin/updates:latest.json | jq -r .sha256)" = "35853324320feccfb42c220acb07e2e8713bb3c0529e3e9ddcb7709309b77bc6"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash publish.sh
