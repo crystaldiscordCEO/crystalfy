@@ -26,6 +26,8 @@ Crystal.myWave = (() => {
     .map(x => [Math.max(1e-6, chance()) ** (1 / Math.max(.01, weightOf(x))), x])
     .sort((a, b) => b[0] - a[0]).slice(0, n).map(([, x]) => x);
 
+  const named = ({ title, artist }) => ({ id: "st_" + `${artist}_${title}`.replace(/[^\p{L}\p{N}]+/gu, "_"), title, artist, needsMatch: true });
+
   const learn = ({ liked = [], lists = [], stats = {}, profile = {}, now = Date.now() } = {}) => {
     const raw = new Map();
     const songs = new Map();
@@ -64,7 +66,7 @@ Crystal.myWave = (() => {
       const age = r.at ? Math.max(0, now - r.at) / DAY : 90;
       const recent = .4 + Math.exp(-age / 30);
       add(r.artist || "", Math.min(12, (r.sec || 0) / 240) * recent);
-      if (r.sec >= 90 && r.plays >= 2) song({ title: r.title, artist: r.artist }, Math.min(3, Math.log2(r.plays)) * recent);
+      if (r.sec >= 90 && r.plays >= 2) song(named(r), Math.min(3, Math.log2(r.plays)) * recent);
     });
     Object.entries(profile?.artists || {}).forEach(([name, love]) => add(name, love < 0 ? love * 1.5 : Math.min(15, love)));
 
