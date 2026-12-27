@@ -66,9 +66,10 @@ const press = async (...names) => {
   for (let i = 0; i < 8; i++) {
     try { adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); } catch { continue; }
     seen = text("shell", "cat", "/sdcard/ui.xml");
+    console.log(new Date().toISOString().slice(11, 19), "sees", [...seen.matchAll(/ (?:text|content-desc)="([^"]+)"/g)].map(m => m[1]).join(" | ").slice(0, 300));
     for (const name of names) {
       const [, left, top, right, bottom] = seen.match(new RegExp(`(?:text|content-desc)="${name}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`))?.map(Number) || [];
-      if (right) { adb("shell", "input", "tap", `${(left + right) / 2}`, `${(top + bottom) / 2}`); return name; }
+      if (right) { console.log(new Date().toISOString().slice(11, 19), "press", name, left, top, right, bottom); adb("shell", "input", "tap", `${(left + right) / 2}`, `${(top + bottom) / 2}`); console.log("pressed"); return name; }
     }
     await wait(1500);
   }
@@ -86,7 +87,14 @@ await wait(2500);
 await call("Runtime.evaluate", { expression: 'document.querySelector("[data-up-new]").click()', userGesture: true });
 await wait(3000);
 shot("7-files");
-if (await press(FILE, "Show roots") !== FILE) {
+if (process.argv[3] === "search") {
+  await press("Search");
+  await wait(1500);
+  adb("shell", "input", "text", "crystal");
+  adb("shell", "input", "keyevent", "66");
+  await wait(2500);
+  await press(FILE);
+} else if (await press(FILE, "Show roots") !== FILE) {
   await wait(1500);
   await press("Downloads");
   await wait(2500);

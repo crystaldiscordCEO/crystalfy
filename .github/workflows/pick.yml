@@ -9,6 +9,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   android:
+    strategy:
+      fail-fast: false
+      matrix: { way: [roots, search] }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -32,4 +35,4 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
-          script: node pick.mjs phone/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          script: node pick.mjs phone/mobile/android/app/build/outputs/apk/debug/app-debug.apk ${{ matrix.way }}
