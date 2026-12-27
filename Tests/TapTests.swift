@@ -102,58 +102,45 @@ final class TapTests: XCTestCase {
     for _ in 0..<limit where !send("last?answer").1.contains(words) { sleep(1) }
   }
 
-  func pick(_ kind: String) {
+  func trial(_ name: String, _ file: String) {
     press("newspot")
-    let words = NSPredicate(format: "label BEGINSWITH[c] 'song' AND label CONTAINS[c] %@", kind)
-    let cell = web.cells.matching(words).firstMatch
+    let cell = web.cells.matching(NSPredicate(format: "label BEGINSWITH[c] %@", "\(file),")).firstMatch
     let browse = web.buttons.matching(NSPredicate(format: "label IN {'Обзор', 'Browse'}")).firstMatch
-    _ = browse.waitForExistence(timeout: 40)
-    sleep(4)
-    if !cell.exists { browse.tap() }
-    note("cell \(kind) \(cell.waitForExistence(timeout: 40))")
-    guard cell.exists else { tell("lost \(kind)"); return }
+    _ = browse.waitForExistence(timeout: 30)
     sleep(3)
-    for turn in 1...3 where cell.exists {
-      let at = cell.frame
-      note("tap \(turn) on \(cell.label) at \(at.midX) \(at.midY - 50)")
-      home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: at.midX, dy: at.midY - 50)).tap()
-      sleep(6)
+    if !cell.exists, browse.exists { browse.tap(); sleep(3) }
+    guard cell.waitForExistence(timeout: 20) else {
+      note("TRIAL \(name) no file window")
+      tell("lost")
+      web.buttons.matching(NSPredicate(format: "label IN {'Отменить', 'Cancel'}")).firstMatch.tap()
+      sleep(3)
+      return
     }
-    order("taken()")
-    answered("CHOSEN", 30)
+    sleep(2)
+    let at = cell.frame
+    let label = cell.label
+    home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: at.midX, dy: at.midY - 50)).tap()
+    sleep(5)
+    let left = cell.exists
+    note("TRIAL \(name) \(label) \(left ? "REFUSED" : "TAKEN")")
+    if left {
+      web.buttons.matching(NSPredicate(format: "label IN {'Отменить', 'Cancel'}")).firstMatch.tap()
+      sleep(3)
+    }
+    order("[document.querySelector('.up-form .field')?.value, document.querySelector('.up-form [data-x]')?.click()][0] ?? 'no form'")
+    sleep(3)
   }
 
   func testTaps() {
     continueAfterFailure = true
-    note("CASE quiz")
-    if open() {
-      order("Crystal.ui.navigate('page', 'games'), 'games'")
-      sleep(4)
-      press("quizspot")
-      sleep(42)
-      note("CASE battle")
-      order("document.querySelector('[data-quit]')?.click(), 'quit'")
-      sleep(2)
-      press("cupspot")
-      sleep(3)
-      press("hearspot")
-      sleep(9)
-      note("CASE save")
-      order("Crystal.ui.navigate('page', 'crystals'), 'crystals'")
-      sleep(4)
-      press("savespot")
-      sleep(7)
-      tell("save")
-      try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/after-save.png"))
-    }
-    note("CASE real picker")
     if open() {
       order(member)
       sleep(4)
-      for kind in ["m4a", "mp3"] {
-        pick(kind)
-        order("document.querySelector('.up-form [data-x]')?.click()")
-        sleep(3)
+      for file in ["a", "b", "c", "d"] { trial("as it is", file) }
+      for kinds in ["audio/mpeg,audio/mp4,audio/x-m4a,audio/m4a,audio/aac", ".mp3,.m4a,audio/*", "audio/*", ".mp3,.m4a", ""] {
+        order("window.chooser ||= document.querySelector('body > input[accept^=\".mp3\"]'), chooser.accept = '\(kinds)', 'accept [' + chooser.accept + ']'")
+        sleep(2)
+        trial("[\(kinds)]", "b")
       }
     }
     note("done")

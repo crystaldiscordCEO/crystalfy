@@ -14,7 +14,6 @@ jobs:
       matrix:
         include:
           - { name: t18, on: macos-15, ios: "18" }
-          - { name: t26, on: macos-26, ios: "26" }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 40
     env: { NAME: "${{ matrix.name }}" }
@@ -60,7 +59,10 @@ jobs:
           xcrun simctl get_app_container "$ID" com.apple.DocumentsApp groups | cut -c1-200
           place="$(xcrun simctl get_app_container "$ID" com.apple.DocumentsApp groups | grep FileProvider.LocalStorage | sed -E 's/^[^[:space:]]+[[:space:]]+//')"
           mkdir -p "$place/File Provider Storage"
-          cp web/files/song.* "$place/File Provider Storage/"
+          cp web/files/song.mp3 "$place/File Provider Storage/a.mp3"
+          cp web/files/song.m4a "$place/File Provider Storage/b.m4a"
+          cp web/files/song.mp3 "$place/File Provider Storage/c.mp3"
+          cp web/files/song.m4a "$place/File Provider Storage/d.m4a"
           ls "$place/File Provider Storage"
       - name: taps
         run: xcodebuild test-without-building -project Probe.xcodeproj -scheme Probe -destination "id=$ID" -derivedDataPath /tmp/built -only-testing:ProbeUITests/TapTests/testTaps 2>&1 | grep -E 'error|failed|passed' | tail -5
