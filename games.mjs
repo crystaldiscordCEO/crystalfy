@@ -102,7 +102,9 @@ const report = async () => {
 const from = Date.now();
 await press("[data-wave-play]");
 const sounds = '!Crystal.audio.paused && Crystal.audio.currentTime > 1';
-check("the wave sounds after one press", await until(sounds, 40), `${Date.now() - from} ms, ${await run(now)}`);
+const heard = await until(sounds, 40);
+const took = Date.now() - from;
+check("the wave sounds soon after one press", heard && took < 25000, `${took} ms, ${await run(now)}`);
 await wait(6000);
 console.log("later", await run(now));
 await report();
