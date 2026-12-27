@@ -14,7 +14,7 @@
     { ...base, id: "dz_1", title: "Blinding Lights", artist: "The Weeknd", duration: 200, engine: undefined, needsMatch: true, source: "deezer", provider: "deezer" }
   ];
   const put = (key, value) => localStorage.setItem(key, JSON.stringify(value));
-  put("cf.appVersion", "1.3.0");
+  put("cf.appVersion", "1.4.0");
   put("crystalfy.plugin.taste.profile", { done: true });
   put("cf.plugin.taste.profile", { done: true });
   put("cf.playlists", [{ id: "my-tap", name: "Tap", art: "", tracks: tracks.filter(t => !window.PLAIN || t.id !== "dz_1") }]);

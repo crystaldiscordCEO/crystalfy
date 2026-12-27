@@ -42,6 +42,8 @@
     document.querySelectorAll("#view tr.row").forEach((row, i) => say(`row-${row.querySelector(".t-main b").textContent.split(" ")[0]}`, row.querySelector(".t-main b")));
     const ask = document.querySelector(".sc-ask");
     if (ask && !ask.hidden) say("askspot", ask);
+    const fresh = document.querySelector("[data-up-new]");
+    if (fresh) say("newspot", fresh);
     if (Crystal.card.isOpen()) say("bigspot", document.querySelector(".fs-controls .play"));
   };
   window.spots = spots;

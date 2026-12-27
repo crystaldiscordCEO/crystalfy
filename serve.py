@@ -13,6 +13,8 @@ SONG = os.environ.get("SONG", "list.m3u8")
 REFUSED = {"1316258221"}
 SLOW = {"102": 4}
 plain = {"on": False}
+OWNER = "11111111-1111-4111-8111-111111111111"
+SHELF = [{"id": f"00000000-0000-4000-8000-00000000000{n}", "owner": OWNER, "kind": kind, "title": title, "artist": "luna", "art": False, "seconds": 14, "plays": 3} for n, kind, title in ((1, "mp3", "Own"), (2, "m4a", "Next"))]
 
 
 def write(text):
@@ -54,6 +56,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 time.sleep(2)
                 return self.answer(200, json.dumps({"next": None, "tracks": [{"id": "103", "title": "Blinding Lights", "user": {"username": "The Weeknd"}, "duration": 200000, "permalink_url": "https://soundcloud.com/theweeknd/blinding-lights"}]}))
             return self.answer(400, json.dumps({"error": "question"}))
+        if self.path.startswith("/rest/v1/rpc/"):
+            return self.answer(200, json.dumps(SHELF if self.path.endswith("track_shelf") else None))
         if self.path == "/plain":
             plain["on"] = text == "1"
         elif self.path == "/order":
@@ -102,6 +106,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-Handler.extensions_map.update({".webmanifest": "application/manifest+json", ".m3u8": "application/vnd.apple.mpegurl", ".ts": "video/mp2t", ".m4a": "audio/mp4"})
+Handler.extensions_map.update({".webmanifest": "application/manifest+json", ".m3u8": "application/vnd.apple.mpegurl", ".ts": "video/mp2t", ".m4a": "audio/mp4", ".mp3": "audio/mpeg"})
 open(LOG, "a").close()
 http.server.ThreadingHTTPServer(("127.0.0.1", 8099), lambda *a: Handler(*a, directory=sys.argv[1])).serve_forever()

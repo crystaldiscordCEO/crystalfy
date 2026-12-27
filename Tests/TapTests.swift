@@ -73,16 +73,64 @@ final class TapTests: XCTestCase {
     sleep(15)
   }
 
+  let member = "Crystal.account = { id: '11111111-1111-4111-8111-111111111111', client: { rpc: async () => ({ data: null, error: null }) } }; Crystal.plus.need = () => true; Object.defineProperty(Crystal.people, 'me', { get: () => ({ nickname: 'luna' }) }); Crystal.ui.navigate('page', 'uploads').then(() => 'uploads')"
+  let files = "(async () => { const out = []; for (const kind of ['mp3', 'm4a']) { const blob = await (await fetch('/files/song.' + kind)).blob(); const put = new DataTransfer(); put.items.add(new File([blob], 'song.' + kind)); const input = document.querySelector('body > input[accept^=\".mp3\"]'); input.files = put.files; input.dispatchEvent(new Event('change')); const from = Date.now(); while (Date.now() - from < 17000 && !document.querySelector('.up-form')) await new Promise(r => setTimeout(r, 200)); out.push(kind + ' ' + (document.querySelector('.up-form .field')?.value ?? 'NO FORM ' + [...document.querySelectorAll('.toast')].map(t => t.innerText).join()) + ' after ' + (Date.now() - from)); document.querySelector('.up-form [data-x]')?.click(); await new Promise(r => setTimeout(r, 700)); } return 'FILES ' + out.join(' | '); })()"
+  let chosen = "(async () => { const [file] = document.querySelector('body > input[accept^=\".mp3\"]').files; return 'CHOSEN ' + JSON.stringify({ name: file?.name, type: file?.type, size: file && (await file.arrayBuffer()).byteLength, form: document.querySelector('.up-form .field')?.value }); })()"
+
+  func tell(_ name: String) {
+    let lines = web.debugDescription.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+    let kinds = ["Cell", "Button", "StaticText", "NavigationBar", "Alert", "MenuItem"]
+    lines.filter { line in kinds.contains { line.hasPrefix($0) } && line.contains("label") }.prefix(60).forEach { note("\(name) \($0.prefix(150))") }
+  }
+
+  func choose(_ names: [String]) -> Bool {
+    for name in names {
+      for kind in [web.buttons, web.cells, web.staticTexts] {
+        let one = kind.matching(NSPredicate(format: "label BEGINSWITH[c] %@", name)).firstMatch
+        if one.exists, one.isHittable {
+          note("pressed \(one.label) enabled \(one.isEnabled)")
+          one.tap()
+          sleep(3)
+          return true
+        }
+      }
+    }
+    return false
+  }
+
   func testTaps() {
     continueAfterFailure = true
-    for turn in 1...6 {
-      let plain = turn % 3 == 0
-      send("plain", plain ? "1" : "0")
-      note("CASE \(turn) \(plain ? "nothing to look for" : "a song is looked for")")
-      guard open() else { continue }
-      press("row-One")
-      until("One | PLAYS 1", 25)
-      note("VERDICT \(turn)")
+    note("CASE a track of a listener")
+    if open() {
+      order("Crystal.ui.navigate('page', 'uploads').then(() => 'uploads')")
+      sleep(4)
+      press("row-Own")
+      until("Own | PLAYS 3", 25)
+      note("VERDICT own mp3, first tap")
+      until("Next | PLAYS 3", 40)
+      note("VERDICT next m4a by itself")
+    }
+    note("CASE files from the phone")
+    if open() {
+      order(member)
+      sleep(4)
+      order(files)
+      sleep(12)
+      press("newspot")
+      sleep(6)
+      tell("picker")
+      if !choose(["song"]) {
+        _ = choose(["Обзор", "Browse"])
+        if !choose(["song"]) {
+          _ = choose(["На iPhone", "On My iPhone"])
+          if !choose(["song"]) { tell("lost") }
+        }
+      }
+      sleep(2)
+      _ = choose(["Открыть", "Open"])
+      sleep(3)
+      order(chosen)
+      sleep(4)
     }
     note("done")
   }
