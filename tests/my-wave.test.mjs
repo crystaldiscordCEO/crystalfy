@@ -4,7 +4,7 @@ import test from "node:test";
 import vm from "node:vm";
 
 const Crystal = { lib: { untwin: s => s }, store: { get: (k, d) => d, set() {} }, events: { on() {} } };
-const box = vm.createContext({ Crystal, setTimeout, clearTimeout });
+const box = vm.createContext({ Crystal, setTimeout, clearTimeout, setInterval, clearInterval });
 ["artists.js", "smart-mix.js", "my-wave.js"].forEach(name => vm.runInContext(fs.readFileSync(new URL(`../app/js/${name}`, import.meta.url), "utf8"), box));
 const { learn, session, seedsOf, choose, favorites, blend, spread, opener } = Crystal.myWave;
 
@@ -115,6 +115,12 @@ test("while the first songs are still looked for, the wave asks for the next one
   const find = t => { asked.push(t.id); return new Promise(done => { if (t.id === "New4") setTimeout(done, 5, true); }); };
   assert.equal(order(await opener(unfound(), find, { step: 10, patience: 900 })), "New4 New0 New1 New2 New3");
   assert.equal(asked.join(" "), "New0 New1 New2 New3 New4");
+});
+
+test("a song that is not there in full gives its place in the search to the next one at once", async () => {
+  const began = Date.now();
+  assert.equal(order(await opener(unfound(), async t => t.id === "New4", { step: 700, patience: 3000 })), "New4 New0 New1 New2 New3");
+  assert.ok(Date.now() - began < 400);
 });
 
 test("a found song stops the search for the next ones", async () => {

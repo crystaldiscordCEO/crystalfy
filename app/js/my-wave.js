@@ -13,7 +13,7 @@ Crystal.myWave = (() => {
   const ENOUGH = 4;
   const RACE = 3;
   const STEP = 1500;
-  const PATIENCE = 15000;
+  const PATIENCE = 10000;
   const MOODS = {
     mix: { songs: 3, artists: 2, near: 1, own: 3 },
     favorite: { songs: 0, artists: 4, near: 0, own: 2 },
@@ -181,18 +181,31 @@ Crystal.myWave = (() => {
   };
 
   const opener = async (list, find, { step = STEP, patience = PATIENCE } = {}) => {
-    let first = list.find(x => !x.track.preview && !x.track.needsMatch);
-    if (!first) {
-      const timers = [];
-      const after = ms => new Promise(done => { timers.push(setTimeout(done, ms)); });
-      const found = list.map(async (x, i) => {
-        if (i >= RACE) await after((i - RACE + 1) * step);
-        if (!await find(x.track)) throw new Error("not in full");
-        return x;
-      });
-      first = await Promise.race([Promise.any(found).catch(() => null), after(patience)]);
-      timers.forEach(clearTimeout);
-    }
+    const first = list.find(x => !x.track.preview && !x.track.needsMatch) || await new Promise(done => {
+      const line = [...list];
+      let asked = 0;
+      const end = x => {
+        line.length = 0;
+        clearInterval(more);
+        clearTimeout(late);
+        done(x);
+      };
+      const ask = async () => {
+        const x = line.shift();
+        if (!x) {
+          if (!asked) end();
+          return;
+        }
+        asked++;
+        const found = await Promise.resolve(find(x.track)).catch(() => false);
+        asked--;
+        if (found) end(x);
+        else ask();
+      };
+      const more = setInterval(ask, step);
+      const late = setTimeout(end, patience);
+      for (let i = 0; i < RACE; i++) ask();
+    });
     return first ? [first, ...list.filter(x => x !== first)] : list;
   };
 
