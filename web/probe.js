@@ -7,6 +7,36 @@
     const at = e.changedTouches?.[0] || e;
     send(`finger ${name} ${Math.round(at.clientX)} ${Math.round(at.clientY)} on ${e.target.closest?.("tr.row, button, a")?.className || e.target.tagName}`);
   }, { capture: true, passive: true }));
+  addEventListener("change", e => {
+    const [file] = e.target.files || [];
+    send(`change ${e.target.tagName} ${file?.name} [${file?.type}] ${file?.size}`);
+  }, true);
+  const load = blob => new Promise(done => {
+    const sound = new Audio();
+    const from = Date.now();
+    const seen = [];
+    const end = word => { clearTimeout(timer); done(`${word} after ${Date.now() - from} (${seen.join(" ")})`); };
+    const timer = setTimeout(() => end(`SILENT ready ${sound.readyState} net ${sound.networkState}`), 5000);
+    ["loadstart", "progress", "suspend", "stalled"].forEach(name => sound.addEventListener(name, () => seen.push(name)));
+    sound.preload = "metadata";
+    sound.onloadedmetadata = () => end(`OK ${sound.duration.toFixed(1)}`);
+    sound.onerror = () => end(`ERROR ${sound.error?.code} ${sound.error?.message}`);
+    sound.src = URL.createObjectURL(blob);
+  });
+  window.kinds = async () => {
+    for (const name of ["song.mp3", "song.m4a", "fast.m4a"]) {
+      const bytes = await (await fetch(`/files/${name}`)).arrayBuffer();
+      for (const type of ["", "audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/m4a", "application/octet-stream"]) await send(`kind ${name} [${type}] ${await load(new Blob([bytes], { type }))}`);
+    }
+    return "kinds done";
+  };
+  window.taken = async () => {
+    const input = document.querySelector('body > input[accept^=".mp3"]');
+    const from = Date.now();
+    while (Date.now() - from < 25000 && !document.querySelector(".up-form")) await new Promise(r => setTimeout(r, 300));
+    const [file] = input.files;
+    return `CHOSEN ${JSON.stringify({ name: file?.name, type: file?.type, size: file?.size, form: document.querySelector(".up-form .field")?.value, hidden: document.hidden })} after ${Date.now() - from}`;
+  };
   const { play } = HTMLMediaElement.prototype;
   HTMLMediaElement.prototype.play = function () {
     const what = (this.src || this.currentSrc || "nothing").split("?")[0].split("/").filter((part, i, all) => i === 2 || i === all.length - 1).join(" ... ").slice(0, 80);

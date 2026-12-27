@@ -98,39 +98,38 @@ final class TapTests: XCTestCase {
     return false
   }
 
+  func pick(_ kind: String) {
+    press("newspot")
+    sleep(6)
+    _ = choose(["Обзор", "Browse"])
+    let one = web.cells.matching(NSPredicate(format: "label CONTAINS[c] 'song' AND label CONTAINS[c] %@", kind)).firstMatch
+    note("cell \(kind) exists \(one.exists) hittable \(one.exists && one.isHittable) enabled \(one.exists && one.isEnabled) at \(one.exists ? "\(one.frame)" : "none")")
+    if one.exists { one.tap() }
+    order("taken()")
+    sleep(5)
+    tell("after \(kind)")
+    let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    shot.name = "after-\(kind)"
+    shot.lifetime = .keepAlways
+    add(shot)
+    try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/after-\(kind).png"))
+    until("never", 22)
+  }
+
   func testTaps() {
     continueAfterFailure = true
-    note("CASE a track of a listener")
+    note("CASE kinds")
     if open() {
-      order("Crystal.ui.navigate('page', 'uploads').then(() => 'uploads')")
-      sleep(4)
-      press("row-Own")
-      until("Own | PLAYS 3", 25)
-      note("VERDICT own mp3, first tap")
-      until("Next | PLAYS 3", 40)
-      note("VERDICT next m4a by itself")
+      order("kinds()")
+      sleep(60)
     }
-    note("CASE files from the phone")
-    if open() {
-      order(member)
-      sleep(4)
-      order(files)
-      sleep(12)
-      press("newspot")
-      sleep(6)
-      tell("picker")
-      if !choose(["song"]) {
-        _ = choose(["Обзор", "Browse"])
-        if !choose(["song"]) {
-          _ = choose(["На iPhone", "On My iPhone"])
-          if !choose(["song"]) { tell("lost") }
-        }
+    for kind in ["mp3", "m4a"] {
+      note("CASE real picker \(kind)")
+      if open() {
+        order(member)
+        sleep(4)
+        pick(kind)
       }
-      sleep(2)
-      _ = choose(["Открыть", "Open"])
-      sleep(3)
-      order(chosen)
-      sleep(4)
     }
     note("done")
   }

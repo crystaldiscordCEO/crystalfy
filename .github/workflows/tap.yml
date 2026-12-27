@@ -15,7 +15,6 @@ jobs:
         include:
           - { name: t18, on: macos-15, ios: "18" }
           - { name: t26, on: macos-26, ios: "26" }
-          - { name: t27, on: xcode-27, ios: "27" }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 40
     env: { NAME: "${{ matrix.name }}" }
@@ -70,3 +69,33 @@ jobs:
         run: |
           grep -v "waiting$\| row-[A-Z][a-z]* [0-9]" /tmp/web.log | cut -c1-260
           tail -5 /tmp/serve.log
+          for kind in mp3 m4a; do
+            [ -f "/tmp/after-$kind.png" ] || continue
+            sips -Z 640 -s format jpeg -s formatOptions 45 "/tmp/after-$kind.png" --out "/tmp/after-$kind.jpg" > /dev/null
+            echo "PICTURE after-$kind"; base64 -b 180 -i "/tmp/after-$kind.jpg"; echo "END PICTURE"
+          done
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: mobile, path: phone }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - run: gradle -p phone/mobile/android assembleDebug --console=plain -q
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: node pick.mjs phone/mobile/android/app/build/outputs/apk/debug/app-debug.apk phone/mobile/tests/song.mp3
