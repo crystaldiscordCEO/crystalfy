@@ -39,6 +39,7 @@ Crystal.plugin({
           await new Promise(done => setTimeout(done, SECOND_TRY));
           return callServer(what, body, tries - 1);
         }
+        if (navigator.onLine === false) return null;
       }
       rests[what] = Date.now() + wait * 1000;
       return null;
@@ -683,6 +684,7 @@ Crystal.plugin({
             arrange();
             return;
           }
+          if (navigator.onLine === false) throw new Error("Нет интернета");
           await loadScript();
           if (turn !== turns) return;
           const w = now = open(t.ref);

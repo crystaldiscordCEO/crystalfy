@@ -8,7 +8,7 @@ const Events = { READY: "ready", PLAY: "play", PAUSE: "pause", FINISH: "finish",
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(done => setImmediate(done)); };
 const anything = new Proxy(function () {}, { get: (_, key) => (key === Symbol.toPrimitive ? () => "" : anything), apply: () => anything });
 
-const make = (count, server = null) => {
+const make = (count, server = null, navigator = { onLine: true }) => {
   const windows = new Map();
   const heard = new Map();
   const silent = new Set();
@@ -108,7 +108,7 @@ const make = (count, server = null) => {
   const Crystal = { phone: { safari: true }, services: {}, artists: anything, plugin: def => def.start(api) };
   const window = { SC: { Widget }, CRYSTALFY_CONFIG: server ? { supabaseUrl: "https://db.test", supabaseKey: "key" } : {}, addEventListener() {} };
   const later = (fn, ms = 0) => { if (ms) slow.push(fn); else setImmediate(fn); };
-  vm.runInContext(code, vm.createContext({ Crystal, window, SC: window.SC, document, localStorage: { removeItem() {} }, console, setTimeout: later, clearTimeout() {}, AbortSignal, URL, Audio: Speaker, Date: { now: () => clock } }));
+  vm.runInContext(code, vm.createContext({ Crystal, window, navigator, SC: window.SC, document, localStorage: { removeItem() {} }, console, setTimeout: later, clearTimeout() {}, AbortSignal, URL, Audio: Speaker, Date: { now: () => clock } }));
 
   return {
     said, windows, silent, cold, songs, engine, ask, document, asked,
@@ -536,4 +536,26 @@ test("another player taking over stops the song", async () => {
   world.said.length = 0;
   world.speaker.on.timeupdate();
   assert.deepEqual(world.said, []);
+});
+
+test("when the network is back, the server is asked at once and no tap is needed", async () => {
+  const net = { onLine: true };
+  const world = make(5, async play => {
+    if (!net.onLine) throw new Error("no network");
+    return { url: `https://songs.test/${play}` };
+  }, net);
+  await world.tap(() => world.song(0));
+  net.onLine = false;
+  let failed = false;
+  const job = world.engine.load(world.songs[1]).catch(() => { failed = true; });
+  await settle();
+  await world.wait();
+  await job;
+  assert.equal(failed, true);
+  assert.equal(world.windows.size, 0);
+  net.onLine = true;
+  await world.song(1);
+  assert.equal(world.speaker.src, "https://songs.test/2");
+  assert.equal(world.engine.paused, false);
+  assert.equal(world.ask.hidden, true);
 });

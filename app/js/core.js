@@ -757,6 +757,18 @@ function skipFailed(token) {
     } else if (state.repeat !== 1 && extendQueue()) awaitMore(true);
   }, 1200);
 }
+const LOST = 3;
+let lost = 0;
+function noNetwork(token, kind, at) {
+  lost = kind === "timeout" || kind === "network" ? lost + 1 : 0;
+  const offline = navigator.onLine === false;
+  if (!offline && lost < LOST) return false;
+  lost = 0;
+  const again = () => { if (token === loadToken) load(true, at); };
+  if (offline) addEventListener("online", () => setTimeout(again, 1500), { once: true });
+  toast(offline ? "Нет интернета. Включу песню, когда он появится" : "Похоже, пропал интернет. Включи песню, когда он вернется");
+  return true;
+}
 function reportFailure(token, e, stage = "playback") {
   if (token !== loadToken || failedToken === token) return;
   const t = current();
@@ -764,10 +776,12 @@ function reportFailure(token, e, stage = "playback") {
   failedToken = token;
   stopPlaybackWatch();
   playbackDiagnostic(stage, playing()?.provider || t.provider || t.source, e, playbackStarted);
-  if (faultKind(e) !== "access" && (leaveVia(t) || retryElsewhere(t))) return;
+  const gone = noNetwork(token, faultKind(e), media.currentTime || goal);
+  if (!gone && faultKind(e) !== "access" && (leaveVia(t) || retryElsewhere(t))) return;
   try { media.pause(); } catch {}
   write("#npArtist", t.artist);
   setPlayIcon();
+  if (gone) return;
   toast(faultKind(e) === "access" ? "Источник не разрешает воспроизведение" :
     faultKind(e) === "timeout" ? "Источник не ответил вовремя" : "Не удалось воспроизвести трек");
   skipFailed(token);
@@ -784,7 +798,7 @@ function startPlaybackWatch(token) {
     const moved = Math.abs(at - last) > .04;
     const asleep = now - seen > NAP || navigator.onLine === false;
     seen = now;
-    if (moved) sounded = true;
+    if (moved) { sounded = true; lost = 0; }
     if (media.paused || moved || asleep) { last = at; changed = now; }
     else if (now - changed > (sounded ? LULL : STALL)) reportFailure(token, netFault("timeout", "Источник не ответил вовремя"), "no-progress");
   }, 250);
@@ -836,6 +850,7 @@ async function load(autoplay, at = 0) {
     audio.removeAttribute("src"); audio.load();
     write("#npArtist", t.artist);
     const kind = matchFailures.get(t);
+    if (noNetwork(token, kind, at)) return;
     toast(kind === "timeout" ? "Источник не ответил вовремя" : kind === "access" ? "Источник не разрешает воспроизведение" : `Не нашел «${t.title}» ни на одной площадке, включаю следующий`);
     skipFailed(token);
     return;
