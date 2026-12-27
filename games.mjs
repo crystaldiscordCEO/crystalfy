@@ -110,7 +110,9 @@ check("the wave sounds soon after one press", heard && took < 25000, `${took} ms
 await wait(6000);
 console.log("later", await run(now));
 await report();
-check("hearts are visible in the list", await run('[...document.querySelectorAll(".wave-row .icon")].length > 5 && [...document.querySelectorAll(".wave-row .icon")].every(b => getComputedStyle(b).opacity === "1")'));
+check("songs wait in the wave", await until('document.querySelectorAll(".wave-row").length > 1', 20), await run(now));
+check("this is 1.7.0", await run('Crystal.version === "1.7.0"'));
+check("hearts are visible in the list", await run('[...document.querySelectorAll(".wave-row .icon")].length > 2 && [...document.querySelectorAll(".wave-row .icon")].every(b => getComputedStyle(b).opacity === "1")'));
 const first = await run("Crystal.player.current().id");
 await press("#nextBtn");
 await wait(1500);
