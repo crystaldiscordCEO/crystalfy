@@ -69,68 +69,30 @@ final class TapTests: XCTestCase {
   }
 
   func warm() {
-    home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 200, dy: 660)).tap()
+    home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 200, dy: 705)).tap()
     sleep(15)
   }
 
   func testTaps() {
     continueAfterFailure = true
-    note("CASE a song of the server, slow answer, first tap in the app")
+    note("CASE YouTube is ready, the copy on SoundCloud is found late")
     if open() {
-      press("row-Slow")
-      until("Slow answer | PLAYS 1", 40)
-      note("VERDICT own first tap")
-      order("Crystal.player.next()")
-      until("Second | PLAYS 1", 30)
-      note("VERDICT own next song without a tap")
-      XCUIDevice.shared.press(.home)
-      until("hidden true", 20)
-      order("Crystal.player.seek(Crystal.audio.duration - 4)")
-      until("Third | PLAYS 1", 30)
-      note("VERDICT own next song in the background")
-      order("Crystal.player.pause()")
-      sleep(40)
-      order("Crystal.player.play()")
-      until("Third | PLAYS", 20)
-      note("VERDICT own plays again after 40 seconds of silence in the background")
+      warm()
+      press("row-Tube")
+      until("Tube | PLAYS 1", 30)
+      note("VERDICT late copy, first tap")
+    }
+    note("CASE the first tap in the app is a YouTube song with a late copy")
+    if open() {
+      press("row-Tube")
+      until("Tube | PLAYS 1", 30)
+      note("VERDICT cold and late copy, first tap")
     }
     note("CASE a song that has to be found first")
     if open() {
       press("row-Blinding")
       until("Blinding Lights | PLAYS 1", 40)
       note("VERDICT found song first tap")
-    }
-    note("CASE a song the server refuses, as it is now")
-    if open() {
-      press("row-Refused")
-      until("ask true", 30)
-      note("VERDICT refused first tap")
-      press("bigspot")
-      until("Refused | PLAYS 1", 25)
-      note("VERDICT refused second tap")
-    }
-    note("CASE YouTube is ready, SoundCloud answers at once")
-    if open() {
-      warm()
-      press("row-Quick")
-      until("Quick | PLAYS 1", 25)
-      note("VERDICT ready and quick, first tap")
-      order("Crystal.player.next()")
-      until("Tube | PLAYS 1", 25)
-      note("VERDICT next video without a tap")
-    }
-    note("CASE YouTube is ready, SoundCloud answers late")
-    if open() {
-      warm()
-      press("row-Tube")
-      until("Tube | PLAYS 1", 25)
-      note("VERDICT ready and late, first tap")
-    }
-    note("CASE the first tap in the app is a YouTube song")
-    if open() {
-      press("row-Quick")
-      until("Quick | PLAYS 1", 25)
-      note("VERDICT cold, first tap")
     }
     note("done")
   }

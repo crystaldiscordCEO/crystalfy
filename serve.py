@@ -46,9 +46,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if play:
                 time.sleep(SLOW.get(play, .5))
                 return self.answer(200, json.dumps({"url": f"http://localhost:8099/song/{SONG}?song={play}"}))
-            if "Quick" in body.get("q", ""):
-                time.sleep(.2)
-                return self.answer(200, json.dumps({"next": None, "tracks": []}))
+            if "Tube" in body.get("q", ""):
+                time.sleep(2.2)
+                return self.answer(200, json.dumps({"next": None, "tracks": [{"id": "105", "title": "Tube", "user": {"username": "luna"}, "duration": 262000, "permalink_url": "https://soundcloud.com/luna/tube"}]}))
             if body.get("q"):
                 time.sleep(2)
                 return self.answer(200, json.dumps({"next": None, "tracks": [{"id": "103", "title": "Blinding Lights", "user": {"username": "The Weeknd"}, "duration": 200000, "permalink_url": "https://soundcloud.com/theweeknd/blinding-lights"}]}))

@@ -1,11 +1,11 @@
-name: phone tap 27
+name: phone tap yt
 on:
   push:
-    branches: [phone-tap-27]
+    branches: [phone-tap-yt]
 permissions:
   contents: read
 concurrency:
-  group: phone-tap-27
+  group: phone-tap-yt
   cancel-in-progress: true
 jobs:
   tap:
@@ -13,7 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: t27, on: xcode-27, ios: "27" }
+          - { name: t18, on: macos-15, ios: "18" }
+          - { name: t26, on: macos-26, ios: "26" }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 40
     env: { NAME: "${{ matrix.name }}" }

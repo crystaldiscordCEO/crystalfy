@@ -18,6 +18,7 @@ Crystal.plugin({
     let pending = null;
     let wanted = false;
     let idle = false;
+    let starting = false;
 
     const FOLD = '<svg viewBox="0 0 24 24"><path d="M10.4 12.2H4v-2h3L2.7 5.9l1.4-1.4 4.3 4.3v-3h2zm3.2-.4H20v2h-3l4.3 4.3-1.4 1.4-4.3-4.3v3h-2z"/></svg>';
     const GROW = '<svg viewBox="0 0 24 24"><path d="M20 4h-6.4v2h3l-4.3 4.3 1.4 1.4L18 7.4v3h2zM4 20h6.4v-2h-3l4.3-4.3-1.4-1.4L6 16.6v-3H4z"/></svg>';
@@ -88,6 +89,7 @@ Crystal.plugin({
       const via = await twinOf({ ...t, duration: active === t.ref ? engine.duration : 0 });
       if (!folded || api.player.current() !== t || api.state.via) return;
       if (!via) { hint("Окошко стало маленьким. Совсем спрятать его нельзя: YouTube играет только с видимым видео, а на SoundCloud этой песни нет"); return; }
+      if (starting) { api.player.load(true); return; }
       if (api.audio.paused) { api.player.park(api.audio.currentTime); hide(); return; }
       if (await api.player.passTo(via)) hint();
     };
@@ -511,7 +513,7 @@ Crystal.plugin({
         wanted = false;
         player.playVideo();
       } else if (e.data === 1) {
-        wanted = paused = false;
+        wanted = starting = paused = false;
         clearInterval(timer);
         timer = setInterval(tick, 250);
         emit("loadedmetadata");
@@ -552,26 +554,26 @@ Crystal.plugin({
         videoBtn.hidden = false;
         show();
         active = t.ref;
-        wanted = false;
+        wanted = starting = false;
         await loadApi();
         paused = true;
         if (active) player.cueVideoById(active);
       },
       play() {
         if (!player) return Promise.resolve();
-        wanted = true;
+        wanted = starting = true;
         if (idle && active) player.loadVideoById(active);
         else player.playVideo();
         idle = false;
         return new Promise(r => { pending = r; setTimeout(r, 3000); });
       },
       pause() {
-        wanted = false;
+        wanted = starting = false;
         player?.pauseVideo?.();
       },
       stop() {
         clearInterval(timer);
-        wanted = false;
+        wanted = starting = false;
         paused = true;
         active = null;
         player?.stopVideo?.();
