@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-const adb = (...args) => execFileSync("adb", args, { maxBuffer: 1 << 26 });
+const adb = (...args) => execFileSync("adb", args, { maxBuffer: 1 << 26, timeout: 60000 });
 const text = (...args) => adb(...args).toString();
 const wait = ms => new Promise(done => setTimeout(done, ms));
 const shots = "shots";
