@@ -180,6 +180,13 @@ test("words of a slowed or sped up song move at its own speed", async () => {
   assert.equal(await at("Song (Slowed & Reverbed)", 241.2), 1.2);
   assert.equal(await at("Song slowed", 120), "plain");
   assert.equal(await at("Song", 241.2), 1);
+  assert.equal(await at("Song sped up", 204), 1.01);
+});
+
+test("a song named after its speed keeps its name in the question", async () => {
+  const w = words(() => ok([]));
+  await w.find(w.song({ title: "Nightcore" }));
+  assert.equal(w.asked[0].get("track_name"), "Nightcore");
 });
 
 test("a busy lyrics server is asked again a little later", async () => {

@@ -92,6 +92,9 @@ test("the radar plays what loved artists released lately, the newest first", asy
   const { tracks } = await w.open("radar~1~");
   assert.deepEqual(titles(tracks), ["Drake-Сингл 0", "Скриптонит-Альбом 4", "Скриптонит-Альбом 3", "Скриптонит-Альбом 2"]);
   await assert.rejects(world().open("radar~1~"), /ничего не вышло/);
+  const cut = world();
+  ["Drake", "Скриптонит", "Канал"].forEach(name => cut.broken.add(name));
+  await assert.rejects(cut.open("radar~1~"), /не отвечает/);
 });
 
 test("a new day and the refresh button bring other mixes, the same day keeps them", async () => {
