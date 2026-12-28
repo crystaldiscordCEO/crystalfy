@@ -21,7 +21,7 @@ const make = answer => {
     player: { queue: () => ({ ids: [], index: 0 }) },
     storage: { get: (_, value) => value, set() {} },
     ui: { element: box, css() {}, toast() {} },
-    lib: { byId() {}, songNames: title => [title.toLowerCase()], netFetch },
+    lib: { byId() {}, songNames: title => [title.toLowerCase()], sameTake: () => true, netFetch },
     on() {}, onDispose() {}, addSearchProvider() {}, addEngine: () => () => {},
     addUpgrader: u => upgraders.set(u.id, u)
   };
