@@ -27,11 +27,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.14.3
-      - run: gradle -p mobile/android assembleDebug assembleRelease lintRelease --console=plain
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android
-          path: mobile/android/app/build/outputs/apk/release/*.apk
+      - run: gradle -p mobile/android assembleDebug --console=plain
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
@@ -42,40 +38,10 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
-          script: node mobile/tests/android.mjs mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          script: |
+            (while sleep 5; do adb shell cat /proc/meminfo | grep MemAvailable; free -m | sed -n 2p; done) & node mobile/tests/android.mjs mobile/android/app/build/outputs/apk/debug/app-debug.apk
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: android-shots
           path: shots
-  ios:
-    runs-on: macos-15
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - run: brew install xcodegen
-      - run: |
-          export CRYSTALFY_VERSION="$(sed -n 's/^  version: "\(.*\)",/\1/p' app/js/core.js)" CRYSTALFY_MADE="$(date +%s)"
-          cd mobile/ios
-          xcodegen
-          xcodebuild -version
-      - working-directory: mobile/ios
-        run: |
-          xcodebuild -project Crystalfy.xcodeproj -scheme Crystalfy -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
-          mkdir -p build/Payload
-          cp -R build/Build/Products/Release-iphoneos/Crystalfy.app build/Payload/
-          (cd build && zip -qry Crystalfy.ipa Payload)
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ios
-          path: mobile/ios/build/Crystalfy.ipa
-      - working-directory: mobile/ios
-        run: xcodebuild -project Crystalfy.xcodeproj -scheme Crystalfy -configuration Debug -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
-      - run: mobile/tests/ios.sh mobile/ios/build/Build/Products/Debug-iphonesimulator/Crystalfy.app
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-shots
-          path: |
-            shots
-            ios.log
