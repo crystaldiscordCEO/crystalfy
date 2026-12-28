@@ -408,7 +408,7 @@ const QUEUE_LOW = 3;
 const EXTEND_WAIT = 12000;
 let origin = { source: null, mix: "in", playlist: null };
 let extending = null;
-let feeder = null;
+const feeders = [];
 let straight = null;
 const originId = t => (origin.source === "auto" ? t?.source : origin.source);
 
@@ -445,7 +445,8 @@ function grow(job) {
 
 function extendQueue() {
   if (extending) return extending;
-  const fed = feeder?.();
+  let fed;
+  for (const feed of feeders) if ((fed = feed()) !== undefined) break;
   if (fed) return grow(fed);
   const t = current();
   const id = originId(t);
@@ -2482,7 +2483,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "1.7.2",
+  version: "1.8.0",
   lang, state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) {
@@ -2499,7 +2500,7 @@ window.Crystal = {
     dispatch: dispatchMedia,
     tone
   },
-  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, louder, current, playing, outside, deaf, passTo, park, playList, enqueue, dequeue, reorder, arrange, relay, setShuffle, restore, queue: queueInfo, isLiked, load, setFeeder: fn => { feeder = fn; return () => { if (feeder === fn) feeder = null; }; }, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
+  player: { toggleLike, play, pause, toggle, next: () => next(false), prev, seek, louder, current, playing, outside, deaf, passTo, park, playList, enqueue, dequeue, reorder, arrange, relay, setShuffle, restore, queue: queueInfo, isLiked, load, setFeeder: fn => { feeders.unshift(fn); return () => { const at = feeders.indexOf(fn); if (at >= 0) feeders.splice(at, 1); }; }, setPauseHook: fn => { pauseHook = fn; return () => { if (pauseHook === fn) pauseHook = null; }; } },
   icons: ICONS,
   ui: { trackTable, countSongs, setList, searchAgain, confirmInline, pasteLyrics, shiftLyrics, refreshLyrics: () => { state.lyricIndex = -1; if (state.tab === "lyrics") renderPanel(); renderFsLyrics(); syncLyrics(true); }, renderOnline, render, renderSide, navigate, toast, popover, closePopover, renderPanel, openPanel, syncLyrics, drawWave, setTheme, setSetting, openFullscreen: () => Crystal.card.open(), paintSource, sourceName, addCommand, $, $$, esc, fmt },
   lib: { netFetch, searchIn, aliasOf, makeTrack, reuse, parseLrc, byId, saveRemoteLibrary, isMono, isThemed, tracksFor, playlists, trackKey, sameTrack, packTrack, songOf, songNames, untwin, matchTrack, findVersions, aliases: ALIASES, coverFor, artCss, collage, addFiles, accentFor },
