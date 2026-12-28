@@ -41,8 +41,8 @@ class BiquadFilterNode extends AudioNode {
 }
 
 const WINDOWS = { userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0", vendor: "Google Inc." };
-const LINUX = { userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15", vendor: "Apple Computer, Inc." };
-const LINUX_ON_SOUNDCLOUD = { ...LINUX, userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Chrome/300.0.0.0 Safari/605.1.15" };
+const WEBKIT = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15", vendor: "Apple Computer, Inc.", platform: "iPhone" };
+const WEBKIT_AS_CHROME = { ...WEBKIT, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Chrome/300.0.0.0 Safari/605.1.15" };
 
 const world = ({ host = "w.soundcloud.com", framed = true, navigator = WINDOWS, broken = false } = {}) => {
   const heard = [];
@@ -172,7 +172,14 @@ inside("bands nobody can build leave the sound as it was", {}, w => {
 
 const loudness = way => way.filter(x => x instanceof GainNode).reduce((all, x) => all * x.gain.value, 1);
 
-inside("on Linux, where the widget has no sound path of its own, a song gets one", { navigator: LINUX }, w => {
+inside("on Linux the song keeps its own path, a seek there would leave it silent", { navigator: { ...WEBKIT, platform: "Linux x86_64" } }, w => {
+  const song = new w.Audio();
+  song.src = "blob:https://w.soundcloud.com/1";
+  assert.equal(song.src, "blob:https://w.soundcloud.com/1");
+  assert.equal(song.owner, undefined);
+});
+
+inside("on WebKit, where the widget has no sound path of its own, a song gets one", { navigator: WEBKIT }, w => {
   const song = new w.Audio();
   w.send({ crystalfy: "tone", bands: BASS });
   song.src = "blob:https://w.soundcloud.com/1";
@@ -184,14 +191,14 @@ inside("on Linux, where the widget has no sound path of its own, a song gets one
   assert.deepEqual(w.told.map(x => x.data.caught), [false, true]);
 });
 
-inside("the engine on Linux calls itself Chrome for SoundCloud, the song gets its path anyway", { navigator: LINUX_ON_SOUNDCLOUD }, w => {
+inside("WebKit calls itself Chrome for SoundCloud, the song gets its path anyway", { navigator: WEBKIT_AS_CHROME }, w => {
   const song = new w.Audio();
   song.src = "blob:https://w.soundcloud.com/1";
   assert.equal(ways(song.owner, song.owner.context.destination).length, 1);
   assert.deepEqual(w.told.map(x => x.data.caught), [false, true]);
 });
 
-inside("a song that comes in a source tag gets its path before it loads", { navigator: LINUX }, w => {
+inside("a song that comes in a source tag gets its path before it loads", { navigator: WEBKIT }, w => {
   const song = new w.Audio();
   w.send({ crystalfy: "tone", bands: BASS });
   song.load();
@@ -206,7 +213,7 @@ inside("a song that comes in a source tag gets its path before it loads", { navi
   assert.deepEqual(w.told.map(x => x.data.caught), [false, true]);
 });
 
-inside("the engine on Linux forgets the volume on that path, the script does not", { navigator: LINUX }, w => {
+inside("WebKit forgets the volume on that path, the script does not", { navigator: WEBKIT }, w => {
   const song = new w.Audio();
   song.volume = 0.1;
   song.src = "blob:https://w.soundcloud.com/1";
@@ -218,7 +225,7 @@ inside("the engine on Linux forgets the volume on that path, the script does not
   assert.equal(heard(), 0);
 });
 
-inside("the same player takes the next piece and a second player joins it", { navigator: LINUX }, w => {
+inside("the same player takes the next piece and a second player joins it", { navigator: WEBKIT }, w => {
   const [song, other] = [new w.Audio(), new w.Audio()];
   song.src = "blob:https://w.soundcloud.com/1";
   const { owner } = song;
@@ -229,7 +236,7 @@ inside("the same player takes the next piece and a second player joins it", { na
   assert.equal(song.src, "blob:https://w.soundcloud.com/2");
 });
 
-inside("a song the widget leads itself is left to it, whatever the engine", { navigator: LINUX }, w => {
+inside("a song the widget leads itself is left to it, whatever the engine", { navigator: WEBKIT }, w => {
   const { context, fade } = player(w);
   const song = new w.Audio();
   song.src = "blob:https://w.soundcloud.com/1";
@@ -245,7 +252,7 @@ inside("in Windows and Android the script leaves the players alone", {}, w => {
   assert.equal(song.owner, undefined);
 });
 
-inside("a song from another server is not touched, it would fall silent", { navigator: LINUX }, w => {
+inside("a song from another server is not touched, it would fall silent", { navigator: WEBKIT }, w => {
   const song = new w.Audio();
   song.src = "https://cf-media.sndcdn.com/song.mp3";
   song.load();
@@ -255,7 +262,7 @@ inside("a song from another server is not touched, it would fall silent", { navi
   assert.equal(song.src, "https://cf-media.sndcdn.com/song.mp3");
 });
 
-inside("without a sound card the song still gets its address", { navigator: LINUX, broken: true }, w => {
+inside("without a sound card the song still gets its address", { navigator: WEBKIT, broken: true }, w => {
   const song = new w.Audio();
   song.src = "blob:https://w.soundcloud.com/1";
   song.tag = { src: "blob:https://w.soundcloud.com/2" };

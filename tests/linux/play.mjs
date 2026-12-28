@@ -141,10 +141,13 @@ let failed = 0;
 const volume = async second => {
   const at = async level => {
     await js((level, second) => { Crystal.audio.level = level; Crystal.player.seek(second); }, level, second);
-    await wait(2000);
-    return loudness(2);
+    await wait(3000);
+    const loud = await loudness(2);
+    told.push(await js(() => [Crystal.audio.paused, Math.round(Crystal.audio.currentTime * 10) / 10]));
+    return loud;
   };
-  const heard = { most: await at(2), none: await at(0), usual: await at(1) };
+  const told = [];
+  const heard = { most: await at(2), none: await at(0), usual: await at(1), again: await at(1), told };
   const obeys = heard.most > heard.usual * 5 && heard.none < 5;
   if (!obeys) failed++;
   say("volume", obeys ? "WORKS" : "IS IGNORED", heard);
@@ -201,9 +204,9 @@ const take = async step => {
   }
   if (good && source === "soundcloud") {
     const heard = await equalizer();
-    const works = heard.low < heard.flat / 2.5 && heard.back > heard.flat / 1.3 && !heard.note;
+    const works = heard.note ? heard.back > heard.flat / 3 : heard.low < heard.flat / 2.5 && heard.back > heard.flat / 1.3;
     if (!works) failed++;
-    say("equalizer", works ? "WORKS" : "IS SILENT", heard);
+    say("equalizer", !works ? "IS SILENT" : heard.note ? "SAYS IT DOES NOT REACH THE SONG" : "WORKS", heard);
     await volume(40);
   }
   await shot(name);

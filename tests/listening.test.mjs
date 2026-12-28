@@ -31,10 +31,12 @@ const world = (id, { api: more = {}, scope = {}, kept = {} } = {}) => {
   api.player = { setPauseHook: fn => { hook = fn; return () => {}; }, ...more.player };
   const Crystal = { plugin: p => { plugin = p; }, registry: {}, services: {}, artists: anything(), phone: { safari: false }, mixing: { nameOf: t => ({ title: t.title, performer: t.artist }) }, ...scope.Crystal };
   vm.runInContext(read(`app/plugins/${id}.js`), vm.createContext({
-    console: { warn() {} }, URLSearchParams, AbortSignal, structuredClone, ...scope, Crystal,
+    console: { warn() {} }, URLSearchParams, AbortSignal, structuredClone,
     Date: { now: () => clock.now },
     setTimeout: (fn, ms) => { waits.set(++made, { fn, ms }); return made; },
-    clearTimeout: key => waits.delete(key)
+    clearTimeout: key => waits.delete(key),
+    ...scope,
+    Crystal
   }));
   plugin.start(api);
   const emit = (name, ...args) => (ears[name] || []).forEach(fn => fn(...args));
@@ -133,6 +135,7 @@ const words = answer => {
     api: { lib: { trackKey: t => t.id, parseLrc: text => [{ t: 1, text }] }, player: { current: () => null } },
     scope: {
       Crystal: { mixing: { nameOf: t => { const [performer, title] = t.title.split(" - "); return title ? { performer, title } : { performer: t.artist, title: t.title }; } } },
+      setTimeout: done => { done(); },
       fetch: async url => { asked.push(new URL(url).searchParams); return answer(new URL(url).searchParams, asked.length); }
     }
   });
@@ -160,6 +163,30 @@ test("words are looked up by the real artist of an upload", async () => {
   await w.find(t);
   assert.equal(t.lyricsStatus, "ok");
   assert.equal(w.asked[0].get("track_name"), "Song");
+});
+
+test("words of a slowed or sped up song move at its own speed", async () => {
+  const list = [{ ...found, duration: 200 }, { ...found, duration: 201 }, { ...found, duration: 250 }];
+  const at = async (title, duration) => {
+    const w = words(q => ok(q.get("track_name") === "Song" ? list : []));
+    const t = w.song({ title, duration });
+    await w.find(t);
+    assert.equal(t.lyricsStatus, "ok", title);
+    return t.lyricsPlain ? "plain" : Math.round(t.lyrics[0].t * 100) / 100;
+  };
+  assert.equal(await at("Song (slowed + reverb)", 241.2), 1.2);
+  assert.equal(await at("Song super slowed", 241.2), 1.2);
+  assert.equal(await at("Song - sped up version", 160.8), 0.8);
+  assert.equal(await at("Song (Slowed & Reverbed)", 241.2), 1.2);
+  assert.equal(await at("Song slowed", 120), "plain");
+  assert.equal(await at("Song", 241.2), 1);
+});
+
+test("a busy lyrics server is asked again a little later", async () => {
+  const w = words((q, n) => (n === 1 ? { ok: false, status: 429, headers: new Map([["retry-after", "0.01"]]) } : ok([found])));
+  const t = w.song();
+  await w.find(t);
+  assert.equal(t.lyricsStatus, "ok");
 });
 
 const server = answers => {
