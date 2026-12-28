@@ -7,7 +7,17 @@ const wait = ms => new Promise(done => setTimeout(done, ms));
 const shots = "shots";
 const app = "app.crystalfy.player";
 mkdirSync(shots, { recursive: true });
-const shot = name => writeFileSync(`${shots}/${name}.png`, adb("exec-out", "screencap", "-p"));
+const shot = name => {
+  for (let i = 0; i < 3; i++) {
+    try {
+      writeFileSync(`${shots}/${name}.png`, adb("exec-out", "screencap", "-p"));
+      return;
+    } catch (e) {
+      console.log("no picture", name, e.message.split("\n")[0]);
+      adb("wait-for-device");
+    }
+  }
+};
 const results = [];
 const check = (name, ok, detail = "") => {
   results.push(ok);
