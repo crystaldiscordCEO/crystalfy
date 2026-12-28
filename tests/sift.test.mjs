@@ -44,6 +44,11 @@ test("a list can be put in another order without touching the list itself", () =
   assert.deepEqual(names(LIST), before);
 });
 
+test("two different songs with one name are not duplicates", () => {
+  assert.deepEqual(names(twinsOf([song("Intro", "Каста", 60), song("Intro", "Каста", 140)])), []);
+  assert.equal(twinsOf([song("Intro", "Каста", 60), song("Intro", "Каста", 0)]).length, 2);
+});
+
 test("the same song from two places is a duplicate, its remix is not", () => {
   assert.deepEqual(names(twinsOf(LIST)), ["Numb", "Linkin Park - Numb (Official Video)"]);
 });

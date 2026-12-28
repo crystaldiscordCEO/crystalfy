@@ -81,6 +81,22 @@ test("a skipped song and a pause do not move the end", async () => {
   assert.equal(new Set(w.line.ids).size, w.line.ids.length);
 });
 
+test("a song that starts from its middle and a faster speed do not move the end", async () => {
+  const w = world("on-time", { songs: shelf(120) });
+  w.Crystal.services.edges = { length: t => t.duration - 30, end: () => 0 };
+  await w.Crystal.services.onTime.begin(1800);
+  const end = w.clock.now + 1800000;
+  const ahead = () => w.line.ids.slice(w.line.index + 1).reduce((sum, id) => sum + w.api.lib.byId(id).duration - 29, 0);
+  w.audio.currentTime = 30;
+  w.line.ids.splice(w.line.index + 2, 1);
+  w.ring();
+  assert.ok(Math.abs(ahead() + w.audio.duration + 1 - w.audio.currentTime - (end - w.clock.now) / 1000) <= 10);
+  w.audio.playbackRate = 1.25;
+  w.emit("play");
+  w.ring();
+  assert.ok(Math.abs((ahead() + w.audio.duration + 1 - w.audio.currentTime) / 1.25 - (end - w.clock.now) / 1000) <= 10);
+});
+
 test("too few songs are told about and nothing starts", async () => {
   const w = world("on-time", { songs: shelf(3) });
   await w.Crystal.services.onTime.begin(3600);

@@ -79,18 +79,26 @@ const loudness = async seconds => {
   return Math.round(Math.sqrt(sound.reduce((sum, x) => sum + x * x, 0) / Math.max(1, sound.length)));
 };
 
-const frames = async () => {
-  const found = await send("POST", `${session}/elements`, { using: "css selector", value: "iframe" });
+const inside = () => js(() => {
+  const video = document.querySelector("video");
+  return [location.href.slice(0, 160), document.referrer, document.body.innerText.replace(/\s+/g, " ").slice(0, 300),
+    video && { at: video.currentTime, paused: video.paused, ready: video.readyState, net: video.networkState, error: video.error?.message, src: String(video.currentSrc).slice(0, 60) },
+    location.host.includes("youtube") && ["video/mp4; codecs=\"avc1.42E01E\"", "audio/mp4; codecs=\"mp4a.40.2\"", "video/webm; codecs=\"vp9\"", "audio/webm; codecs=\"opus\""].map(x => !!window.MediaSource?.isTypeSupported(x))];
+});
+const frames = async (path = []) => {
   const told = [];
-  for (const frame of found) {
-    try {
-      await send("POST", `${session}/frame`, { id: frame });
-      told.push(await js(() => [location.href.slice(0, 160), document.referrer, document.body.innerText.replace(/\s+/g, " ").slice(0, 300)]));
-    } catch (e) {
-      told.push(String(e.message).slice(0, 160));
-    }
+  const enter = async () => {
     await send("POST", `${session}/frame`, { id: null });
-  }
+    for (const i of path) {
+      const list = await send("POST", `${session}/elements`, { using: "css selector", value: "iframe" });
+      await send("POST", `${session}/frame`, { id: list[i] });
+    }
+  };
+  await enter();
+  if (path.length) told.push(await inside().catch(e => e.message.slice(0, 160)));
+  const { length } = await send("POST", `${session}/elements`, { using: "css selector", value: "iframe" });
+  if (path.length < 3) for (let i = 0; i < length; i++) told.push(...await frames([...path, i]).catch(e => [e.message.slice(0, 160)]));
+  await send("POST", `${session}/frame`, { id: null });
   return told;
 };
 
