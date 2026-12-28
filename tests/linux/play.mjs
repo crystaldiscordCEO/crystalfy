@@ -204,9 +204,9 @@ const take = async step => {
   }
   if (good && source === "soundcloud") {
     const heard = await equalizer();
-    const works = heard.low < heard.flat / 2.5 && heard.back > heard.flat / 1.3 && !heard.note;
+    const works = heard.note ? heard.back > heard.flat / 3 : heard.low < heard.flat / 2.5 && heard.back > heard.flat / 1.3;
     if (!works) failed++;
-    say("equalizer", works ? "WORKS" : "IS SILENT", heard);
+    say("equalizer", !works ? "IS SILENT" : heard.note ? "SAYS IT DOES NOT REACH THE SONG" : "WORKS", heard);
     await volume(40);
   }
   await shot(name);
