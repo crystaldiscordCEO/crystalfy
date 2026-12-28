@@ -6,7 +6,7 @@ import vm from "node:vm";
 const Crystal = { lib: { untwin: s => s }, store: { get: (k, d) => d, set() {} }, events: { on() {} } };
 const box = vm.createContext({ Crystal, setTimeout, clearTimeout });
 ["artists.js", "smart-mix.js", "my-wave.js"].forEach(name => vm.runInContext(fs.readFileSync(new URL(`../app/js/${name}`, import.meta.url), "utf8"), box));
-const { learn, session, seedsOf, choose, favorites, blend, spread, prepare, lineUp, narrow, speaks } = Crystal.myWave;
+const { learn, session, seedsOf, choose, favorites, blend, flow, kinship, centerOf, prepare, lineUp, narrow, speaks } = Crystal.myWave;
 
 const song = (artist, n, more) => ({ id: `${artist}${n}`, title: `${artist} song ${n}`, artist, duration: 200, source: "deezer", ...more });
 const some = (artist, n) => Array.from({ length: n }, (_, i) => song(artist, i));
@@ -89,7 +89,7 @@ test("favorites rest after playing and one artist never plays twice in a row", (
   const own = favorites(taste, { now: session(), recent: new Set(some("A", 5).map(t => `a|${t.title.toLowerCase()}`)), queued: new Set(), banned: () => false, chance: half });
   assert.deepEqual([...own].map(x => x.track.artist).sort(), ["B", "C"]);
   const fresh = [...some("X", 3), ...some("Y", 3), ...some("Z", 3)].map(track => ({ track, why: "" }));
-  const line = spread(blend(fresh, own, "mix")).map(x => x.track.artist);
+  const line = flow(blend(fresh, own, "mix")).map(x => x.track.artist);
   assert.equal(line.length, 11);
   assert.ok(line.every((a, i) => a !== line[i + 1]));
 });
@@ -150,4 +150,69 @@ test("a full batch settles in its own order: heard songs do not come back, older
   assert.equal(names(lineUp(batch, { after: waiting, heard })), "New1 New2 New3 Loved1");
   assert.equal(names(lineUp(batch, { before: waiting, heard })), "Loved1 New1 New2 New3");
   assert.equal(names(lineUp([], { before: loved })), "Loved0 Loved1");
+});
+
+const world = () => {
+  const taste = learn({ liked: [...some("Rock", 4), ...some("Metal", 4), ...some("Pop", 4), ...some("Dance", 4)] });
+  const kin = kinship(taste, { rock: ["Metal", "Grunge", "Punk"], metal: ["Rock", "Grunge"], pop: ["Dance", "Disco"], dance: ["Pop", "Disco"] });
+  return { taste, kin };
+};
+
+test("the map of artists tells who is close and which strangers suit the taste", () => {
+  const { kin } = world();
+  assert.equal(kin.size, 4);
+  assert.equal(kin.close("rock", "metal"), 1);
+  assert.ok(kin.close("grunge", "punk") > 0);
+  assert.equal(kin.close("rock", "disco"), 0);
+  assert.ok(kin.pull("grunge") > kin.pull("punk"));
+  assert.equal(kin.pull("nobody"), 0);
+  assert.deepEqual([...kin.strangers].map(x => x.name).sort(), ["Disco", "Grunge", "Punk"]);
+});
+
+test("one batch stays around one artist, the next one moves on", () => {
+  const { taste, kin } = world();
+  const now = session();
+  const center = centerOf(taste, now, { kin, chance: half });
+  const seeds = seedsOf(taste, "mix", now, { kin, center, chance: half });
+  assert.ok(seeds.some(s => s.kind === "artist" && s.value === center.name));
+  assert.ok(seeds.some(s => s.kind === "near" && s.value === center.name));
+  const songs = seeds.filter(s => s.kind === "song").map(s => s.value.artist.toLowerCase());
+  assert.ok(kin.close(center.who, songs[0]) > 0);
+  now.visit(center.who);
+  assert.notEqual(centerOf(taste, now, { kin, chance: half }).who, center.who);
+});
+
+test("songs go one after another by likeness and artists do not come back at once", () => {
+  const { kin } = world();
+  const list = [song("Rock", 1), song("Pop", 1), song("Metal", 1), song("Disco", 1), song("Grunge", 1), song("Dance", 1)].map(track => ({ track, why: "" }));
+  const line = [...flow(list, [], kin)].map(x => x.track.artist);
+  const calm = new Set(["Rock", "Metal", "Grunge"]);
+  assert.equal(line.filter((a, i) => i && calm.has(a) !== calm.has(line[i - 1])).length, 1);
+  const again = [song("Rock", 2), song("Metal", 2), song("Grunge", 2)].map(track => ({ track, why: "" }));
+  assert.notEqual([...flow(again, [song("Rock", 1)], kin)][0].track.artist, "Rock");
+});
+
+test("an artist rests after playing and half of the wave is new", () => {
+  const { taste, kin } = world();
+  const list = [song("Rock", 11), song("Metal", 11), song("Pop", 11), song("Grunge", 1), song("Punk", 1), song("Disco", 1)];
+  assert.ok(!pickFrom([list], taste, { kin, lately: ["rock"] }).includes("Rock11"));
+  const line = pickFrom([list], taste, { kin }).split(" ");
+  assert.equal(line.length, 6);
+  const own = line.map(id => ["Rock11", "Metal11", "Pop11"].includes(id));
+  assert.ok(own.every((x, i) => !i || x !== own[i - 1]));
+});
+
+test("a skipped song cools those who sound like it a little", () => {
+  const { kin } = world();
+  const now = session();
+  now.knows(kin);
+  now.skip(song("Rock", 1), "");
+  assert.ok(now.warmth(song("Metal", 1)) < 0);
+  assert.ok(now.warmth(song("Metal", 1)) > now.warmth(song("Rock", 1)));
+  assert.equal(now.warmth(song("Pop", 1)), 0);
+});
+
+test("a studio version goes before the same artist on the stage", () => {
+  const taste = learn({ liked: some("Liked", 3) });
+  assert.equal(pickFrom([[song("New", 1, { title: "Hit (Live at Wembley)" }), song("Other", 1)]], taste), "Other1 New1");
 });

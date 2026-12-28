@@ -119,7 +119,7 @@ Crystal.plugin({
     Crystal.services.catalog = {
       artist: async name => { const a = await artistOf(name); return a && { ...toArtist(a), art: a.picture_big || "" }; },
       albumsBy: releases,
-      near: async name => (await about(name, "related?limit=12")).map(a => a.name),
+      near: async (name, n = 12) => (await about(name, `related?limit=${n}`)).map(a => a.name),
       top: async (name, n) => playable(await about(name, `top?limit=${n}`)),
       chart: async () => (await calmRows("chart/0/albums?limit=20")).map(a => toRelease(a)),
       listsWith: async names => {
