@@ -35,11 +35,12 @@ const world = ({ profile = { genres: { rap: 9, rock: 4 }, artists: { "Скрип
     albumsBy: async name => { await ask("albums", name); return albums[name] || []; },
     near: async name => { await ask("near", name); return [`Рядом с ${name}`, "Drake"]; },
     top: async (name, n) => { await ask("top", name); return [...Array(n)].map((_, i) => song(name, i)); },
+    open: async (_, id) => ({ tracks: [...Array(5)].map((_, i) => ({ id: `${id}_${i}`, title: `${id} ${i}`, artist: "A", rank: i })) }),
     chart: async () => [album("Чарт", "Мир", 1)],
     listsWith: async names => { await ask("lists", names.join("+")); return [{ type: "playlist", id: "p", title: "Плейлист", sub: "", art: "" }]; }
   };
   const Crystal = {
-    lib: { untwin: s => s, coverFor: () => ({ css: "linear-gradient(hsl(10 50% 50%), #000)" }) },
+    lib: { untwin: s => s, trackKey: t => `${t.title}|${t.artist}`, coverFor: () => ({ css: "linear-gradient(hsl(10 50% 50%), #000)" }) },
     store: { get: (k, d) => (saved.has(k) ? JSON.parse(saved.get(k)) : d), set: (k, v) => { saved.set(k, JSON.stringify(v)); return true; } },
     state: { liked: new Set([...Array(liked)].map((_, i) => `like${i}`)), tracks: [...Array(liked)].map((_, i) => ({ id: `like${i}`, title: `T${i}`, artist: "A" })) },
     lang: { code: "ru", own: x => x },
@@ -78,9 +79,19 @@ test("without the catalog only mixes from likes and people's playlists are left"
 test("mixes follow the genres and artists a person loves", async () => {
   const { cards } = world();
   const list = await cards("mixes");
-  assert.deepEqual(titles(list).filter(t => !t.startsWith("В духе")), ["Кристалл дня", "Микс: Хип-хоп", "Микс: Рок", "Открытия"]);
+  assert.deepEqual(titles(list).filter(t => !t.startsWith("В духе")), ["Кристалл дня", "Радар новинок", "Микс: Хип-хоп", "Микс: Рок", "Открытия"]);
   assert.deepEqual(titles(list).filter(t => t.startsWith("В духе")).sort(), ["В духе Drake", "В духе Скриптонит"]);
   assert.ok(list.every(x => x.type === "mix" && x.label && x.art));
+});
+
+test("the radar plays what loved artists released lately, the newest first", async () => {
+  const w = world({ albums: {
+    "Drake": [album("Drake", "Старый", 9), album("Drake", "Сингл", 1, { kind: "single", date: ago(3) }), album("Drake", "Скоро", 1, { date: ago(-5) })],
+    "Скриптонит": [album("Скриптонит", "Альбом", 5, { date: ago(20) }), album("Скриптонит", "Сборник", 5, { kind: "compile", date: ago(2) })]
+  } });
+  const { tracks } = await w.open("radar~1~");
+  assert.deepEqual(titles(tracks), ["Drake-Сингл 0", "Скриптонит-Альбом 4", "Скриптонит-Альбом 3", "Скриптонит-Альбом 2"]);
+  await assert.rejects(world().open("radar~1~"), /ничего не вышло/);
 });
 
 test("a new day and the refresh button bring other mixes, the same day keeps them", async () => {
