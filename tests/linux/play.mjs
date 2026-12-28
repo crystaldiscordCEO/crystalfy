@@ -141,10 +141,13 @@ let failed = 0;
 const volume = async second => {
   const at = async level => {
     await js((level, second) => { Crystal.audio.level = level; Crystal.player.seek(second); }, level, second);
-    await wait(2000);
-    return loudness(2);
+    await wait(3000);
+    const loud = await loudness(2);
+    told.push(await js(() => [Crystal.audio.paused, Math.round(Crystal.audio.currentTime * 10) / 10]));
+    return loud;
   };
-  const heard = { most: await at(2), none: await at(0), usual: await at(1) };
+  const told = [];
+  const heard = { most: await at(2), none: await at(0), usual: await at(1), again: await at(1), told };
   const obeys = heard.most > heard.usual * 5 && heard.none < 5;
   if (!obeys) failed++;
   say("volume", obeys ? "WORKS" : "IS IGNORED", heard);
