@@ -56,5 +56,5 @@ test("a question that failed is asked again", async () => {
   up = true;
   world.pass(61);
   assert.equal((await world.find(numb)).ref, "7");
-  assert.equal(world.asked.length, 2);
+  assert.equal(world.asked.length, 3);
 });
