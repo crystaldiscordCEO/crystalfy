@@ -177,3 +177,13 @@ test("a guest of a room listens to what the room plays", async () => {
   w.live(1);
   assert.ok(w.audio.currentTime < 3);
 });
+
+const core = read("app/js/core.js");
+const line = name => core.split("\n").find(x => x.startsWith(`const ${name} = `));
+const sameTake = vm.runInNewContext(`${line("REWORK")}\n${line("USUAL")}\n${line("sameTake")}\nsameTake`);
+
+test("a remix, a cover or a live take is not given for the song itself", () => {
+  ["Dua Lipa - Levitating Feat. DaBaby (JEONGHYEON REMIX)", "Levitating ft. DaBaby (Lothief Edit)", "Song (piano cover)", "Song [Live]", "Song slowed + reverb", "Песня (кавер)", "7 rings orchestra"].forEach(x => assert.equal(sameTake(x, "Levitating"), false, x));
+  ["Levitating (Official Video)", "Levitating (Radio Edit)", "Levitating feat. DaBaby", "Song (Original Mix)", "Liver", "Alive", "Undercover"].forEach(x => assert.equal(sameTake(x, "Levitating"), true, x));
+  assert.equal(sameTake("Song (Remix)", "Song remix"), true);
+});
