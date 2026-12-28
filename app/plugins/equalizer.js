@@ -21,6 +21,7 @@ Crystal.plugin({
       YouTube: "Эта песня играет через YouTube, а его правила запрещают приложениям менять звук. На песнях из SoundCloud и Audius эквалайзер работает.",
       SoundCloud: "До этой песни эквалайзер не достает: она играет в плеере SoundCloud. Поставь последнюю версию приложения Crystalfy, в ней он работает и на таких песнях."
     };
+    if (/Linux(?!; Android)/.test(globalThis.navigator?.userAgent)) SILENT.SoundCloud = "На Linux эквалайзер не достает до песен из SoundCloud: их звук идет мимо приложения. На песнях из Audius он работает.";
     let gains = [...api.storage.get("gains", PRESETS["Ровно"])];
     let preset = api.storage.get("preset", "Ровно");
     let filters = [];
