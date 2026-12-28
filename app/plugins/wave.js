@@ -115,16 +115,36 @@ Crystal.plugin({
     };
 
     const EXTRA = 12;
-    const genuine = async ({ track, why, by }) => {
+    const CHECKED = 400;
+    const RETRY = 1200;
+    const answers = new Map();
+    const again = ask => ask().catch(() => wait(RETRY).then(ask));
+    const lookUp = async ({ track, why, by }) => {
       if (track.source !== "soundcloud" || !shop()) return { track, why, by };
       const { performer, title, who } = nameOf(track);
-      const star = await shop().artist(performer).catch(() => null);
+      const star = await again(() => shop().artist(performer));
       if (!star || star.fans < FANS) return null;
       const names = api.lib.songNames(title, performer);
       const songs = await api.lib.searchIn("deezer", `${performer} ${title}`).catch(() => null);
       if (!songs) return { why, by, track: { ...track, artist: star.title, title } };
       const real = songs.find(x => norm(lead(x.artist)) === who && api.lib.songNames(x.title, x.artist).some(name => names.includes(name)) && Math.abs((x.full || x.duration) - track.duration) <= EXTRA);
       return real ? { why, by, track: { ...track, artist: real.artist, title: real.title, album: real.album, art: real.art || track.art } } : null;
+    };
+    const genuine = async x => {
+      const key = `${x.track.id}|${Math.round(x.track.duration || 0)}`;
+      if (!answers.has(key)) {
+        const found = await lookUp(x).catch(() => undefined);
+        if (found === undefined) return null;
+        if (answers.size >= CHECKED) answers.delete(answers.keys().next().value);
+        answers.set(key, found?.track || null);
+      }
+      const track = answers.get(key);
+      return track && { ...x, track: { ...track } };
+    };
+    const verify = async list => {
+      const out = [];
+      for (let i = 0; i < list.length && out.length < POOL; i += POOL) out.push(...(await Promise.all(list.slice(i, i + POOL).map(genuine))).filter(Boolean));
+      return out.slice(0, POOL);
     };
 
     const ties = api.storage.get("kin", {});
@@ -229,7 +249,7 @@ Crystal.plugin({
       let fresh = [];
       for (const heard of [new Set(past), new Set(past.slice(-JUST))]) {
         const lists = await gather(seedsOf(mine, mood(), now, { idols, kin, center }), mine);
-        fresh = (await Promise.all(choose(lists, { ...line, kin, heard, limit: POOL * 2 }).map(genuine))).filter(Boolean).slice(0, POOL);
+        fresh = await verify(choose(lists, { ...line, kin, heard, limit: POOL * 2 }));
         fresh.forEach(x => line.queued.add(nameOf(x.track).key));
         if (fresh.length > 3) break;
         center = null;
@@ -399,6 +419,7 @@ Crystal.plugin({
     const says = t => {
       const [kind, ...name] = (whys.get(t.id) || "own|").split("|");
       if (kind === "near" && whoOf(t) === norm(lead(name.join("|")))) return `${WHY.artist} ${name.join("|")}`;
+      if (kind === "artist" && !norm(t.artist).includes(norm(lead(name.join("|"))))) return `${WHY.near} ${name.join("|")}`;
       return kind === "home" ? "с этой песни началась волна" : WHY[kind] ? `${WHY[kind]} ${name.join("|")}` : kind === "genre" ? "твой жанр" : "из твоих любимых";
     };
 
