@@ -1,7 +1,7 @@
 {
-  "version": "1.9.4",
-  "notes": "На главной теперь подборка песен от Crystalfy, а не одна песня. Нажми на любую, дальше они играют подряд.",
-  "size": 5641728,
-  "sha256": "e22884b069901e9ca0119c99d2a093fc67f538dfbe71ab5ece268e292fa0b203",
-  "signature": "2899afd3566340db878ac5fb1e4d5db998a996e421f833db780397be1aefde61c12bd10a9c03a5090ff418a0bfbb41e96efff6296948943671d2c0a7eaff3c04"
+  "version": "1.9.5",
+  "notes": "Поиск по Яндексу прямо в плеере, перенос плейлистов по ссылке, полночный дроп в Новый год и песни из Deezer чаще играют целиком",
+  "size": 5654016,
+  "sha256": "52dea1ff602424977698faf63400adf8021e384fa0eeae64efb98c95e2174387",
+  "signature": "e1cd30ea2dc554d0a633d8ba4e07257df476e79dbc8a2cfa04406cf1d04d078e8ab5e6257dffcc5c1f1d382efd7f0e42fe5a7b06396f3e319ee6f9e05f757b0d"
 }
