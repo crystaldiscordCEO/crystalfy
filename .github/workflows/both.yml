@@ -1,0 +1,61 @@
+name: both
+on:
+  workflow_dispatch:
+  push:
+    branches: [both-check]
+permissions:
+  contents: write
+concurrency:
+  group: both-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: windows-${{ hashFiles('Cargo.lock') }}-${{ github.run_id }}
+          restore-keys: windows-
+      - run: rustup target add x86_64-pc-windows-gnu
+      - run: ./build-windows.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: player
+          path: dist
+  check:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: player
+          path: player
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p shots
+          gh release download v1.9.5 -p Crystalfy-Setup.exe -D old
+          timeout 780 node tests/windows/both.mjs old/Crystalfy-Setup.exe player/Crystalfy-Setup.exe shots 2>&1 | tee shots/both.txt || true
+          cp player/Crystalfy-Setup.exe shots/
+      - shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd shots
+          git init -q -b out
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -qm "Crystalfy on Windows, check $GITHUB_RUN_NUMBER of $GITHUB_SHA"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/both-files
