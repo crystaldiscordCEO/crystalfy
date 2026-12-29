@@ -1,5 +1,5 @@
 Add-Type -AssemblyName System.Drawing
-Add-Type -ReferencedAssemblies System.Drawing, System.Drawing.Common, System.Drawing.Primitives, System.Runtime, System.Collections, System.Threading.Thread @"
+Add-Type -ReferencedAssemblies System.Drawing @"
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -54,7 +54,7 @@ public static class Desk {
 }
 "@
 [Desk]::Sharp()
-[Console]::OutputEncoding = [Text.Encoding]::UTF8
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
 while ($null -ne ($line = [Console]::In.ReadLine())) {
   try { $answer = Invoke-Expression $line | Out-String } catch { $answer = "FAILED $_" }
   [Console]::Out.WriteLine(($answer.Trim() -replace "`r", "") + "`n<<end>>")

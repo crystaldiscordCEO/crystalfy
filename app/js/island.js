@@ -84,8 +84,8 @@
     if (instant) { $("roll").offsetHeight; $("roll").style.transition = ""; }
   };
   const mark = () => {
-    const all = [...$("roll").children];
-    all.forEach((p, i) => {
+    $("words").classList.toggle("before", line < 0);
+    [...$("roll").children].forEach((p, i) => {
       p.classList.toggle("on", i === Math.max(0, line));
       p.classList.toggle("past", i < line);
     });
@@ -96,7 +96,8 @@
     const from = words.lines[line].t;
     const to = words.lines[line + 1]?.t ?? from + 4;
     p.style.animationDuration = `${Math.max(0.3, to - from) / clock.rate}s`;
-    p.getAnimations().forEach(move => { move.currentTime = Math.max(0, time() + LEAD + words.shift - from) / clock.rate * 1000; });
+    const move = p.getAnimations().find(x => x.animationName === "sing");
+    if (move) move.currentTime = Math.max(0, time() + LEAD + words.shift - from) / clock.rate * 1000;
   };
   const tick = () => {
     clearTimeout(ticking);
@@ -117,6 +118,7 @@
     const some = words.lines.length > 0;
     const said = !song ? "" : words.status === "loading" ? "Ищу текст песни..." : "Текст не нашелся";
     const lines = some ? words.lines.map(x => x.text) : [say(said)];
+    if (some && words.plain) lines.unshift(say("У этого текста нет таймкодов, он целиком в большом островке"));
     $("words").className = `words ${some ? words.plain ? "plain" : "" : "none"}`;
     $("roll").replaceChildren(...lines.map((text, i) => {
       const p = document.createElement("p");

@@ -41,7 +41,7 @@ http.createServer((request, response) => {
   response.end(wave.subarray(from, to + 1));
 }).listen(TONE, "127.0.0.1");
 
-const shell = spawn("pwsh", ["-NoLogo", "-NoProfile", "-File", path.join(import.meta.dirname, "desk.ps1")], { stdio: ["pipe", "pipe", "inherit"] });
+const shell = spawn("powershell", ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(import.meta.dirname, "desk.ps1")], { stdio: ["pipe", "pipe", "inherit"] });
 const queue = [];
 let heard = [];
 readline.createInterface({ input: shell.stdout }).on("line", line => {
@@ -69,7 +69,14 @@ const memory = () => {
 const main = async () => {
   say("shell", await desk("Add-Type -AssemblyName System.Windows.Forms; $size = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; \"$($size.Width)x$($size.Height)\""));
   let browser = null;
-  for (let i = 0; i < 40 && !browser; i++) { await wait(500); browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`).catch(() => null); }
+  let refused = "";
+  for (let i = 0; i < 40 && !browser; i++) { await wait(500); browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`).catch(e => { refused = e.message; return null; }); }
+  if (!browser) {
+    say("gone", gone, "windows", await windows());
+    say(await desk("Get-CimInstance Win32_Process | Where-Object { $_.Name -in 'crystalfy.exe','msedgewebview2.exe' } | ForEach-Object { $_.CommandLine }"));
+    say(await desk("Get-NetTCPConnection -State Listen | Where-Object { $_.LocalPort -gt 5000 -and $_.LocalPort -lt 10000 } | ForEach-Object { \"$($_.LocalAddress):$($_.LocalPort) $($_.OwningProcess)\" }"));
+    throw new Error(refused);
+  }
   const pages = () => browser.contexts().flatMap(x => x.pages());
   const home = pages().find(p => !p.url().includes("island"));
   home.on("console", m => { if (m.type() === "error" || m.type() === "warning") say("console", m.text().slice(0, 200)); });

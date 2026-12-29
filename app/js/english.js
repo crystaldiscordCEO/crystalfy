@@ -1365,6 +1365,7 @@ CRYSTALFY_LANG.learn({
     "Меньше": "Smaller",
     "Больше": "Bigger",
     "Спрятать островок": "Hide the island",
+    "У этого текста нет таймкодов, он целиком в большом островке": "These lyrics have no timing, the big island shows them whole",
     "Маленький плеер, который висит над другими программами: обложка, название, кнопки и строчки песни в такт. Включается кнопкой рядом с громкостью, три размера на выбор": "A tiny player above other programs: the cover, the title, buttons and the lyrics in time. The button next to the volume turns it on, and there are three sizes",
 
     "Перенос плейлистов": "Playlist import",
