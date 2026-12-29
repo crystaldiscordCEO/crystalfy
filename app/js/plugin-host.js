@@ -4,9 +4,11 @@
   const { store, events, graph, registry, ui } = Crystal;
   const { $, esc } = ui;
 
+  const WHOLE = "plugins.whole";
   const plugins = new Map();
   const running = new Map();
   let enabled = store.get("plugins.enabled", null);
+  let whole = store.get(WHOLE, true);
   let customCode = store.get("plugins.custom", []);
   let installing = null;
   let filter = { q: "", tag: "Все" };
@@ -18,14 +20,18 @@
     return !!p.defaultEnabled;
   }
 
+  const isOn = id => running.get(id)?.api.quiet === false;
+  const onCount = () => [...running.keys()].filter(isOn).length;
+
   function saveEnabled() { store.set("plugins.enabled", enabled); }
 
-  function makeApi(p) {
+  function makeApi(p, quiet) {
     const disposers = [];
     const keep = fn => { disposers.push(fn); return fn; };
     const prefix = `plugin.${p.id}.`;
     const api = {
       id: p.id,
+      quiet,
       player: Crystal.player,
       audio: Crystal.audio,
       state: Crystal.state,
@@ -38,8 +44,9 @@
       on(name, fn) { return keep(events.on(name, fn)); },
       onDispose(fn) { keep(fn); },
       addSearchProvider(provider) {
-        registry.search.set(provider.id, provider);
-        keep(() => { registry.search.delete(provider.id); });
+        const place = quiet ? registry.quiet : registry.search;
+        place.set(provider.id, provider);
+        keep(() => { place.delete(provider.id); });
       },
       addUpgrader(up) {
         const u = { order: 0, ...up };
@@ -121,9 +128,8 @@
     return { api, dispose: () => { while (disposers.length) { try { disposers.pop()(); } catch (e) { console.error(e); } } } };
   }
 
-  function start(p) {
-    if (running.has(p.id)) return;
-    const ctx = makeApi(p);
+  function start(p, quiet) {
+    const ctx = makeApi(p, quiet);
     try {
       p.start?.(ctx.api);
       running.set(p.id, ctx);
@@ -142,12 +148,26 @@
     running.delete(p.id);
   }
 
+  function settle(p) {
+    const on = isEnabled(p);
+    const wanted = on || !!p.whole && whole;
+    if (running.has(p.id) && (!wanted || isOn(p.id) !== on)) stop(p);
+    if (wanted && !running.has(p.id)) start(p, !on);
+  }
+
+  function setWhole(on) {
+    whole = on;
+    store.set(WHOLE, on);
+    plugins.forEach(settle);
+    refreshCount();
+  }
+
   function setEnabled(id, on) {
     const p = plugins.get(id);
     if (!p) return;
     enabled = { ...(enabled || {}), [id]: on };
     saveEnabled();
-    on ? start(p) : stop(p);
+    settle(p);
     refreshCount();
   }
 
@@ -156,14 +176,14 @@
     const p = { tags: [], icon: "🧩", author: "Crystalfy", ...def, custom: !!installing || def.custom };
     if (plugins.has(p.id)) stop(plugins.get(p.id));
     plugins.set(p.id, p);
-    if (booted && isEnabled(p)) start(p);
+    if (booted) settle(p);
     refreshCount();
     if (installing) installing.resolve(p);
   }
 
   function refreshCount() {
     const el = document.getElementById("pluginCount");
-    if (el) el.textContent = running.size;
+    if (el) el.textContent = onCount();
     if (Crystal.state.view === "plugins") renderPage($("#view"));
   }
 
@@ -204,7 +224,7 @@
 
   function renderPage(view) {
     const all = [...plugins.values()];
-    const on = all.filter(p => running.has(p.id)).length;
+    const on = onCount();
     const q = filter.q.toLowerCase();
     const list = all.filter(p => {
       if (filter.tag === "Свои" && !p.custom) return false;
@@ -222,12 +242,13 @@
         <button class="btn ghost" id="pluginInstall"><svg viewBox="0 0 24 24"><path d="M11 4h2v9l3.5-3.5 1.4 1.4L12 16.8l-5.9-5.9 1.4-1.4L11 13zM5 18h14v2H5z"/></svg>Установить из файла</button>
         <button class="btn ghost" id="pluginTemplate">Шаблон плагина</button>
       </div>
+      <div class="settings-list"><label class="row-set"><span><b>Полные версии песен</b><small>Deezer и Spotify дают только 30 секунд. Если SoundCloud, YouTube или Audius выключены, плеер все равно возьмет из них целую песню. Их вкладок и результатов в поиске не будет</small></span><span class="switch"><input type="checkbox" data-plugins-whole ${whole ? "checked" : ""}><i></i></span></label></div>
       <div class="chips">${TAGS.map(t => `<button class="chip ${filter.tag === t ? "active" : ""}" data-chip="${t}">${t}</button>`).join("")}</div>
       <div class="plugin-grid">${list.map(card).join("") || '<div class="empty">Ничего не нашлось</div>'}</div>
       <input type="file" id="pluginFile" accept=".js" hidden>`;
 
     list.forEach(p => {
-      if (!running.has(p.id) || !p.settings) return;
+      if (!isOn(p.id) || !p.settings) return;
       const box = view.querySelector(`[data-settings="${CSS.escape(p.id)}"]`);
       if (box) p.settings(box, running.get(p.id).api);
     });
@@ -259,11 +280,12 @@
     view.onchange = e => {
       const sw = e.target.closest("[data-plugin-toggle]");
       if (sw) setEnabled(sw.dataset.pluginToggle, sw.checked);
+      if (e.target.matches("[data-plugins-whole]")) setWhole(e.target.checked);
     };
   }
 
   function card(p) {
-    const on = running.has(p.id);
+    const on = isOn(p.id);
     return `<div class="plugin ${on ? "on" : ""}">
       <div class="plugin-head">
         <div class="plugin-ico">${p.icon}</div>
@@ -271,7 +293,7 @@
         <label class="switch"><input type="checkbox" data-plugin-toggle="${esc(p.id)}" ${on ? "checked" : ""}><i></i></label>
       </div>
       <p>${esc(p.description)}</p>
-      <div class="plugin-foot">${p.tags.map(t => `<span>${esc(t)}</span>`).join("")}${p.custom ? `<span style="cursor:pointer;color:#ff6b81" data-uninstall="${esc(p.id)}">Удалить</span>` : ""}</div>
+      <div class="plugin-foot">${!on && running.has(p.id) ? "<span>Ищет полные версии</span>" : ""}${p.tags.map(t => `<span>${esc(t)}</span>`).join("")}${p.custom ? `<span style="cursor:pointer;color:#ff6b81" data-uninstall="${esc(p.id)}">Удалить</span>` : ""}</div>
       ${on && p.settings ? `<div class="plugin-settings" data-settings="${esc(p.id)}"></div>` : ""}
     </div>`;
   }
@@ -298,7 +320,7 @@
     if (!plugins.has(id)) return;
     filter.q = "";
     filter.tag = "Все";
-    if (!running.has(id)) setEnabled(id, true);
+    if (!isOn(id)) setEnabled(id, true);
     ui.navigate("plugins").then(() => document.querySelector(`[data-settings="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "center" }));
   }
 
@@ -315,26 +337,24 @@
 
   Crystal.plugins = {
     list: () => [...plugins.values()],
-    isRunning: id => running.has(id),
+    isRunning: isOn,
     open,
     setEnabled,
     installFile,
     async boot() {
       for (const c of customCode) await runCustom(c.code).catch(() => null);
       booted = true;
-      plugins.forEach(p => { if (isEnabled(p)) start(p); });
+      plugins.forEach(settle);
       refreshCount();
     }
   };
 
   events.on("plugin-file", installFile);
   events.on("restored", keys => {
-    if (!keys.has("plugins.enabled")) return;
+    if (!keys.has("plugins.enabled") && !keys.has(WHOLE)) return;
     enabled = store.get("plugins.enabled", null);
-    plugins.forEach(p => {
-      if (isEnabled(p) === running.has(p.id)) return;
-      running.has(p.id) ? stop(p) : start(p);
-    });
+    whole = store.get(WHOLE, true);
+    plugins.forEach(settle);
     refreshCount();
   });
   Crystal.ui.pluginsView = renderPage;

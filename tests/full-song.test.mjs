@@ -59,6 +59,16 @@ test("length separates versions, and a slightly longer upload is only a close ta
   assert.ok(!sameSong(sound("fan", "The Weeknd - Save Your Tears (Remix)", 157), song("The Weeknd", "Save Your Tears (Remix)", 191)));
 });
 
+test("a cut that is only a little shorter is still taken when nothing better is found", () => {
+  const day = song("Markul", "Тренировочный День", 194);
+  const cut = sound("Markul", "Тренировочный день (feat. КУОК)", 180);
+  assert.ok(sameSong(cut, day));
+  assert.ok(!exact(cut, day));
+  assert.ok(sameSong(sound("VSRAP", "SALUKI & 104 & J.ROUH - XXX", 228), song("SALUKI", "XXX", 242)));
+  assert.ok(!sameSong(sound("Markul", "Тренировочный день", 172), day));
+  assert.ok(!sameSong(sound("IOUG", "MARKUL feat. КУОК - Тренировочный День (IOUG remix)", 182), day));
+});
+
 test("a fan upload signed backwards is a close take, the artist's own one is exact", () => {
   const thunder = song("Imagine Dragons", "Thunder", 187);
   assert.ok(exact(sound("fan", "Imagine Dragons - Thunder", 187), thunder));

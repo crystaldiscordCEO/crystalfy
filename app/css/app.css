@@ -222,6 +222,7 @@ h3 { font-size: 21px; margin: 32px 0 14px; letter-spacing: -.4px; }
 .theme-card b { font-size: 14px; }
 .theme-card small { display: block; opacity: .6; font-size: 12px; }
 .settings-list { display: flex; flex-direction: column; gap: 4px; max-width: 640px; }
+.toolbar + .settings-list { margin-bottom: 14px; }
 .settings-list .row-set { background: var(--surface); padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); }
 .settings-list .row-set b { display: block; color: var(--text); font-weight: 600; }
 .settings-list .row-set small { font-size: 12px; }

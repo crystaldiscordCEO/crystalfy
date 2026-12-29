@@ -146,6 +146,7 @@ const registry = {
   lyricsFinder: null,
   upgraders: [],
   search: new Map(),
+  quiet: new Map(),
   pages: new Map(),
   tabs: new Map(),
   commands: new Set(),
@@ -744,7 +745,7 @@ function refreshBadges(t) {
 
 const wait = ms => new Promise(done => setTimeout(done, ms));
 const playing = () => (state.via ? { ...current(), ...state.via } : current());
-const outside = () => { const id = playing()?.engine; return id ? registry.search.get(id)?.name || id : ""; };
+const outside = () => { const id = playing()?.engine; return id ? placeOf(id)?.name || id : ""; };
 const deaf = () => { const engine = engines.get(playing()?.engine); return !!engine && (engine.deaf ?? true); };
 
 let loadToken = 0;
@@ -1480,12 +1481,13 @@ function openPanel() {
 
 const lists = {};
 
-const albumOf = t => badge(t) && t.album === registry.search.get(t.provider)?.name ? "" : t.album;
+const placeOf = id => registry.search.get(id) || registry.quiet.get(id);
+const albumOf = t => badge(t) && t.album === placeOf(t.provider)?.name ? "" : t.album;
 
 const albumCell = t => `${badge(t)}<bdi translate="no">${esc(albumOf(t))}</bdi>`;
 
 function badge(t) {
-  const p = t.provider && registry.search.get(t.provider);
+  const p = t.provider && placeOf(t.provider);
   if (!p) return "";
   return `<span class="src-badge" style="--b:${p.color || "var(--muted)"}">${esc(p.short || p.name)}${t.preview && (t.tried || !matchers(t, true).length) ? " · 30с" : ""}</span>`;
 }

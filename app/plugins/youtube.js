@@ -6,6 +6,7 @@ Crystal.plugin({
   inspired: "YouTube IFrame API",
   tags: ["Поиск"],
   defaultEnabled: true,
+  whole: true,
   start(api) {
     const { esc } = api.ui;
     const { links, directory, finder, lead } = Crystal.artists;
@@ -80,7 +81,7 @@ Crystal.plugin({
 
     const twins = new Map();
     const twinOf = t => {
-      if (!twins.has(t.id)) twins.set(t.id, Promise.resolve(Crystal.services.soundcloud?.twin?.(t)).catch(() => { twins.delete(t.id); return null; }));
+      if (!twins.has(t.id)) twins.set(t.id, Promise.resolve(Crystal.services?.soundcloud?.twin?.(t)).catch(() => { twins.delete(t.id); return null; }));
       return twins.get(t.id);
     };
     const isMine = t => t?.engine === "youtube";
@@ -328,7 +329,7 @@ Crystal.plugin({
       };
       const mixes = (ids, max) => Promise.all(ids.map(id => mix(id, max, take).then(take)));
       const own = (await knownChannels(artist))?.[0];
-      const near = await Crystal.services.similar?.artists(artist).catch(() => []) || [];
+      const near = await Crystal.services?.similar?.artists(artist).catch(() => []) || [];
       const start = [...new Set((await Promise.all(near.map(async name => (await knownChannels(name))?.[0]))).filter(Boolean))].filter(id => id !== own).slice(0, own ? 1 : 3);
       const tops = async () => (await Promise.all(start.map(id => listOf("UULP" + id)))).map(ids => ids[0]).filter(Boolean);
       await (own ? mixes((await listOf("UULP" + own)).slice(0, 3), 50) : mixes(await tops(), 26));
