@@ -19,32 +19,17 @@ Crystal.plugin({
     let asked = 0;
 
     api.ui.css(`
-      .advices { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
+      .advices { display: flex; flex-wrap: wrap; gap: 4px 8px; }
       .advices[hidden] { display: none; }
-      .advice { position: relative; display: grid; grid-template-columns: 88px minmax(0, 1fr) 52px; flex: 1 1 100%; min-width: 0; gap: 20px; align-items: center; padding: 14px 22px 14px 14px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); color: inherit; text-align: left; transition: border-color .25s var(--ease), background .25s var(--ease); }
+      .advice { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr) 40px; flex: 1.5 1 340px; min-width: 0; gap: 16px; align-items: center; padding: 8px 16px 8px 8px; border-radius: var(--r-l); background: var(--surface); text-align: left; transition: background var(--fast); }
       .advice:hover { background: var(--surface-2); }
-      .advice .cover { width: 88px; height: 88px; border-radius: 14px; }
-      .advice small { display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1.6px; font-size: 11px; font-weight: 800; color: var(--accent); }
-      .advice b { display: block; font-size: 24px; line-height: 1.25; letter-spacing: -.6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .advice p { margin-top: 5px; color: var(--muted); font-size: 14px; }
-      .advice i { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--on-accent, #000); }
-      .advice i svg { width: 24px; height: 24px; fill: currentColor; }
-      .advice.on { border-color: var(--accent); }
-      .advice.also { grid-template-columns: 52px minmax(0, 1fr) 36px; flex-basis: 260px; gap: 14px; padding: 10px 14px 10px 10px; border-radius: 18px; }
-      .advice.also .cover { width: 52px; height: 52px; border-radius: 10px; }
-      .advice.also b { font-size: 16px; letter-spacing: -.2px; }
-      .advice.also p { margin-top: 3px; font-size: 13px; }
-      .advice.also i { width: 36px; height: 36px; background: var(--surface-2); color: inherit; }
-      .advice.also.on i { background: var(--accent); color: var(--on-accent, #000); }
-      .advice.also i svg { width: 18px; height: 18px; }
-      @media (max-width: 760px) {
-        .advice:not(.also) { grid-template-columns: 68px minmax(0, 1fr) 44px; gap: 14px; padding: 12px 14px 12px 12px; }
-        .advice:not(.also) .cover { width: 68px; height: 68px; border-radius: 12px; }
-        .advice:not(.also) small { font-size: 10px; letter-spacing: 1.2px; margin-bottom: 4px; }
-        .advice:not(.also) b { font-size: 18px; letter-spacing: -.3px; }
-        .advice:not(.also) p { font-size: 13px; margin-top: 3px; }
-        .advice:not(.also) i { width: 44px; height: 44px; }
-      }
+      .advice .cover { width: 64px; height: 64px; border-radius: 8px; }
+      .advice small { display: block; color: var(--muted); font-size: 13px; }
+      .advice b { display: block; font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .advice p { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .advice i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); }
+      .advice.on i { background: var(--text); color: var(--bg); }
+      .advice.also { flex: 1 1 250px; }
     `);
 
     const own = (address, start) => (String(address).startsWith(start) ? address : "");

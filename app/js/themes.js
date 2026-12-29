@@ -130,7 +130,7 @@
       ${draft.image ? range("blur", "Размытие фона", 0, 40, "px") + range("dim", "Затемнение фона", 0, 90, "%") : ""}
       <label class="row-set"><span>Черно-белые обложки</span><span class="switch"><input type="checkbox" data-k="mono" ${draft.mono ? "checked" : ""}><i></i></span></label>
       <details ${draft.css ? "open" : ""}><summary>Свой CSS, как в Spicetify</summary><textarea class="field te-css" data-k="css" rows="6" placeholder=".np-title { letter-spacing: 2px; }&#10;.card { border-radius: 4px; }">${esc(draft.css)}</textarea></details>
-      <div class="te-foot">${isNew ? "" : '<button class="btn ghost" data-export>Экспорт</button>'}<span style="flex:1"></span><button class="btn ghost" data-x>Отмена</button><button class="btn" data-save>Сохранить</button></div>
+      <div class="te-foot">${isNew ? "" : '<button class="btn ghost" data-export>Экспорт</button>'}<span class="gap"></span><button class="btn ghost" data-x>Отмена</button><button class="btn" data-save>Сохранить</button></div>
     </div>`;
     document.body.appendChild(modal);
     const card = modal.querySelector(".te");
@@ -191,7 +191,7 @@
       <button class="theme-card new-theme" data-new-theme><span>+</span><b>Создать тему</b><small>Цвета, фон, свой CSS</small></button>
       <button class="theme-card new-theme" data-import-theme><span>⤓</span><b>Установить тему</b><small>Файл .crystaltheme.json</small></button>
     </div><input type="file" id="themeFile" accept=".json" hidden>
-    <h3>Из Spicetify</h3><div class="sub" style="font-size:13px">${catalog.length} тем. Цвета взяты из открытых тем Spicetify и Catppuccin с лицензией MIT, оформление под Crystalfy наше</div>
+    <h3>Из Spicetify</h3><div class="sub small">${catalog.length} тем. Цвета взяты из открытых тем Spicetify и Catppuccin с лицензией MIT, оформление под Crystalfy наше</div>
     <div class="toolbar"><input class="field" id="themeSearch" placeholder="Найти тему..." value="${esc(find)}"></div>
     <div class="theme-grid" id="themeCatalog"></div>`;
     paintCatalog(box.querySelector("#themeCatalog"));

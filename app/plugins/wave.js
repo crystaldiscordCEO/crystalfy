@@ -396,25 +396,21 @@ Crystal.plugin({
 
     const SPARK = '<svg viewBox="0 0 24 24"><path d="M4 11h2v2H4zm3.5-4h2v10h-2zM11 4h2v16h-2zm3.5 4h2v8h-2zM18 11h2v2h-2z"/></svg>';
     const card = api.ui.element(`<section class="wave-hero" hidden>
-      <div class="wave-glow"></div>
-      <canvas class="wave-canvas"></canvas>
-      <button class="wave-gear" data-wave-gear title="Настроить волну">${ICON.gear}</button>
-      <div class="wave-core">
-        <div class="wave-title"><h2>Моя волна</h2><p data-wave-sub></p><small class="wave-why" data-wave-why hidden></small></div>
-        <div class="wave-keys">
-          <button class="wave-key" data-wave-no title="Не предлагать этот трек">${ICON.ban}</button>
-          <button class="wave-play" data-wave-play title="Включить мою волну"></button>
-          <button class="wave-key" data-wave-yes title="Нравится"></button>
-        </div>
-        <div class="seg wave-moods" data-wave-moods></div>
+      <button class="wave-play" data-wave-play title="Включить мою волну"></button>
+      <div class="wave-title"><h2>Моя волна</h2><p data-wave-sub></p><small class="wave-why" data-wave-why hidden></small></div>
+      <canvas class="wave-canvas" aria-hidden="true"></canvas>
+      <div class="wave-keys">
+        <button class="icon wave-key" data-wave-no title="Не предлагать этот трек">${ICON.ban}</button>
+        <button class="icon wave-key" data-wave-yes title="Нравится"></button>
+        <button class="icon" data-wave-gear title="Настроить волну">${ICON.gear}</button>
       </div>
-      <button class="chip wave-from" data-wave-from hidden></button>
+      <div class="wave-row2"><div class="seg wave-moods" data-wave-moods></div><button class="chip wave-from" data-wave-from hidden></button></div>
       <div class="wave-settings" data-wave-settings></div>
       <div class="wave-list" data-wave-list></div>
     </section>`);
     const canvas = card.querySelector("canvas");
     const ctx = canvas.getContext("2d");
-    const beating = card.querySelectorAll(".wave-glow, .wave-play");
+    const beating = card.querySelectorAll(".wave-play");
 
     const says = t => {
       const [kind, ...name] = (whys.get(t.id) || "own|").split("|");
@@ -481,7 +477,7 @@ Crystal.plugin({
       const sound = active && !api.audio.paused ? Crystal.pulse.read(now) : null;
       const beat = sound?.bass || 0;
       phase += passed / 1000 * (sound ? .7 + sound.drive * .9 + beat * 1.1 : .6);
-      Crystal.waves.paint(canvas, { time: phase, energy: energy * (sound ? .55 + beat * .95 + sound.high * .25 : 1), color, height: .2 });
+      Crystal.waves.paint(canvas, { time: phase, energy: energy * (sound ? .55 + beat * .95 + sound.high * .25 : 1), color, height: .34 });
       beating.forEach(el => el.style.setProperty("--beat", beat.toFixed(3)));
     };
     function kick() { if (card.isConnected) readColor(); if (!raf) raf = requestAnimationFrame(draw); }
@@ -624,6 +620,7 @@ Crystal.plugin({
     };
     banBtn = api.ui.addPlayerButton({
       title: "Не предлагать этот трек",
+      pinned: true,
       icon: ICON.ban,
       onClick: refuse
     });

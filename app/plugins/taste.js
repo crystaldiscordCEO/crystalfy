@@ -10,22 +10,22 @@ Crystal.plugin({
     const { esc } = api.ui;
 
     const GENRES = [
-      { id: "ru-rap", name: "Русский рэп", emoji: "🎤", color: "#d7263d", q: ["русский рэп", "новый русский рэп"], words: ["русский рэп", "russian rap"], artists: ["PHARAOH", "Скриптонит", "Miyagi & Andy Panda", "OG Buda", "Kizaru", "Платина", "MAYOT", "Big Baby Tape", "Boulevard Depo", "Oxxxymiron"] },
-      { id: "rap", name: "Хип-хоп", emoji: "🧢", color: "#f46036", q: ["hip hop hits", "rap new"], words: ["hip-hop", "hip hop", "rap", "trap", "рэп"], artists: ["Travis Scott", "Kendrick Lamar", "Drake", "Playboi Carti", "Future", "21 Savage", "Metro Boomin"] },
-      { id: "phonk", name: "Фонк", emoji: "🚗", color: "#5b2a86", q: ["phonk", "drift phonk"], words: ["phonk", "фонк"], artists: ["Kordhell", "INTERWORLD", "DVRST", "Pastel Ghost", "Ghostface Playa"] },
-      { id: "pop", name: "Поп", emoji: "✨", color: "#e84393", q: ["pop hits", "pop 2026"], words: ["pop", "поп"], artists: ["The Weeknd", "Dua Lipa", "Billie Eilish", "Taylor Swift", "Sabrina Carpenter", "Harry Styles"] },
-      { id: "ru-pop", name: "Русский поп", emoji: "💃", color: "#ff7eb6", q: ["русский поп", "хиты русский поп"], words: ["русский поп", "russian pop"], artists: ["Zivert", "Мот", "Artik & Asti", "Ёлка", "Клава Кока", "Jony"] },
-      { id: "electronic", name: "Электроника", emoji: "🎛️", color: "#00a8e8", q: ["electronic", "edm"], words: ["electronic", "edm", "dance", "электрон"], artists: ["Daft Punk", "Fred again..", "Skrillex", "Disclosure", "Justice", "Calvin Harris"] },
-      { id: "house", name: "Хаус и техно", emoji: "🪩", color: "#3a86ff", q: ["deep house", "techno"], words: ["house", "techno", "tech house", "хаус", "техно"], artists: ["Peggy Gou", "Fisher", "Charlotte de Witte", "Black Coffee", "Bicep"] },
-      { id: "lofi", name: "Лоу-фай", emoji: "☕", color: "#8d6e63", q: ["lofi hip hop", "lofi chill"], words: ["lo-fi", "lofi", "chill", "лоу"], artists: ["Nujabes", "Jinsang", "potsu", "idealism", "Kupla"] },
-      { id: "rock", name: "Рок", emoji: "🎸", color: "#6a040f", q: ["rock hits", "alternative rock"], words: ["rock", "alternative", "рок"], artists: ["Arctic Monkeys", "Linkin Park", "Nirvana", "Muse", "The Killers", "Кино"] },
-      { id: "metal", name: "Метал", emoji: "🤘", color: "#2b2d42", q: ["metal", "metalcore"], words: ["metal", "metalcore", "метал"], artists: ["Metallica", "Bring Me The Horizon", "Slipknot", "System of a Down", "Rammstein"] },
-      { id: "rnb", name: "R&B и соул", emoji: "🌙", color: "#9c6644", q: ["r&b", "soul"], words: ["r&b", "rnb", "soul"], artists: ["SZA", "Frank Ocean", "Daniel Caesar", "Brent Faiyaz", "Bruno Mars"] },
-      { id: "indie", name: "Инди", emoji: "🌿", color: "#2a9d8f", q: ["indie", "indie pop"], words: ["indie", "инди"], artists: ["Tame Impala", "Mac DeMarco", "Clairo", "Cigarettes After Sex", "Молчат Дома"] },
-      { id: "kpop", name: "K-pop", emoji: "💜", color: "#b5179e", q: ["kpop", "k-pop hits"], words: ["k-pop", "kpop"], artists: ["BTS", "BLACKPINK", "Stray Kids", "NewJeans", "aespa"] },
-      { id: "jazz", name: "Джаз", emoji: "🎷", color: "#bc6c25", q: ["jazz", "smooth jazz"], words: ["jazz", "джаз"], artists: ["Miles Davis", "Norah Jones", "Chet Baker", "Kamasi Washington"] },
-      { id: "classical", name: "Классика", emoji: "🎻", color: "#6c757d", q: ["classical piano", "classical"], words: ["classical", "классик", "piano"], artists: ["Ludovico Einaudi", "Hans Zimmer", "Chopin", "Max Richter"] },
-      { id: "hyperpop", name: "Хайперпоп", emoji: "⚡", color: "#38b000", q: ["hyperpop", "digicore"], words: ["hyperpop", "digicore"], artists: ["100 gecs", "Charli xcx", "glaive", "ericdoa", "Пошлая Молли"] }
+      { id: "ru-rap", name: "Русский рэп", color: "#d7263d", q: ["русский рэп", "новый русский рэп"], words: ["русский рэп", "russian rap"], artists: ["PHARAOH", "Скриптонит", "Miyagi & Andy Panda", "OG Buda", "Kizaru", "Платина", "MAYOT", "Big Baby Tape", "Boulevard Depo", "Oxxxymiron"] },
+      { id: "rap", name: "Хип-хоп", color: "#f46036", q: ["hip hop hits", "rap new"], words: ["hip-hop", "hip hop", "rap", "trap", "рэп"], artists: ["Travis Scott", "Kendrick Lamar", "Drake", "Playboi Carti", "Future", "21 Savage", "Metro Boomin"] },
+      { id: "phonk", name: "Фонк", color: "#5b2a86", q: ["phonk", "drift phonk"], words: ["phonk", "фонк"], artists: ["Kordhell", "INTERWORLD", "DVRST", "Pastel Ghost", "Ghostface Playa"] },
+      { id: "pop", name: "Поп", color: "#e84393", q: ["pop hits", "pop 2026"], words: ["pop", "поп"], artists: ["The Weeknd", "Dua Lipa", "Billie Eilish", "Taylor Swift", "Sabrina Carpenter", "Harry Styles"] },
+      { id: "ru-pop", name: "Русский поп", color: "#ff7eb6", q: ["русский поп", "хиты русский поп"], words: ["русский поп", "russian pop"], artists: ["Zivert", "Мот", "Artik & Asti", "Ёлка", "Клава Кока", "Jony"] },
+      { id: "electronic", name: "Электроника", color: "#00a8e8", q: ["electronic", "edm"], words: ["electronic", "edm", "dance", "электрон"], artists: ["Daft Punk", "Fred again..", "Skrillex", "Disclosure", "Justice", "Calvin Harris"] },
+      { id: "house", name: "Хаус и техно", color: "#3a86ff", q: ["deep house", "techno"], words: ["house", "techno", "tech house", "хаус", "техно"], artists: ["Peggy Gou", "Fisher", "Charlotte de Witte", "Black Coffee", "Bicep"] },
+      { id: "lofi", name: "Лоу-фай", color: "#8d6e63", q: ["lofi hip hop", "lofi chill"], words: ["lo-fi", "lofi", "chill", "лоу"], artists: ["Nujabes", "Jinsang", "potsu", "idealism", "Kupla"] },
+      { id: "rock", name: "Рок", color: "#6a040f", q: ["rock hits", "alternative rock"], words: ["rock", "alternative", "рок"], artists: ["Arctic Monkeys", "Linkin Park", "Nirvana", "Muse", "The Killers", "Кино"] },
+      { id: "metal", name: "Метал", color: "#2b2d42", q: ["metal", "metalcore"], words: ["metal", "metalcore", "метал"], artists: ["Metallica", "Bring Me The Horizon", "Slipknot", "System of a Down", "Rammstein"] },
+      { id: "rnb", name: "R&B и соул", color: "#9c6644", q: ["r&b", "soul"], words: ["r&b", "rnb", "soul"], artists: ["SZA", "Frank Ocean", "Daniel Caesar", "Brent Faiyaz", "Bruno Mars"] },
+      { id: "indie", name: "Инди", color: "#2a9d8f", q: ["indie", "indie pop"], words: ["indie", "инди"], artists: ["Tame Impala", "Mac DeMarco", "Clairo", "Cigarettes After Sex", "Молчат Дома"] },
+      { id: "kpop", name: "K-pop", color: "#b5179e", q: ["kpop", "k-pop hits"], words: ["k-pop", "kpop"], artists: ["BTS", "BLACKPINK", "Stray Kids", "NewJeans", "aespa"] },
+      { id: "jazz", name: "Джаз", color: "#bc6c25", q: ["jazz", "smooth jazz"], words: ["jazz", "джаз"], artists: ["Miles Davis", "Norah Jones", "Chet Baker", "Kamasi Washington"] },
+      { id: "classical", name: "Классика", color: "#6c757d", q: ["classical piano", "classical"], words: ["classical", "классик", "piano"], artists: ["Ludovico Einaudi", "Hans Zimmer", "Chopin", "Max Richter"] },
+      { id: "hyperpop", name: "Хайперпоп", color: "#38b000", q: ["hyperpop", "digicore"], words: ["hyperpop", "digicore"], artists: ["100 gecs", "Charli xcx", "glaive", "ericdoa", "Пошлая Молли"] }
     ];
     const byId = Object.fromEntries(GENRES.map(g => [g.id, g]));
 
@@ -100,7 +100,7 @@ Crystal.plugin({
       if (fresh.length) line.innerHTML = fresh.map(explore.card).join("");
       else if (cards && row.none?.()) line.outerHTML = `<div class="empty">${row.none()}</div>`;
       else box.remove();
-      if (!el.querySelector(".rec-row")) el.innerHTML = '<div class="rec-row"><div class="empty">Каталог сейчас не отвечает<br><br><button class="btn ghost" data-taste-refresh>Обновить</button></div></div>';
+      if (!el.querySelector(".rec-row")) el.innerHTML = '<div class="rec-row"><div class="empty"><b>Каталог сейчас не отвечает</b><div class="empty-acts"><button class="btn ghost" data-taste-refresh>Обновить</button></div></div></div>';
     };
     const settle = box => {
       const line = box.querySelector(".rec-scroll");
@@ -111,7 +111,7 @@ Crystal.plugin({
     const renderHome = el => {
       watch?.disconnect();
       if (!profile?.done) {
-        el.innerHTML = `<div class="rec-row"><div class="empty"><b>Расскажи, что ты любишь</b><br>Подберу музыку под твой вкус<br><br><button class="btn" data-taste-start>Выбрать вкус</button></div></div>`;
+        el.innerHTML = `<div class="rec-row"><div class="empty"><b>Расскажи, что ты любишь</b><span>Подберу музыку под твой вкус</span><div class="empty-acts"><button class="btn" data-taste-start>Выбрать вкус</button></div></div></div>`;
         return;
       }
       const rows = new Map(shelves.rows().map(row => [row.id, row]));
@@ -166,14 +166,14 @@ Crystal.plugin({
       const picked = new Set(top(profile?.genres, 20).map(([g]) => g));
       const artists = new Set(top(profile?.artists, 30).map(([a]) => a));
       let step = 1;
-      modal = api.ui.element('<div class="modal" style="place-items:center;padding-top:0"><div class="modal-card glass onb"></div></div>');
+      modal = api.ui.element('<div class="modal middle"><div class="modal-card glass onb"></div></div>');
       const card = modal.querySelector(".onb");
       const draw = () => {
         if (step === 1) {
-          card.innerHTML = `<img src="assets/crystal.png" alt="" style="width:46px;margin-bottom:8px"><h2>Что ты слушаешь?</h2><div class="sub">Выбери хотя бы один жанр. Потом вкус будет подстраиваться сам</div>
+          card.innerHTML = `<h2>Что ты слушаешь?</h2><div class="sub">Выбери хотя бы один жанр. Потом вкус будет подстраиваться сам</div>
             ${profile?.done || Crystal.store.raw("auth") || !Crystal.registry.pages.has("account") ? "" : '<button class="onb-enter" data-enter>У меня уже есть аккаунт</button>'}
-            <div class="genre-grid">${GENRES.map(g => `<button class="genre ${picked.has(g.id) ? "on" : ""}" data-g="${g.id}" style="background:linear-gradient(135deg, ${g.color}, #111)">${g.name}<span>${g.emoji}</span></button>`).join("")}</div>
-            <div class="onb-foot"><span class="hint">Выбрано: ${picked.size}</span><button class="btn" data-next ${picked.size ? "" : "disabled style=\"opacity:.4\""}>Дальше</button></div>`;
+            <div class="genre-grid">${GENRES.map(g => `<button class="genre ${picked.has(g.id) ? "on" : ""}" data-g="${g.id}" style="--c:${g.color}" aria-pressed="${picked.has(g.id)}">${g.name}</button>`).join("")}</div>
+            <div class="onb-foot"><span class="hint">Выбрано: ${picked.size}</span><button class="btn" data-next ${picked.size ? "" : "disabled"}>Дальше</button></div>`;
         } else {
           const sugg = [...new Set([...picked].flatMap(g => byId[g].artists))];
           card.innerHTML = `<h2>Любимые артисты</h2><div class="sub">Отметь, кого любишь, или впиши своих. Можно пропустить</div>
@@ -219,17 +219,17 @@ Crystal.plugin({
       title: "Мой вкус",
       icon: '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.3h2C13.8 6.1 15.2 5 17.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21z"/></svg>',
       render(view) {
-        if (!profile?.done) { view.innerHTML = '<h1>Мой вкус</h1><div class="empty"><b>Вкус еще не выбран</b><br><br><button class="btn" data-taste-start>Выбрать</button></div>'; return; }
+        if (!profile?.done) { view.innerHTML = '<h1>Мой вкус</h1><div class="empty"><b>Вкус еще не выбран</b><div class="empty-acts"><button class="btn" data-taste-start>Выбрать</button></div></div>'; return; }
         const gs = top(profile.genres, 8);
         const as = top(profile.artists, 10);
         const mg = gs[0]?.[1] || 1;
         const ma = as[0]?.[1] || 1;
-        const bar = (v, m) => `<div class="bar"><i style="width:${(v / m) * 100}%"></i></div>`;
+        const rows = (list, most, own) => `<div class="tally">${list.map(([name, v]) => `<div style="--p:${(v / most * 100).toFixed(1)}%"><b${own ? ' translate="no"' : ""}>${esc(name)}</b><i></i></div>`).join("")}</div>`;
         view.innerHTML = `<h1>Мой вкус</h1><div class="sub">Меняется сам: дослушал или лайкнул, значит нравится, пропустил за 15 секунд, значит нет</div>
-          <div style="display:flex;gap:8px;margin-bottom:18px"><button class="btn" data-taste-start>Изменить вкус</button><button class="btn ghost" data-taste-reset>Сбросить</button></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
-            <div><h3>Жанры</h3><div class="taste-bars">${gs.map(([g, v]) => `<div class="stat"><small>${byId[g].emoji} ${esc(byId[g].name)}</small>${bar(v, mg)}</div>`).join("")}</div></div>
-            <div><h3>Артисты</h3><div class="taste-bars">${as.map(([a, v]) => `<div class="stat"><small>${esc(a)}</small>${bar(v, ma)}</div>`).join("") || '<div class="empty">Послушай что-нибудь</div>'}</div></div>
+          <div class="toolbar"><button class="btn" data-taste-start>Изменить вкус</button><button class="btn ghost" data-taste-reset>Сбросить</button></div>
+          <div class="halves">
+            <section><h3>Жанры</h3>${rows(gs.map(([g, v]) => [byId[g].name, v]), mg)}</section>
+            <section><h3>Артисты</h3>${as.length ? rows(as, ma, true) : '<div class="empty">Включи любую песню, и артист появится здесь</div>'}</section>
           </div>`;
         view.querySelector("[data-taste-reset]").onclick = () => { profile = null; api.storage.set("profile", null); shelves.forget(); onboarding(); };
       }

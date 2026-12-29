@@ -85,13 +85,15 @@
           keep(() => el.remove());
           return el;
         },
-        addPlayerButton({ icon, title, onClick }) {
+        addPlayerButton({ icon, title, name = title, pinned = false, onClick }) {
           const b = document.createElement("button");
           b.className = "icon";
           b.title = title;
+          b.setAttribute("aria-label", name);
           b.dataset.plugin = p.id;
+          if (pinned) b.dataset.pinned = "";
           b.innerHTML = icon;
-          b.addEventListener("click", e => onClick(b, e));
+          b.addEventListener("click", e => onClick($("#pluginButtons").classList.contains("open") ? $("#toolsBtn") : b, e));
           $("#pluginButtons").appendChild(b);
           keep(() => b.remove());
           return b;
@@ -211,19 +213,14 @@
       if (filter.tag !== "Все" && filter.tag !== "Свои" && !p.tags.includes(filter.tag)) return false;
       return !q || [p.name, p.description, ...p.tags].map(Crystal.lang.both).join(" ").toLowerCase().includes(q);
     });
-    view.innerHTML = `<h1>Плагины</h1><div class="sub">Включаются мгновенно, без перезапуска. Свой плагин можно просто перетащить в окно</div>
-      <div class="stat-cards">
-        <div class="stat on"><small><svg viewBox="0 0 24 24"><path d="M11 2h2v10h-2zm-4.2 3.3 1.4 1.4A7 7 0 1 0 15.8 6.7l1.4-1.4A9 9 0 1 1 6.8 5.3z"/></svg>Включено</small><b>${on}</b><div class="bar"><i style="width:${all.length ? (on / all.length) * 100 : 0}%"></i></div></div>
-        <div class="stat"><small><svg viewBox="0 0 24 24"><path d="M4 4h6v2H7.4L10 9v1H4V8h2.6L4 5zm10 6h6v2h-3.6L20 16v2h-6v-2h3.6L14 12z"/></svg>Выключено</small><b>${all.length - on}</b></div>
-        <div class="stat"><small><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>Всего</small><b>${all.length}</b></div>
-      </div>
+    view.innerHTML = `<h1>Плагины</h1><div class="sub">Включено ${on} из ${all.length}. Работают сразу, без перезапуска. Свой плагин перетащи в окно</div>
       <div class="toolbar">
         <input class="field" id="pluginSearch" placeholder="Поиск по плагинам..." value="${esc(filter.q)}">
         <button class="btn ghost" id="pluginInstall"><svg viewBox="0 0 24 24"><path d="M11 4h2v9l3.5-3.5 1.4 1.4L12 16.8l-5.9-5.9 1.4-1.4L11 13zM5 18h14v2H5z"/></svg>Установить из файла</button>
         <button class="btn ghost" id="pluginTemplate">Шаблон плагина</button>
       </div>
       <div class="chips">${TAGS.map(t => `<button class="chip ${filter.tag === t ? "active" : ""}" data-chip="${t}">${t}</button>`).join("")}</div>
-      <div class="plugin-grid">${list.map(card).join("") || '<div class="empty">Ничего не нашлось</div>'}</div>
+      <div class="plugin-grid">${list.map(card).join("") || '<div class="empty"><b>Ничего не нашлось</b><br>Попробуй другое слово или сбрось раздел на «Все»</div>'}</div>
       <input type="file" id="pluginFile" accept=".js" hidden>`;
 
     list.forEach(p => {
@@ -266,12 +263,11 @@
     const on = running.has(p.id);
     return `<div class="plugin ${on ? "on" : ""}">
       <div class="plugin-head">
-        <div class="plugin-ico">${p.icon}</div>
-        <div class="plugin-name"><b>${esc(p.name)} ${p.custom ? '<span class="tag custom">свой</span>' : ""}</b><small>${esc(p.author)}${p.inspired ? ` · идея из ${esc(p.inspired)}` : ""}</small></div>
-        <label class="switch"><input type="checkbox" data-plugin-toggle="${esc(p.id)}" ${on ? "checked" : ""}><i></i></label>
+        <div class="plugin-name"><b>${esc(p.name)} ${p.custom ? '<span class="tag custom">свой</span>' : ""}</b></div>
+        <label class="switch"><input type="checkbox" data-plugin-toggle="${esc(p.id)}" aria-label="${esc(p.name)}" ${on ? "checked" : ""}><i></i></label>
       </div>
       <p>${esc(p.description)}</p>
-      <div class="plugin-foot">${p.tags.map(t => `<span>${esc(t)}</span>`).join("")}${p.custom ? `<span style="cursor:pointer;color:#ff6b81" data-uninstall="${esc(p.id)}">Удалить</span>` : ""}</div>
+      <div class="plugin-foot">${p.tags.map(t => `<span>${esc(t)}</span>`).join("")}${p.custom ? `<span>${esc(p.author)}</span><button data-uninstall="${esc(p.id)}">Удалить</button>` : ""}</div>
       ${on && p.settings ? `<div class="plugin-settings" data-settings="${esc(p.id)}"></div>` : ""}
     </div>`;
   }
@@ -305,13 +301,26 @@
   let booted = false;
 
   Crystal.plugin = register;
-  $("#pluginButtons").addEventListener("wheel", e => {
-    const strip = e.currentTarget;
-    if (strip.scrollWidth <= strip.clientWidth) return;
+  const tools = $("#toolsBtn");
+  const tray = $("#pluginButtons");
+  const reveal = open => {
+    tray.classList.toggle("open", open);
+    tools.classList.toggle("on", open);
+    tools.setAttribute("aria-expanded", open);
+  };
+  tools.addEventListener("click", () => {
+    reveal(!tray.classList.contains("open"));
+    tray.querySelector(".open > .icon:not([hidden])")?.focus({ preventScroll: true });
+  });
+  tray.addEventListener("click", e => { if (e.target.closest(".icon")) reveal(false); });
+  tray.addEventListener("wheel", e => { if (tray.classList.contains("open")) e.stopPropagation(); }, { passive: true });
+  document.addEventListener("pointerdown", e => { if (!e.target.closest("#pluginButtons, #toolsBtn")) reveal(false); });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !tray.classList.contains("open")) return;
     e.preventDefault();
-    e.stopPropagation();
-    strip.scrollLeft += e.deltaY || e.deltaX;
-  }, { passive: false });
+    reveal(false);
+    tools.focus();
+  }, true);
 
   Crystal.plugins = {
     list: () => [...plugins.values()],

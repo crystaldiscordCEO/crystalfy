@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title translate="no">Crystalfy</title>
 <link rel="icon" href="assets/crystal-64.png">
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body data-theme="crystal">
@@ -19,33 +20,28 @@
 </div>
 
 <div class="app">
-  <header class="topbar">
-    <button class="search-box" id="searchOpen">
+  <header class="topbar" data-tauri-drag-region>
+    <div class="brand" data-tauri-drag-region><img src="assets/crystal-64.png" alt=""><b>Crystalfy</b></div>
+    <label class="search-box">
       <svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6.3 10.9 4.4 4.4-1.4 1.4-4.4-4.4z"/></svg>
       <input id="search" placeholder="Артист, название или слова из песни" autocomplete="off">
-    </button>
-    <div class="topbar-right"><div class="stats" id="stats"></div><div class="social-top" id="socialTop"></div></div>
+    </label>
+    <div class="social-top" id="socialTop"></div>
   </header>
   <aside class="sidebar">
-    <div class="brand">
-      <img src="assets/crystal-64.png" alt="">
-      <b>Crystalfy</b>
-    </div>
     <nav class="nav" id="nav">
       <button class="nav-item" data-view="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>Главная</span></button>
-      <button class="nav-item" data-view="search"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6.3 10.9 4.4 4.4-1.4 1.4-4.4-4.4z"/></svg><span>Поиск</span><kbd>Ctrl K</kbd></button>
       <button class="nav-item" data-view="library"><svg viewBox="0 0 24 24"><path d="M4 3h2v18H4zm5 0h2v18H9zm5.2.6 1.9-.6 5 17.4-1.9.6z"/></svg><span>Медиатека</span></button>
     </nav>
     <div class="side-scroll">
-      <div class="side-title" id="pluginPagesTitle" hidden>Из плагинов</div>
+      <button class="side-head" id="pluginPagesTitle" aria-controls="pluginPages" hidden><span>Разделы</span><svg viewBox="0 0 24 24"><path d="m6.7 8.3 5.3 5.3 5.3-5.3 1.4 1.4-6.7 6.7-6.7-6.7z"/></svg></button>
       <div class="nav" id="pluginPages"></div>
-      <div class="side-title">Плейлисты</div>
+      <div class="side-head"><span>Плейлисты</span><button class="icon" id="newPlaylist" title="Создать плейлист"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div>
       <div class="playlists" id="playlists"></div>
     </div>
     <div class="side-bottom">
       <button class="nav-item" data-view="plugins"><svg viewBox="0 0 24 24"><path d="M10 2a2 2 0 0 1 2 2v1h4a1 1 0 0 1 1 1v4h1a2 2 0 1 1 0 4h-1v5a1 1 0 0 1-1 1h-4v-1a2 2 0 1 0-4 0v1H4a1 1 0 0 1-1-1v-4h1a2 2 0 1 0 0-4H3V6a1 1 0 0 1 1-1h4V4a2 2 0 0 1 2-2z"/></svg><span>Плагины</span><em id="pluginCount"></em></button>
       <button class="nav-item" data-view="themes"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 21 9.8C21 6 17 3 12 3zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span>Оформление</span></button>
-      <button class="add-btn" id="newPlaylist"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>Создать плейлист</button>
     </div>
   </aside>
 
@@ -57,13 +53,13 @@
   <aside class="panel glass" id="panel">
     <div class="panel-head">
       <div class="tabs" id="tabs"></div>
-      <button class="icon" id="panelFold" title="Свернуть панель (P)"><svg viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l7-7zm7 0L12 6.4l5.6 5.6-5.6 5.6 1.4 1.4 7-7z"/></svg></button>
     </div>
     <div class="panel-body" id="panelBody"></div>
   </aside>
   <button class="edge" id="panelEdge"><svg viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
 
   <footer class="player glass">
+    <div class="wave-wrap" id="waveWrap"><canvas id="wave"></canvas></div>
     <div class="np">
       <button class="np-cover" id="npCover" title="Карточка трека (F)"></button>
       <div class="np-meta">
@@ -73,6 +69,7 @@
       <button class="icon like" id="likeBtn" title="Нравится и в медиатеку"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.3h2C13.8 6.1 15.2 5 17.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21zm0-2.4c2.3-1.6 6.3-4.6 7.6-7.6.8-2-.4-4-2.4-4-1.4 0-2.4.9-3 2.3h-4.4C9.2 7.9 8.2 7 6.8 7c-2 0-3.2 2-2.4 4 1.3 3 5.3 6 7.6 7.6z"/></svg></button>
     </div>
     <div class="center">
+      <span class="time" id="curTime">0:00</span>
       <div class="controls">
         <button class="icon" id="shuffleBtn" title="Перемешать"><svg viewBox="0 0 24 24"><path d="M17 4l4 4-4 4V9h-2.6l-7 9H3v-2h3.4l7-9H17zM3 7h4.4l2 2.6-1.3 1.6L6.4 9H3zm12.4 8H17v-3l4 4-4 4v-3h-2.6l-2.1-2.7 1.3-1.6z"/></svg></button>
         <button class="icon" id="prevBtn" title="Назад"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3.5 7L19 5v14z"/></svg></button>
@@ -80,14 +77,11 @@
         <button class="icon" id="nextBtn" title="Вперед"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg></button>
         <button class="icon" id="repeatBtn" title="Повтор"><svg viewBox="0 0 24 24"><path d="M7 7h10V4l4 4-4 4V9H7v3H5V9a2 2 0 0 1 2-2zm10 10H7v3l-4-4 4-4v3h10v-3h2v3a2 2 0 0 1-2 2z"/></svg></button>
       </div>
-      <div class="timeline">
-        <span id="curTime">0:00</span>
-        <div class="wave-wrap" id="waveWrap"><canvas id="wave"></canvas></div>
-        <span id="durTime">0:00</span>
-      </div>
+      <span class="time" id="durTime">0:00</span>
     </div>
     <div class="right">
       <div class="plugin-buttons" id="pluginButtons"></div>
+      <button class="icon" id="toolsBtn" title="Инструменты" aria-haspopup="true" aria-expanded="false" aria-controls="pluginButtons"><svg viewBox="0 0 24 24"><path d="M4 6h9.2a3 3 0 0 1 5.6 0H20v2h-1.2a3 3 0 0 1-5.6 0H4zm12 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM4 16h1.2a3 3 0 0 1 5.6 0H20v2h-9.2a3 3 0 0 1-5.6 0H4zm4 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg></button>
       <canvas id="viz" width="72" height="24"></canvas>
       <button class="icon" id="panelBtn" aria-controls="panel" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v12h9V6z"/></svg></button>
       <button class="icon" id="fullBtn" title="Карточка трека (F)"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>

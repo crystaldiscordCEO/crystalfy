@@ -7,7 +7,8 @@ Crystal.plugin({
   tags: ["Интерфейс"],
   defaultEnabled: false,
   start(api) {
-    api.ui.css(`body.zen .app { grid-template-columns: 0 1fr 0; column-gap: 0; }
+    api.ui.css(`body.zen .app { grid-template-columns: 0 minmax(0, 1fr) 0; }
+      body.zen .main { border-radius: 0; }
       body.zen .sidebar, body.zen .panel, body.zen .edge { visibility: hidden; opacity: 0; }`);
     const set = on => {
       btn.classList.toggle("on", on);

@@ -152,18 +152,8 @@ Crystal.plugin({
       return (goal - Date.now()) / 1000;
     };
 
-    api.ui.css(`.on-time { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin: 10px 0 4px; padding: 14px 18px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); }
-      .on-time > span { flex: 1 1 220px; min-width: 0; }
-      .on-time b { display: block; font-size: 15px; }
-      .on-time small { color: var(--muted); font-size: 13px; }
-      .on-time div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-      .on-time form { display: flex; align-items: center; gap: 6px; }
-      .on-time input { width: 94px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; color-scheme: dark; }
-      body.pale .on-time input { color-scheme: light; }
-      .on-time.busy { opacity: .6; pointer-events: none; }`);
-
     const card = document.createElement("section");
-    card.className = "on-time";
+    card.className = "on-time home-row";
     let shown = "";
     const paint = () => {
       const on = ours();
@@ -196,10 +186,9 @@ Crystal.plugin({
     });
 
     const place = () => {
-      const top = api.ui.$("#homeTop");
-      if (!top) return;
-      const wave = top.querySelector(".wave-hero");
-      wave ? wave.after(card) : top.prepend(card);
+      const tools = api.ui.$("#homeTools");
+      if (!tools) return;
+      tools.append(card);
       paint();
     };
     api.on("home", place);

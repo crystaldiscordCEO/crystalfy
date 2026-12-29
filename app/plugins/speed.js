@@ -58,7 +58,7 @@ Crystal.plugin({
 
     const btn = api.ui.addPlayerButton({
       title: "Скорость",
-      icon: '<b style="font-size:11px;font-weight:800;font-family:var(--mono);min-width:22px">1x</b>',
+      icon: '<b class="speed-now">1x</b>',
       onClick: b => {
         const set = (rate, pitch, reverb, label, msg) => () => {
           mode = { rate, pitch, reverb, label };
