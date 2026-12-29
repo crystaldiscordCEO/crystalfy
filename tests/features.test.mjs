@@ -153,6 +153,21 @@ test("one skip, a skip in the middle and usual listening change nothing", async 
   assert.equal(w.toasts.length, 0);
 });
 
+test("jumps the player makes by itself teach nothing and a saved start does not get in the way", async () => {
+  const w = await listen();
+  for (let i = 0; i < 3; i++) {
+    await again(w);
+    w.Crystal.services.edges.rest();
+    w.live(4);
+    w.api.player.seek(34);
+    w.live(8);
+    w.api.player.seek(150);
+    w.live(12);
+    w.next();
+  }
+  assert.equal(w.toasts.length, 0);
+});
+
 test("a song left twice at the same place ends there and the next one follows by itself", async () => {
   const w = await listen();
   for (let i = 0; i < 2; i++) {

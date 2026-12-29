@@ -28,11 +28,13 @@ Crystal.plugin({
     const SAMPLES = 3;
     const STALL = 900;
     const SCATTER = .35;
+    const EXACT = .03;
     const CLOSE = .06;
     const FAR = .15;
     const LAG = .15;
-    const LONGEST_LAG = 3;
-    const TESTS = 4;
+    const LAGS = [-.3, 3];
+    const TESTS = 5;
+    const ENOUGH = 3;
     const TEST_TIME = 3.5;
     const FIXES = 3;
     const OPENING = 12000;
@@ -160,9 +162,9 @@ Crystal.plugin({
       run.place = api.audio.currentTime;
     };
     const learn = line => {
-      const lag = run.from - line;
-      run.lags = [...run.lags, Math.max(0, Math.min(LONGEST_LAG, lag))].slice(-3);
-      run.lag = [...run.lags].sort((a, b) => a - b)[Math.floor((run.lags.length - 1) / 2)];
+      const lag = Math.max(LAGS[0], Math.min(LAGS[1], run.from - line));
+      run.lags = [...run.lags, lag].slice(-2);
+      run.lag = run.lags.reduce((sum, x) => sum + x, 0) / run.lags.length;
       return lag;
     };
 
@@ -203,8 +205,9 @@ Crystal.plugin({
         const line = await until(mine, 4000, heard);
         if (line === null) continue;
         const real = learn(line);
-        if (mine.goal && before < 0 && Math.abs(line - wanted()) < CLOSE) return true;
-        if (i && !(before < 0) && Math.abs(real - lag) < CLOSE) return false;
+        const known = i >= ENOUGH - 1;
+        if (before < 0 && Math.abs(line - wanted()) < (known ? CLOSE : EXACT)) return true;
+        if (known && !(before < 0) && Math.abs(real - lag) < EXACT) return false;
       }
       return false;
     };
@@ -246,6 +249,7 @@ Crystal.plugin({
           await pause(Math.min(TICK, Math.max(1, left() * SECOND)));
         }
         if (alive(mine)) mine.stage = "done";
+        face();
         return mine.stage;
       } finally {
         voice(mine);
@@ -363,19 +367,20 @@ Crystal.plugin({
       .midnight b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; }
       .midnight small { color: var(--muted); font-size: 13px; line-height: 1.4; }
       .midnight div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-      .midnight input { width: 94px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; color-scheme: dark; }
+      .midnight input { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; color-scheme: dark; }
       body.pale .midnight input { color-scheme: light; }
       .midnight-show { position: fixed; inset: 0; z-index: 890; display: grid; place-items: center; pointer-events: none; overflow: hidden; }
       .midnight-show[hidden] { display: none; }
-      .midnight-show.big { background: radial-gradient(circle at center, #000b, #0007 45%, #0000 78%); }
+      .midnight-show.big { background: radial-gradient(circle at center, #000e, #000c 40%, #0008); }
       .midnight-pill { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 9px 10px 9px 18px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 88%, transparent); box-shadow: 0 10px 34px #0007; color: var(--text); font-size: 14px; pointer-events: auto; }
       .midnight-pill b { font-variant-numeric: tabular-nums; }
       .midnight-word { position: relative; z-index: 6; display: grid; justify-items: center; gap: 18px; padding: 0 20px; color: #fff; text-align: center; text-shadow: 0 4px 40px #000a; }
       .midnight-word > b { font-size: clamp(40px, 9vw, 104px); line-height: 1.05; letter-spacing: -.02em; }
       .midnight-word > b.num { font-size: clamp(120px, 34vh, 340px); font-variant-numeric: tabular-nums; animation: midnight-num .9s cubic-bezier(.2, .8, .2, 1) both; }
+      .midnight-word.ask > b { font-size: clamp(30px, 4.4vw, 54px); }
       .midnight-word > span { font-size: 17px; opacity: .85; }
       .midnight-word > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; pointer-events: auto; text-shadow: none; }
-      .midnight-word .chip { background: #fff2; border-color: #fff3; color: #fff; }
+      .midnight-word .chip { padding: 9px 18px; font-size: 14px; background: #fff2; border-color: #fff3; color: #fff; }
       .midnight-word .chip.strong { background: #fff; color: #000; }
       @keyframes midnight-num { from { transform: scale(1.35); opacity: 0; } to { transform: scale(1); opacity: 1; } }
       @media (prefers-reduced-motion: reduce) { .midnight-word > b.num { animation: none; } }`);
@@ -395,7 +400,7 @@ Crystal.plugin({
       if (!run) return draw("", false, "");
       const { stage, test, goal } = run;
       if (stage === "done") {
-        if (test) return draw("ask", true, `<div class="midnight-word"><b>Дроп прозвучал</b><span>Сравни его с моментом, когда отсчет дошел до нуля</span><div><button class="chip" data-midnight="early">Раньше нуля</button><button class="chip strong" data-midnight="fine">Ровно</button><button class="chip" data-midnight="late">Позже нуля</button></div></div>`);
+        if (test) return draw("ask", true, `<div class="midnight-word ask"><b>Дроп прозвучал</b><span>Сравни его с моментом, когда отсчет дошел до нуля</span><div><button class="chip" data-midnight="early">Раньше нуля</button><button class="chip strong" data-midnight="fine">Точно в ноль</button><button class="chip" data-midnight="late">Позже нуля</button></div></div>`);
         const year = newYear(goal);
         return draw("done", true, `<div class="midnight-word"><b>${year ? `С Новым ${year} годом!` : esc(hours(goal))}</b></div>`);
       }
@@ -422,9 +427,9 @@ Crystal.plugin({
       const key = on ? `${plan.track.id}|${plan.at}|${plan.goal}|${clock.sure}|${!!clock.job}` : "off";
       if (key === shown) return;
       shown = key;
-      const source = clock.sure ? "Время сверено с интернетом" : clock.job ? "Сверяю время с интернетом" : "Сверю время с интернетом перед запуском";
+      const doubt = clock.sure || clock.job || clock.tried < 0 ? "" : ". Сверить время с интернетом не вышло, пока иду по часам компьютера";
       card.innerHTML = on
-        ? `<span><b><i translate="no" style="font-style:normal">${esc(plan.track.title)}</i></b><small>Дроп на ${fmt(plan.at)} прозвучит в ${esc(hours(plan.goal))}. Песня включится сама в ${esc(exact(start))}, не закрывай Crystalfy и не усыпляй компьютер. ${source}</small></span><div><button class="chip strong" data-midnight="test">Проверить сейчас</button><input type="time" aria-label="Во сколько прозвучит дроп" value="${new Date(plan.goal).toTimeString().slice(0, 5)}"><button class="chip" data-midnight="cancel">Отменить</button></div>`
+        ? `<span><b><i translate="no" style="font-style:normal">${esc(plan.track.title)}</i></b><small>Дроп на ${fmt(plan.at)} прозвучит в ${esc(hours(plan.goal))}. Песня включится сама в ${esc(exact(start))}, не закрывай Crystalfy и не усыпляй компьютер${doubt}</small></span><div><button class="chip strong" data-midnight="test">Проверить сейчас</button><input type="time" aria-label="Во сколько прозвучит дроп" value="${new Date(plan.goal).toTimeString().slice(0, 5)}"><button class="chip" data-midnight="cancel">Отменить</button></div>`
         : `<span><b>Дроп ровно в полночь</b><small>Включи песню и нажми кнопку, когда начнется дроп. Плеер сам запустит ее так, чтобы дроп прозвучал в 00:00</small></span><div><button class="chip strong" data-midnight="mark">Дроп здесь</button></div>`;
     };
     card.addEventListener("click", e => {
@@ -450,7 +455,7 @@ Crystal.plugin({
 
     api.ui.addPlayerButton({
       title: "Дроп в полночь",
-      icon: '<svg viewBox="0 0 24 24"><path d="M12 2.5v4.5M12 17v4.5M2.5 12H7M17 12h4.5M5.3 5.3l3.2 3.2M15.5 15.5l3.2 3.2M18.7 5.3l-3.2 3.2M8.5 15.5l-3.2 3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+      icon: '<svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V8.5M9.5 2h5M19.2 5.8l1.3-1.3"/></g></svg>',
       onClick: b => {
         if (!plan) { const t = allowed(); if (!t) return; const at = spot(); api.ui.popover(b, [{ label: "Дроп здесь", hint: fmt(at), run: () => set(t, at) }], `Прозвучит ровно в ${hours(nextGoal())}`); return; }
         const t = api.player.current();
