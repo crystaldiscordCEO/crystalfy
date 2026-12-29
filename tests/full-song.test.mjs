@@ -80,6 +80,7 @@ test("a refused video gives way to another video of the same song, and three ref
   assert.ok(r.again("playback"));
   assert.deepEqual(r.resting(), ["youtube-channel"]);
   assert.equal(r.loads.length, 3);
+  assert.doesNotMatch(line("SAVE_FIELDS"), /badRefs/);
 });
 
 test("a source that did not answer in time rests, but its song is not marked as refused", () => {

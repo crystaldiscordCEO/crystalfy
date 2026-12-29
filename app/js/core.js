@@ -278,7 +278,7 @@ const byId = id => {
   return shelf.tracks.get(id) || remote.get(id) || null;
 };
 
-const SAVE_FIELDS = ["id", "title", "artist", "album", "art", "duration", "src", "engine", "ref", "source", "link", "preview", "genre", "provider", "needsMatch", "full", "home", "tried", "badRefs", "matchedBy", "upgradedFrom"];
+const SAVE_FIELDS = ["id", "title", "artist", "album", "art", "duration", "src", "engine", "ref", "source", "link", "preview", "genre", "provider", "needsMatch", "full", "home", "tried", "matchedBy", "upgradedFrom"];
 const transientStream = src => {
   if (!src || !/^https?:/.test(src)) return false;
   try {
