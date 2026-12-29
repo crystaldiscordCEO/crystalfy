@@ -4,6 +4,7 @@ mod discord;
 mod files;
 mod friends;
 mod icon;
+mod island;
 mod level;
 #[cfg(target_os = "linux")]
 mod linux;
@@ -215,13 +216,14 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             show_main(app);
         }))
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_window_state::Builder::default().with_denylist(&[island::LABEL]).build())
         .plugin(tauri_plugin_opener::init())
         .plugin(soundcloud_frame())
         .manage(client)
         .manage(discord::Discord::spawn())
         .manage(update::Pending::default())
         .manage(level::Meter::default())
+        .manage(island::Island::default())
         .manage(CloseToTray(AtomicBool::new(true)))
         .setup(|app| {
             #[cfg(target_os = "linux")]
@@ -235,11 +237,15 @@ fn main() {
             if win.label() != "main" {
                 return;
             }
-            if let WindowEvent::CloseRequested { api, .. } = event {
-                if win.state::<CloseToTray>().0.load(Ordering::Relaxed) && has_tray() {
-                    api.prevent_close();
-                    let _ = win.hide();
+            match event {
+                WindowEvent::CloseRequested { api, .. } => {
+                    if win.state::<CloseToTray>().0.load(Ordering::Relaxed) && has_tray() {
+                        api.prevent_close();
+                        let _ = win.hide();
+                    }
                 }
+                WindowEvent::Destroyed => island::leave(win.app_handle()),
+                _ => {}
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -258,6 +264,11 @@ fn main() {
             set_tray_language,
             has_tray,
             icon::set_app_icon,
+            island::island_open,
+            island::island_fit,
+            island::island_drag,
+            island::island_close,
+            island::island_player,
             files::save_file,
             files::device_name,
             level::level_start,
