@@ -1,0 +1,33 @@
+shell 1024x768
+version ["1.9.4","Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",1,true]
+OK   no island until asked {"song":"Сиреневая луна","paused":false,"at":3}
+OK   opens in the middle of the top {"title":"Crystalfy","x":340,"y":10,"w":344,"h":124,"style":134218136}
+OK   is not in the taskbar and takes no focus 8000198
+memory {"before":{"processes":8,"megabytes":187},"after":{"processes":9,"megabytes":228}}
+OK   a real click pauses {"song":"Сиреневая луна","paused":true,"at":12,"on":true}
+OK   the program in front keeps the focus Another program / Another program
+OK   a second click plays
+OK   next song {"song":"Вторая песня","paused":false,"at":2,"on":true}
+film grow 36 68 100 132 165 197 229 261 293 325 358 374 406 439 471 503 535 567 599 632 664 696 728 760 793 825 857 889 921 954 1001 1034
+OK   plus makes it big {"title":"Crystalfy","x":340,"y":10,"w":344,"h":392,"style":134218136} {"song":"Вторая песня","paused":false,"at":5,"on":true,"shape":"big","scale":1}
+OK   minus makes it smaller {"title":"Crystalfy","x":340,"y":10,"w":344,"h":124,"style":134218136}
+film shrink 31 63 96 128 160 192 224 256 288 320 353 386 417 449 481 513 545 577 609 642 674 706 738 770 802 834 866 898 930 962 996 1026
+OK   the smallest {"title":"Crystalfy","x":380,"y":10,"w":264,"h":44,"style":134218136}
+OK   the small one has a cross too {"song":"Вторая песня","paused":false,"at":11,"on":false,"shape":"small","scale":1}
+OK   the button brings the small one back {"title":"Crystalfy","x":380,"y":10,"w":264,"h":44,"style":134218136}
+film from small 31 63 95 127 159 191 223 255 288 320 352 384 416 448 496 529 561 593 625 657 689 721 753 785 817 849 881 913 946 978 1010 1043
+OK   a click on the small one opens it {"title":"Crystalfy","x":340,"y":10,"w":344,"h":124,"style":134218136}
+OK   the wheel makes it larger {"title":"Crystalfy","x":306,"y":10,"w":413,"h":149,"style":134218136} {"song":"Вторая песня","paused":false,"at":17,"on":true,"shape":"mid","scale":1.2}
+OK   and smaller again {"title":"Crystalfy","x":340,"y":10,"w":344,"h":124,"style":134218136}
+OK   a drag moves it {"title":"Crystalfy","x":120,"y":532,"w":344,"h":124,"style":134218136} {"song":"Вторая песня","paused":false,"at":20,"on":true,"shape":"mid","scale":1,"seat":{"x":292,"y":656,"low":true}}
+OK   at the bottom it grows up {"title":"Crystalfy","x":120,"y":264,"w":344,"h":392,"style":134218136}
+OK   the player is in the tray, the island stays [{"title":"Crystalfy","x":120,"y":532,"w":344,"h":124,"style":134218136}]
+OK   the music goes on 25 29
+OK   the words follow the song while the player is hidden 9 10 Вторая песня
+OK   the right line is lit 33 10
+OK   a click on the cover brings the player back [{"title":"Crystalfy","x":120,"y":532,"w":344,"h":124,"style":134218136},{"title":"Crystalfy","x":0,"y":0,"w":1044,"h":788,"style":262416}]
+OK   the cross hides it {"song":"Вторая песня","paused":false,"at":36,"on":false,"shape":"mid","scale":1,"seat":{"x":292,"y":656,"low":true}}
+OK   it returns to the same place {"title":"Crystalfy","x":120,"y":532,"w":344,"h":124,"style":134218136}
+OK   a reload of the player keeps the island {"title":"Crystalfy","x":120,"y":532,"w":344,"h":124,"style":134218136}
+OK   closing the player ends the program ["","","","",""]
+everything works
