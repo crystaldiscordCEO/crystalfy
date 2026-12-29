@@ -64,7 +64,7 @@ const main = async () => {
     await home.screenshot({ path: path.join(out, `2-${who}.png`) });
   }
 
-  for (const [artist, title] of [["Mayot", "Море"], ["Loc-Dog", "На траве сырой"], ["Zivert", "мятные поцелуи"], ["ЛСП", "Терминатор"], ["Eminem", "Without Me"], ["Imagine Dragons", "Thunder"]]) {
+  for (const [artist, title] of [["Mayot", "Море"], ["Loc-Dog", "На траве сырой"], ["Zivert", "мятные поцелуи"], ["Markul", "Тренировочный День"], ["Джизус", "ОТКРОЙ ГЛАЗА"], ["Eminem", "Without Me"], ["Imagine Dragons", "Thunder"]]) {
     const found = await home.evaluate(async ([artist, title]) => {
       const list = await Crystal.lib.searchIn("deezer", `${artist} ${title}`).catch(() => []);
       const t = list.find(x => x.artist.toLowerCase().includes(artist.toLowerCase())) || list[0];
