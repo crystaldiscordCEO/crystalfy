@@ -111,20 +111,16 @@ Crystal.plugin({
         const maxA = artists[0]?.[1] || 1;
         const week = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return { label: d.toLocaleDateString(Crystal.lang.locale, { weekday: "short" }), v: data.days[day(d)] || 0 }; });
         const maxW = Math.max(60, ...week.map(w => w.v));
-        const bar = (v, max) => `<div class="bar"><i style="width:${(v / max) * 100}%"></i></div>`;
+        const rows = list => `<div class="tally">${list.map(([name, sec, note, max]) => `<div style="--p:${(sec / max * 100).toFixed(1)}%"><b translate="no">${esc(name)}</b><span>${Math.round(sec / 60)} мин</span>${note ? `<small translate="no">${esc(note)}</small>` : ""}<i></i></div>`).join("")}</div>`;
+        const fact = (value, name) => `<div><b>${value}</b><small>${name}</small></div>`;
+        const best = Math.max(...week.map(w => w.v));
         view.innerHTML = `<div class="stat-head"><div><h1>Статистика</h1><div class="sub">Считается на этом компьютере</div></div><button class="btn" data-recap>Итоги месяца</button></div>
-          <div class="stat-cards">
-            <div class="stat on"><small>Минут прослушано</small><b>${total < 600 ? (total / 60).toFixed(1) : Math.round(total / 60)}</b></div>
-            <div class="stat"><small>Разных треков</small><b>${Object.keys(data.tracks).length}</b></div>
-            <div class="stat"><small>Дней подряд</small><b>${streak()} 🔥</b></div>
-          </div>
+          <div class="facts">${fact(total < 600 ? (total / 60).toFixed(1) : Math.round(total / 60), "Минут прослушано")}${fact(Object.keys(data.tracks).length, "Разных треков")}${fact(streak(), "Дней подряд")}</div>
           <h3>Эта неделя</h3>
-          <div style="display:flex;gap:10px;align-items:flex-end;height:140px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px">
-            ${week.map(w => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end"><div style="width:100%;max-width:38px;border-radius:8px;background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 30%,transparent));height:${Math.max(4, (w.v / maxW) * 100)}%"></div><small style="color:var(--muted)">${w.label}</small></div>`).join("")}
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-            <div><h3>Топ треков</h3>${tracks.map((t, i) => `<div class="stat" style="margin-bottom:8px;padding:12px 14px"><small>${i + 1}. ${esc(t.artist)} · ${Math.round(t.sec / 60)} мин</small><b style="font-size:15px;margin-top:2px" translate="no">${esc(t.title)}</b>${bar(t.sec, maxT)}</div>`).join("") || '<div class="empty">Послушай что-нибудь</div>'}</div>
-            <div><h3>Топ артистов</h3>${artists.map(([a, s], i) => `<div class="stat" style="margin-bottom:8px;padding:12px 14px"><small>${i + 1}. ${Math.round(s / 60)} мин</small><b style="font-size:15px;margin-top:2px" translate="no">${esc(a)}</b>${bar(s, maxA)}</div>`).join("") || '<div class="empty">Пока пусто</div>'}</div>
+          <div class="week">${week.map(w => `<div class="${w.v && w.v === best ? "top" : ""}" style="--p:${(w.v / maxW * 100).toFixed(1)}%"><i></i><b>${Math.round(w.v / 60)}</b><span>${w.label}</span></div>`).join("")}</div>
+          <div class="halves">
+            <section><h3>Топ треков</h3>${tracks.length ? rows(tracks.map(t => [t.title, t.sec, t.artist, maxT])) : '<div class="empty">Включи любую песню, и она появится здесь</div>'}</section>
+            <section><h3>Топ артистов</h3>${artists.length ? rows(artists.map(([a, s]) => [a, s, "", maxA])) : '<div class="empty">Пока пусто</div>'}</section>
           </div>`;
         view.querySelector("[data-recap]").onclick = () => api.ui.navigate("page", "recap");
       }

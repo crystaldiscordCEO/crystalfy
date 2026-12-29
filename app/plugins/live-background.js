@@ -72,7 +72,7 @@ Crystal.plugin({
       const look = getComputedStyle(document.body);
       const of = name => inks(look.getPropertyValue(name).trim());
       const [one, two] = [of("--glow-1"), of("--glow-2")];
-      const share = api.state.theme === "light" ? 0.35 : 0.55;
+      const share = api.lib.isMono() ? 0.2 : api.state.theme === "light" ? 0.35 : 0.5;
       const t = api.player.current();
       const [h1, h2] = t ? [t.cover.hue, t.cover.hue2] : [260, 220];
       const sat = api.lib.isMono() ? 0 : 80;

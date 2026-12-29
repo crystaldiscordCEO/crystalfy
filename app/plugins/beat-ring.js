@@ -2,7 +2,7 @@ Crystal.plugin({
   id: "beat-ring",
   name: "Круг под бит",
   icon: "⭕",
-  description: "Большой круг на фоне плеера и вокруг обложки в карточке. Лучи повторяют звук песни: в спокойной он дышит медленно и мягко, в агрессивной бьет резко и пускает волны",
+  description: "Круг вокруг обложки в карточке трека. Лучи повторяют звук песни: в спокойной он дышит медленно и мягко, в агрессивной бьет резко и пускает волны",
   inspired: "Сайт CrystalDiscord",
   tags: ["Интерфейс"],
   defaultEnabled: true,
@@ -11,17 +11,13 @@ Crystal.plugin({
     const HALF = SPOKES / 2;
     const LAYERS = [[.3, .34], [.62, .62], [9, .95]];
     api.ui.css(`
-      .beat-ring { position: absolute; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
-      .beat-ring.on { opacity: .27; }
-      .fullscreen .beat-ring { z-index: 0; }
-      .fullscreen .beat-ring.on { opacity: .8; }
+      .beat-ring { position: absolute; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
+      .beat-ring.on { opacity: .8; }
       body.eco .beat-ring { display: none; }
     `);
-    const main = api.ui.element('<canvas class="beat-ring" aria-hidden="true"></canvas>', api.ui.$("#main"));
     const card = api.ui.element('<canvas class="beat-ring" aria-hidden="true"></canvas>', api.ui.$("#fullscreen"));
     api.ui.$("#fsWave").after(card);
     const stage = api.ui.$("#fsStage");
-    const room = api.ui.$("#main");
     const spokes = new Float32Array(HALF + 1);
     const grain = Float32Array.from({ length: HALF + 1 }, (_, i) => .5 + .5 * Math.sin(i * 12.9898) * Math.cos(i * 4.1414));
     let shocks = [];
@@ -120,22 +116,16 @@ Crystal.plugin({
     };
 
     const draw = now => {
+      if (!Crystal.card.isOpen()) return;
       const sound = Crystal.pulse.read(now);
       move(now, sound);
-      if (Crystal.card.isOpen()) {
-        const c = stage.getBoundingClientRect();
-        const r = c.width * .75;
-        paint(card, c.left + c.width / 2, c.top + c.height / 2, r, r * 1.6, sound, .55);
-        fadeUnder(card, card.offsetTop, innerHeight * .54, innerHeight * .66);
-      } else {
-        const w = room.clientWidth;
-        const h = room.clientHeight;
-        const least = Math.min(w, h);
-        paint(main, w / 2, h / 2, least * .33, least / 2, sound);
-      }
+      const c = stage.getBoundingClientRect();
+      const r = c.width * .75;
+      paint(card, c.left + c.width / 2, c.top + c.height / 2, r, r * 1.6, sound, .55);
+      fadeUnder(card, card.offsetTop, innerHeight * .54, innerHeight * .66);
     };
     const readColor = () => { color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#ffffff"; };
-    const show = on => [main, card].forEach(c => c.classList.toggle("on", on));
+    const show = on => card.classList.toggle("on", on);
 
     let until = 0;
     const fade = now => {

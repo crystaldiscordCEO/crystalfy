@@ -27,7 +27,7 @@ Crystal.plugin({
       <div class="yt-bar"><span>Видео с YouTube</span><button class="icon" data-video-fold></button></div>
       <div class="yt-box"><div id="ytMount"></div></div></div>`);
     const foldBtn = card.querySelector("[data-video-fold]");
-    const videoBtn = api.ui.addPlayerButton({ icon: VIDEO_ICON, title: "", onClick: () => fold(!folded) });
+    const videoBtn = api.ui.addPlayerButton({ icon: VIDEO_ICON, title: "", name: "Видео с YouTube", pinned: true, onClick: () => fold(!folded) });
     videoBtn.dataset.video = "";
     videoBtn.hidden = true;
     let folded = api.storage.get("folded", false);

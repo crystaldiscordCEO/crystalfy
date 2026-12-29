@@ -11,22 +11,24 @@ if (!window.__TAURI__?.event) Crystal.plugin({
 
     const html = `<style>
       * { margin: 0; box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
-      body { background: #0b0a10; color: #fff; height: 100vh; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 14px; user-select: none; }
+      body { background: #050505; color: #fff; height: 100vh; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 14px; user-select: none; }
       #bg { position: fixed; inset: -30%; filter: blur(40px); opacity: .55; z-index: -1; }
       #cover { width: 92px; height: 92px; border-radius: 12px; flex: none; box-shadow: 0 10px 30px #0009; }
       #meta { flex: 1; min-width: 0; }
-      #t { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      #a { opacity: .7; font-size: 12px; margin-top: 2px; }
+      #t { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #a { opacity: .75; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       #c { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
-      button { background: #ffffff1a; border: 0; color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 14px; }
-      button:hover { background: #ffffff33; }
-      #p { width: 42px; height: 42px; background: #fff; color: #000; font-size: 16px; }
+      button { display: grid; place-items: center; background: none; border: 0; color: #fff; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; }
+      svg { width: 20px; height: 20px; fill: currentColor; }
+      button:hover { background: #ffffff24; }
+      button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+      #p, #p:hover { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #000; }
       #bar { height: 4px; background: #ffffff30; border-radius: 4px; margin-top: 10px; overflow: hidden; }
       #bar i { display: block; height: 100%; background: #fff; width: 0; }
     </style>
     <div id="bg"></div><div id="cover"></div>
     <div id="meta"><div id="t"></div><div id="a"></div>
-      <div id="c"><button id="pr">⏮</button><button id="p">▶</button><button id="nx">⏭</button></div>
+      <div id="c"><button id="pr"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3.5 7L19 5v14z"/></svg></button><button id="p"></button><button id="nx"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg></button></div>
       <div id="bar"><i></i></div></div>`;
 
     const update = () => {
@@ -37,7 +39,7 @@ if (!window.__TAURI__?.event) Crystal.plugin({
       d.getElementById("a").textContent = t ? t.artist : "Crystalfy";
       d.getElementById("cover").style.background = t ? t.cover.css : "#222";
       d.getElementById("bg").style.background = t ? t.cover.css : "#222";
-      d.getElementById("p").textContent = api.audio.paused ? "▶" : "⏸";
+      d.getElementById("p").innerHTML = api.audio.paused ? Crystal.icons.play : Crystal.icons.pause;
     };
     const progress = () => {
       if (!win) return;

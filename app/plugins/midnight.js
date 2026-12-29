@@ -372,25 +372,19 @@ Crystal.plugin({
       rehearse();
     };
 
-    api.ui.css(`.midnight { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin: 10px 0 4px; padding: 14px 18px; border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 16%, var(--surface)), var(--surface) 62%); }
-      .midnight > span { flex: 1 1 260px; min-width: 0; }
-      .midnight b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; }
-      .midnight small { color: var(--muted); font-size: 13px; line-height: 1.4; }
-      .midnight div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-      .midnight input { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; color-scheme: dark; }
-      body.pale .midnight input { color-scheme: light; }
+    api.ui.css(`
       .midnight-show { position: fixed; inset: 0; z-index: 890; display: grid; place-items: center; pointer-events: none; overflow: hidden; }
       .midnight-show[hidden] { display: none; }
       .midnight-show.big { background: radial-gradient(circle at center, #000e, #000c 40%, #0008); }
-      .midnight-pill { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 9px 10px 9px 18px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 88%, transparent); box-shadow: 0 10px 34px #0007; color: var(--text); font-size: 14px; pointer-events: auto; }
+      .midnight-pill { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 8px 8px 8px 16px; border-radius: var(--r-l); background: var(--float); box-shadow: var(--lift); color: var(--text); font-size: 14px; pointer-events: auto; }
       .midnight-pill b { font-variant-numeric: tabular-nums; }
       .midnight-word { position: relative; z-index: 6; display: grid; justify-items: center; gap: 18px; padding: 0 20px; color: #fff; text-align: center; text-shadow: 0 4px 40px #000a; }
-      .midnight-word > b { font-size: clamp(40px, 9vw, 104px); line-height: 1.05; letter-spacing: -.02em; }
+      .midnight-word > b { font-size: clamp(40px, 9vw, 104px); line-height: 1.05; letter-spacing: -.02em; font-variation-settings: var(--sing); }
       .midnight-word > b.num { font-size: clamp(120px, 34vh, 340px); font-variant-numeric: tabular-nums; animation: midnight-num .9s cubic-bezier(.2, .8, .2, 1) both; }
       .midnight-word.ask > b { font-size: clamp(30px, 4.4vw, 54px); }
       .midnight-word > span { font-size: 17px; opacity: .85; }
       .midnight-word > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; pointer-events: auto; text-shadow: none; }
-      .midnight-word .chip { padding: 9px 18px; font-size: 14px; background: #fff2; border-color: #fff3; color: #fff; }
+      .midnight-word .chip { min-height: 40px; padding: 0 18px; font-size: 14px; background: #ffffff2b; color: #fff; }
       .midnight-word .chip.strong { background: #fff; color: #000; }
       @keyframes midnight-num { from { transform: scale(1.35); opacity: 0; } to { transform: scale(1); opacity: 1; } }
       @media (prefers-reduced-motion: reduce) { .midnight-word > b.num { animation: none; } }`);
@@ -428,7 +422,7 @@ Crystal.plugin({
     });
 
     const card = document.createElement("section");
-    card.className = "midnight";
+    card.className = "midnight home-row";
     let shown = "";
     const paint = () => {
       const on = !!plan;
@@ -441,7 +435,7 @@ Crystal.plugin({
       shown = key;
       const doubt = clock.sure || clock.job || clock.tried < 0 ? "" : ". Сверить время с интернетом не вышло, пока иду по часам компьютера";
       card.innerHTML = on
-        ? `<span><b><i translate="no" style="font-style:normal">${esc(plan.track.title)}</i></b><small>Дроп на ${fmt(plan.at)} прозвучит в ${esc(hours(plan.goal))}. Песня включится сама в ${esc(exact(start))}, не закрывай Crystalfy и не усыпляй компьютер${doubt}</small></span><div><button class="chip strong" data-midnight="test">Проверить сейчас</button><input type="time" aria-label="Во сколько прозвучит дроп" value="${new Date(plan.goal).toTimeString().slice(0, 5)}">${other}<button class="chip" data-midnight="cancel">Отменить</button></div>`
+        ? `<span><b translate="no">${esc(plan.track.title)}</b><small>Дроп на ${fmt(plan.at)} прозвучит в ${esc(hours(plan.goal))}. Песня включится сама в ${esc(exact(start))}, не закрывай Crystalfy и не усыпляй компьютер${doubt}</small></span><div><button class="chip strong" data-midnight="test">Проверить сейчас</button><input type="time" aria-label="Во сколько прозвучит дроп" value="${new Date(plan.goal).toTimeString().slice(0, 5)}">${other}<button class="chip" data-midnight="cancel">Отменить</button></div>`
         : `<span><b>Дроп ровно в Новый год</b><small>Включи песню и нажми кнопку, когда начнется дроп. Плеер сам запустит ее так, чтобы дроп прозвучал в 00:00, 1 января</small></span><div><button class="chip strong" data-midnight="mark">Дроп здесь</button></div>`;
     };
     card.addEventListener("click", e => {

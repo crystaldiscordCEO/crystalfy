@@ -7,7 +7,7 @@ Crystal.plugin({
   tags: ["Интерфейс"],
   defaultEnabled: true,
   start(api) {
-    api.ui.css(".queue-time { margin-bottom: 14px; padding: 11px 14px; border-radius: 14px; background: var(--surface); color: var(--muted); font-size: 13px; line-height: 1.45; } .queue-time b { color: var(--text); }");
+    api.ui.css(".queue-time { margin-bottom: 18px; color: var(--muted); font-size: 13px; line-height: 1.45; } .queue-time b { color: var(--text); font-weight: 500; }");
     const body = api.ui.$("#panelBody");
     const songs = n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "песня" : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? "песни" : "песен"}`;
     let shown = "";

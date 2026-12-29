@@ -187,11 +187,11 @@ Crystal.plugin({
       delete Crystal.services.yandexPlayback;
     });
     api.ui.css(`
-      .cf-yandex-playback { color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; width: min(510px, calc(100vw - 32px)); max-width: 100%; box-shadow: 0 12px 50px #0008; }
+      .cf-yandex-playback { color: var(--text); background: var(--float); border: 0; border-radius: var(--r-l); padding: 20px; width: min(510px, calc(100vw - 32px)); max-width: 100%; box-shadow: var(--lift); }
       .cf-yandex-playback::backdrop { background: #0008; }
       .cf-yandex-playback header { display: flex; justify-content: space-between; align-items: center; }
       .cf-yandex-playback p, .cf-yandex-playback [data-ym-frame] { font-size: 13px; color: var(--muted); line-height: 1.55; }
-      .cf-yandex-playback iframe { width: 100%; height: 220px; border: 0; border-radius: 12px; }
+      .cf-yandex-playback iframe { width: 100%; height: 220px; border: 0; border-radius: var(--r-m); }
       .cf-yandex-playback a { display: inline-block; margin-top: 12px; }
       .cf-yandex-search-link { display: inline-flex !important; margin: 10px 0 12px; align-items: center; gap: 8px; }
     `);

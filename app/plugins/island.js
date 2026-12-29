@@ -88,6 +88,7 @@ if (window.__TAURI__?.event) Crystal.plugin({
 
     const btn = api.ui.addPlayerButton({
       title: "Включить островок поверх окон",
+      name: "Островок поверх окон",
       icon: '<svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 7zm0 2a3 3 0 0 0 0 6h10a3 3 0 0 0 0-6zm0 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm4 .75h6v1.5h-6z"/></svg>',
       onClick: () => turn(!on)
     });

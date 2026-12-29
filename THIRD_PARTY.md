@@ -7,6 +7,10 @@
 - [spicetify-themes](https://github.com/spicetify/spicetify-themes), лицензия MIT, Copyright (c) 2019 morpheusthewhite
 - [catppuccin/spicetify](https://github.com/catppuccin/spicetify), лицензия MIT, Copyright (c) 2021 Catppuccin
 
+## Шрифт
+
+В `app/fonts/` и `installer/ui/fonts/` лежит [Geologica](https://github.com/monokromskriftforlag/geologisk), Copyright 2020 The Geologisk Project Authors, лицензия SIL Open Font License 1.1. Ее текст рядом со шрифтом, в `OFL.txt`.
+
 ## Плагины
 
 Плагины написаны с нуля. У плагинов, идея которых пришла из расширений Spicetify, источник подписан на карточке.

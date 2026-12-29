@@ -585,21 +585,21 @@ Crystal.plugin({
     const how = (id, text) => `<div class="imp-how"><span class="imp-ico" style="background:${SRC[id].color}">${SRC[id].icon}</span><div><b>${SRC[id].name}</b><p>${text}</p></div></div>`;
 
     api.ui.css(`
-      .imp-box { position: relative; padding: 22px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; margin-bottom: 26px; }
-      .imp-line { display: flex; gap: 12px; align-items: flex-start; }
-      .imp-line textarea { flex: 1; min-height: 52px; max-height: 220px; resize: none; padding: 15px 16px; font: inherit; font-size: 15px; line-height: 22px; border-radius: 16px; }
-      .imp-line .btn { height: 52px; padding: 0 24px; border-radius: 16px; }
-      .imp-line .imp-ico { width: 52px; height: 52px; border-radius: 16px; flex: none; transition: background .25s; }
-      .imp-line .imp-ico svg { width: 26px; height: 26px; }
+      .imp-box { position: relative; display: grid; gap: 12px; margin-bottom: 28px; }
+      .imp-line { display: flex; gap: 8px; align-items: flex-start; }
+      .imp-line textarea { flex: 1; min-height: 48px; max-height: 220px; resize: none; padding: 13px 14px; line-height: 22px; }
+      .imp-line .btn { height: 48px; }
+      .imp-line .imp-ico { width: 48px; height: 48px; border-radius: var(--r-m); flex: none; transition: background var(--mid); }
+      .imp-line .imp-ico svg { width: 24px; height: 24px; }
       .imp-line .imp-ico.idle { background: var(--surface-2) !important; color: var(--muted) !important; }
       .imp-bar { height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
-      .imp-bar i { display: block; height: 100%; width: 100%; transform-origin: left; background: var(--text); transition: transform .3s; }
+      .imp-bar i { display: block; height: 100%; width: 100%; transform-origin: left; background: var(--text); transition: transform var(--mid); }
       .imp-bar.wait i { transform: none !important; animation: imp-wait 1.2s infinite ease-in-out; }
       @keyframes imp-wait { from { translate: -100% 0; } to { translate: 100% 0; } }
       .imp-note { line-height: 1.5; font-size: 14px; }
-      .imp-title { margin: 0 0 18px; }
-      .imp-hows { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 22px; }
-      .imp-how { display: flex; gap: 14px; }
+      .imp-title { margin: 0 0 16px; }
+      .imp-hows { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+      .imp-how { display: flex; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-l); background: var(--surface); }
       .imp-how .imp-ico { flex: none; }
       .imp-how p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
       .imp-file { background: none; border: 0; padding: 0; font: inherit; color: var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -618,7 +618,7 @@ Crystal.plugin({
               <button class="btn" data-go>Перенести</button>
             </div>
             <input class="field" data-name placeholder="Название плейлиста" hidden>
-            <div data-ym-import-help hidden><a class="chip" target="_blank" rel="noopener noreferrer" data-ym-open>Открыть плейлист на Яндексе ↗</a><p class="sub" style="font-size:12px;margin:6px 0 0">Выдели только строки треков на официальном сайте, скопируй и вставь после ссылки выше. Если скопировались ссылки, они сохранятся вместе с песнями.</p></div>
+            <div data-ym-import-help hidden><a class="chip" target="_blank" rel="noopener noreferrer" data-ym-open>Открыть плейлист на Яндексе ↗</a><p class="hint">Выдели только строки треков на официальном сайте, скопируй и вставь после ссылки выше. Если скопировались ссылки, они сохранятся вместе с песнями.</p></div>
             <div class="imp-bar" hidden><i></i></div>
             <div class="imp-note" role="status" hidden></div>
           </div>

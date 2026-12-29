@@ -19,7 +19,7 @@ Crystal.plugin({
     const OUTRO = { least: 8, most: 90, share: .6 };
     const wrap = api.ui.$("#waveWrap");
     const cuts = [0, 1].map(() => api.ui.element('<div class="edge-cut" hidden></div>', wrap));
-    api.ui.css(".edge-cut { position: absolute; top: 0; bottom: 0; pointer-events: none; background: repeating-linear-gradient(115deg, transparent 0 4px, color-mix(in srgb, var(--muted) 34%, transparent) 4px 5px); border-radius: 4px; }");
+    api.ui.css(".edge-cut { position: absolute; top: 8px; bottom: 8px; pointer-events: none; background: color-mix(in srgb, var(--text) 18%, transparent); border-radius: 3px; }");
 
     let edges = api.storage.get("songs", {});
     let habits = api.storage.get("habits", {});

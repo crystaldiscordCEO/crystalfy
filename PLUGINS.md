@@ -49,7 +49,7 @@ Crystal.plugin({
 | Метод | Что делает |
 |---|---|
 | `toast(text)` | всплывающее уведомление |
-| `addPlayerButton({ icon, title, onClick })` | кнопка в плеере справа |
+| `addPlayerButton({ icon, title, name, pinned, onClick })` | кнопка в меню «Инструменты» справа в плеере. `name` это короткая подпись в меню, с `pinned: true` кнопка видна в плеере всегда |
 | `addPage({ id, title, icon, render(el) })` | своя страница в боковом меню |
 | `addTab({ id, title, render(el) })` | вкладка в правой панели |
 | `addCommand({ title, hint, run })` | команда в палитре Ctrl+K |

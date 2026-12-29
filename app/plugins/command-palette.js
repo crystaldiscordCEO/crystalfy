@@ -10,16 +10,15 @@ Crystal.plugin({
     const { $, esc } = api.ui;
     api.ui.css(`
       .palette { padding: 0; overflow: hidden; }
-      .palette input { width: 100%; background: none; border: 0; outline: 0; padding: 20px 22px; font-size: 18px; color: var(--text); border-bottom: 1px solid var(--line); }
-      .palette-list { max-height: 50vh; overflow-y: auto; padding: 8px; }
-      .palette-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 12px; text-align: left; }
-      .palette-item .cover { width: 34px; height: 34px; border-radius: 8px; }
-      .palette-item .cover::after { display: none; }
-      .palette-item .pi-ico { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
-      .palette-item span { flex: 1; min-width: 0; }
-      .palette-item small { color: var(--muted); display: block; font-size: 12px; }
-      .palette-item.sel { background: color-mix(in srgb, var(--accent) 18%, transparent); }
-      .palette-foot { display: flex; gap: 14px; padding: 10px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+      .palette input { width: 100%; padding: 18px 20px; border: 0; border-bottom: 1px solid var(--line); outline: 0; background: none; color: var(--text); font-size: 16px; }
+      .palette-list { max-height: 50vh; overflow-y: auto; padding: 6px; }
+      .palette-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border-radius: 8px; text-align: left; line-height: 1.35; }
+      .palette-item .cover, .palette-item .pi-ico { width: 36px; height: 36px; border-radius: var(--r-s); }
+      .palette-item .pi-ico { display: grid; place-items: center; background: var(--surface-2); color: var(--muted); }
+      .palette-item span { flex: 1; min-width: 0; font-weight: 500; }
+      .palette-item small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+      .palette-item.sel { background: var(--surface-2); }
+      .palette-foot { display: flex; gap: 14px; padding: 10px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
     `);
 
     let modal = null;

@@ -52,7 +52,8 @@ const state = {
   query: "",
   theme: store.get("theme", "crystal"),
   dynAccent: store.get("dynAccent", true),
-  viz: store.get("viz", true),
+  viz: store.get("viz", false),
+  pagesOpen: store.get("sidePages", true),
   smooth: store.get("smooth", false),
   eco: store.get("eco", false),
   lyricIndex: -1,
@@ -366,6 +367,7 @@ const ICONS = {
   shuffle: '<svg viewBox="0 0 24 24"><path d="M17 4l4 4-4 4V9h-2.6l-7 9H3v-2h3.4l7-9H17zM3 7h4.4l2 2.6-1.3 1.6L6.4 9H3zm12.4 8H17v-3l4 4-4 4v-3h-2.6l-2.1-2.7 1.3-1.6z"/></svg>',
   edit: '<svg viewBox="0 0 24 24"><path d="M4 16.5 15.5 5 19 8.5 7.5 20H4zM17 3.5l3.5 3.5-1 1L16 4.5z"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>',
+  again: '<svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 0 1 6.1 3.6V5h2v7h-7.2v-2h3.7A5 5 0 1 0 16.6 14.2l1.8.9A7 7 0 1 1 12 5z"/></svg>',
   smart: '<svg viewBox="0 0 24 24"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9zM18 14l1 2.6 2.6 1L19 18.6 18 21.2l-1-2.6-2.6-1 2.6-1z"/></svg>',
   trash: '<svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7z"/></svg>'
 };
@@ -393,8 +395,12 @@ function playlists() {
 
 const TILES = 6;
 const ownName = p => (p.mine ? ' translate="no"' : "");
-const quickLists = (most = Infinity) => `<div class="quick" style="margin-top:0">${playlists().slice(0, most).map(p => `<button class="quick-item" data-pl="${p.id}"${ownName(p)}>${plCover(p)}${esc(p.name)}</button>`).join("")}</div>`;
-const plCover = (p, cls = "") => `<span class="pl-cover ${cls}" style="background:${esc(p.coverCss)}">${p.icon && !p.art ? p.icon : ""}</span>`;
+const quickLists = (most = Infinity) => {
+  const all = playlists();
+  const rest = all.length > most;
+  return `<div class="quick">${all.slice(0, rest ? most - 1 : most).map(p => `<button class="quick-item" data-pl="${p.id}"${ownName(p)}>${plCover(p)}<span>${esc(p.name)}</span></button>`).join("")}${rest ? `<button class="quick-item more" data-lists-all>Показать все: ${all.length}</button>` : ""}</div>`;
+};
+const plCover = (p, cls = "") => `<span class="pl-cover ${cls}" style="background:${esc(p.coverCss)}">${p.art ? "" : p.icon || (p.n ? "" : ICONS.note)}</span>`;
 
 function shuffleArr(a) {
   for (let i = a.length - 1; i > 0; i--) {
@@ -1125,12 +1131,13 @@ const colors = {};
 function readColors() {
   const root = getComputedStyle(document.documentElement);
   colors.accent = root.getPropertyValue("--accent").trim();
-  colors.idle = getComputedStyle(document.body).getPropertyValue("--surface-2").trim();
+  colors.idle = getComputedStyle(document.body).getPropertyValue("--rail").trim();
 }
 
 const lively = () => !media.paused && !state.eco && !!Crystal.pulse && !Crystal.pace.away();
 
 const PAST = 240;
+const TAIL = 400;
 const line = { past: new Float32Array(PAST), at: 0, rise: 0, soft: 0, carry: 0, last: 0, phase: 0, grow: 0, want: 0, head: 0, tall: 0 };
 
 function moveLine(now) {
@@ -1164,12 +1171,11 @@ function drawWave(force = true) {
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   const g = c.getContext("2d");
   const dur = media.duration || current()?.duration || 0;
-  const thick = (4 + line.grow * 1.5) * dpr;
-  const knob = (6 + line.grow * 1.5 + line.head * 2.5) * dpr;
+  const thick = (3 + line.grow * 1.5) * dpr;
+  const knob = (5.5 + line.grow * 1.5 + line.head * 2) * dpr;
   const from = thick / 2;
-  const to = w - knob - dpr;
   const start = knob + dpr;
-  const x = start + (dur ? Math.min(1, (scrub ?? exactTime()) / dur) : 0) * (to - start);
+  const x = start + (dur ? Math.min(1, (scrub ?? exactTime()) / dur) : 0) * (w - start * 2);
   const mid = h / 2;
   g.clearRect(0, 0, w, h);
   g.lineCap = g.lineJoin = "round";
@@ -1177,7 +1183,7 @@ function drawWave(force = true) {
   g.strokeStyle = colors.idle;
   g.beginPath();
   g.moveTo(x, mid);
-  g.lineTo(w - thick / 2, mid);
+  g.lineTo(w - from, mid);
   g.stroke();
   g.strokeStyle = colors.accent;
   g.beginPath();
@@ -1192,18 +1198,13 @@ function drawWave(force = true) {
       const older = i + 1 < PAST ? line.past[(line.at - i - 1 + PAST) % PAST] : 0;
       const loud = i < PAST ? line.past[(line.at - i + PAST) % PAST] * (1 - slot + i) + older * (slot - i) : 0;
       const edge = Math.min(1, back / 26) * Math.min(1, (px - from) / (30 * dpr));
-      const tall = (0.1 + loud * 1.15 * Math.max(0.25, 1 - back / 420)) * edge * line.tall * room;
+      const tall = (0.1 + loud * 1.15 * Math.max(0.25, 1 - back / TAIL)) * edge * line.tall * room;
       g.lineTo(px, mid + Math.sin(back / 9.5 - line.phase) * tall);
     }
   }
   g.lineTo(x, mid);
   g.stroke();
   g.fillStyle = colors.accent;
-  g.globalAlpha = 0.22 * line.head;
-  g.beginPath();
-  g.arc(x, mid, knob * 1.7, 0, Math.PI * 2);
-  g.fill();
-  g.globalAlpha = 1;
   g.beginPath();
   g.arc(x, mid, knob, 0, Math.PI * 2);
   g.fill();
@@ -1352,10 +1353,10 @@ function pasteLyrics() {
   if (!t) return;
   const modal = document.createElement("div");
   modal.className = "modal";
-  modal.innerHTML = `<div class="modal-card glass" style="padding:22px;display:flex;flex-direction:column;gap:12px">
+  modal.innerHTML = `<div class="modal-card glass sheet">
     <h2>Свой текст</h2><div class="hint">Вставь обычный текст или LRC с таймкодами вида [01:23.45]. Сохранится для этого трека</div>
-    <textarea class="field" rows="12" style="resize:vertical;font:inherit">${esc(t.lyrics.map(l => l.text).join("\n"))}</textarea>
-    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-x>Отмена</button><button class="btn" data-ok>Сохранить</button></div></div>`;
+    <textarea class="field" rows="12">${esc(t.lyrics.map(l => l.text).join("\n"))}</textarea>
+    <div class="sheet-foot"><button class="btn ghost" data-x>Отмена</button><button class="btn" data-ok>Сохранить</button></div></div>`;
   document.body.appendChild(modal);
   const close = () => modal.remove();
   modal.addEventListener("click", e => {
@@ -1409,16 +1410,17 @@ function coreTabs() {
     render(el) {
       const t = current();
       if (!t) { el.innerHTML = '<div class="empty">Включи трек, и здесь появится текст</div>'; return; }
-      const bar = `<div class="lyr-bar">
-        ${t.lyrics.length && !t.lyricsPlain ? `<button class="chip" data-lyr="-0.5" title="Текст раньше">−0.5с</button><span class="lyr-off" id="lyrOffset">${offsetLabel(t)}</span><button class="chip" data-lyr="0.5" title="Текст позже">+0.5с</button>` : ""}
-        <span style="flex:1"></span>
-        ${registry.lyricsFinder ? '<button class="chip" data-lyr="find" title="Искать текст заново">↻</button>' : ""}
-        <button class="chip" data-lyr="paste" title="Вставить свой текст">✎</button></div>`;
+      const timed = t.lyrics.length && !t.lyricsPlain;
+      const bar = t.lyrics.length ? `<div class="lyr-bar">
+        ${timed ? `<button class="chip" data-lyr="-0.5" title="Текст раньше">−0.5с</button><span class="lyr-off" id="lyrOffset">${offsetLabel(t)}</span><button class="chip" data-lyr="0.5" title="Текст позже">+0.5с</button>` : ""}
+        <span class="gap"></span>
+        ${registry.lyricsFinder ? `<button class="icon" data-lyr="find" title="Искать текст заново">${ICONS.again}</button>` : ""}
+        <button class="icon" data-lyr="paste" title="Вставить свой текст">${ICONS.edit}</button></div>` : "";
       let body;
-      if (t.lyricsStatus === "loading" && !t.lyrics.length) body = '<div class="empty">Ищу текст песни...</div>';
-      else if (!t.lyrics.length) body = '<div class="empty"><b>Текст не нашелся</b><br>Нажми ✎ и вставь свой, или перетащи в окно .lrc файл</div>';
+      if (t.lyricsStatus === "loading" && !t.lyrics.length) body = '<div class="lyr-wait" role="status" aria-label="Ищу текст песни"><i></i><i></i><i></i><i></i></div>';
+      else if (!t.lyrics.length) body = `<div class="empty"><b>Текст не нашелся</b><span>Вставь свой или перетащи в окно файл .lrc. Он сохранится для этого трека</span><div class="empty-acts"><button class="btn" data-lyr="paste">Вставить текст</button>${registry.lyricsFinder ? '<button class="btn ghost" data-lyr="find">Искать еще раз</button>' : ""}</div></div>`;
       else body = `<div class="lyrics ${t.lyricsPlain ? "plain" : ""}">${lyricsLines(t)}</div>${t.lyricsSource ? `<div class="lyr-src">Текст: ${esc(t.lyricsSource)}${t.lyricsPlain ? " · без синхронизации" : ""}</div>` : ""}`;
-      el.innerHTML = bar + body;
+      el.innerHTML = body + bar;
     }
   });
   registry.tabs.set("queue", {
@@ -1426,7 +1428,7 @@ function coreTabs() {
     render(el) {
       const first = state.index + 1;
       el.innerHTML = (current() ? `<div class="q-label">Сейчас играет</div>${queueItems(state.index, first)}` : '<div class="empty">Очередь пуста</div>') +
-        (state.queue.length > first ? `<div class="q-label" style="margin-top:20px">Далее</div>${queueItems(first, first + shown.rows)}<div class="q-more"></div>` : "");
+        (state.queue.length > first ? `<div class="q-label next">Далее</div>${queueItems(first, first + shown.rows)}<div class="q-more"></div>` : "");
       countMore(el);
       events.emit("queue", el);
     }
@@ -1521,7 +1523,7 @@ function trackTable(list, key = "main", { from = 0, to = 0, source = null, drop 
   if (!list.length) return '<div class="empty"><b>Здесь пока пусто</b><br>Найди трек в поиске, лайкни его или добавь плюсиком в плейлист</div>';
   const end = to || Math.min(list.length, from + FIRST_ROWS);
   const left = to ? 0 : list.length - end;
-  return `<table class="tracks${drop ? " loose" : ""}" data-list="${key}"${drop ? ` data-drop="${esc(drop)}"` : ""}><thead><tr><th>#</th><th>Название</th><th>Альбом</th><th></th><th style="text-align:right">Время</th></tr></thead><tbody>${tableRows(list, from, end, !!drop)}</tbody></table>` +
+  return `<table class="tracks${drop ? " loose" : ""}" data-list="${key}"${drop ? ` data-drop="${esc(drop)}"` : ""}><thead><tr><th>#</th><th>Название</th><th>Альбом</th><th></th><th>Время</th></tr></thead><tbody>${tableRows(list, from, end, !!drop)}</tbody></table>` +
     (left ? `<div class="rows-rest" data-next="${end}" style="height:${left * ROW_TALL}px"></div>` : "");
 }
 
@@ -1562,17 +1564,24 @@ function albumsOf(tracks) {
 const albumCards = (from, to) => albums.slice(from, to).map(a => `<button class="card" data-album="${esc(a.album)}"><div class="cover" style="background:${a.cover.tile}"></div><b translate="no">${esc(a.album)}</b><span translate="no">${esc(a.artist)}</span><span class="fab">${PLAY_SVG}</span></button>`).join("");
 const albumsLeft = from => `Показать еще ${Math.min(MORE_ALBUMS, albums.length - from)} из ${albums.length - from}`;
 
+function starters() {
+  const songs = new Map();
+  state.tracks.forEach(t => songs.set(t.artist, (songs.get(t.artist) || 0) + 1));
+  const names = [...songs].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([name]) => name);
+  return names.length ? `<div class="starters"><h3>Артисты из твоей медиатеки</h3><div class="chips">${names.map(name => `<button class="chip" data-recent="${esc(name)}" translate="no">${esc(name)}</button>`).join("")}</div></div>` : "";
+}
+
 const coreViews = {
   home(view) {
     const hour = new Date().getHours();
     const hi = hour < 6 ? "Доброй ночи" : hour < 12 ? "Доброе утро" : hour < 18 ? "Добрый день" : "Добрый вечер";
     albums = albumsOf(state.tracks);
     currentList = tracksFor("all");
-    const lists = playlists().length;
-    view.innerHTML = `<h1>${hi}</h1><div class="sub">Миксы, альбомы и плейлисты под твой вкус</div>
+    view.innerHTML = `<h1 class="home-hi">${hi}</h1>
       <div id="homeTop"></div>
-      <div class="rec-row"><div class="rec-head"><h3>Твои плейлисты</h3>${lists > TILES ? `<button class="chip" data-lists-all>Показать все: ${lists}</button>` : ""}</div>${quickLists(TILES)}</div>
+      ${quickLists(TILES)}
       <div id="homeExtra"></div>
+      <div class="home-tools" id="homeTools"></div>
       ${albums.length ? `<h3>Альбомы из твоей медиатеки</h3>
       <div class="cards">${albumCards(0, ALBUMS)}</div>${albums.length > ALBUMS ? `<button class="btn ghost more-albums" data-albums-more="${ALBUMS}">${albumsLeft(ALBUMS)}</button>` : ""}` : ""}`;
   },
@@ -1582,7 +1591,7 @@ const coreViews = {
     const sources = [...registry.search.values()];
     view.innerHTML = `<h1>Поиск</h1><div class="sub">${q ? `По запросу «${esc(state.query)}»` : sources.length ? "Впиши артиста, название или слова из песни и выбери, где искать" : "Включи плагины поиска, чтобы искать треки в интернете"}</div>
       ${currentList.length ? `<h3>В медиатеке</h3>${trackTable(currentList, "local")}` : ""}
-      <div id="onlineResults"></div>`;
+      <div id="onlineResults"></div>${q ? "" : starters()}`;
     renderOnline();
   },
   library(view) {
@@ -1601,7 +1610,7 @@ const coreViews = {
     view.innerHTML = `<div class="pl-hero"><canvas class="hero-bg" data-soft="${esc(p.coverCss)}"></canvas>${pr?.edit ? `<button class="pl-change" data-pl-edit="${esc(p.id)}" title="Изменить название и аватарку">${plCover(p, "big")}<span>${ICONS.edit}Изменить</span></button>` : plCover(p, "big")}
       <div><small>${esc(p.source ? "Плейлист · из " + p.source : p.kind || "Плейлист")}</small><h2 class="${p.name.length > 32 ? "long" : ""}"${ownName(p)}>${esc(p.name)}</h2>
       <p>${countSongs(p.n)}${mins ? ` · ${mins >= 60 ? Math.floor(mins / 60) + " ч " + (mins % 60) + " мин" : mins + " мин"}` : ""}</p>
-      <div class="pl-actions">${p.n ? `<button class="btn" data-play-list="1">${PLAY_SVG}Слушать</button><button class="btn ghost" data-play-shuffle>${ICONS.shuffle}Перемешать</button>` : ""}${pr?.edit ? `<button class="btn ghost" data-pl-edit="${esc(p.id)}">${ICONS.edit}Изменить</button>` : ""}${pr?.onDelete ? `<button class="icon" data-pl-delete="${esc(p.id)}" title="Удалить плейлист">${ICONS.trash}</button>` : ""}${Crystal.shared?.button(p.id) || ""}</div><div class="pl-full" id="plFull" role="status" hidden></div></div></div>
+      <div class="pl-actions">${p.n ? `<button class="btn" data-play-list="1">${PLAY_SVG}Слушать</button><button class="btn ghost" data-play-shuffle>${ICONS.shuffle}Перемешать</button>` : ""}${Crystal.shared?.button(p.id) || ""}${pr?.edit ? `<button class="icon" data-pl-edit="${esc(p.id)}" title="Изменить название и аватарку">${ICONS.edit}</button>` : ""}${pr?.onDelete ? `<button class="icon" data-pl-delete="${esc(p.id)}" title="Удалить плейлист">${ICONS.trash}</button>` : ""}</div><div class="pl-full" id="plFull" role="status" hidden></div></div></div>
       ${html}`;
     paintFull();
     if (all.some(t => worthMatching(t))) sweep(p.id);
@@ -1985,7 +1994,7 @@ function renderOnline() {
   const note = provider?.note?.(items) || (provider && !loading && items.length && items.every(t => t.loose) ? "Точного совпадения нет, вот другие песни этого артиста" : "");
   const outside = !loading && items.length < 4 && provider?.outside?.(online.q);
   const status = slow ? "Площадка отвечает долго. Песни появятся здесь, как только придут" : provider?.empty || "Ничего не нашлось";
-  const problems = errors.length && (provider || !items.length) ? `<div class="sub" style="font-size:13px">${errors.join("<br>")}</div>` : "";
+  const problems = errors.length && (provider || !items.length) ? `<div class="sub small">${errors.join("<br>")}</div>` : "";
   box.innerHTML = !provider ? problems + Crystal.explore.everything({ q: online.q, items, loading, versions, status, rows: online.rows }) : `<div class="rec-head"><h3>${esc(provider.name)}</h3>${items.length ? `<small>${Crystal.explore.plural(items.length, "трек", "трека", "треков")}</small>` : ""}</div>${problems}
     ${note ? `<div class="src-note">${esc(note)}</div>` : ""}${picked === "yandex" && outside && !items.length ? `<a class="chip cf-yandex-search-link" href="${esc(outside)}" target="_blank" rel="noopener noreferrer">Открыть официальный поиск Яндекс Музыки ↗</a>` : ""}
     ${items.length ? trackTable(items, "online", { to: online.rows }) : loading ? `<div class="skel-list" role="status" aria-label="Ищу">${"<i></i>".repeat(7)}</div>` : `<div class="empty">${esc(status)}</div>`}
@@ -2012,7 +2021,10 @@ function renderSide() {
   $$(".nav-item[data-page]").forEach(b => b.classList.toggle("active", state.view === "page" && b.dataset.page === state.param));
   $("#playlists").innerHTML = playlists().map(p => `<button class="pl-item ${state.view === "playlist" && state.param === p.id ? "active" : ""}" data-pl="${p.id}">${plCover(p)}<span><bdi${ownName(p)}>${esc(p.name)}</bdi><small>${p.source ? esc(p.source) + " · " : "Плейлист · "}${p.n}</small></span></button>`).join("");
   const pages = [...registry.pages].filter(([, p]) => !p.hidden);
-  $("#pluginPagesTitle").hidden = !pages.length;
+  const head = $("#pluginPagesTitle");
+  head.hidden = !pages.length;
+  head.setAttribute("aria-expanded", state.pagesOpen);
+  $("#pluginPages").classList.toggle("shut", !state.pagesOpen);
   $("#pluginPages").innerHTML = pages.map(([id, p]) => `<button class="nav-item ${state.view === "page" && state.param === id ? "active" : ""}" data-page="${id}">${p.icon || ""}<span>${esc(p.title)}</span></button>`).join("");
 }
 
@@ -2094,7 +2106,7 @@ function popover(anchor, items, title, { own = false } = {}) {
   closePopover();
   const el = document.createElement("div");
   el.className = "popover glass";
-  el.innerHTML = (title ? `<div class="pop-title"${as(own)}>${esc(title)}</div>` : "") + items.map((it, i) => `<button data-i="${i}" class="${it.active ? "active" : ""}"><span${as(it.own)}>${esc(it.label)}</span><span style="color:var(--muted)"${as(it.ownHint)}>${esc(it.hint || "")}</span></button>`).join("");
+  el.innerHTML = (title ? `<div class="pop-title"${as(own)}>${esc(title)}</div>` : "") + items.map((it, i) => `<button data-i="${i}" class="${it.active ? "active" : ""}"><span${as(it.own)}>${esc(it.label)}</span><span class="pop-hint"${as(it.ownHint)}>${esc(it.hint || "")}</span></button>`).join("");
   document.body.appendChild(el);
   lang.now();
   const r = anchor.getBoundingClientRect();
@@ -2134,7 +2146,7 @@ function setTheme(id) {
 function setSetting(key, value) {
   state[key] = value;
   store.set(key, value);
-  if (key === "eco") document.body.classList.toggle("eco", value);
+  if (key === "eco" || key === "viz") document.body.classList.toggle(key, value);
   if (key === "dynAccent") { applyAccent(); drawWave(); }
   startLive();
   events.emit("setting", { key, value });
@@ -2204,11 +2216,6 @@ function toggleLike(track) {
 }
 
 const countSongs = n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "трек" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "трека" : "треков"}`;
-
-function updateStats() {
-  const text = countSongs(state.tracks.length);
-  if ($("#stats").textContent !== text) $("#stats").textContent = text;
-}
 
 function refreshRows() {
   const cur = current();
@@ -2319,8 +2326,7 @@ function bindCore() {
     }
     const rest = t.closest("[data-lists-all]");
     if (rest) {
-      rest.closest(".rec-row").querySelector(".quick").outerHTML = quickLists();
-      rest.remove();
+      rest.closest(".quick").outerHTML = quickLists();
       return;
     }
     const more = t.closest("[data-albums-more]");
@@ -2422,7 +2428,14 @@ function bindCore() {
     wave.setPointerCapture(e.pointerId);
     hold(e);
   };
-  wave.onpointermove = e => { if (scrub !== null) hold(e); };
+  wave.onpointermove = e => {
+    if (scrub !== null) hold(e);
+    if (!media.duration) { delete wave.dataset.time; return; }
+    const r = wave.getBoundingClientRect();
+    const share = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    wave.style.setProperty("--at", `${(share * 100).toFixed(2)}%`);
+    wave.dataset.time = fmt(share * media.duration);
+  };
   wave.onpointerup = () => letGo(true);
   wave.onpointercancel = () => letGo(false);
   wave.onpointerenter = () => { line.want = 1; settle(); };
@@ -2432,6 +2445,10 @@ function bindCore() {
 
 
   $("#newPlaylist").onclick = () => Crystal.myPlaylists.editor();
+  $("#pluginPagesTitle").onclick = () => {
+    store.set("sidePages", state.pagesOpen = !state.pagesOpen);
+    renderSide();
+  };
 
   let dragDepth = 0;
   window.addEventListener("dragenter", e => { e.preventDefault(); dragDepth++; $("#drop").classList.add("show"); });
@@ -2531,13 +2548,12 @@ window.Crystal = {
     coreCommands();
     document.body.dataset.theme = state.theme;
     document.body.classList.toggle("eco", state.eco);
+    document.body.classList.toggle("viz", state.viz);
     bindCore();
     setVolumeUi();
     applyAccent();
     Crystal.panel.start();
     render();
     drawWave();
-    updateStats();
-    setInterval(updateStats, 3000);
   }
 };

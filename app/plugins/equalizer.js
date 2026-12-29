@@ -61,16 +61,17 @@ Crystal.plugin({
     });
 
     api.ui.css(`
-      .eq { display: flex; flex-direction: column; gap: 14px; }
-      .eq-bands { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; height: 170px; }
-      .eq-band { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 10px; color: var(--muted); font-family: var(--mono); }
-      .eq-slot { position: relative; width: 24px; height: 130px; }
-      .eq-slot input { position: absolute; left: 50%; top: 50%; width: 130px; transform: translate(-50%, -50%) rotate(-90deg); }
+      .eq { display: grid; gap: 20px; }
+      .eq .chips { margin: 0; }
+      .eq-bands { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
+      .eq-band { display: grid; justify-items: center; gap: 8px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+      .eq-slot { position: relative; width: 100%; height: 150px; }
+      .eq-slot input { position: absolute; left: 50%; top: 50%; width: 150px; transform: translate(-50%, -50%) rotate(-90deg); }
       .eq-band input { background: var(--surface-2) !important; }
       .eq-band input::-webkit-slider-thumb { transform: scale(1); background: var(--accent); }
-      .eq .seg, .eq-bands { transition: opacity .3s var(--ease); }
-      .eq.deaf .seg, .eq.deaf .eq-bands { opacity: .4; }
-      .eq-note { padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-size: 13px; line-height: 1.45; }
+      .eq .chips, .eq-bands { transition: opacity var(--mid); }
+      .eq.deaf .chips, .eq.deaf .eq-bands { opacity: .4; }
+      .eq-note { padding: 12px 14px; border-radius: var(--r-m); background: var(--surface-2); font-size: 13px; line-height: 1.45; }
       .eq-note:empty { display: none; }
     `);
 
@@ -89,7 +90,7 @@ Crystal.plugin({
       const label = f => (f >= 1000 ? f / 1000 + "k" : f);
       el.innerHTML = `<div class="eq">
         <p class="eq-note"></p>
-        <div class="seg">${Object.keys(PRESETS).map(p => `<button data-preset="${p}" class="${p === preset ? "active" : ""}">${p}</button>`).join("")}</div>
+        <div class="chips">${Object.keys(PRESETS).map(p => `<button data-preset="${p}" class="chip ${p === preset ? "active" : ""}">${p}</button>`).join("")}</div>
         <div class="eq-bands">${FREQS.map((f, i) => `<div class="eq-band"><span>${gains[i] > 0 ? "+" : ""}${gains[i]}</span><div class="eq-slot"><input type="range" min="-12" max="12" step="1" value="${gains[i]}" data-band="${i}"></div><span>${label(f)}</span></div>`).join("")}</div>
       </div>`;
       explain();

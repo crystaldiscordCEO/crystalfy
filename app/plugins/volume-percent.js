@@ -7,7 +7,7 @@ Crystal.plugin({
   tags: ["Звук"],
   defaultEnabled: true,
   start(api) {
-    api.ui.css(".vol-num { min-width: 40px; font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; } .vol-num:hover { color: var(--text); }");
+    api.ui.css(".vol-num { min-width: 40px; font-size: 13px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; } .vol-num:hover { color: var(--text); }");
     const slider = api.ui.$("#volume");
     const el = api.ui.element('<button class="vol-num" title="Выключить звук"></button>', slider.parentElement);
     let before = 1;
