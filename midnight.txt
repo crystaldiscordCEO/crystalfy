@@ -1,0 +1,19 @@
+version ["1.9.4","Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",true,"function"]
+clock {"ok":true,"spread":21,"ahead":3}
+w32tm Tracking time.windows.com [168.61.215.74:123].
+Collecting 3 samples.
+The current time is 12/29/2026 5:07:34 PM.
+17:07:34, +00.0037028s
+17:07:36, -00.0005612s
+17:07:38, +00.0006256s
+songs [["CasinoHighRoller","soundcloud","2325062720",89.8],["night, blooming wax","soundcloud","2440771029",62.7],["ACIDTEKK PHONK VERSION (slowed)","soundcloud","2352660821",124.363],["TIKI TIKI Phonk (Slowed + Sempero Version)","soundcloud","2237347979",119.092]]
+console Permissions policy violation: unload is not allowed in this document.
+console Failed to load resource: the server responded with a status of 404 ()
+1 from the start {"miss":39,"volume":0.1,"src":"blob:https://w.soundcloud.com/bee435fe-f","samples":551,"stage":"done","thinks":56,"lags":[68,68],"song":"CasinoHighRoller","by":"soundcloud","hidden":false,"small":false,"now":8.985938} stages [["load",20.9],["tune",19.2],["wait",14.6],["play",7.8],["done",0]]
+console Permissions policy violation: unload is not allowed in this document.
+console Permissions policy violation: unload is not allowed in this document.
+console Failed to load resource: the server responded with a status of 404 ()
+6 minimized, jump in {"miss":48,"volume":0.1,"src":"blob:https://w.soundcloud.com/8b3ee7e7-f","samples":551,"stage":"done","thinks":27,"lags":[70,67],"song":"night, blooming wax","by":"soundcloud","hidden":false,"small":true,"now":43.003401} stages [["tune",16.9],["play",14.1],["done",0]]
+trial {"took":11642,"off":14,"lags":[0.06930599999997611,0.0037989999999723523],"plan":40}
+opened again 52 seconds before
+after a restart {"seen":[59,57,57,56,55,55],"song":"TIKI TIKI Phonk (Slowed + Sempero Version)","volume":0.1,"paused":false,"plan":null,"thinks":54}
