@@ -84,7 +84,7 @@ Crystal.plugin({
     };
 
     const leave = () => {
-      if (!play || play.ended || play.last === null || guest()) return;
+      if (!play || play.still || play.ended || play.last === null || guest()) return;
       const { t, last, length } = play;
       if (length && last > length * OUTRO.share && length - last > OUTRO.least && length - last < OUTRO.most) learn(t, "end", Math.round(last));
     };
@@ -100,7 +100,7 @@ Crystal.plugin({
 
     api.on("time", now => {
       const t = api.player.current();
-      if (!play || !t || play.t.id !== t.id) return;
+      if (!play || play.still || !t || play.t.id !== t.id) return;
       const length = api.audio.duration;
       if (!length) return;
       const wall = Date.now();
@@ -156,6 +156,7 @@ Crystal.plugin({
     Crystal.services = Crystal.services || {};
     Crystal.services.edges = {
       end: t => edgeOf(t)?.end || 0,
+      rest: () => { if (play) play.still = true; },
       length: t => { const edge = edgeOf(t); return edge ? (edge.end || t.duration || 0) - (edge.start || 0) : t.duration || 0; }
     };
     api.onDispose(() => { delete Crystal.services.edges; });
