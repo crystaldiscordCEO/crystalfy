@@ -142,6 +142,15 @@ const main = async () => {
   await desk("[Desk]::Move(20, 600)");
   await wait(400);
   await shot("4-small");
+  await desk(`[Desk]::Move(${small.x + 242}, ${small.y + 22})`);
+  await wait(500);
+  await shot("4-small-hand");
+  await click(242, 22);
+  await wait(1000);
+  check("the small one has a cross too", !await island() && (await state()).on === false, await state());
+  await home.evaluate(() => { document.querySelector('[data-plugin="island"]').click(); });
+  await wait(2500);
+  check("the button brings the small one back", (await island())?.w === 264, await island());
   say("film from small", await desk(`[Desk]::Film('${out}\\film-small.png', ${small.x + 100}, ${small.y + 20}, ${field}, 32)`));
   await wait(900);
   check("a click on the small one opens it", (await island())?.h === 124, await island());

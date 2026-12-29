@@ -21,6 +21,7 @@ const world = ({ saved = {}, alive = false, refuse = false } = {}) => {
   let plugin = null;
   let press = null;
   let there = alive;
+  const button = { classList: { toggle() {} }, setAttribute() {} };
   const window = {
     __TAURI__: {
       core: {
@@ -41,13 +42,13 @@ const world = ({ saved = {}, alive = false, refuse = false } = {}) => {
     state: { eco: false },
     storage: { get: (k, d) => kept.get(k) ?? d, set: (k, v) => kept.set(k, v) },
     player: { current: () => song, isLiked: () => false, toggle: note("toggle"), next: note("next"), prev: note("prev"), toggleLike: note("like"), seek: note("seek") },
-    ui: { addPlayerButton: ({ onClick }) => { press = onClick; return { classList: { toggle() {} }, setAttribute() {} }; }, addCommand() {}, toast: text => toasts.push(text) },
+    ui: { addPlayerButton: ({ onClick }) => { press = onClick; return button; }, addCommand() {}, toast: text => toasts.push(text) },
     on: (name, fn) => { ears[name] = fn; },
     onDispose() {}
   });
   const say = (what, value = null) => heard["island-do"]({ payload: { what, value } });
   const opened = () => calls.filter(([name]) => name === "island_open").length;
-  return { audio, calls, clock, done, ears, heard, kept, news, opened, press: () => press(), say, song, toasts, there: () => there };
+  return { audio, button, calls, clock, done, ears, heard, kept, news, opened, press: () => press(), say, song, toasts, there: () => there };
 };
 
 test("nothing opens until the person asks for the island", async () => {
@@ -148,7 +149,28 @@ test("the place and the size are remembered, the cross turns it off", async () =
   await settle();
   assert.equal(w.there(), false);
   assert.equal(w.kept.get("on"), false);
-  assert.equal(w.toasts.length, 1);
+});
+
+test("it is always told how to turn the island off and how to bring it back", async () => {
+  const w = world();
+  assert.equal(w.button.title, "Включить островок поверх окон");
+  w.press();
+  await settle();
+  assert.equal(w.button.title, "Выключить островок");
+  assert.match(w.toasts.pop(), /Выключить его можно крестиком/);
+  w.say("close");
+  await settle();
+  assert.equal(w.button.title, "Включить островок поверх окон");
+  assert.match(w.toasts.pop(), /Вернуть его можно кнопкой/);
+  assert.equal(w.toasts.length, 0);
+});
+
+test("the cross is there in every size", () => {
+  const page = fs.readFileSync(new URL("../app/island.html", import.meta.url), "utf8");
+  const [, keys] = /<div class="keys">([\s\S]*?)<\/div>/.exec(page);
+  const [, tools] = /<div class="tools">([\s\S]*?)<\/div>/.exec(page);
+  assert.match(keys, /data-do="close"/);
+  assert.match(tools, /data-do="close"/);
 });
 
 test("turned off while it was opening, it does not stay on the screen", async () => {
@@ -165,5 +187,5 @@ test("a window that did not open is honestly off", async () => {
   w.press();
   await settle();
   assert.equal(w.kept.get("on"), false);
-  assert.equal(w.toasts.length, 1);
+  assert.deepEqual(w.toasts, ["Островок не открылся"]);
 });

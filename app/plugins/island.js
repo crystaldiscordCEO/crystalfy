@@ -38,13 +38,18 @@ if (window.__TAURI__?.event) Crystal.plugin({
       if (sent.paused !== audio.paused || passed * 1000 > BEAT || Math.abs(guess - audio.currentTime) > 0.4) tell({ clock: clock() });
     };
 
-    const paint = () => { btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on); };
-    const open = () => {
+    const paint = () => {
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on);
+      btn.title = on ? "Выключить островок" : "Включить островок поверх окон";
+    };
+    const open = asked => {
       if (!on || opening) return;
       opening = true;
       core.invoke("island_open", { seat: storage.get("seat", null) }).then(() => {
         opening = false;
         if (!on) close();
+        else if (asked) api.ui.toast("Островок включен. Выключить его можно крестиком на нем или этой же кнопкой");
       }, e => {
         opening = false;
         console.warn("[island]", e);
@@ -57,7 +62,11 @@ if (window.__TAURI__?.event) Crystal.plugin({
       on = value;
       storage.set("on", on);
       paint();
-      on ? open() : close();
+      on ? open(true) : close();
+    };
+    const turn = value => {
+      set(value);
+      if (!value) api.ui.toast("Островок выключен. Вернуть его можно кнопкой рядом с громкостью");
     };
 
     const DO = {
@@ -68,7 +77,7 @@ if (window.__TAURI__?.event) Crystal.plugin({
       like: () => player.toggleLike(),
       seek: at => { player.seek(at); tell({ clock: clock() }); },
       look: ({ shape, scale }) => { storage.set("shape", shape); storage.set("scale", scale); },
-      close: () => { set(false); api.ui.toast("Островок спрятан. Вернуть его можно кнопкой рядом с громкостью"); }
+      close: () => turn(false)
     };
     const hear = (name, fn) => {
       const off = event.listen(name, fn);
@@ -78,11 +87,11 @@ if (window.__TAURI__?.event) Crystal.plugin({
     hear("island-seat", ({ payload }) => storage.set("seat", payload));
 
     const btn = api.ui.addPlayerButton({
-      title: "Островок поверх окон",
+      title: "Включить островок поверх окон",
       icon: '<svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 7zm0 2a3 3 0 0 0 0 6h10a3 3 0 0 0 0-6zm0 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm4 .75h6v1.5h-6z"/></svg>',
-      onClick: () => set(!on)
+      onClick: () => turn(!on)
     });
-    api.ui.addCommand({ title: "Островок поверх окон", run: () => set(!on) });
+    api.ui.addCommand({ title: "Островок поверх окон", run: () => turn(!on) });
 
     api.on("nowplaying", t => {
       const fresh = t.id !== shown;
@@ -103,7 +112,7 @@ if (window.__TAURI__?.event) Crystal.plugin({
       el.innerHTML = `<label class="row-toggle"><span>Показывать островок</span><span class="switch"><input type="checkbox" data-on ${on ? "checked" : ""}><i></i></span></label>
         <div class="hint">Колесико мыши над островком меняет его размер, а нажатие на обложку открывает Crystalfy.</div>
         <button class="btn ghost" data-home>Вернуть наверх экрана</button>`;
-      el.querySelector("[data-on]").onchange = e => set(e.target.checked);
+      el.querySelector("[data-on]").onchange = e => turn(e.target.checked);
       el.querySelector("[data-home]").onclick = async () => {
         storage.set("seat", null);
         await close();
