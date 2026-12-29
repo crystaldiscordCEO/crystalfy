@@ -61,8 +61,8 @@ app.on("exit", () => { gone = true; });
 const windows = async () => (await desk(`[Desk]::Windows(${app.pid})`)).split("\n").filter(Boolean).map(line => {
   const [title, x, y, w, h, style] = line.split("|");
   return { title, x: +x, y: +y, w: +w, h: +h, style: parseInt(style, 16) };
-});
-const island = async () => (await windows()).find(w => w.w > 30 && w.w < 700 && w.h > 30 && w.h < 700) || null;
+}).filter(w => w.w > 30);
+const island = async () => (await windows()).find(w => w.w < 700 && w.h > 30 && w.h < 700) || null;
 const shot = name => desk(`[Desk]::Shot('${out}\\${name}.png', 0, 0, $size.Width, $size.Height)`);
 const memory = () => {
   const rows = execFileSync("pwsh", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | Where-Object { $_.Name -in 'crystalfy.exe','msedgewebview2.exe' } | ForEach-Object { \"$($_.Name) $([math]::Round((Get-Process -Id $_.ProcessId).PrivateMemorySize64 / 1MB))\" }"]).toString().trim().split(/\r?\n/);
@@ -107,7 +107,8 @@ const main = async () => {
   say("memory", { before, after: memory() });
   await shot("1-mid");
 
-  await desk("Set-Content $env:TEMP\\island.txt ''; $pad = Start-Process notepad $env:TEMP\\island.txt -PassThru; Start-Sleep 3; (New-Object -ComObject WScript.Shell).AppActivate($pad.Id)");
+  const other = "Add-Type -AssemblyName System.Windows.Forms; $f = New-Object Windows.Forms.Form; $f.Text = 'Another program'; $f.StartPosition = 'Manual'; $f.SetBounds(60, 40, 900, 640); $f.BackColor = 'White'; [Windows.Forms.Application]::Run($f)";
+  await desk(`$pad = Start-Process powershell -WindowStyle Minimized -PassThru -ArgumentList '-NoProfile', '-EncodedCommand', '${Buffer.from(other, "utf16le").toString("base64")}'; Start-Sleep 4; (New-Object -ComObject WScript.Shell).AppActivate('Another program')`);
   await wait(800);
   const front = await desk("[Desk]::Front()");
   const click = async (dx, dy) => { const w = await island(); await desk(`[Desk]::Click(${w.x + dx}, ${w.y + dy})`); };
@@ -122,7 +123,7 @@ const main = async () => {
   await click(316, 38);
   await wait(2500);
   check("next song", (await state()).song === "Вторая песня", await state());
-  await shot("2-over-notepad");
+  await shot("2-over-program");
 
   const spot = await island();
   const field = [spot.x - 40, 0, 424, 410].join(", ");
