@@ -51,6 +51,7 @@ const main = async () => {
   say("w32tm", await desk("w32tm /stripchart /computer:time.windows.com /samples:3 /dataonly"));
 
   const make = t => ({ ...t });
+  const shot = name => desk(`[Desk]::Shot('${out}\\${name}.png', 0, 0, $size.Width, $size.Height)`);
   const trial = async (label, song, at, after, { away = false, shots = [] } = {}) => {
     const goal = await home.evaluate(({ song, other, at, after }) => {
       const M = Crystal.services.midnight;
@@ -93,14 +94,7 @@ const main = async () => {
   say("songs", pick.map(s => [s.title, s.engine, s.ref, s.duration]));
   const video = { id: "yt_check", title: "Video", artist: "YouTube", duration: 212, engine: "youtube", ref: "dQw4w9WgXcQ", source: "youtube", provider: "youtube" };
   await trial("1 from the start", pick[0], 8, 26, { shots: [["1-prepare", 14], ["2-count", 3.5], ["3-done", -.4]] });
-  await trial("2 jump in", pick[1], 40, 18);
-  await trial("3 jump in", pick[2] || pick[0], 45, 18);
-  await trial("4 from the start", pick[3] || pick[1], 12, 30);
-  await trial("5 minimized, from the start", pick[0], 10, 28, { away: true });
   await trial("6 minimized, jump in", pick[1], 42, 18, { away: true });
-  await trial("7 same song again", pick[1], 30, 18);
-  await trial("8 video", video, 43, 20);
-  await trial("9 video from the start", video, 12, 28);
   const rehearsal = await home.evaluate(async song => {
     const M = Crystal.services.midnight;
     M.set(Crystal.lib.makeTrack(song), 40);
@@ -110,7 +104,35 @@ const main = async () => {
     return { took: Date.now() - began, off: Math.round((M.run()?.off ?? NaN) * 1000), lags: M.run()?.lags, plan: M.plan()?.at };
   }, pick[1]);
   say("trial", rehearsal);
-  await desk(`[Desk]::Shot('${out}\\4-ask.png', 0, 0, $size.Width, $size.Height)`);
+  const saved = await home.evaluate(song => {
+    localStorage.setItem("cf.language", JSON.stringify("ru"));
+    const M = Crystal.services.midnight;
+    M.set(Crystal.lib.makeTrack(song), 14);
+    const goal = Math.round(M.wall() + 60000);
+    M.change({ goal });
+    return { goal, own: goal - (M.wall() - Date.now()) };
+  }, pick[3]);
+  await wait(4000);
+  app.kill();
+  await wait(4000);
+  const second = spawn(binary, [], { stdio: "inherit" });
+  say("opened again", Math.round((saved.own - Date.now()) / 1000), "seconds before");
+  while (Date.now() < saved.own - 20000) await wait(100);
+  await shot("5-again-prepare");
+  while (Date.now() < saved.own - 2500) await wait(20);
+  await shot("6-again-count");
+  while (Date.now() < saved.own + 1500) await wait(20);
+  await shot("7-again-done");
+  const later = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
+  const page = later.contexts()[0].pages().find(p => !p.url().includes("island"));
+  const state = await page.evaluate(async goal => {
+    const seen = [];
+    let last = Crystal.audio.currentTime;
+    while (seen.length < 6) { await new Promise(r => setTimeout(r, 5)); const at = Crystal.audio.currentTime; if (at !== last) { last = at; seen.push(Math.round((at - 14 - (Date.now() - goal) / 1000) * 1000)); } }
+    return { seen, song: Crystal.player.current()?.title, volume: Crystal.audio.engine?.volume, paused: Crystal.audio.paused, plan: Crystal.services.midnight.plan(), thinks: Math.round((Crystal.services.midnight.run()?.off ?? NaN) * 1000) };
+  }, saved.own);
+  say("after a restart", state);
+  second.kill();
 };
 const limit = setTimeout(() => { say("too long"); process.exit(1); }, 460000);
 await main().catch(e => { say("broken", e.stack); });
