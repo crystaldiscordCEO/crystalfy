@@ -267,7 +267,7 @@
         <label class="switch"><input type="checkbox" data-plugin-toggle="${esc(p.id)}" aria-label="${esc(p.name)}" ${on ? "checked" : ""}><i></i></label>
       </div>
       <p>${esc(p.description)}</p>
-      <div class="plugin-foot">${p.tags.map(t => `<span>${esc(t)}</span>`).join("")}${p.custom ? `<span>${esc(p.author)}</span><button data-uninstall="${esc(p.id)}">Удалить</button>` : ""}</div>
+      <div class="plugin-foot">${p.tags.map(t => `<span>${esc(t)}</span>`).join("")}${p.inspired ? `<span>${esc(p.author)} · идея из ${esc(p.inspired)}</span>` : p.custom ? `<span>${esc(p.author)}</span>` : ""}${p.custom ? `<button data-uninstall="${esc(p.id)}">Удалить</button>` : ""}</div>
       ${on && p.settings ? `<div class="plugin-settings" data-settings="${esc(p.id)}"></div>` : ""}
     </div>`;
   }
