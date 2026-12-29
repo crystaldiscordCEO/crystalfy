@@ -854,6 +854,7 @@ async function load(autoplay, at = 0) {
     }
     if (t.preview || t.needsMatch) await findPreview(t, token, controller.signal);
     if (controller.signal.aborted || token !== loadToken) return;
+    showLength(t.duration);
   }
   if (t.needsMatch) {
     failedToken = token;
