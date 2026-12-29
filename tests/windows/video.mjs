@@ -44,14 +44,11 @@ const main = async () => {
   await wait(3000);
   say("version", await home.evaluate(() => [Crystal.version, location.href, Crystal.registry.upgraders.map(u => u.id).join(" "), [...Crystal.registry.search.keys()].join(" ")]));
 
-  const songs = [["Eminem", "Without Me"], ["ЛСП", "Терминатор"], ["Mayot", "Море"], ["Дельфин", "Месть"], ["bearWOLF", "GODZILLA"], ["Моя Мишель", "Курточка"], ["Imagine Dragons", "Thunder"], ["The Weeknd", "Blinding Lights"], ["Макс Корж", "Малый повзрослел"], ["MiyaGi & Andy Panda", "Kosandra"], ["Zivert", "Life"], ["Скриптонит", "Положение"]];
+  const songs = [["control", "M7lc1UVf-VE"], ["control", "jNQXAC9IVRw"], ["Eminem", "YVkUvmDQ3HY"]];
   for (const [artist, title] of songs) {
+    setTimeout(() => home.screenshot({ path: path.join(out, `v-${title}.png`) }).catch(() => {}), 6000);
     const got = await home.evaluate(async ([artist, title]) => {
-      const pick = async id => {
-        const u = Crystal.registry.upgraders.find(x => x.id === id);
-        return Promise.race([u.find({ artist, title, preview: true, duration: 30, source: "deezer" }).catch(() => null), new Promise(done => setTimeout(() => done(null), 20000))]);
-      };
-      const refs = [...new Set((await Promise.all(["youtube-clip", "youtube-channel"].map(pick))).filter(Boolean).map(x => x.ref))];
+      const refs = [title];
       const names = { "-1": "unstarted", 0: "ended", 1: "PLAYS", 2: "paused", 3: "buffering", 5: "cued" };
       if (!window.YT?.Player) await new Promise(done => { window.onYouTubeIframeAPIReady = done; const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(s); setTimeout(done, 9000); });
       const run = (how, ref) => new Promise(done => {
@@ -63,7 +60,7 @@ const main = async () => {
         let player = null;
         const end = () => { const at = player?.getCurrentTime?.(); try { player?.destroy(); } catch {} box.remove(); done(`${how}: ${seen.join(" ")} at ${Math.round(at || 0)}`); };
         const timer = setTimeout(end, 9000);
-        const options = { width: "320", height: "200", videoId: ref, playerVars: { playsinline: 1, ...(how === "direct" ? { origin: location.origin } : {}) }, events: { onReady: () => { seen.push("ready"); player.playVideo(); }, onStateChange: e => seen.push(names[e.data] || e.data), onError: e => { seen.push(`ERROR ${e.data}`); clearTimeout(timer); setTimeout(end, 300); } } };
+        const options = { width: "320", height: "200", videoId: ref, playerVars: { playsinline: 1, ...(how === "direct" ? { origin: location.origin } : {}) }, events: { onReady: () => { seen.push("ready"); player.playVideo(); }, onStateChange: e => seen.push(names[e.data] || e.data), onError: e => { seen.push(`ERROR ${e.data}`); clearTimeout(timer); setTimeout(end, 4000); } } };
         player = how === "direct" ? new YT.Player(box.firstChild, options) : new Crystal.YouTubeFrame(box.firstChild, options);
       });
       const out = [];
