@@ -44,7 +44,7 @@ jobs:
       - shell: bash
         run: |
           mkdir -p shots
-          timeout 420 node tests/windows/midnight.mjs player/crystalfy.exe shots 2>&1 | tee shots/midnight.txt || true
+          timeout 480 node tests/windows/midnight.mjs player/crystalfy.exe shots 2>&1 | tee shots/midnight.txt || true
       - shell: bash
         env:
           TOKEN: ${{ github.token }}

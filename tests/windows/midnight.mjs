@@ -60,7 +60,7 @@ const main = async () => {
       M.change({ goal });
       return { goal, own: goal - (M.wall() - Date.now()) };
     }, { song: make(song), at, after });
-    if (away) await home.evaluate(() => window.__TAURI__.window.getCurrentWindow().minimize());
+    await home.evaluate(async away => { const win = window.__TAURI__.window.getCurrentWindow(); if (away) await win.minimize(); await new Promise(r => setTimeout(r, 1000)); window.__small = await win.isMinimized().catch(e => String(e)); }, away);
     const stages = [];
     let last = "";
     let spied = null;
@@ -81,7 +81,7 @@ const main = async () => {
     const log = await spied?.evaluate(() => window.__log).catch(() => null) || [];
     const near = log.filter(([, all]) => all.some(x => !x.paused)).sort((a, b) => Math.abs(a[0] - goal.own) - Math.abs(b[0] - goal.own))[0];
     const real = near?.[1].find(x => !x.paused);
-    const state = await home.evaluate(() => { const r = Crystal.services.midnight.run(); return { stage: r?.stage, thinks: Math.round(r?.off * 1000), lags: r?.lags.map(x => Math.round(x * 1000)), song: Crystal.player.current()?.title, by: Crystal.player.playing()?.engine, hidden: document.hidden, now: Crystal.audio.currentTime }; });
+    const state = await home.evaluate(() => { const r = Crystal.services.midnight.run(); return { stage: r?.stage, thinks: Math.round(r?.off * 1000), lags: r?.lags.map(x => Math.round(x * 1000)), song: Crystal.player.current()?.title, by: Crystal.player.playing()?.engine, hidden: document.hidden, small: window.__small, now: Crystal.audio.currentTime }; });
     say(label, { miss: real ? Math.round((real.at - at - (near[0] - goal.own) / 1000) * 1000) : null, volume: real?.volume, src: real?.src, samples: log.length, ...state }, "stages", stages);
     if (away) { await desk(`(New-Object -ComObject WScript.Shell).AppActivate(${app.pid})`); await home.evaluate(() => 1); }
     await home.evaluate(() => Crystal.services.midnight.cancel());
@@ -92,7 +92,7 @@ const main = async () => {
   const pick = [...songs, ...found];
   say("songs", pick.map(s => [s.title, s.engine, s.ref, s.duration]));
   const video = { id: "yt_check", title: "Video", artist: "YouTube", duration: 212, engine: "youtube", ref: "dQw4w9WgXcQ", source: "youtube", provider: "youtube" };
-  await trial("1 from the start", pick[0], 8, 26, { shots: [["1-prepare", 14], ["2-count", 4], ["3-done", -.4]] });
+  await trial("1 from the start", pick[0], 8, 26, { shots: [["1-prepare", 14], ["2-count", 3.5], ["3-done", -.4]] });
   await trial("2 jump in", pick[1], 40, 18);
   await trial("3 jump in", pick[2] || pick[0], 45, 18);
   await trial("4 from the start", pick[3] || pick[1], 12, 30);
@@ -100,8 +100,19 @@ const main = async () => {
   await trial("6 minimized, jump in", pick[1], 42, 18, { away: true });
   await trial("7 same song again", pick[1], 30, 18);
   await trial("8 video", video, 43, 20);
+  await trial("9 video from the start", video, 12, 28);
+  const rehearsal = await home.evaluate(async song => {
+    const M = Crystal.services.midnight;
+    M.set(Crystal.lib.makeTrack(song), 40);
+    M.rehearse();
+    const began = Date.now();
+    while (M.run()?.stage !== "done" && Date.now() - began < 30000) await new Promise(r => setTimeout(r, 20));
+    return { took: Date.now() - began, off: Math.round((M.run()?.off ?? NaN) * 1000), lags: M.run()?.lags, plan: M.plan()?.at };
+  }, pick[1]);
+  say("trial", rehearsal);
+  await desk(`[Desk]::Shot('${out}\\4-ask.png', 0, 0, $size.Width, $size.Height)`);
 };
-const limit = setTimeout(() => { say("too long"); process.exit(1); }, 400000);
+const limit = setTimeout(() => { say("too long"); process.exit(1); }, 460000);
 await main().catch(e => { say("broken", e.stack); });
 clearTimeout(limit);
 app.kill();
