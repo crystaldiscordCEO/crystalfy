@@ -51,7 +51,10 @@ readline.createInterface({ input: shell.stdout }).on("line", line => {
 });
 const desk = line => new Promise(done => { queue.push(done); shell.stdin.write(`${line}\n`); });
 
-const app = spawn(binary, [], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT} --autoplay-policy=no-user-gesture-required` }, stdio: "inherit" });
+for (const root of ["HKLM", "HKCU"]) {
+  execFileSync("reg", ["add", `${root}\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments`, "/v", path.basename(binary), "/t", "REG_SZ", "/d", `--remote-debugging-port=${PORT}`, "/f"]);
+}
+const app = spawn(binary, [], { stdio: "inherit" });
 let gone = false;
 app.on("exit", () => { gone = true; });
 
