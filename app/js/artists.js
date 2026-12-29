@@ -1,7 +1,7 @@
 "use strict";
 
 Crystal.artists = (() => {
-  const { netFetch, aliasOf, aliases, searchIn, untwin } = Crystal.lib;
+  const { netFetch, aliasOf, aliases, searchIn, untwin, sameTake } = Crystal.lib;
   const FEW = 12;
   const COMMON = ["mix", "микс", "remix", "ремикс", "music", "музыка", "песни", "треки", "song", "songs", "playlist", "плейлист", "для", "the"];
   const MONTH = 30 * 24 * 60 * 60 * 1000;
@@ -9,6 +9,66 @@ Crystal.artists = (() => {
   const LATIN = { а: "a", б: "b", в: "v", г: "g", ґ: "g", д: "d", е: "e", є: "e", ж: "zh", з: "z", и: "i", і: "i", ї: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya" };
   const latin = s => norm(s).replace(/[а-яіїєґ]/g, c => LATIN[c] ?? c);
   const lead = artist => (artist || "").split(/,\s|\s&\s|\sfeat|\sx\s/i)[0].trim();
+
+  const LETTERS = { ø: "o", ł: "l", ß: "ss", æ: "ae", đ: "d", ı: "i" };
+  const fold = s => norm((s || "").normalize("NFD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1").normalize("NFC").replace(/['’‘`´]/g, "")).replace(/[øłßæđı]/g, c => LETTERS[c]);
+  const CYRILLIC = /[а-яіїєґ]/;
+  const sound = s => latin(s).replace(/ph/g, "f").replace(/[cq]/g, "k").replace(/x/g, "ks").replace(/w/g, "v").replace(/[yiejh]/g, "").replace(/(.)\1+/g, "$1");
+  const alike = (a, b) => CYRILLIC.test(a) !== CYRILLIC.test(b) && sound(a).length > 2 && sound(a) === sound(b);
+
+  const NOTE = /\s*[([][^()[\]]*?(?:\b(?:feat|ft|prod|from|remaster(?:ed)?|explicit|clean|mono|stereo|bonus|official|lyrics?|audio|video|hd|4k)\b|(?<=[([])with\b|\b(?:single|album|edited|original|radio) (?:version|edit|mix)\b|при уч|клип|премьера|текст)[^()[\]]*[)\]]/gi;
+  const TAIL = /\s+-\s+(?:\d{4}\s+)?(?:remaster(?:ed)?|single version|radio edit|album version|from\b).*$/i;
+  const GUESTS = /\s+(?:feat|ft|prod)\.?\s.*?(?=\s+[-–—|]\s|$)/gi;
+  const bareTitle = title => (title || "").replace(/^\s*\d{1,2}[.)]\s+/, "").replace(NOTE, " ").replace(TAIL, "").replace(GUESTS, "").replace(/\s+/g, " ").trim() || title;
+  const performers = artist => [...new Set([artist, ...artist.split(/,\s|\s&\s|\sfeat|\sx\s/i)].map(fold).flatMap(w => [w, w.replace(/^the /, "")]).filter(Boolean))];
+  const isBy = (text, who) => who.some(w => ` ${fold(text)} `.includes(` ${w} `) || alike(fold(text), w));
+  const cut = title => bareTitle(title).split(/\s*[-–—|]\s+|\s+[-–—|]\s*/);
+  const titlesOf = (title, who) => {
+    const parts = cut(title);
+    const whole = fold(bareTitle(title));
+    const sure = new Set([whole]);
+    who.forEach(w => { if (whole.startsWith(w + " ")) sure.add(whole.slice(w.length + 1)); });
+    if (parts.length > 1 && who.some(w => `${fold(parts[0])} `.startsWith(w + " "))) sure.add(fold(parts.slice(1).join(" ")));
+    const any = new Set(sure);
+    if (parts.length > 1 && parts[0].split(TOGETHER).some(name => who.some(w => fold(name) === w || alike(fold(name), w)))) any.add(fold(parts.slice(1).join(" ")));
+    if (parts.length > 1 && who.some(w => alike(fold(parts.at(-1)), w))) any.add(fold(parts.slice(0, -1).join(" ")));
+    any.forEach(name => who.forEach(w => { if (name.endsWith(" " + w)) any.add(name.slice(0, -w.length - 1).replace(/ by$/, "")); }));
+    [sure, any].forEach(names => names.delete(""));
+    return { sure, any };
+  };
+  const EXACT = 2, CLOSE = 1, TIGHT = 3, GAP = 12, LOOSE = 45;
+  const IMITATOR = /(?<![a-z])covers?(?![a-z])|karaoke|tribute|кавер|караоке/i;
+  const TOGETHER = /\s*(?:,|&|\+|\s(?:x|and|и|vs\.?|feat\.?|ft\.?)\s)\s*/i;
+  const common = (a, b) => [...a].some(name => b.has(name));
+  const slug = link => (link || "").split(/[?#]/)[0].split("/").at(-1);
+  const original = title => sameTake(title, "");
+  const titleMatch = (x, t) => {
+    if (!sameTake(x.title, t.title) || original(t.title) && !original(slug(x.link))) return 0;
+    const who = performers(t.artist);
+    const wanted = titlesOf(t.title, who).sure;
+    const { sure, any } = titlesOf(x.title, who);
+    return common(sure, wanted) ? EXACT : common(any, wanted) ? CLOSE : 0;
+  };
+  const sameTitle = (x, t) => titleMatch(x, t) > 0;
+  const page = link => (link || "").split("/")[3] || "";
+  const uploadedBy = (x, who) => who.some(w => fold(x.artist) === w || alike(fold(x.artist), w));
+  const sungBy = (x, t) => {
+    const who = performers(lead(t.artist));
+    return isBy(x.artist, who) || isBy(x.title, who) || isBy(cut(x.title)[0], who);
+  };
+  const songMatch = (x, t, own = false) => {
+    if (!x.engine || x.preview) return 0;
+    const seconds = t.full || (t.duration > 31 ? t.duration : 0);
+    const off = seconds && x.duration ? Math.abs(x.duration - seconds) : 0;
+    if (off >= GAP && (x.duration < seconds || off >= Math.min(LOOSE, seconds / 4) || !original(t.title))) return 0;
+    if (!own && !sungBy(x, t)) return 0;
+    const official = own || uploadedBy(x, performers(lead(t.artist)));
+    if (!official && IMITATOR.test(`${x.artist} ${page(x.link)}`)) return 0;
+    const match = titleMatch(x, t);
+    if (!match || off >= GAP) return match && CLOSE;
+    return official ? EXACT : off > TIGHT ? CLOSE : match;
+  };
+  const askFor = t => `${lead(t.artist)} ${bareTitle(t.title)}`.trim().slice(0, 200);
 
   const queue = [];
   let busy = false;
@@ -217,5 +277,5 @@ Crystal.artists = (() => {
     });
   };
 
-  return { norm, latin, lead, links, directory, finder, wider };
+  return { norm, latin, lead, links, directory, finder, wider, fold, songMatch, EXACT, sameTitle, sungBy, askFor, bareTitle };
 })();

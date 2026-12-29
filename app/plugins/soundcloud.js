@@ -109,7 +109,7 @@ Crystal.plugin({
     };
     api.onDispose(() => { delete Crystal.services.soundcloud; });
 
-    const { norm, latin, lead, links, directory, finder, wider } = Crystal.artists;
+    const { norm, latin, lead, links, directory, finder, wider, fold, askFor, bareTitle, songMatch, EXACT } = Crystal.artists;
     const MONTH = 30 * 24 * 60 * 60 * 1000;
     const profiles = api.storage.get("profiles", {});
     const catalogs = new Map();
@@ -169,15 +169,16 @@ Crystal.plugin({
     };
 
     const CLOSE = 3;
-    const sameSong = (list, title, artist, seconds, gap = 12) => {
-      const want = api.lib.songNames(title, artist);
-      const who = norm(lead(artist));
-      const same = list.filter(x => x.engine && !x.preview && (!seconds || Math.abs(x.duration - seconds) < gap) && api.lib.sameTake(x.title, title) && api.lib.songNames(x.title, artist).some(n => want.includes(n)));
+    const pickSong = (list, t, own) => {
+      const seconds = t.full || (t.duration > 31 ? t.duration : 0);
+      const who = fold(lead(t.artist));
       const guests = text => norm(text.match(/\b(?:feat|ft)\.?\s+([^)\]]+)/i)?.[1] || "");
-      const known = ` ${norm(`${title} ${artist}`)} `;
+      const known = ` ${norm(`${t.title} ${t.artist}`)} `;
       const stranger = x => { const [first] = guests(x.title).split(" "); return !!first && !known.includes(` ${first} `); };
-      const rate = x => (norm(x.artist) === who ? 0 : 100) + (seconds ? Math.floor(Math.abs(x.duration - seconds) / CLOSE) : 0) + (stranger(x) ? 4 : 0);
-      return same.reduce((best, x) => (best && rate(best) <= rate(x) ? best : x), null);
+      const rate = (x, match) => (match === EXACT ? 0 : 1000) + (fold(x.artist) === who ? 0 : 100) + (seconds ? Math.floor(Math.abs(x.duration - seconds) / CLOSE) : 0) + (stranger(x) ? 4 : 0) - Math.log10((x.plays || 0) + 1) / 2;
+      const fits = list.map(x => ({ x, match: songMatch(x, t, own) })).filter(f => f.match);
+      const best = fits.reduce((a, b) => (a && rate(a.x, a.match) <= rate(b.x, b.match) ? a : b), null);
+      return best && { engine: "soundcloud", ref: best.x.ref, link: best.x.link, duration: best.x.duration, src: null, provider: "soundcloud", ...(best.match === EXACT ? {} : { close: true }) };
     };
 
     const slugOf = title => latin(title.replace(/\s*[([].*$/, "")).replace(/ /g, "-");
@@ -337,20 +338,31 @@ Crystal.plugin({
 
     const COPIES = 200;
     const copies = new Map();
-    const copiesOf = t => {
-      const artist = lead(t.artist);
-      const who = norm(artist);
-      const q = `${artist} ${t.title}`.slice(0, 200);
+    const copiesOf = q => {
       if (!copies.has(q)) {
         if (copies.size >= COPIES) copies.delete(copies.keys().next().value);
         const job = askServer({ q }).then(found => {
           if (!found) throw new Error("поиск не отвечает");
-          return found.list.filter(x => x.ref && !x.preview && ` ${norm(x.artist)} ${norm(x.title)} `.includes(` ${who} `)).sort((a, b) => (norm(b.artist) === who) - (norm(a.artist) === who));
+          return found.list.filter(x => x.ref && !x.preview);
         });
         copies.set(q, job);
         job.catch(() => copies.delete(q));
       }
       return copies.get(q);
+    };
+    const RUSSIAN = /[а-яіїєґ]/i;
+    const asksFor = t => {
+      const title = bareTitle(t.title);
+      return RUSSIAN.test(title) && !RUSSIAN.test(t.artist) ? [askFor(t), title.slice(0, 200)] : [askFor(t)];
+    };
+    const copyOf = async t => {
+      let spare = null;
+      for (const q of asksFor(t)) {
+        const hit = pickSong(await copiesOf(q), t);
+        if (hit && !hit.close) return hit;
+        spare ||= hit;
+      }
+      return spare;
     };
 
     Crystal.services.soundcloud.like = async ref => {
@@ -360,8 +372,7 @@ Crystal.plugin({
     };
 
     Crystal.services.soundcloud.twin = async t => {
-      const near = await copiesOf(t);
-      const hit = sameSong(near, t.title, t.artist, t.duration) || sameSong(near, t.title, t.artist, t.duration, 45);
+      const hit = await copyOf(t);
       return hit && { engine: "soundcloud", ref: hit.ref, link: hit.link, src: null, provider: "soundcloud" };
     };
 
@@ -369,10 +380,7 @@ Crystal.plugin({
       id: "soundcloud-all",
       order: 1,
       onPlay: true,
-      async find(t) {
-        const hit = sameSong(await copiesOf(t), t.title, t.artist, t.full || (t.duration > 31 ? t.duration : 0));
-        return hit && { engine: "soundcloud", ref: hit.ref, link: hit.link, duration: hit.duration, src: null, provider: "soundcloud" };
-      }
+      find: t => copyOf(t)
     });
 
     api.addUpgrader({
@@ -380,16 +388,15 @@ Crystal.plugin({
       order: 3,
       async find(t) {
         if (!t.artist || t.source === "soundcloud") return null;
-        const seconds = t.full || (t.duration > 31 ? t.duration : 0);
         const urls = await profilesOf(lead(t.artist));
         const hit = await new Promise(done => {
-          const check = list => { const x = sameSong(list, t.title, t.artist, seconds); if (x) done(x); };
-          Promise.allSettled(urls.map(url => catalogOf(url, check).then(check))).then(() => done(null));
+          let spare = null;
+          const check = list => { const x = pickSong(list, t, true); if (x?.close) spare = x; else if (x) done(x); };
+          Promise.allSettled(urls.map(url => catalogOf(url, check).then(check))).then(() => done(spare));
         });
-        return hit && { engine: "soundcloud", ref: hit.ref, link: hit.link, duration: hit.duration, src: null, provider: "soundcloud" };
+        return hit;
       }
     });
-
 
     const START = 9000;
     let pendingPlay = null;

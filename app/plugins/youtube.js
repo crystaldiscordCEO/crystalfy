@@ -453,12 +453,12 @@ Crystal.plugin({
       order: 5,
       async find(t) {
         if (!t.artist || !t.title || t.source === "youtube") return null;
-        const want = api.lib.songNames(t.title, t.artist);
-        const fits = x => !t.badRefs?.includes(x.ref) && api.lib.sameTake(x.title, t.title) && api.lib.songNames(x.title, t.artist).some(n => want.includes(n));
+        const { sameTitle, sungBy } = Crystal.artists;
         const list = [...new Set([lead(t.artist), ...t.artist.split(/,\s|\s&\s/)])].slice(0, 3);
         const take = hit => hit && { engine: "youtube", ref: hit.ref, link: hit.link, duration: t.full || t.duration, src: null, provider: "youtube" };
         for (const artist of list) {
           for (const id of await cataloged(artist)) {
+            const fits = x => !t.badRefs?.includes(x.ref) && sameTitle(x, t) && (!id.startsWith("@") || sungBy(x, t));
             const hit = (await catalog(id, { until: fits })).find(fits);
             if (hit) return take(hit);
           }
@@ -484,8 +484,8 @@ Crystal.plugin({
       async find(t) {
         if (!t.artist || !t.title || t.source === "youtube") return null;
         const artist = t.artist.split(/,\s|\s&\s|\sfeat/i)[0];
-        const want = api.lib.songNames(t.title, t.artist);
-        const hits = (await wikidata(artist, want[0] || t.title)).filter(x => !t.badRefs?.includes(x.video) && x.names.some(n => api.lib.sameTake(n, t.title) && api.lib.songNames(n, t.artist).some(y => want.includes(y))));
+        const { sameTitle, bareTitle } = Crystal.artists;
+        const hits = (await wikidata(artist, bareTitle(t.title))).filter(x => !t.badRefs?.includes(x.video) && x.names.some(title => sameTitle({ title }, t)));
         const alive = await Promise.all(hits.slice(0, 4).map(x => api.lib.netFetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${x.video}`)}`).then(r => r.ok, () => false)));
         const hit = hits.find((x, i) => alive[i]);
         return hit ? { engine: "youtube", ref: hit.video, link: `https://www.youtube.com/watch?v=${hit.video}`, duration: t.full || t.duration, src: null, provider: "youtube" } : null;
