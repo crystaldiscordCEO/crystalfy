@@ -59,6 +59,48 @@ test("length separates versions, and a slightly longer upload is only a close ta
   assert.ok(!sameSong(sound("fan", "The Weeknd - Save Your Tears (Remix)", 157), song("The Weeknd", "Save Your Tears (Remix)", 191)));
 });
 
+const retries = () => {
+  const loads = [];
+  const box = vm.createContext({ loads, media: {}, saveRemoteLibrary() {}, events: { emit() {} }, load: () => loads.push(1) });
+  vm.runInContext(`${section("const RETRY_AFTER", "const matching")}\n${section("const failedMatchers", "const matchers")}\n${section("const REFUSALS", "let sweeping")}\nthis.again = retryElsewhere; this.resting = failedProviders;`, box);
+  const t = { id: "dz_1", title: "Without Me", source: "deezer", provider: "deezer", link: "deezer" };
+  const plays = (matchedBy, ref) => Object.assign(t, { matchedBy, ref, engine: "youtube", provider: "youtube", upgradedFrom: "deezer", needsMatch: false });
+  return { t, plays, loads, again: kind => box.again(t, kind), resting: () => [...box.resting(t)] };
+};
+
+test("a refused video gives way to another video of the same song, and three refusals rest the source", () => {
+  const r = retries();
+  r.plays("youtube-channel", "one");
+  assert.ok(r.again("playback"));
+  assert.deepEqual([...r.t.badRefs], ["one"]);
+  assert.deepEqual(r.resting(), []);
+  r.plays("youtube-channel", "two");
+  assert.ok(r.again("playback"));
+  r.plays("youtube-channel", "three");
+  assert.ok(r.again("playback"));
+  assert.deepEqual(r.resting(), ["youtube-channel"]);
+  assert.equal(r.loads.length, 3);
+  assert.doesNotMatch(line("SAVE_FIELDS"), /badRefs/);
+});
+
+test("a source that did not answer in time rests, but its song is not marked as refused", () => {
+  const r = retries();
+  r.plays("soundcloud-all", "101");
+  assert.ok(r.again("timeout"));
+  assert.equal(r.t.badRefs, undefined);
+  assert.deepEqual(r.resting(), ["soundcloud-all"]);
+});
+
+test("a cut that is only a little shorter is still taken when nothing better is found", () => {
+  const day = song("Markul", "Тренировочный День", 194);
+  const cut = sound("Markul", "Тренировочный день (feat. КУОК)", 180);
+  assert.ok(sameSong(cut, day));
+  assert.ok(!exact(cut, day));
+  assert.ok(sameSong(sound("VSRAP", "SALUKI & 104 & J.ROUH - XXX", 228), song("SALUKI", "XXX", 242)));
+  assert.ok(!sameSong(sound("Markul", "Тренировочный день", 172), day));
+  assert.ok(!sameSong(sound("IOUG", "MARKUL feat. КУОК - Тренировочный День (IOUG remix)", 182), day));
+});
+
 test("a fan upload signed backwards is a close take, the artist's own one is exact", () => {
   const thunder = song("Imagine Dragons", "Thunder", 187);
   assert.ok(exact(sound("fan", "Imagine Dragons - Thunder", 187), thunder));

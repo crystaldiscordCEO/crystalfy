@@ -147,6 +147,7 @@ const registry = {
   lyricsFinder: null,
   upgraders: [],
   search: new Map(),
+  quiet: new Map(),
   pages: new Map(),
   tabs: new Map(),
   commands: new Set(),
@@ -278,7 +279,7 @@ const byId = id => {
   return shelf.tracks.get(id) || remote.get(id) || null;
 };
 
-const SAVE_FIELDS = ["id", "title", "artist", "album", "art", "duration", "src", "engine", "ref", "source", "link", "preview", "genre", "provider", "needsMatch", "full", "home", "tried", "badRefs", "matchedBy", "upgradedFrom"];
+const SAVE_FIELDS = ["id", "title", "artist", "album", "art", "duration", "src", "engine", "ref", "source", "link", "preview", "genre", "provider", "needsMatch", "full", "home", "tried", "matchedBy", "upgradedFrom"];
 const transientStream = src => {
   if (!src || !/^https?:/.test(src)) return false;
   try {
@@ -690,11 +691,21 @@ function matchTrack(t, costly = false) {
   return job;
 }
 
-function retryElsewhere(t) {
+const REFUSALS = 3;
+const refusals = new WeakMap();
+function retryElsewhere(t, kind) {
   if (!t.matchedBy) return false;
   const ids = failedProviders(t);
   if (ids.has(t.matchedBy) || ids.size >= 6) return false;
-  ids.add(t.matchedBy);
+  const refused = refusals.get(t) || {};
+  const times = refused[t.matchedBy] = (refused[t.matchedBy] || 0) + 1;
+  refusals.set(t, refused);
+  const another = kind === "playback" && !!t.engine && !!t.ref;
+  if (another) t.badRefs = [...new Set([...t.badRefs || [], t.ref])].slice(-12);
+  if (!another || times >= REFUSALS) {
+    ids.add(t.matchedBy);
+    delete refused[t.matchedBy];
+  }
   failedMatchers.set(t, { at: Date.now(), ids });
   media.engine?.stop();
   Object.assign(t, { engine: null, ref: null, src: null, needsMatch: true, preview: false, tried: null, matchedBy: null, link: t.home || t.link, provider: t.upgradedFrom });
@@ -750,7 +761,7 @@ function refreshBadges(t) {
 
 const wait = ms => new Promise(done => setTimeout(done, ms));
 const playing = () => (state.via ? { ...current(), ...state.via } : current());
-const outside = () => { const id = playing()?.engine; return id ? registry.search.get(id)?.name || id : ""; };
+const outside = () => { const id = playing()?.engine; return id ? placeOf(id)?.name || id : ""; };
 const deaf = () => { const engine = engines.get(playing()?.engine); return !!engine && (engine.deaf ?? true); };
 
 let loadToken = 0;
@@ -793,7 +804,7 @@ function reportFailure(token, e, stage = "playback") {
   stopPlaybackWatch();
   playbackDiagnostic(stage, playing()?.provider || t.provider || t.source, e, playbackStarted);
   const gone = noNetwork(token, faultKind(e), media.currentTime || goal);
-  if (!gone && faultKind(e) !== "access" && (leaveVia(t) || retryElsewhere(t))) return;
+  if (!gone && faultKind(e) !== "access" && (leaveVia(t) || retryElsewhere(t, faultKind(e)))) return;
   try { media.pause(); } catch {}
   write("#npArtist", t.artist);
   setPlayIcon();
@@ -1482,12 +1493,13 @@ function openPanel() {
 
 const lists = {};
 
-const albumOf = t => badge(t) && t.album === registry.search.get(t.provider)?.name ? "" : t.album;
+const placeOf = id => registry.search.get(id) || registry.quiet.get(id);
+const albumOf = t => badge(t) && t.album === placeOf(t.provider)?.name ? "" : t.album;
 
 const albumCell = t => `${badge(t)}<bdi translate="no">${esc(albumOf(t))}</bdi>`;
 
 function badge(t) {
-  const p = t.provider && registry.search.get(t.provider);
+  const p = t.provider && placeOf(t.provider);
   if (!p) return "";
   return `<span class="src-badge" style="--b:${p.color || "var(--muted)"}">${esc(p.short || p.name)}${t.preview && (t.tried || !matchers(t, true).length) ? " · 30с" : ""}</span>`;
 }
