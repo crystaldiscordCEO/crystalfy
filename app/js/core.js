@@ -189,6 +189,7 @@ function softPaint(canvas, css) {
     const g = canvas.getContext("2d");
     g.imageSmoothingQuality = "high";
     g.drawImage(tiny, 0, 0, 64, 64);
+    canvas.style.background = "none";
   };
   img.src = CRYSTALFY_ART(art, "row");
 }
