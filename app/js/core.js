@@ -2431,7 +2431,8 @@ function bindCore() {
   wave.onpointermove = e => {
     if (scrub !== null) hold(e);
     if (!media.duration) { delete wave.dataset.time; return; }
-    const share = Math.max(0, Math.min(1, e.offsetX / wave.clientWidth));
+    const r = wave.getBoundingClientRect();
+    const share = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
     wave.style.setProperty("--at", `${(share * 100).toFixed(2)}%`);
     wave.dataset.time = fmt(share * media.duration);
   };
