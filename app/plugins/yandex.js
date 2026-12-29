@@ -82,7 +82,30 @@ Crystal.plugin({
     });
     const toTracks = list => (list || []).filter(t => t?.id && t.title).map(toTrack);
 
-    const find = async (q, n = 0) => toTracks((await ask(`search?type=track&page=${n}&nocorrect=false&text=${encodeURIComponent(q)}`, { timeoutMs: QUICK }))?.tracks?.results);
+    const DOORS = [
+      async (q, n) => toTracks((await ask(`search/instant/mixed?type=track&page=${n}&pageSize=36&nocorrect=false&withBestResults=false&text=${encodeURIComponent(q)}`, { timeoutMs: QUICK }))?.results?.map(x => x.track)),
+      async (q, n) => toTracks((await ask(`search?type=track&page=${n}&nocorrect=false&text=${encodeURIComponent(q)}`, { timeoutMs: QUICK }))?.tracks?.results)
+    ];
+    const doors = new Map();
+    const find = async q => {
+      doors.delete(q);
+      let fault = null;
+      for (const door of DOORS) {
+        try {
+          const list = await door(q, 0);
+          if (list.length) {
+            doors.set(q, door);
+            return list;
+          }
+          fault = null;
+        } catch (e) {
+          fault = e;
+          if (e.kind || e.status === 451) break;
+        }
+      }
+      if (fault) throw fault;
+      return [];
+    };
     const similar = async id => toTracks((await ask(`tracks/${id}/similar`, { timeoutMs: QUICK }))?.similarTracks);
     const byIds = async (ids, onPart = () => {}) => {
       const found = [];
@@ -173,13 +196,13 @@ Crystal.plugin({
       .cf-yandex-search-link { display: inline-flex !important; margin: 10px 0 12px; align-items: center; gap: 8px; }
     `);
 
-    const NOTES = {
-      closed: "Яндекс Музыка не отвечает из твоей страны, поэтому здесь общий каталог релизов из Deezer",
-      silent: "Яндекс Музыка сейчас не отвечает, поэтому здесь общий каталог релизов из Deezer"
-    };
+    const excuse = e => e.status === 451
+      ? "Яндекс Музыка не отвечает из твоей страны, поэтому здесь общий каталог релизов из Deezer"
+      : `Яндекс Музыка сейчас не отвечает (${e.status || e.kind || e.name}), поэтому здесь общий каталог релизов из Deezer`;
     const KINDS = { track: "Трек Яндекс Музыки", album: "Альбом Яндекс Музыки", playlist: "Плейлист Яндекс Музыки" };
-    const replaced = new Set();
-    let reason = "";
+    const REST = 10 * 60 * 1000;
+    let refusal = null;
+    let refused = 0;
     const deezer = () => Crystal.registry.search.get("deezer");
     const linkRow = link => ({ id: "ya_link_" + encodeURIComponent(link.url), title: KINDS[link.kind], artist: "Официальный плеер", link: link.url, source: "yandex", provider: "yandex", ref: link.trackId || link.albumId || "", needsMatch: false });
     const fromLink = async link => {
@@ -199,8 +222,8 @@ Crystal.plugin({
       priority: 1.7,
       trust: 2,
       mixed: true,
-      solo: true,
-      note: items => items.some(t => String(t.id).startsWith("dz_")) ? NOTES[reason] || NOTES.silent : "",
+      get solo() { return !!refusal && Date.now() - refused < REST; },
+      note: items => refusal && items.some(t => String(t.id).startsWith("dz_")) ? excuse(refusal) : "",
       outside: q => parse(q)?.url || `https://music.yandex.ru/search?text=${encodeURIComponent(String(q).slice(0, 200))}&type=tracks`,
       async more(t) {
         const id = /^ya_(\d+)$/.exec(t.id)?.[1];
@@ -209,7 +232,7 @@ Crystal.plugin({
       },
       pages: q => parse(q) ? 0 : 6,
       async page(q, n) {
-        const list = replaced.has(q) ? await deezer()?.page(q, n) : await find(q, n);
+        const list = await doors.get(q)?.(q, n);
         return list?.length ? list : null;
       },
       async search(q) {
@@ -218,12 +241,13 @@ Crystal.plugin({
         if (/^https?:/i.test(q)) return [];
         try {
           const list = await find(q);
-          replaced.delete(q);
+          refusal = null;
           return list;
         } catch (e) {
           console.warn("[yandex]", e.message);
-          reason = e.status === 451 ? "closed" : "silent";
-          replaced.add(q);
+          refusal = e;
+          refused = Date.now();
+          doors.set(q, async (text, n) => deezer()?.page(text, n));
           return api.lib.searchIn("deezer", q);
         }
       }

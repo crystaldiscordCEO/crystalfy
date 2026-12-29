@@ -1911,8 +1911,10 @@ const textOf = t => {
   return known;
 };
 
+const waits = t => !!(t.preview || t.needsMatch);
+
 function mergeResults(picked) {
-  if (picked !== "all") return [...online.results.get(picked)?.items || []].sort((a, b) => !!(a.preview || a.needsMatch) - !!(b.preview || b.needsMatch));
+  if (picked !== "all") return [...online.results.get(picked)?.items || []].sort((a, b) => waits(a) - waits(b));
   const words = [...new Set(plain(aliasOf(online.q)?.full || online.q).split(" ").filter(Boolean))];
   const plainQuery = !VERSION.test(online.q);
   const scored = [...online.results].flatMap(([id, r]) => {
@@ -1925,14 +1927,14 @@ function mergeResults(picked) {
       const own = ` ${words.join(" ")} `.includes(` ${artist} `) ? 2 : 0;
       const near = artist.split(" ").some(w => words.includes(w)) ? 1.2 : 0;
       const altered = plainQuery && version ? 1.2 : 0;
-      return { t, key, score: hit * 4 + own + near - altered + (p?.trust || 0) + (t.preview ? 0 : 1) - (t.loose ? 1.5 : 0) - Math.min(rest, 5) * 0.25 - Math.min(i, 30) * 0.05 + Math.min((t.rank || 0) / 1e6, 1) * 1.5, seen: new Set([id]) };
+      return { t, key, score: hit * 4 + own + near - altered + (p?.trust || 0) + (waits(t) ? 0 : 1) - (t.loose ? 1.5 : 0) - Math.min(rest, 5) * 0.25 - Math.min(i, 30) * 0.05 + Math.min((t.rank || 0) / 1e6, 1) * 1.5, seen: new Set([id]) };
     });
   });
   const best = new Map();
   scored.forEach(x => {
     const old = best.get(x.key);
     if (!old) { best.set(x.key, x); return; }
-    const lead = old.t.preview && !x.t.preview ? x : !old.t.preview && x.t.preview ? old : x.score > old.score ? x : old;
+    const lead = waits(old.t) && !waits(x.t) ? x : !waits(old.t) && waits(x.t) ? old : x.score > old.score ? x : old;
     const other = lead === x ? old : x;
     if (!lead.t.duration) lead.t.duration = other.t.full || other.t.duration;
     const seen = new Set([...old.seen, ...x.seen]);

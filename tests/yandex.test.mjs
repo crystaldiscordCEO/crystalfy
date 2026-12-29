@@ -39,9 +39,9 @@ const world = answers => {
 };
 
 test("songs from Yandex come as a list and look for the full version elsewhere", async () => {
-  const w = world(() => ({ tracks: { results: [song("1"), song("2", { version: "Remix" }), { id: "3" }] } }));
+  const w = world(() => ({ results: [{ type: "track", track: song("1") }, { type: "track", track: song("2", { version: "Remix" }) }, { type: "wave", wave: {} }] }));
   const list = plain(await w.provider.search("луна & солнце"));
-  assert.deepEqual(w.asked, ["search?type=track&page=0&nocorrect=false&text=луна & солнце"]);
+  assert.deepEqual(w.asked, ["search/instant/mixed?type=track&page=0&pageSize=36&nocorrect=false&withBestResults=false&text=луна & солнце"]);
   assert.deepEqual(list.map(t => t.title), ["Песня 1", "Песня 2 (Remix)"]);
   assert.deepEqual(list[0], {
     id: "ya_1", title: "Песня 1", artist: "Луна, Гость", album: "Альбом", art: "https://avatars.yandex.net/get-music-content/1/1/400x400",
@@ -51,7 +51,8 @@ test("songs from Yandex come as a list and look for the full version elsewhere",
 });
 
 test("the list goes on page by page and stops at an empty page", async () => {
-  const w = world(path => ({ tracks: { results: path.includes("page=1&") ? [song("4")] : [] } }));
+  const w = world(path => ({ results: path.includes("page=2&") ? [] : [{ track: song(path.includes("page=1&") ? "4" : "3") }] }));
+  assert.equal((await w.provider.search("луна"))[0].id, "ya_3");
   assert.equal(w.provider.pages("луна"), 6);
   assert.equal((await w.provider.page("луна", 1))[0].id, "ya_4");
   assert.equal(await w.provider.page("луна", 2), null);
@@ -66,15 +67,42 @@ test("a country without Yandex gets the catalog of Deezer and an honest note", a
   assert.equal(w.asked.length, 1);
 });
 
+test("when one search of Yandex refuses or is empty, the other one answers, pages included", async () => {
+  for (const first of [403, { results: [] }]) {
+    const w = world(path => path.startsWith("search/instant") ? first : { tracks: { results: [song(path.includes("page=1&") ? "7" : "6")] } });
+    assert.equal((await w.provider.search("луна"))[0].id, "ya_6");
+    assert.equal((await w.provider.page("луна", 1))[0].id, "ya_7");
+    assert.equal(w.asked.length, 3);
+  }
+});
+
+test("a closed country that answers with an empty list is still recognised", async () => {
+  const w = world(path => path.startsWith("search/instant") ? { results: [] } : 451);
+  assert.match(w.provider.note(await w.provider.search("луна")), /из твоей страны/);
+});
+
+test("nothing found is nothing, without songs from another catalog", async () => {
+  const w = world(() => ({ results: [] }));
+  assert.equal((await w.provider.search("ъъъ")).length, 0);
+  assert.equal(await w.provider.page("ъъъ", 1), null);
+});
+
+test("a refusal names its code", async () => {
+  const w = world(() => 403);
+  assert.match(w.provider.note(await w.provider.search("луна")), /сейчас не отвечает \(403\).*Deezer/);
+  assert.equal(w.asked.length, 2);
+});
+
 test("a silent Yandex is not called a closed one", async () => {
-  const w = world(() => new Error("Сервис не отвечает, проверь интернет"));
+  const w = world(() => Object.assign(new Error("Сервис не отвечает, проверь интернет"), { kind: "timeout" }));
   const list = await w.provider.search("луна");
-  assert.match(w.provider.note(list), /сейчас не отвечает.*Deezer/);
+  assert.match(w.provider.note(list), /сейчас не отвечает \(timeout\).*Deezer/);
+  assert.equal(w.asked.length, 1);
 });
 
 test("the next search asks Yandex again", async () => {
   let open = false;
-  const w = world(() => open ? { tracks: { results: [song("1")] } } : 451);
+  const w = world(() => open ? { results: [{ track: song("1") }] } : 451);
   await w.provider.search("луна");
   open = true;
   assert.equal((await w.provider.search("луна"))[0].id, "ya_1");
@@ -138,4 +166,35 @@ test("a wrong link asks nobody", async () => {
 test("a private playlist says how to open it", async () => {
   const w = world(() => 403);
   await assert.rejects(w.yandex.collection(w.parse(LIKED)), e => e.status === 403 && /включи доступ по ссылке/.test(e.message));
+});
+
+test("Yandex takes part in the search everywhere until it refuses", async () => {
+  let open = true;
+  const w = world(() => open ? { results: [{ track: song("1") }] } : 451);
+  await w.provider.search("луна");
+  assert.equal(w.provider.solo, false);
+  open = false;
+  await w.provider.search("солнце");
+  assert.equal(w.provider.solo, true);
+  open = true;
+  await w.provider.search("звезда");
+  assert.equal(w.provider.solo, false);
+});
+
+test("in the search everywhere a song that plays at once stands for the same song from Yandex", () => {
+  const core = read("app/js/core.js");
+  const from = core.indexOf("const waits =");
+  const items = {
+    yandex: [{ id: "ya_1", title: "Песня", artist: "Луна", needsMatch: true, duration: 180 }, { id: "ya_2", title: "Другая", artist: "Луна", needsMatch: true }],
+    soundcloud: [{ id: "sc_1", title: "Песня", artist: "Луна" }]
+  };
+  const box = vm.createContext({
+    online: { q: "луна", results: new Map(Object.entries(items).map(([id, list]) => [id, { items: list }])) },
+    registry: { search: new Map([["yandex", { trust: 2 }], ["soundcloud", { trust: 0 }]]) },
+    plain: x => x.toLowerCase(), aliasOf: () => null, VERSION: /remix/i,
+    textOf: t => ({ artist: t.artist.toLowerCase(), title: t.title.toLowerCase(), key: t.title, altered: false })
+  });
+  vm.runInContext(core.slice(from, core.indexOf("function renderOnline", from)) + "\nthis.list = mergeResults('all');", box);
+  assert.deepEqual(plain(box.list.map(t => t.id)).sort(), ["sc_1", "ya_2"]);
+  assert.equal(box.list.find(t => t.id === "sc_1").duration, 180);
 });
