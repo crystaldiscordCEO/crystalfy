@@ -1,12 +1,12 @@
-name: windows
+name: midnight
 on:
   workflow_dispatch:
   push:
-    branches: [windows-build]
+    branches: [midnight-check]
 permissions:
   contents: write
 concurrency:
-  group: windows-${{ github.ref }}
+  group: midnight-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -44,7 +44,7 @@ jobs:
       - shell: bash
         run: |
           mkdir -p shots
-          timeout 420 node tests/windows/island.mjs player/crystalfy.exe shots 2>&1 | tee shots/island.txt || true
+          timeout 420 node tests/windows/midnight.mjs player/crystalfy.exe shots 2>&1 | tee shots/midnight.txt || true
       - shell: bash
         env:
           TOKEN: ${{ github.token }}
@@ -55,4 +55,4 @@ jobs:
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add -A
           git commit -qm "Crystalfy on Windows, check $GITHUB_RUN_NUMBER of $GITHUB_SHA"
-          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/windows-files
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/midnight-files
