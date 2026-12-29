@@ -5,6 +5,8 @@ import vm from "node:vm";
 
 const read = path => fs.readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const FILE = JSON.parse(read("home.json"));
+const { ref, title, artist, duration } = FILE.song;
+const time = `${Math.floor(duration / 60)}:${String(Math.floor(duration % 60)).padStart(2, "0")}`;
 const later = () => new Promise(done => setTimeout(done, 5));
 
 const world = async ({ kept = null, file = FILE, away = false } = {}) => {
@@ -48,18 +50,16 @@ test("the file in the repository puts the song on the home page", async () => {
   const w = await world();
   assert.match(w.asked[0], /^https:\/\/raw\.githubusercontent\.com\/crystaldiscordCEO\/crystalfy\/main\/home\.json$/);
   assert.equal(w.card.hidden, false);
-  assert.match(w.card.innerHTML, /night, blooming wax/);
-  assert.match(w.card.innerHTML, /rspls/);
-  assert.match(w.card.innerHTML, /1:02/);
+  [title, artist, time].forEach(text => assert.ok(w.card.innerHTML.includes(text), text));
 });
 
 test("a press plays the song, the next one pauses it", async () => {
   const w = await world();
   w.press();
-  assert.equal(w.played[0].id, "sc_2440771029");
+  assert.equal(w.played[0].id, `sc_${ref}`);
   assert.equal(w.played[0].engine, "soundcloud");
-  assert.equal(w.played[0].ref, "2440771029");
-  Object.assign(w.state, { current: { id: "sc_2440771029" }, paused: false });
+  assert.equal(w.played[0].ref, ref);
+  Object.assign(w.state, { current: { id: `sc_${ref}` }, paused: false });
   w.on.play();
   assert.equal(w.card.classes.has("on"), true);
   w.press();
@@ -69,7 +69,7 @@ test("a press plays the song, the next one pauses it", async () => {
 test("without internet the last song stays", async () => {
   const w = await world({ kept: FILE, away: true });
   assert.equal(w.card.hidden, false);
-  assert.match(w.card.innerHTML, /night, blooming wax/);
+  assert.ok(w.card.innerHTML.includes(title));
 });
 
 test("nothing is shown until there is a song", async () => {
