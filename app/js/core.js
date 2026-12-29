@@ -1171,32 +1171,34 @@ function drawWave(force = true) {
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   const g = c.getContext("2d");
   const dur = media.duration || current()?.duration || 0;
-  const thick = (2 + line.grow * 1.5) * dpr;
-  const knob = (4 + line.grow * 2.5 + line.head * 1.5) * dpr;
-  const x = (dur ? Math.min(1, (scrub ?? exactTime()) / dur) : 0) * w;
+  const thick = (3 + line.grow * 1.5) * dpr;
+  const knob = (5.5 + line.grow * 1.5 + line.head * 2) * dpr;
+  const from = thick / 2;
+  const start = knob + dpr;
+  const x = start + (dur ? Math.min(1, (scrub ?? exactTime()) / dur) : 0) * (w - start * 2);
   const mid = h / 2;
   g.clearRect(0, 0, w, h);
-  g.lineJoin = "round";
+  g.lineCap = g.lineJoin = "round";
   g.lineWidth = thick;
   g.strokeStyle = colors.idle;
   g.beginPath();
   g.moveTo(x, mid);
-  g.lineTo(w, mid);
+  g.lineTo(w - from, mid);
   g.stroke();
-  if (!dur) return;
   g.strokeStyle = colors.accent;
   g.beginPath();
-  g.moveTo(0, mid);
+  g.moveTo(from, mid);
   if (line.tall) {
     const room = (h - thick) / 2 - dpr;
     const step = 3 * dpr;
-    for (let px = Math.max(step, x - TAIL * dpr); px < x; px += step) {
+    for (let px = from + step; px < x; px += step) {
       const back = (x - px) / dpr;
       const slot = back / 1.7;
       const i = Math.floor(slot);
       const older = i + 1 < PAST ? line.past[(line.at - i - 1 + PAST) % PAST] : 0;
       const loud = i < PAST ? line.past[(line.at - i + PAST) % PAST] * (1 - slot + i) + older * (slot - i) : 0;
-      const tall = loud * 1.15 * (1 - back / TAIL) * Math.min(1, back / 26) * Math.min(1, px / (30 * dpr)) * line.tall * room;
+      const edge = Math.min(1, back / 26) * Math.min(1, (px - from) / (30 * dpr));
+      const tall = (0.1 + loud * 1.15 * Math.max(0.25, 1 - back / TAIL)) * edge * line.tall * room;
       g.lineTo(px, mid + Math.sin(back / 9.5 - line.phase) * tall);
     }
   }
@@ -1204,7 +1206,7 @@ function drawWave(force = true) {
   g.stroke();
   g.fillStyle = colors.accent;
   g.beginPath();
-  g.arc(Math.max(knob, Math.min(w - knob, x)), mid, knob, 0, Math.PI * 2);
+  g.arc(x, mid, knob, 0, Math.PI * 2);
   g.fill();
 }
 
@@ -2429,7 +2431,7 @@ function bindCore() {
   wave.onpointermove = e => {
     if (scrub !== null) hold(e);
     if (!media.duration) { delete wave.dataset.time; return; }
-    const share = Math.max(0, Math.min(1, e.clientX / wave.clientWidth));
+    const share = Math.max(0, Math.min(1, e.offsetX / wave.clientWidth));
     wave.style.setProperty("--at", `${(share * 100).toFixed(2)}%`);
     wave.dataset.time = fmt(share * media.duration);
   };

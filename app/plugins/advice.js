@@ -19,9 +19,9 @@ Crystal.plugin({
     let asked = 0;
 
     api.ui.css(`
-      .advices { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+      .advices { display: flex; flex-wrap: wrap; gap: 8px; }
       .advices[hidden] { display: none; }
-      .advice { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr) 40px; flex: 1.5 1 340px; min-width: 0; gap: 16px; align-items: center; padding: 8px 16px 8px 8px; border-radius: var(--r-l); background: var(--surface); text-align: left; transition: background var(--fast); }
+      .advice { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr) 40px; flex: 1.5 1 340px; min-width: 0; gap: 16px; align-items: center; padding: 9px 16px 9px 9px; border: 1px solid var(--line); border-radius: var(--r-l); background: var(--surface); text-align: left; transition: background var(--fast); }
       .advice:hover { background: var(--surface-2); }
       .advice .cover { width: 64px; height: 64px; border-radius: 8px; }
       .advice small { display: block; color: var(--muted); font-size: 13px; }

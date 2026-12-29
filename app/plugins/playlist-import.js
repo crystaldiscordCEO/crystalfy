@@ -598,8 +598,8 @@ Crystal.plugin({
       @keyframes imp-wait { from { translate: -100% 0; } to { translate: 100% 0; } }
       .imp-note { line-height: 1.5; font-size: 14px; }
       .imp-title { margin: 0 0 16px; }
-      .imp-hows { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 24px 28px; }
-      .imp-how { display: flex; gap: 14px; }
+      .imp-hows { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+      .imp-how { display: flex; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-l); background: var(--surface); }
       .imp-how .imp-ico { flex: none; }
       .imp-how p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
       .imp-file { background: none; border: 0; padding: 0; font: inherit; color: var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
