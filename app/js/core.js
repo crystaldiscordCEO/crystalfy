@@ -202,7 +202,7 @@ function makeTrack(data) {
   return { lyrics: [], src: null, duration: 0, album: "", ...data, id, cover };
 }
 
-const PROXY_HOSTS = ["api.soundcloud.com", "secure.soundcloud.com", "soundcloud.com", "on.soundcloud.com", "open.spotify.com", "spotify.link", "music.apple.com", "musicbrainz.org", "www.youtube.com"];
+const PROXY_HOSTS = ["api.soundcloud.com", "secure.soundcloud.com", "soundcloud.com", "on.soundcloud.com", "open.spotify.com", "spotify.link", "music.apple.com", "api.music.yandex.net", "musicbrainz.org", "www.youtube.com"];
 const native = window.__TAURI__?.core;
 const netFault = (kind, message, status = null) => Object.assign(new Error(message), { kind, status });
 const faultKind = e => {
@@ -244,7 +244,6 @@ const within = (job, ms, message = "Сервис не отвечает, пров
 };
 async function netFetch(url, opts = {}) {
   const host = new URL(url).host;
-  if (host === "api.music.yandex.net") throw netFault("access", "Закрытый API Яндекс Музыки недоступен. Используй официальный плеер.", 403);
   const proxied = PROXY_HOSTS.includes(host);
   const { signal, timeoutMs = 15000, ...req } = opts;
   const deadline = Math.min(15000, Math.max(1, timeoutMs));
@@ -582,7 +581,7 @@ const matchers = (t, costly) => registry.upgraders
   .filter(u => u.order < FALLBACK && !failedProviders(t).has(u.id) && (!u.costly || costly && u.ready()) && (!u.onPlay || costly))
   .sort((a, b) => a.order - b.order);
 
-const officialOnly = t => t.source === "yandex" && !t.engine && !t.src && !!Crystal.services?.yandexPlayback?.link(t);
+const officialOnly = t => t.source === "yandex" && !t.engine && !t.src && !t.needsMatch && !!Crystal.services?.yandexPlayback?.link(t);
 const worthMatching = (t, costly = false) => {
   if (String(t.id).startsWith("ya_link_") || !t.preview && !t.needsMatch && !officialOnly(t)) return false;
   const list = matchers(t, costly);

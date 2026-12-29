@@ -1,8 +1,8 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 let def,provider;
-const sandbox={URL,Set,encodeURIComponent,Crystal:{plugin:d=>def=d},fetch:()=>{throw Error("Unexpected network access")}};
+const sandbox={URL,Set,encodeURIComponent,console:{warn(){}},Crystal:{plugin:d=>def=d},fetch:()=>{throw Error("Unexpected network access")}};
 vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"../app/plugins/yandex.js"),"utf8"),sandbox);
-def.start({addSearchProvider:p=>provider=p,ui:{css(){}},onDispose(){}});
+def.start({addSearchProvider:p=>provider=p,ui:{css(){}},onDispose(){},lib:{netFetch:async()=>({ok:false,status:451})}});
 const parse=sandbox.Crystal.services.yandexPlayback.parse;
 const hosts=["music.yandex.ru","music.yandex.com","music.yandex.kz","music.yandex.by","music.yandex.uz","music.yandex.kg"];
 for(const host of hosts)for(let k=1;k<=8;k++)test("canonical direct "+host+" "+k,async()=>{
@@ -28,13 +28,11 @@ for(const host of hosts)for(const kind of ["album","track","playlist"])test("off
  const list=await provider.search(url);assert.equal(list.length,1);assert.equal(list[0].source,"yandex");
 });
 const invalid=[""," ","abc",null,undefined,123,{}, "https://music.yandex.ru.evil.com/album/1/track/2","https://evil.com/music.yandex.ru/album/1/track/2","http://music.yandex.ru/album/1/track/2","https://user:pass@music.yandex.ru/album/1/track/2","https://music.yandex.ru:444/album/1/track/2","javascript:alert(1)","data:text/html,test","https://music.yandex.ru/album/0/track/2","https://music.yandex.ru/album/-1/track/2","https://music.yandex.ru/album/1/track/2/evil","https://music.yandex.ru/iframe/#wrong/1/2","https://music.yandex.ru/iframe/#track/1/a","https://music.yandex.ru/track/0123","https://music.yandex.ru/album/1/track/1234567890123456","https://music.yandex.ru/search?text=test","https://ya.cc/m/short","https://music.yandex.ru/%61lbum/1/track/2","https://music.yandex.fr/album/1/track/2","https://music.yandex.ru/album/1/track/%32"];
-for(const value of invalid)test("reject malformed or non-track "+String(value).slice(0,55),async()=>{assert.equal(parse(value),null);assert.equal((await provider.search(value)).length,0)});
+for(const value of invalid)test("reject malformed or non-track "+String(value).slice(0,55),async()=>{assert.equal(parse(value),null)});
 for(const query of ["тестовая песня","a+b & c", "rock #demo", "строка ?/<>","hello 🌙","https://evil.example/x?y=z"])test("safe official search "+query,async()=>{
- const response=await provider.search(query);assert.equal(response.length,0);
  const url=new URL(provider.outside(query));assert.equal(url.origin,"https://music.yandex.ru");assert.equal(url.pathname,"/search");assert.equal(url.searchParams.get("text"),query);
  assert.equal(url.searchParams.get("type"),"tracks");
 });
-test("no similar-service requests",async()=>assert.equal((await provider.more({})).length,0));
 
 for(const host of hosts)test("share HTML safely "+host,async()=>{
  const url="https://"+host+"/iframe/#track/100/200";

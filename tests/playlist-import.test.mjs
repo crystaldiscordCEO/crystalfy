@@ -7,7 +7,7 @@ const read = path => fs.readFileSync(new URL(`../${path}`, import.meta.url), "ut
 const LINK = "https://music.yandex.ru/users/luna/playlists/3";
 const plain = x => JSON.parse(JSON.stringify(x));
 
-const world = ({ songs = ["1", "2", "3", "4"], count } = {}) => {
+const world = ({ songs = ["1", "2", "3", "4"], count, catalog } = {}) => {
   const saved = {};
   const toasts = [];
   const pages = [];
@@ -32,7 +32,7 @@ const world = ({ songs = ["1", "2", "3", "4"], count } = {}) => {
   vm.runInContext(read("app/js/drop.js"), box);
   vm.runInContext(read("app/plugins/yandex.js"), box);
   const ym=plugin;
-  ym.start({ui:{css(){}},addSearchProvider(){},onDispose(){}});
+  ym.start({ui:{css(){}},addSearchProvider(){},onDispose(){},lib:{netFetch:async()=>typeof catalog==="number"?{ok:false,status:catalog}:{ok:true,status:200,json:async()=>({result:catalog})}}});
   vm.runInContext(read("app/plugins/playlist-import.js"), box);
   const makeTrack = t => ({ cover: {}, ...t });
   const api = {
@@ -58,6 +58,15 @@ const world = ({ songs = ["1", "2", "3", "4"], count } = {}) => {
   const list = () => [...registry.playlists.values()][0];
   return {
     toasts, pages, answer, flush, list,
+    paste: async text => {
+      const el=()=>({value:"",style:{},scrollHeight:52,classList:{toggle(){}},firstElementChild:{style:{}},addEventListener(){},focus(){},querySelector:()=>({})});
+      const opts=new Map([["textarea",el()],["[data-go]",el()],["[data-name]",el()],[".imp-note",el()]]);
+      importPage.render({querySelector(q){if(!opts.has(q))opts.set(q,el());return opts.get(q);}});
+      opts.get("textarea").value=text;
+      opts.get("textarea").oninput();
+      await opts.get("[data-go]").onclick();
+      return opts.get(".imp-note").textContent;
+    },
     bring: async () => {
       const el=()=>({value:"",style:{},hidden:false,classList:{toggle(){}},firstElementChild:{style:{}},focus(){},scrollHeight:0,querySelector(){return {href:""};}});
       const area=el(),go=el(),name=el(),opts=new Map([["textarea",area],["[data-go]",go],["[data-name]",name]]);
@@ -159,4 +168,33 @@ test("the way back does not touch other removed songs when the list came from an
   back();
   assert.deepEqual(w.kept().gone, ["https://music.yandex.ru/track/4"]);
   assert.deepEqual(w.names(), ["1", "2", "3"]);
+});
+
+const LIKED = "https://music.yandex.ru/playlists/lk.21e65c0f-163b-4c6a-b208-cab40b12d944?utm_source=desktop&utm_medium=copy_link";
+const song = id => ({ id, title: `Песня ${id}`, artists: [{ name: "Луна" }], albums: [{ id: 7 }] });
+
+test("a link to liked songs in Yandex Music brings the songs themselves", async () => {
+  const w = world({ catalog: { title: "Мне нравится", trackCount: 2, tracks: [{ id: 1, track: song(1) }, { id: 2, track: song(2) }] } });
+  await w.paste(LIKED);
+  assert.deepEqual(w.names(), ["1", "2"]);
+  const kept = w.kept();
+  assert.equal(kept.name, "Мне нравится");
+  assert.equal(kept.source, "yandex");
+  assert(kept.tracks.every(t => t.needsMatch && t.link.startsWith("https://music.yandex.ru/album/7/track/")));
+  w.drop("1");
+  await w.paste(LIKED);
+  assert.deepEqual(w.names(), ["2"]);
+  assert.equal(w.toasts.at(-1).action.label, "Вернуть убранные: 1");
+});
+
+test("a closed country gets a reason instead of an empty playlist", async () => {
+  const w = world({ catalog: 451 });
+  assert.match(await w.paste(LIKED), /закрыта в твоей стране/);
+  assert.equal(w.list(), undefined);
+});
+
+test("songs copied under the link do not need the catalog", async () => {
+  const w = world({ catalog: 451 });
+  await w.paste(`${LIKED}\nЛуна - Песня 1 | https://music.yandex.ru/album/7/track/1`);
+  assert.deepEqual(w.names(), ["1"]);
 });

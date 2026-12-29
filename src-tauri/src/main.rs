@@ -27,7 +27,7 @@ use tauri::{
 
 struct CloseToTray(AtomicBool);
 
-const ALLOWED_HOSTS: [&str; 9] = [
+const ALLOWED_HOSTS: [&str; 10] = [
     "api.soundcloud.com",
     "secure.soundcloud.com",
     "soundcloud.com",
@@ -35,6 +35,7 @@ const ALLOWED_HOSTS: [&str; 9] = [
     "open.spotify.com",
     "spotify.link",
     "music.apple.com",
+    "api.music.yandex.net",
     "musicbrainz.org",
     "www.youtube.com",
 ];
