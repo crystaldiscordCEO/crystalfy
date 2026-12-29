@@ -2136,8 +2136,10 @@ CRYSTALFY_LANG.learn({
     "Дроп прозвучит в {a}": "The drop will hit at {a}",
     "Дроп в полночь: отметить это место": "Drop at midnight: mark this spot",
     "Во сколько прозвучит дроп": "When the drop should hit",
-    "Дроп ровно в полночь": "The drop exactly at midnight",
-    "Включи песню и нажми кнопку, когда начнется дроп. Плеер сам запустит ее так, чтобы дроп прозвучал в 00:00": "Play a song and press the button when the drop starts. The player will start it by itself so that the drop hits at 00:00",
+    "Дроп ровно в Новый год": "The drop exactly at New Year",
+    "Включи песню и нажми кнопку, когда начнется дроп. Плеер сам запустит ее так, чтобы дроп прозвучал в 00:00, 1 января": "Play a song and press the button when the drop starts. The player will start it by itself so that the drop hits at 00:00 on January 1",
+    "Сегодня в полночь": "Tonight at midnight",
+    "В Новый год": "At New Year",
     "Дроп на {a} прозвучит в {b}. Песня включится сама в {c}, не закрывай Crystalfy и не усыпляй компьютер{d}": "The drop at {a} will hit at {b}. The song starts by itself at {c}, do not close Crystalfy and keep the computer awake{d}",
     ". Сверить время с интернетом не вышло, пока иду по часам компьютера": ". The time could not be checked with the internet, using the computer clock for now",
     "Отметь дроп в любимой песне, и в 00:00 он прозвучит секунда в секунду. Песню плеер включит сам, а время сверит с интернетом": "Mark the drop in a song you love and it hits right at 00:00. The player starts the song by itself and checks the time with the internet"

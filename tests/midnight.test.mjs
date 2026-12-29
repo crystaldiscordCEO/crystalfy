@@ -28,6 +28,7 @@ const world = ({ start = EVENING, off = 0, online = true, engine = true, lag = [
   const real = () => (sound.playing && time > sound.since ? sound.base + (time - sound.since) / 1000 : sound.base);
   const node = () => ({ className: "", hidden: false, style: {}, dataset: {}, innerHTML: "", ears: {}, classList: { add() {}, toggle() {} }, addEventListener(name, fn) { this.ears[name] = fn; }, remove() {}, querySelector: () => null });
   const nodes = [];
+  let card = null;
   const body = {
     get currentTime() { return engine ? sound.seen : real(); },
     set currentTime(to) {
@@ -87,7 +88,7 @@ const world = ({ start = EVENING, off = 0, online = true, engine = true, lag = [
     return { text: async () => `fl=1\nts=${ts}.000\ncolo=WAW` };
   };
   const window = { CRYSTALFY_CONFIG: { supabaseUrl: "https://a.b" } };
-  vm.runInContext(CODE, vm.createContext({ Crystal, window, fetch, AbortSignal, navigator: {}, document: { createElement: node, hidden: false }, console: { warn() {}, error: console.error }, Date: Clock, performance: { now: () => time }, setTimeout, clearTimeout }));
+  vm.runInContext(CODE, vm.createContext({ Crystal, window, fetch, AbortSignal, navigator: {}, document: { createElement: () => (card = node()), hidden: false }, console: { warn() {}, error: console.error }, Date: Clock, performance: { now: () => time }, setTimeout, clearTimeout }));
   plugin.start(api);
 
   const until = async (end, watch = () => {}) => {
@@ -106,7 +107,7 @@ const world = ({ start = EVENING, off = 0, online = true, engine = true, lag = [
   const M = Crystal.services.midnight;
   const song = (id, more) => ({ id, title: `Song ${id}`, artist: "A", duration: 200, ...more });
   const play = async (...list) => { player.playList(list, 0); await until(truth() + 2500); };
-  return { M, api, emit, fail: times => { falls = times; }, line, menu: () => { menu = []; press(node()); return menu; }, play, player, real, screen: nodes[0], song, sound, store, toasts, truth, until };
+  return { M, api, card, emit, fail: times => { falls = times; }, line, menu: () => { menu = []; press(node()); return menu; }, play, player, real, screen: nodes[0], song, sound, store, toasts, truth, until };
 };
 
 const miss = (w, at) => Math.abs(w.real() - at);
@@ -262,6 +263,24 @@ test("the button takes the place that sounds now and refuses what can not be sta
   await room.play(room.song("a"));
   assert.equal(room.menu().length, 0);
   assert.match(room.toasts.at(-1).text, /хозяин/);
+});
+
+test("in the last days of December the drop is for New Year, tonight is one press away", async () => {
+  const w = world({ start: new Date(2026, 11, 29, 19, 0).getTime() });
+  await w.play(w.song("a"));
+  w.M.set(w.song("a"), 70);
+  assert.equal(w.M.plan().goal, MIDNIGHT);
+  assert.match(w.toasts.at(-1).text, /в 00:00, 1 января$/);
+  const press = name => w.card.ears.click({ target: { closest: () => ({ dataset: { midnight: name } }) } });
+  press("tonight");
+  assert.equal(w.M.plan().goal, new Date(2026, 11, 30).getTime());
+  assert.match(w.toasts.at(-1).text, /в 00:00$/);
+  press("party");
+  assert.equal(w.M.plan().goal, MIDNIGHT);
+  const summer = world({ start: new Date(2026, 5, 10, 19, 0).getTime() });
+  await summer.play(summer.song("a"));
+  summer.M.set(summer.song("a"), 70);
+  assert.equal(summer.M.plan().goal, new Date(2026, 5, 11).getTime());
 });
 
 test("the starts and jumps of a trial do not teach the player where songs begin", async () => {
