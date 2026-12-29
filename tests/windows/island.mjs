@@ -107,8 +107,8 @@ const main = async () => {
   say("memory", { before, after: memory() });
   await shot("1-mid");
 
-  const other = "Add-Type -AssemblyName System.Windows.Forms; $f = New-Object Windows.Forms.Form; $f.Text = 'Another program'; $f.StartPosition = 'Manual'; $f.SetBounds(60, 40, 900, 640); $f.BackColor = 'White'; [Windows.Forms.Application]::Run($f)";
-  await desk(`$pad = Start-Process powershell -WindowStyle Minimized -PassThru -ArgumentList '-NoProfile', '-EncodedCommand', '${Buffer.from(other, "utf16le").toString("base64")}'; Start-Sleep 4; (New-Object -ComObject WScript.Shell).AppActivate('Another program')`);
+  const other = "Add-Type -AssemblyName System.Windows.Forms; $f = New-Object Windows.Forms.Form; $f.Text = 'Another program'; $f.StartPosition = 'Manual'; $f.SetBounds(60, 40, 900, 640); $f.BackColor = 'White'; $f.Add_Shown({ $f.Activate() }); [Windows.Forms.Application]::Run($f)";
+  await desk(`$pad = Start-Process powershell -PassThru -ArgumentList '-NoProfile', '-EncodedCommand', '${Buffer.from(other, "utf16le").toString("base64")}'; Start-Sleep 4; (New-Object -ComObject WScript.Shell).AppActivate('Another program')`);
   await wait(800);
   const front = await desk("[Desk]::Front()");
   const click = async (dx, dy) => { const w = await island(); await desk(`[Desk]::Click(${w.x + dx}, ${w.y + dy})`); };
