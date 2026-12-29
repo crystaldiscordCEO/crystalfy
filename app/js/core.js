@@ -2503,7 +2503,7 @@ function coreCommands() {
 }
 
 window.Crystal = {
-  version: "1.9.4",
+  version: "1.9.5",
   lang, state, audio: media, audioElement: audio, graph, events, registry, store,
   engines: {
     register(name, engine) {
