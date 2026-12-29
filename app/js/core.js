@@ -278,7 +278,7 @@ const byId = id => {
   return shelf.tracks.get(id) || remote.get(id) || null;
 };
 
-const SAVE_FIELDS = ["id", "title", "artist", "album", "art", "duration", "src", "engine", "ref", "source", "link", "preview", "genre", "provider", "needsMatch", "full", "home", "tried", "badRefs", "matchedBy", "upgradedFrom"];
+const SAVE_FIELDS = ["id", "title", "artist", "album", "art", "duration", "src", "engine", "ref", "source", "link", "preview", "genre", "provider", "needsMatch", "full", "home", "tried", "matchedBy", "upgradedFrom"];
 const transientStream = src => {
   if (!src || !/^https?:/.test(src)) return false;
   try {
@@ -685,11 +685,21 @@ function matchTrack(t, costly = false) {
   return job;
 }
 
-function retryElsewhere(t) {
+const REFUSALS = 3;
+const refusals = new WeakMap();
+function retryElsewhere(t, kind) {
   if (!t.matchedBy) return false;
   const ids = failedProviders(t);
   if (ids.has(t.matchedBy) || ids.size >= 6) return false;
-  ids.add(t.matchedBy);
+  const refused = refusals.get(t) || {};
+  const times = refused[t.matchedBy] = (refused[t.matchedBy] || 0) + 1;
+  refusals.set(t, refused);
+  const another = kind === "playback" && !!t.engine && !!t.ref;
+  if (another) t.badRefs = [...new Set([...t.badRefs || [], t.ref])].slice(-12);
+  if (!another || times >= REFUSALS) {
+    ids.add(t.matchedBy);
+    delete refused[t.matchedBy];
+  }
   failedMatchers.set(t, { at: Date.now(), ids });
   media.engine?.stop();
   Object.assign(t, { engine: null, ref: null, src: null, needsMatch: true, preview: false, tried: null, matchedBy: null, link: t.home || t.link, provider: t.upgradedFrom });
@@ -788,7 +798,7 @@ function reportFailure(token, e, stage = "playback") {
   stopPlaybackWatch();
   playbackDiagnostic(stage, playing()?.provider || t.provider || t.source, e, playbackStarted);
   const gone = noNetwork(token, faultKind(e), media.currentTime || goal);
-  if (!gone && faultKind(e) !== "access" && (leaveVia(t) || retryElsewhere(t))) return;
+  if (!gone && faultKind(e) !== "access" && (leaveVia(t) || retryElsewhere(t, faultKind(e)))) return;
   try { media.pause(); } catch {}
   write("#npArtist", t.artist);
   setPlayIcon();
