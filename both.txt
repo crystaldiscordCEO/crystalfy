@@ -1,0 +1,988 @@
+shell 1024x768
+OK   1.9.5 installs
+old version 1.9.5
+setup ["welcome","Reinstall","5.9 MBNo adsNo trackers",1,780,500]
+OK   the new version installs over the old one
+OK   settings survive the update {"version":"1.9.5","check":"\"Проверка переноса\"","keys":11,"font":true,"family":"Geologica, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, -apple-system, sans-serif","frame":"1px","whole":true,"quiet":"soundcloud youtube audius","tabs":"crystalfy spotify yandex deezer","size":[1028,779,1]}
+OK   the new look and the font are here
+OK   full versions work while the sources are off soundcloud youtube audius
+OK   the setup window is gone 0
+memory at home, MB 155.8125
+player [yandex] Яндекс Музыка закрыта в твоей стране
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/iframe_api.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/iframe_api.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/iframe_api.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/iframe_api.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/iframe_api.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/iframe_api.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/iframe_api.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/iframe_api.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/iframe_api.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/iframe_api.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/www-widgetapi.vflset/www-widgetapi.js.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/www-widgetapi.vflset/www-widgetapi.js.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/www-widgetapi.vflset/www-widgetapi.js.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/www-widgetapi.vflset/www-widgetapi.js.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/www-player.css.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/www-player.css.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/www-player.css.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/www-player.css.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/ss/k=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/br=1/rs=AGKMywGN4anUEMM8vaizhW2mRu4587kMYQ/m=root,base.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/ss/k=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/br=1/rs=AGKMywGN4anUEMM8vaizhW2mRu4587kMYQ/m=root,base.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/ss/k=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/br=1/rs=AGKMywGN4anUEMM8vaizhW2mRu4587kMYQ/m=root,base.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/ss/k=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/br=1/rs=AGKMywGN4anUEMM8vaizhW2mRu4587kMYQ/m=root,base.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/ss/k=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/br=1/rs=AGKMywGN4anUEMM8vaizhW2mRu4587kMYQ/m=root,base.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/am=AAAAAAAAAMABABA/d=1/excm=base,root/br=1/rs=AGKMywGio5NbH5z0ftGwItTO79PewgH9DQ/m=root
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/am=AAAAAAAAAMABABA/d=1/excm=base,root/br=1/rs=AGKMywGio5NbH5z0ftGwItTO79PewgH9DQ/m=root
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/am=AAAAAAAAAMABABA/d=1/excm=base,root/br=1/rs=AGKMywGio5NbH5z0ftGwItTO79PewgH9DQ/m=root
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/am=AAAAAAAAAMABABA/d=1/excm=base,root/br=1/rs=AGKMywGio5NbH5z0ftGwItTO79PewgH9DQ/m=root
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/am=AAAAAAAAAMABABA/d=1/excm=base,root/br=1/rs=AGKMywGio5NbH5z0ftGwItTO79PewgH9DQ/m=root
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/player_embed_es6_tcl.vflset/en_US/base.js.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/player_embed_es6_tcl.vflset/en_US/base.js.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/player_embed_es6_tcl.vflset/en_US/base.js.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/player_embed_es6_tcl.vflset/en_US/base.js.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/player_embed_es6_tcl.vflset/en_US/base.js.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://static.doubleclick.net/instream/ad_status.js.
+player Tracking Prevention blocked access to storage for https://static.doubleclick.net/instream/ad_status.js.
+player Tracking Prevention blocked access to storage for https://static.doubleclick.net/instream/ad_status.js.
+player Tracking Prevention blocked access to storage for https://static.doubleclick.net/instream/ad_status.js.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP_VLkpjaaub2gYw1nQzqvgw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/ck=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/exm=base,root/excm=base,root/
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/ck=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/exm=base,root/excm=base,root/
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/ck=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/exm=base,root/excm=base,root/
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/ck=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/exm=base,root/excm=base,root/
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/4JplwquZFxg/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/4JplwquZFxg/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/4JplwquZFxg/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/4JplwquZFxg/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://www.google.com/js/th/SrE9lmNHZRUHZAIpC3zluyiNxq2GZclQpTUpAPOey1Y.js.
+player Tracking Prevention blocked access to storage for https://www.google.com/js/th/SrE9lmNHZRUHZAIpC3zluyiNxq2GZclQpTUpAPOey1Y.js.
+player Tracking Prevention blocked access to storage for https://www.google.com/js/th/SrE9lmNHZRUHZAIpC3zluyiNxq2GZclQpTUpAPOey1Y.js.
+player Tracking Prevention blocked access to storage for https://www.google.com/js/th/SrE9lmNHZRUHZAIpC3zluyiNxq2GZclQpTUpAPOey1Y.js.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/vWm3LYZTwoV2H-P0cFXpupALTds-sxKtU9RyWbs3O9I6DUrnzt00sE7K61SlIrkQqvG46zW4=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/vWm3LYZTwoV2H-P0cFXpupALTds-sxKtU9RyWbs3O9I6DUrnzt00sE7K61SlIrkQqvG46zW4=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/vWm3LYZTwoV2H-P0cFXpupALTds-sxKtU9RyWbs3O9I6DUrnzt00sE7K61SlIrkQqvG46zW4=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/vWm3LYZTwoV2H-P0cFXpupALTds-sxKtU9RyWbs3O9I6DUrnzt00sE7K61SlIrkQqvG46zW4=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?0UiJNg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?0UiJNg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?0UiJNg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?0UiJNg.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPgzshmpXAc1T30PHQ3Yw2lw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=3&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPgzshmpXAc1T30PHQ3Yw2lw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=3&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPgzshmpXAc1T30PHQ3Yw2lw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=3&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPgzshmpXAc1T30PHQ3Yw2lw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=3&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP4ink5TgHMuRmSvJ2N1LOaQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=5&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP4ink5TgHMuRmSvJ2N1LOaQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=5&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP4ink5TgHMuRmSvJ2N1LOaQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=5&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP4ink5TgHMuRmSvJ2N1LOaQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=5&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPgzshmpXAc1T30PHQ3Yw2lw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=3&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPgzshmpXAc1T30PHQ3Yw2lw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=3&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPgzshmpXAc1T30PHQ3Yw2lw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=3&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP4ink5TgHMuRmSvJ2N1LOaQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=5&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP4ink5TgHMuRmSvJ2N1LOaQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=5&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP4ink5TgHMuRmSvJ2N1LOaQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=5&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPgzshmpXAc1T30PHQ3Yw2lw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=3&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPgzshmpXAc1T30PHQ3Yw2lw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=3&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPgzshmpXAc1T30PHQ3Yw2lw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=3&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPA_jfhUc3VTeMX021QEhBAQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=7&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/AKcUQhnWZ2I/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/AKcUQhnWZ2I/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/AKcUQhnWZ2I/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/AKcUQhnWZ2I/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/rYee9ainaIp3gvz604DASegLWewAVsgQeu1J4Cn1OLiR_cqHihOPkG9s5dZY0leIJm-SO2Q7=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/rYee9ainaIp3gvz604DASegLWewAVsgQeu1J4Cn1OLiR_cqHihOPkG9s5dZY0leIJm-SO2Q7=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/rYee9ainaIp3gvz604DASegLWewAVsgQeu1J4Cn1OLiR_cqHihOPkG9s5dZY0leIJm-SO2Q7=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/rYee9ainaIp3gvz604DASegLWewAVsgQeu1J4Cn1OLiR_cqHihOPkG9s5dZY0leIJm-SO2Q7=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPgzshmpXAc1T30PHQ3Yw2lw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=3&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPgzshmpXAc1T30PHQ3Yw2lw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=3&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/eLAHSRmFFzE/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/eLAHSRmFFzE/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/eLAHSRmFFzE/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/eLAHSRmFFzE/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/x-gWYLIsR-OlVWoCcSAR-WLydfzLZK9tHz4_PvDavwFJEtwYQL_WqbIi5ZC_IYXulxHnIwg5=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/x-gWYLIsR-OlVWoCcSAR-WLydfzLZK9tHz4_PvDavwFJEtwYQL_WqbIi5ZC_IYXulxHnIwg5=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/x-gWYLIsR-OlVWoCcSAR-WLydfzLZK9tHz4_PvDavwFJEtwYQL_WqbIi5ZC_IYXulxHnIwg5=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/x-gWYLIsR-OlVWoCcSAR-WLydfzLZK9tHz4_PvDavwFJEtwYQL_WqbIi5ZC_IYXulxHnIwg5=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP4ink5TgHMuRmSvJ2N1LOaQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=5&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP4ink5TgHMuRmSvJ2N1LOaQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=5&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP4ink5TgHMuRmSvJ2N1LOaQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=5&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP4ink5TgHMuRmSvJ2N1LOaQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=5&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/uIGaJFYPadw/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/uIGaJFYPadw/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/uIGaJFYPadw/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/uIGaJFYPadw/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/K8J2ubp4jXd7FjrUpftpFTpKl1sa7GXNGUemDFAIitsSfX1Pq8uC_uvjthYoLdl2FcseYxabFw=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/K8J2ubp4jXd7FjrUpftpFTpKl1sa7GXNGUemDFAIitsSfX1Pq8uC_uvjthYoLdl2FcseYxabFw=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/K8J2ubp4jXd7FjrUpftpFTpKl1sa7GXNGUemDFAIitsSfX1Pq8uC_uvjthYoLdl2FcseYxabFw=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/K8J2ubp4jXd7FjrUpftpFTpKl1sa7GXNGUemDFAIitsSfX1Pq8uC_uvjthYoLdl2FcseYxabFw=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP4ink5TgHMuRmSvJ2N1LOaQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=5&forigin=http%3A%2F%2Ftauri.l
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?r_r9xg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?r_r9xg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?r_r9xg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?r_r9xg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDeLAHSRmFFzE&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=9&forigin=http%3A%2F%2Ftauri.localhost%2F&a
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDeLAHSRmFFzE&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=9&forigin=http%3A%2F%2Ftauri.localhost%2F&a
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDeLAHSRmFFzE&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=9&forigin=http%3A%2F%2Ftauri.localhost%2F&a
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDeLAHSRmFFzE&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=9&forigin=http%3A%2F%2Ftauri.localhost%2F&a
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDuIGaJFYPadw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=11&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDuIGaJFYPadw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=11&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDuIGaJFYPadw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=11&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDuIGaJFYPadw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=11&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDeLAHSRmFFzE&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=9&forigin=http%3A%2F%2Ftauri.localhost%2F&a
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDeLAHSRmFFzE&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=9&forigin=http%3A%2F%2Ftauri.localhost%2F&a
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDeLAHSRmFFzE&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=9&forigin=http%3A%2F%2Ftauri.localhost%2F&a
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDeLAHSRmFFzE&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=9&forigin=http%3A%2F%2Ftauri.localhost%2F&a
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDeLAHSRmFFzE&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=9&forigin=http%3A%2F%2Ftauri.localhost%2F&a
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDeLAHSRmFFzE&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=9&forigin=http%3A%2F%2Ftauri.localhost%2F&a
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDeLAHSRmFFzE&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=9&forigin=http%3A%2F%2Ftauri.localhost%2F&a
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDeLAHSRmFFzE&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=9&forigin=http%3A%2F%2Ftauri.localhost%2F&a
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDeLAHSRmFFzE&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=9&forigin=http%3A%2F%2Ftauri.localhost%2F&a
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDuIGaJFYPadw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=11&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Permissions policy violation: unload is not allowed in this document.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDuIGaJFYPadw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=11&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDuIGaJFYPadw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=11&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDeLAHSRmFFzE&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=9&forigin=http%3A%2F%2Ftauri.localhost%2F&a
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDeLAHSRmFFzE&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=9&forigin=http%3A%2F%2Ftauri.localhost%2F&a
+player Permissions policy violation: unload is not allowed in this document.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/2IcpfrLqkwE/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/2IcpfrLqkwE/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/2IcpfrLqkwE/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/2IcpfrLqkwE/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAKcUQhnWZ2I&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=13&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/lHa5Pu4_OTw/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/lHa5Pu4_OTw/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/lHa5Pu4_OTw/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/lHa5Pu4_OTw/sddefault.webp.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDuIGaJFYPadw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=11&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDuIGaJFYPadw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=11&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDuIGaJFYPadw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=11&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDuIGaJFYPadw&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=11&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Permissions policy violation: unload is not allowed in this document.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8CDQoCmPXX4XnWlLplQ1OA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=17&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8CDQoCmPXX4XnWlLplQ1OA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=17&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8CDQoCmPXX4XnWlLplQ1OA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=17&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8CDQoCmPXX4XnWlLplQ1OA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=17&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/wbkcWhu8mCI/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/wbkcWhu8mCI/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/wbkcWhu8mCI/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/wbkcWhu8mCI/sddefault.webp.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?M0AbiQ.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?M0AbiQ.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?M0AbiQ.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?M0AbiQ.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPrnxeDn1Biodm9jO8yAyj3g&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=19&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPrnxeDn1Biodm9jO8yAyj3g&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=19&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPrnxeDn1Biodm9jO8yAyj3g&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=19&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPrnxeDn1Biodm9jO8yAyj3g&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=19&forigin=http%3A%2F%2Ftauri.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player Failed to load resource: the server responded with a status of 404 ()
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Permissions policy violation: unload is not allowed in this document.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8CDQoCmPXX4XnWlLplQ1OA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=17&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8CDQoCmPXX4XnWlLplQ1OA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=17&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8CDQoCmPXX4XnWlLplQ1OA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=17&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPrnxeDn1Biodm9jO8yAyj3g&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=19&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPrnxeDn1Biodm9jO8yAyj3g&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=19&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPrnxeDn1Biodm9jO8yAyj3g&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=19&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8rro7esy5YFAo3l5IYB96Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=15&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/filNfDfhncg/sddefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AGOBYAC4AOKAgwIABABGGUgZShCMA8=&rs=AOn4CLA0uKzM642X3-tRWNpRPKsQMIcWeQ.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/filNfDfhncg/sddefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AGOBYAC4AOKAgwIABABGGUgZShCMA8=&rs=AOn4CLA0uKzM642X3-tRWNpRPKsQMIcWeQ.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/filNfDfhncg/sddefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AGOBYAC4AOKAgwIABABGGUgZShCMA8=&rs=AOn4CLA0uKzM642X3-tRWNpRPKsQMIcWeQ.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/filNfDfhncg/sddefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AGOBYAC4AOKAgwIABABGGUgZShCMA8=&rs=AOn4CLA0uKzM642X3-tRWNpRPKsQMIcWeQ.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/iKTCAvnHL6mpGgbJQTvf3PjqRQbX0abmT4zDGD9eyjqj4zHDA9uZLLeEnxBDLWPBDJyJBqu3B5k=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/iKTCAvnHL6mpGgbJQTvf3PjqRQbX0abmT4zDGD9eyjqj4zHDA9uZLLeEnxBDLWPBDJyJBqu3B5k=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/iKTCAvnHL6mpGgbJQTvf3PjqRQbX0abmT4zDGD9eyjqj4zHDA9uZLLeEnxBDLWPBDJyJBqu3B5k=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/iKTCAvnHL6mpGgbJQTvf3PjqRQbX0abmT4zDGD9eyjqj4zHDA9uZLLeEnxBDLWPBDJyJBqu3B5k=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8CDQoCmPXX4XnWlLplQ1OA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=17&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8CDQoCmPXX4XnWlLplQ1OA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=17&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8CDQoCmPXX4XnWlLplQ1OA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=17&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8CDQoCmPXX4XnWlLplQ1OA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=17&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8CDQoCmPXX4XnWlLplQ1OA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=17&forigin=http%3A%2F%2Ftauri.
+player It is recommended that a robustness level be specified. Not specifying the robustness level could result in unexpected behavior.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8CDQoCmPXX4XnWlLplQ1OA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=17&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP8CDQoCmPXX4XnWlLplQ1OA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=17&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/Xg_gOqZudKI/sddefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGB4gHCh_MA8=&rs=AOn4CLDuxfPtAFHxYlCBJ_WJJvVj5QcWxA.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/Xg_gOqZudKI/sddefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGB4gHCh_MA8=&rs=AOn4CLDuxfPtAFHxYlCBJ_WJJvVj5QcWxA.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/Xg_gOqZudKI/sddefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGB4gHCh_MA8=&rs=AOn4CLDuxfPtAFHxYlCBJ_WJJvVj5QcWxA.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/Xg_gOqZudKI/sddefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGB4gHCh_MA8=&rs=AOn4CLDuxfPtAFHxYlCBJ_WJJvVj5QcWxA.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPJjOqi6qHeTa1nFeELTv7LA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=21&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPJjOqi6qHeTa1nFeELTv7LA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=21&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPJjOqi6qHeTa1nFeELTv7LA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=21&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPJjOqi6qHeTa1nFeELTv7LA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=21&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/dRGLXNqF9iJhHADkw3XMbHKtp2qPMrN7RNZGs5ElTEyLmzr5mV1j8KDuB0LorB8A8i6d3FjC=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/dRGLXNqF9iJhHADkw3XMbHKtp2qPMrN7RNZGs5ElTEyLmzr5mV1j8KDuB0LorB8A8i6d3FjC=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/dRGLXNqF9iJhHADkw3XMbHKtp2qPMrN7RNZGs5ElTEyLmzr5mV1j8KDuB0LorB8A8i6d3FjC=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/dRGLXNqF9iJhHADkw3XMbHKtp2qPMrN7RNZGs5ElTEyLmzr5mV1j8KDuB0LorB8A8i6d3FjC=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPrnxeDn1Biodm9jO8yAyj3g&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=19&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPrnxeDn1Biodm9jO8yAyj3g&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=19&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/j_LrXZbOAWQ/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/j_LrXZbOAWQ/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/j_LrXZbOAWQ/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/j_LrXZbOAWQ/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/P_JJs56UyBI-2y_pHEP4KGRGYgu6lp-0c5c6Ly2OMr1Na58H2wnUHM_HhIwNM1gN4AQcgfvL=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/P_JJs56UyBI-2y_pHEP4KGRGYgu6lp-0c5c6Ly2OMr1Na58H2wnUHM_HhIwNM1gN4AQcgfvL=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/P_JJs56UyBI-2y_pHEP4KGRGYgu6lp-0c5c6Ly2OMr1Na58H2wnUHM_HhIwNM1gN4AQcgfvL=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/P_JJs56UyBI-2y_pHEP4KGRGYgu6lp-0c5c6Ly2OMr1Na58H2wnUHM_HhIwNM1gN4AQcgfvL=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?Aowd9g.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?Aowd9g.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?Aowd9g.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?Aowd9g.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player It is recommended that a robustness level be specified. Not specifying the robustness level could result in unexpected behavior.
+player Permissions policy violation: unload is not allowed in this document.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPJjOqi6qHeTa1nFeELTv7LA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=21&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPJjOqi6qHeTa1nFeELTv7LA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=21&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPJjOqi6qHeTa1nFeELTv7LA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=21&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPJjOqi6qHeTa1nFeELTv7LA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=21&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPJjOqi6qHeTa1nFeELTv7LA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=21&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPJjOqi6qHeTa1nFeELTv7LA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=21&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPJjOqi6qHeTa1nFeELTv7LA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=21&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPJjOqi6qHeTa1nFeELTv7LA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=21&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPJjOqi6qHeTa1nFeELTv7LA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=21&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/2op2I-30LcA/sddefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGGMgYyhjMA8=&rs=AOn4CLA2IZNGiCzkPvX0qlpRzaIq6ZdMhA.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/2op2I-30LcA/sddefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGGMgYyhjMA8=&rs=AOn4CLA2IZNGiCzkPvX0qlpRzaIq6ZdMhA.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/2op2I-30LcA/sddefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGGMgYyhjMA8=&rs=AOn4CLA2IZNGiCzkPvX0qlpRzaIq6ZdMhA.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/2op2I-30LcA/sddefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGGMgYyhjMA8=&rs=AOn4CLA2IZNGiCzkPvX0qlpRzaIq6ZdMhA.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/uvvKvwFIJNvs80oOwZjJdFl7D5bNV3Fl5AtZmyI7OzdQYzVM0-OtX6Z1n9QEqUbTXNdRAUsP=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/uvvKvwFIJNvs80oOwZjJdFl7D5bNV3Fl5AtZmyI7OzdQYzVM0-OtX6Z1n9QEqUbTXNdRAUsP=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/uvvKvwFIJNvs80oOwZjJdFl7D5bNV3Fl5AtZmyI7OzdQYzVM0-OtX6Z1n9QEqUbTXNdRAUsP=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/uvvKvwFIJNvs80oOwZjJdFl7D5bNV3Fl5AtZmyI7OzdQYzVM0-OtX6Z1n9QEqUbTXNdRAUsP=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?yJSixQ.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?yJSixQ.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?yJSixQ.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?yJSixQ.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RD2op2I-30LcA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=23&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RD2op2I-30LcA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=23&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RD2op2I-30LcA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=23&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RD2op2I-30LcA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=23&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDXg_gOqZudKI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=27&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDXg_gOqZudKI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=27&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDXg_gOqZudKI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=27&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDXg_gOqZudKI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=27&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDXg_gOqZudKI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=27&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDXg_gOqZudKI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=27&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDXg_gOqZudKI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=27&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDXg_gOqZudKI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=27&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDXg_gOqZudKI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=27&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDXg_gOqZudKI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=27&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDXg_gOqZudKI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=27&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/NeSpx7vZifc/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/NeSpx7vZifc/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/NeSpx7vZifc/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/NeSpx7vZifc/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_ka8Mq8Vf6NvMccU4Dh87-L6RjbTOPIanfGqNzY4Mu0WA=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_ka8Mq8Vf6NvMccU4Dh87-L6RjbTOPIanfGqNzY4Mu0WA=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_ka8Mq8Vf6NvMccU4Dh87-L6RjbTOPIanfGqNzY4Mu0WA=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_ka8Mq8Vf6NvMccU4Dh87-L6RjbTOPIanfGqNzY4Mu0WA=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDj_LrXZbOAWQ&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=25&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDCPt4son8-GU&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=29&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDCPt4son8-GU&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=29&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDCPt4son8-GU&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=29&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDCPt4son8-GU&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=29&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/bFHak21e230/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/bFHak21e230/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/bFHak21e230/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/bFHak21e230/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/5zTKviqBR6_HDNuQ846za_mgeNDf2fwnxXupHuV9jqQGE1DAHFNgixqSCATWdEBpgrBGcYQS=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/5zTKviqBR6_HDNuQ846za_mgeNDf2fwnxXupHuV9jqQGE1DAHFNgixqSCATWdEBpgrBGcYQS=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/5zTKviqBR6_HDNuQ846za_mgeNDf2fwnxXupHuV9jqQGE1DAHFNgixqSCATWdEBpgrBGcYQS=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/5zTKviqBR6_HDNuQ846za_mgeNDf2fwnxXupHuV9jqQGE1DAHFNgixqSCATWdEBpgrBGcYQS=s68-c-k-c0x00ffffff-no-rj.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAh7ydgY0ExI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=31&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAh7ydgY0ExI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=31&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAh7ydgY0ExI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=31&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAh7ydgY0ExI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=31&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RD2op2I-30LcA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=23&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RD2op2I-30LcA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=23&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RD2op2I-30LcA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=23&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RD2op2I-30LcA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=23&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RD2op2I-30LcA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=23&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RD2op2I-30LcA&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=23&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/u45EgHyKq_U/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/u45EgHyKq_U/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/u45EgHyKq_U/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/u45EgHyKq_U/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/325nwrbZBJRGHzYtX8Lmop_DHsfjdze1T-5A_VMtgfyTu-w2AgfgbfIQcrHm5AjW0b09KW0M=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/325nwrbZBJRGHzYtX8Lmop_DHsfjdze1T-5A_VMtgfyTu-w2AgfgbfIQcrHm5AjW0b09KW0M=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/325nwrbZBJRGHzYtX8Lmop_DHsfjdze1T-5A_VMtgfyTu-w2AgfgbfIQcrHm5AjW0b09KW0M=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/325nwrbZBJRGHzYtX8Lmop_DHsfjdze1T-5A_VMtgfyTu-w2AgfgbfIQcrHm5AjW0b09KW0M=s68-c-k-c0x00ffffff-no-rj.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?km_OKg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?km_OKg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?km_OKg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?km_OKg.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player No available adapters.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDfilNfDfhncg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=33&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDfilNfDfhncg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=33&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDfilNfDfhncg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=33&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDfilNfDfhncg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=33&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAh7ydgY0ExI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=31&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAh7ydgY0ExI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=31&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAh7ydgY0ExI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=31&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player It is recommended that a robustness level be specified. Not specifying the robustness level could result in unexpected behavior.
+player Permissions policy violation: unload is not allowed in this document.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Permissions policy violation: unload is not allowed in this document.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAh7ydgY0ExI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=31&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDAh7ydgY0ExI&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=31&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDCPt4son8-GU&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=29&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDCPt4son8-GU&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=29&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDCPt4son8-GU&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=29&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDCPt4son8-GU&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=29&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDCPt4son8-GU&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=29&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDCPt4son8-GU&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=29&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDCPt4son8-GU&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=29&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDCPt4son8-GU&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=29&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDCPt4son8-GU&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=29&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDCPt4son8-GU&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=29&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDfilNfDfhncg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=33&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDfilNfDfhncg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=33&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDfilNfDfhncg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=33&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/Ah7ydgY0ExI/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/Ah7ydgY0ExI/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/Ah7ydgY0ExI/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/Ah7ydgY0ExI/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?OZy0Xw.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?OZy0Xw.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?OZy0Xw.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?OZy0Xw.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+player No available adapters.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/api/stats/atr?ns=yt&el=embedded&cpn=bH3rnhJaI0sMW2gz&ver=2&cmt=0&fs=0&rt=0.236&euri=http%3A%2F%2Ftauri.localhost%2F&lact=258&cl=1047562059&mos=0&v
+player Tracking Prevention blocked access to storage for https://www.youtube.com/api/stats/atr?ns=yt&el=embedded&cpn=bH3rnhJaI0sMW2gz&ver=2&cmt=0&fs=0&rt=0.236&euri=http%3A%2F%2Ftauri.localhost%2F&lact=258&cl=1047562059&mos=0&v
+player Tracking Prevention blocked access to storage for https://www.youtube.com/api/stats/atr?ns=yt&el=embedded&cpn=bH3rnhJaI0sMW2gz&ver=2&cmt=0&fs=0&rt=0.236&euri=http%3A%2F%2Ftauri.localhost%2F&lact=258&cl=1047562059&mos=0&v
+player Tracking Prevention blocked access to storage for https://www.youtube.com/api/stats/atr?ns=yt&el=embedded&cpn=bH3rnhJaI0sMW2gz&ver=2&cmt=0&fs=0&rt=0.236&euri=http%3A%2F%2Ftauri.localhost%2F&lact=258&cl=1047562059&mos=0&v
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDCPt4son8-GU&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=29&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDfilNfDfhncg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=33&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDfilNfDfhncg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=33&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDfilNfDfhncg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=33&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDfilNfDfhncg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=33&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDfilNfDfhncg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=33&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDfilNfDfhncg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=33&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=RDfilNfDfhncg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=33&forigin=http%3A%2F%2Ftauri.localhost%2F&
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/HuSf1UcFRq0/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/HuSf1UcFRq0/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/HuSf1UcFRq0/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/HuSf1UcFRq0/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_m3oz22xSd3lUVrMixvcQxTcLbl20bzO5KCq7ZMVeZjvQ=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_m3oz22xSd3lUVrMixvcQxTcLbl20bzO5KCq7ZMVeZjvQ=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_m3oz22xSd3lUVrMixvcQxTcLbl20bzO5KCq7ZMVeZjvQ=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_m3oz22xSd3lUVrMixvcQxTcLbl20bzO5KCq7ZMVeZjvQ=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP49JngsiosG74yX3LWRIO3Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=35&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP49JngsiosG74yX3LWRIO3Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=35&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP49JngsiosG74yX3LWRIO3Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=35&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP49JngsiosG74yX3LWRIO3Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=35&forigin=http%3A%2F%2Ftauri.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP49JngsiosG74yX3LWRIO3Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=35&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP49JngsiosG74yX3LWRIO3Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=35&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP49JngsiosG74yX3LWRIO3Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=35&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP49JngsiosG74yX3LWRIO3Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=35&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP49JngsiosG74yX3LWRIO3Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=35&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULP49JngsiosG74yX3LWRIO3Q&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=35&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/HuSf1UcFRq0/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/HuSf1UcFRq0/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/HuSf1UcFRq0/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi/HuSf1UcFRq0/sddefault.jpg.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_m3oz22xSd3lUVrMixvcQxTcLbl20bzO5KCq7ZMVeZjvQ=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_m3oz22xSd3lUVrMixvcQxTcLbl20bzO5KCq7ZMVeZjvQ=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_m3oz22xSd3lUVrMixvcQxTcLbl20bzO5KCq7ZMVeZjvQ=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_m3oz22xSd3lUVrMixvcQxTcLbl20bzO5KCq7ZMVeZjvQ=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?ARuWgA.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?ARuWgA.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?ARuWgA.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?ARuWgA.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/api/stats/atr?ns=yt&el=embedded&cpn=3sO-gPjleJU-ixEO&ver=2&cmt=0&fs=0&rt=0.217&euri=http%3A%2F%2Ftauri.localhost%2F&lact=237&cl=1047562059&mos=0&v
+player Tracking Prevention blocked access to storage for https://www.youtube.com/api/stats/atr?ns=yt&el=embedded&cpn=3sO-gPjleJU-ixEO&ver=2&cmt=0&fs=0&rt=0.217&euri=http%3A%2F%2Ftauri.localhost%2F&lact=237&cl=1047562059&mos=0&v
+player Tracking Prevention blocked access to storage for https://www.youtube.com/api/stats/atr?ns=yt&el=embedded&cpn=3sO-gPjleJU-ixEO&ver=2&cmt=0&fs=0&rt=0.217&euri=http%3A%2F%2Ftauri.localhost%2F&lact=237&cl=1047562059&mos=0&v
+player Tracking Prevention blocked access to storage for https://www.youtube.com/api/stats/atr?ns=yt&el=embedded&cpn=3sO-gPjleJU-ixEO&ver=2&cmt=0&fs=0&rt=0.217&euri=http%3A%2F%2Ftauri.localhost%2F&lact=237&cl=1047562059&mos=0&v
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player It is recommended that a robustness level be specified. Not specifying the robustness level could result in unexpected behavior.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+Ravanna {"title":"5 минут","artist":"Ravanna","preview":false,"by":"soundcloud-artist","at":4.8,"total":216,"paused":false,"line":271.828125}
+OK   Ravanna goes past 30 seconds {"title":"5 минут","artist":"Ravanna","preview":false,"by":"soundcloud-artist","at":32.8,"total":216,"paused":false,"line":271.828125}
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPqIB3eirgXlgTspnyeKvAWg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=37&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPqIB3eirgXlgTspnyeKvAWg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=37&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPqIB3eirgXlgTspnyeKvAWg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=37&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPqIB3eirgXlgTspnyeKvAWg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=37&forigin=http%3A%2F%2Ftauri.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player It is recommended that a robustness level be specified. Not specifying the robustness level could result in unexpected behavior.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://www.youtube.com') does not match the recipient window's origin ('http://tauri.localhost').
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPqIB3eirgXlgTspnyeKvAWg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=37&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPqIB3eirgXlgTspnyeKvAWg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=37&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPqIB3eirgXlgTspnyeKvAWg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=37&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/www-player.css.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/www-player.css.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/www-player.css.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/www-player.css.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/ss/k=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/br=1/rs=AGKMywGN4anUEMM8vaizhW2mRu4587kMYQ/m=root,base.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/ss/k=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/br=1/rs=AGKMywGN4anUEMM8vaizhW2mRu4587kMYQ/m=root,base.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/ss/k=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/br=1/rs=AGKMywGN4anUEMM8vaizhW2mRu4587kMYQ/m=root,base.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/ss/k=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/br=1/rs=AGKMywGN4anUEMM8vaizhW2mRu4587kMYQ/m=root,base.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/ss/k=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/br=1/rs=AGKMywGN4anUEMM8vaizhW2mRu4587kMYQ/m=root,base.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/am=AAAAAAAAAMABABA/d=1/excm=base,root/br=1/rs=AGKMywGio5NbH5z0ftGwItTO79PewgH9DQ/m=root
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/am=AAAAAAAAAMABABA/d=1/excm=base,root/br=1/rs=AGKMywGio5NbH5z0ftGwItTO79PewgH9DQ/m=root
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/am=AAAAAAAAAMABABA/d=1/excm=base,root/br=1/rs=AGKMywGio5NbH5z0ftGwItTO79PewgH9DQ/m=root
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/am=AAAAAAAAAMABABA/d=1/excm=base,root/br=1/rs=AGKMywGio5NbH5z0ftGwItTO79PewgH9DQ/m=root
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/am=AAAAAAAAAMABABA/d=1/excm=base,root/br=1/rs=AGKMywGio5NbH5z0ftGwItTO79PewgH9DQ/m=root
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/player_embed_es6_tcl.vflset/en_US/base.js.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/player_embed_es6_tcl.vflset/en_US/base.js.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/player_embed_es6_tcl.vflset/en_US/base.js.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/player_embed_es6_tcl.vflset/en_US/base.js.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/player/e03ac44d/player_embed_es6_tcl.vflset/en_US/base.js.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://static.doubleclick.net/instream/ad_status.js.
+player Tracking Prevention blocked access to storage for https://static.doubleclick.net/instream/ad_status.js.
+player Tracking Prevention blocked access to storage for https://static.doubleclick.net/instream/ad_status.js.
+player Tracking Prevention blocked access to storage for https://static.doubleclick.net/instream/ad_status.js.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPqIB3eirgXlgTspnyeKvAWg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=37&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPqIB3eirgXlgTspnyeKvAWg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=37&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPqIB3eirgXlgTspnyeKvAWg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=37&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPqIB3eirgXlgTspnyeKvAWg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=37&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPqIB3eirgXlgTspnyeKvAWg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=37&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/embed/?listType=playlist&list=UULPqIB3eirgXlgTspnyeKvAWg&origin=http%3A%2F%2Ftauri.localhost&enablejsapi=1&widgetid=37&forigin=http%3A%2F%2Ftauri.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/ck=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/exm=base,root/excm=base,root/
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/ck=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/exm=base,root/excm=base,root/
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/ck=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/exm=base,root/excm=base,root/
+player Tracking Prevention blocked access to storage for https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.8shC5uQdh8w.2021.O/ck=ytembeds.base.qt4fzGrUa_0.L.W.O/am=AAAAAAAAAMABABA/d=1/exm=base,root/excm=base,root/
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/l7v8DAbIOx0/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/l7v8DAbIOx0/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/l7v8DAbIOx0/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://i.ytimg.com/vi_webp/l7v8DAbIOx0/sddefault.webp.
+player Tracking Prevention blocked access to storage for https://www.google.com/js/th/SrE9lmNHZRUHZAIpC3zluyiNxq2GZclQpTUpAPOey1Y.js.
+player Tracking Prevention blocked access to storage for https://www.google.com/js/th/SrE9lmNHZRUHZAIpC3zluyiNxq2GZclQpTUpAPOey1Y.js.
+player Tracking Prevention blocked access to storage for https://www.google.com/js/th/SrE9lmNHZRUHZAIpC3zluyiNxq2GZclQpTUpAPOey1Y.js.
+player Tracking Prevention blocked access to storage for https://www.google.com/js/th/SrE9lmNHZRUHZAIpC3zluyiNxq2GZclQpTUpAPOey1Y.js.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://googleads.g.doubleclick.net/pagead/id?slf_rd=1.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_m-Q8K75IYsjYh0_ckx6AhK_LjYKz2vRPJxkmNw5m0zrJI=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_m-Q8K75IYsjYh0_ckx6AhK_LjYKz2vRPJxkmNw5m0zrJI=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_m-Q8K75IYsjYh0_ckx6AhK_LjYKz2vRPJxkmNw5m0zrJI=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://yt3.ggpht.com/ytc/AIdro_m-Q8K75IYsjYh0_ckx6AhK_LjYKz2vRPJxkmNw5m0zrJI=s68-c-k-c0x00ffffff-no-rj.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?uYE6Rg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?uYE6Rg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?uYE6Rg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/generate_204?uYE6Rg.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/api/stats/atr?ns=yt&el=embedded&cpn=jxEE1eoyyRQlGvGs&ver=2&cmt=0&fs=0&rt=0.245&euri=http%3A%2F%2Ftauri.localhost%2F&lact=264&cl=1047562059&mos=0&v
+player Tracking Prevention blocked access to storage for https://www.youtube.com/api/stats/atr?ns=yt&el=embedded&cpn=jxEE1eoyyRQlGvGs&ver=2&cmt=0&fs=0&rt=0.245&euri=http%3A%2F%2Ftauri.localhost%2F&lact=264&cl=1047562059&mos=0&v
+player Tracking Prevention blocked access to storage for https://www.youtube.com/api/stats/atr?ns=yt&el=embedded&cpn=jxEE1eoyyRQlGvGs&ver=2&cmt=0&fs=0&rt=0.245&euri=http%3A%2F%2Ftauri.localhost%2F&lact=264&cl=1047562059&mos=0&v
+player Tracking Prevention blocked access to storage for https://www.youtube.com/api/stats/atr?ns=yt&el=embedded&cpn=jxEE1eoyyRQlGvGs&ver=2&cmt=0&fs=0&rt=0.245&euri=http%3A%2F%2Ftauri.localhost%2F&lact=264&cl=1047562059&mos=0&v
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Tracking Prevention blocked access to storage for https://www.youtube.com/youtubei/v1/log_event?alt=json.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player It is recommended that a robustness level be specified. Not specifying the robustness level could result in unexpected behavior.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player It is recommended that a robustness level be specified. Not specifying the robustness level could result in unexpected behavior.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+player Permissions policy violation: unload is not allowed in this document.
+Pharaoh {"title":"5 минут назад","artist":"Pharaoh","preview":false,"by":"soundcloud-all","at":10.5,"total":222,"paused":false,"line":271.828125}
+OK   Pharaoh goes past 30 seconds {"title":"5 минут назад","artist":"Pharaoh","preview":false,"by":"soundcloud-all","at":38.5,"total":222,"paused":false,"line":271.828125}
+OK   a click on the wave seeks to the middle {"title":"5 минут назад","artist":"Pharaoh","preview":false,"by":"soundcloud-all","at":114.8,"total":222,"paused":false,"line":271.828125}
+memory while playing, MB 542.1171875
+BROKEN page.evaluate: Command plugin:window|set_size not allowed by ACL
+    at main (D:\a\crystalfy\crystalfy\tests\windows\both.mjs:131:14)
+    at async file:///D:/a/crystalfy/crystalfy/tests/windows/both.mjs:136:7
+1 checks failed
