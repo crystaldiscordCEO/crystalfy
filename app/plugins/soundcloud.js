@@ -171,7 +171,7 @@ Crystal.plugin({
       const known = ` ${norm(`${t.title} ${t.artist}`)} `;
       const stranger = x => { const [first] = guests(x.title).split(" "); return !!first && !known.includes(` ${first} `); };
       const rate = (x, match) => (match === EXACT ? 0 : 1000) + (fold(x.artist) === who ? 0 : 100) + (seconds ? Math.floor(Math.abs(x.duration - seconds) / CLOSE) : 0) + (stranger(x) ? 4 : 0) - Math.log10((x.plays || 0) + 1) / 2;
-      const fits = list.map(x => ({ x, match: songMatch(x, t, own) })).filter(f => f.match);
+      const fits = list.filter(x => !t.badRefs?.includes(x.ref)).map(x => ({ x, match: songMatch(x, t, own) })).filter(f => f.match);
       const best = fits.reduce((a, b) => (a && rate(a.x, a.match) <= rate(b.x, b.match) ? a : b), null);
       return best && { engine: "soundcloud", ref: best.x.ref, link: best.x.link, duration: best.x.duration, src: null, provider: "soundcloud", ...(best.match === EXACT ? {} : { close: true }) };
     };
