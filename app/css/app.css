@@ -4,10 +4,6 @@
   --accent: #ffffff;
   --on-accent: #0a0a0a;
   --radius: 20px;
-  --r-s: 8px;
-  --r-m: 12px;
-  --r-l: 16px;
-  --r-b: 999px;
   --ease: cubic-bezier(.22, 1, .36, 1);
   --spring: cubic-bezier(.22, 1, .36, 1);
   --fast: 150ms;
@@ -36,6 +32,10 @@ body[data-theme="light"] { --bg: #e6e3f0; --glow-1: #d3cafa; --glow-2: #c6dff7; 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; overflow: hidden; }
 body {
+  --r-s: min(8px, var(--radius));
+  --r-m: min(12px, var(--radius));
+  --r-l: min(16px, var(--radius));
+  --r-b: min(999px, calc(var(--radius) * 50));
   --edge: color-mix(in srgb, var(--text) 13%, transparent);
   --rail: color-mix(in srgb, var(--text) 26%, transparent);
   --float: linear-gradient(color-mix(in srgb, var(--text) 6%, transparent) 0 0), linear-gradient(var(--glass) 0 0), var(--bg);
@@ -156,7 +156,7 @@ h3 { font-size: 19px; font-weight: 600; line-height: 1.25; letter-spacing: -.01e
 .chip:hover { background: var(--surface-2); }
 .chip.active, .chip.strong, .chip.on { background: var(--text); color: var(--bg); }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
-.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 20px; background: var(--surface); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: var(--radius); background: var(--surface); }
 .seg button { min-height: 30px; padding: 0 12px; border-radius: var(--r-b); font-size: 13px; font-weight: 500; color: var(--muted); transition: background var(--fast), color var(--fast); }
 .seg button:hover { color: var(--text); }
 .seg button.active { background: var(--text); color: var(--bg); }
@@ -586,7 +586,7 @@ body.native .fs-close { top: 46px; }
 .wave-row .icon { opacity: 0; }
 .wave-row:is(:hover, :focus-within) .icon, .wave-row .icon.on { opacity: 1; }
 @container main (max-width: 720px) { .wave-row2 { flex-wrap: wrap; } }
-@container main (max-width: 620px) { .wave-hero { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 14px; padding-block: 18px; } .wave-canvas { display: none; } .wave-meta { grid-template-columns: minmax(0, 1fr); } .wave-meta .wave-why { grid-column: 1; grid-row: auto; } }
+@container main (max-width: 620px) { .wave-hero { grid-template-columns: auto minmax(0, 1fr) auto; padding-block: 18px; } .wave-row2 { margin-top: 14px; } .wave-canvas { display: none; } .wave-meta { grid-template-columns: minmax(0, 1fr); } .wave-meta .wave-why { grid-column: 1; grid-row: auto; } }
 
 .home-tools:not(:empty) { margin-top: 32px; }
 .home-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-l); background: var(--surface); }
