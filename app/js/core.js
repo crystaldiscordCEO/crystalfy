@@ -566,8 +566,9 @@ const queueInfo = () => ({ ids: [...state.queue], index: state.index, ...origin 
 
 const FALLBACK = 8;
 const MATCH_LIMIT = 15000;
-const MATCH_ATTEMPT = 8000;
+const MATCH_ATTEMPT = 12000;
 const MATCH_PATIENCE = 2500;
+const CLOSE_PATIENCE = 7000;
 const RETRY_AFTER = 5 * 60 * 1000;
 const matching = new Map();
 const matchFailures = new WeakMap();
@@ -612,18 +613,26 @@ async function findFull(t, costly, signal = null) {
     } finally { controller.abort(); }
   };
   const jobs = free.map(u => look(u).then(hit => { hits.set(u.id, hit); return hit; }));
+  const exact = u => hits.get(u.id) && !hits.get(u.id).close;
+  const spare = () => free.map(u => hits.get(u.id)).find(Boolean);
+  const enough = i => {
+    const spent = performance.now() - began;
+    return spent > MATCH_PATIENCE && free.slice(i + 1).some(exact) || spent > CLOSE_PATIENCE && spare();
+  };
+  const plainHit = ({ close, ...hit }) => ({ hit, tried });
   for (const [i, job] of jobs.entries()) {
     let poll;
     const other = new Promise(done => {
       poll = setInterval(() => {
-        if (signal?.aborted || remain() <= 0 || performance.now() - began > MATCH_PATIENCE && free.slice(i + 1).some(u => hits.get(u.id))) done(null);
+        if (signal?.aborted || remain() <= 0 || enough(i)) done(null);
       }, 100);
     });
     let hit;
     try { hit = await Promise.race([job, other]); } finally { clearInterval(poll); }
-    if (hit) return { hit, tried };
+    if (hit && !hit.close) return plainHit(hit);
     if (signal?.aborted || remain() <= 0) break;
   }
+  if (!signal?.aborted && spare()) return plainHit(spare());
   for (const u of list.filter(u => u.costly)) {
     if (signal?.aborted || remain() <= 0) break;
     const hit = await look(u);
@@ -844,6 +853,7 @@ async function load(autoplay, at = 0) {
     }
     if (t.preview || t.needsMatch) await findPreview(t, token, controller.signal);
     if (controller.signal.aborted || token !== loadToken) return;
+    showLength(t.duration);
   }
   if (t.needsMatch) {
     failedToken = token;
