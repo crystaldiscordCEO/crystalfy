@@ -25,8 +25,15 @@ test("native response carries Retry-After and code, no auth fields are logged",a
 test("Yandex network failure is not re-routed via the web proxy",async()=>{
   const hits=[];
   const w=networkWorld({fetch:async(url)=>{hits.push(url);throw Error("CORS");}});
-  await assert.rejects(w.netFetch("https://api.music.yandex.net/search"),e=>e.kind==="access"&&e.status===403);
-  assert.deepEqual(hits,[]);
+  await assert.rejects(w.netFetch("https://api.music.yandex.net/search"),e=>e.kind==="network");
+  assert.deepEqual(hits,["https://api.music.yandex.net/search"]);
+});
+test("the program asks Yandex through its own network door",async()=>{
+  const asked=[];
+  const w=networkWorld({native:{invoke:async(name,{req})=>{asked.push([name,req.url]);return {status:451,contentType:"application/json",body:"{}",url:req.url};}}});
+  assert.equal((await w.netFetch("https://api.music.yandex.net/search?text=a")).status,451);
+  assert.deepEqual(asked,[["net_fetch","https://api.music.yandex.net/search?text=a"]]);
+  assert.match(read("src-tauri/src/main.rs"),/"api\.music\.yandex\.net"/);
 });
 test("requests carrying authorization are not re-routed via the web proxy",async()=>{
   const hits=[];

@@ -2,7 +2,7 @@ Crystal.plugin({
   id: "playlist-import",
   name: "Перенос плейлистов",
   icon: "📥",
-  description: "Переносит списки треков и поддерживаемые ссылки. Яндекс Музыка: копирование треков, CSV/TXT или ссылка на оригинальную коллекцию.",
+  description: "Переносит плейлисты, альбомы и лайки из Spotify, SoundCloud, Apple Music и Яндекс Музыки просто по ссылке, без ключей и входа в аккаунт",
   inspired: "Soundiiz и TuneMyMusic",
   tags: ["Поиск", "Удобство"],
   defaultEnabled: true,
@@ -129,14 +129,14 @@ Crystal.plugin({
         source,
         art: old?.touched ? old.art : art || old?.art || tracks.find(t => t.art)?.art || "",
         from: extra.from || old?.from || "",
-        total: extra.total || all.length, externalOnly: extra.externalOnly === true,
+        total: extra.total || all.length,
         gone,
         tracks: tracks.map(t => ({ needsMatch: !t.engine && !t.src, ...t, id: keyOf(t), source: t.source || source }))
       };
       saved = old ? saved.map(x => x === old ? p : x) : [...saved, p];
       if (!api.storage.set("playlists", saved)) api.ui.toast("Не хватает места, плейлист пропадет после перезапуска");
       register(p);
-      api.ui.toast(p.externalOnly ? `Сохранена ссылка: «${p.name}». Треки не импортированы.` : `${old ? "Обновлено" : "Перенесено"}: «${p.name}», треков: ${p.tracks.length}`, "", hidden ? {
+      api.ui.toast(`${old ? "Обновлено" : "Перенесено"}: «${p.name}», треков: ${p.tracks.length}`, "", hidden ? {
         label: `Вернуть убранные: ${hidden}`,
         run: () => create(name, source, all, art, { ...extra, whole: true })
       } : null);
@@ -237,14 +237,21 @@ Crystal.plugin({
         const incoming=new Set(tracks.map(songKey));
         if(!existing.every(t=>incoming.has(songKey(t))))existing.forEach(t=>combined.set(songKey(t),t));
         tracks.forEach(t=>{const key=songKey(t),previous=previousByKey.get(key);if(previous&&t.source==="yandex"&&t.title===`Трек Яндекс Музыки #${t.ref}`){combined.set(key,{...t,title:previous.title,artist:previous.artist||t.artist});}else combined.set(key,t);});
-        return create(name||old?.name||"Яндекс Музыка","yandex",[...combined.values()],"",{from,whole:old?.externalOnly===true,externalOnly:false});
+        return create(name||old?.name||"Яндекс Музыка","yandex",[...combined.values()],"",{from,whole:old?.externalOnly===true});
       }
-      if(collection){
-        if(old){api.ui.navigate("playlist",old.id);api.ui.toast(old.externalOnly?"Открывается сохранённая ссылка. Треки нужно скопировать отдельно.":"Этот плейлист уже сохранён");return old;}
-        return create(name||"Яндекс Музыка · ссылка","yandex",[{title:"Открыть оригинальный "+(collection.kind==="album"?"альбом":"плейлист"),artist:"Список треков не импортирован",link:collection.url,source:"yandex",provider:"yandex",needsMatch:false}],"",{from,externalOnly:true});
-      }
-      throw new Error("Яндекс не разрешает импорт по этой ссылке. Вставь скопированный список треков или CSV с официальными ссылками.");
+      throw new Error("Нужна ссылка на плейлист или альбом. В Яндекс Музыке нажми у плейлиста «Поделиться», затем «Скопировать ссылку»");
     }
+    const importYandex = async (text, name = "") => {
+      const { tracks, collection } = ymRows(text);
+      const { yandex } = Crystal.services;
+      if (tracks.length || !collection || !yandex) return createYandexCopy(text, name);
+      status("Читаю Яндекс Музыку");
+      const found = await yandex.collection(collection, (n, all) => status(`Яндекс Музыка: ${n} из ${all}`, n / all)).catch(e => {
+        throw e.status === 451 ? new Error("Яндекс Музыка закрыта в твоей стране и не отдает плейлист по ссылке. Открой его на сайте, выдели песни, скопируй и вставь сюда после ссылки") : e;
+      });
+      if (!found.tracks.length) throw new Error("В этом плейлисте Яндекс Музыки нет треков или он закрыт");
+      return create(name || found.title, "yandex", found.tracks.map(({ id, ...t }) => t), found.art, { from: "ym-copy:" + collection.url, total: found.total });
+    };
     function createFileRows(name,source,tracks){
       if(tracks.some(t=>t.source==="yandex")){
         const unique=new Map();tracks.forEach(t=>{if(t.title)unique.set(songKey(t),t.source==="yandex"?t:{...t,source:"text",needsMatch:true});});
@@ -322,7 +329,7 @@ Crystal.plugin({
         return createFileRows(base, "apple", fromTable(text.split(/\r?\n/).filter(Boolean).map(l => l.split("\t"))));
       }
       if (/\.csv$/i.test(file.name)) return createFileRows(base, "spotify", fromTable(parseCsv(text)));
-      if (/music\.yandex\.[a-z]+\//i.test(text)) return createYandexCopy(text,base); return create(base, "text", fromText(text));
+      if (/music\.yandex\.[a-z]+\//i.test(text)) return importYandex(text, base); return create(base, "text", fromText(text));
     };
 
     api.on("playlist-file", f => importFile(f).catch(e => api.ui.toast(e.message)));
@@ -543,7 +550,7 @@ Crystal.plugin({
         if (!/\/(playlist|album)\//.test(first)) throw new Error("Нужна ссылка на плейлист или альбом Apple Music");
         return importApple(first);
       }
-      if (service === "yandex") return createYandexCopy(text,name);
+      if (service === "yandex") return importYandex(text, name);
       if (first) throw new Error("Понимаю ссылки Spotify, SoundCloud, Apple Music и Яндекс Музыки");
       return create(name || Crystal.lang.say("Мой плейлист"), "text", fromText(text));
     };
@@ -620,7 +627,7 @@ Crystal.plugin({
             ${how("spotify", "Плейлист: «Поделиться», затем «Копировать ссылку». Любимые треки: открой их в Spotify на компьютере, нажми Ctrl+A, Ctrl+C и вставь сюда.")}
             ${how("soundcloud", "Плейлист: скопируй его адрес. Лайки: вставь ссылку на свой профиль, заберу все открытые лайки. Играть будут сразу целиком.")}
             ${how("apple", "Плейлист: «Поделиться», затем «Скопировать ссылку». Любимые песни: добавь их в обычный плейлист и поделись им.")}
-            ${how("yandex", "Ссылка на плейлист сохраняется как доступ к оригиналу. Чтобы перенести сами треки, скопируй выделенный список из Яндекс Музыки и вставь сюда, или загрузи CSV с названием, исполнителем и ссылкой (url). API каталога недоступен.")}
+            ${how("yandex", "Плейлист: «Поделиться», затем «Скопировать ссылку». Так же переносится «Мне нравится», если открыть к нему доступ. Если Яндекс Музыка закрыта в твоей стране, скопируй сами песни на сайте и вставь сюда после ссылки.")}
             ${how("text", 'Можно вставить и простой список строками «Артист - Название» или <button class="imp-file" data-file>загрузить файл</button> .csv, .txt, .xml.')}
           </div>
           <input type="file" id="impFile" accept=".csv,.txt,.xml" hidden>`;
@@ -674,7 +681,7 @@ Crystal.plugin({
       if (!["spotify", "soundcloud", "apple", "yandex"].includes(serviceOf(text))) return;
       draft = text;
       api.ui.navigate("page", "import");
-      if(serviceOf(text)!=="yandex")run(text);
+      if (serviceOf(text) !== "yandex" || !text.trim().includes("\n")) run(text);
     };
     document.addEventListener("paste", onPaste);
     api.onDispose(() => document.removeEventListener("paste", onPaste));
