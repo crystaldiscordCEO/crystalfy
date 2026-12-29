@@ -41,11 +41,9 @@ jobs:
           path: player
       - run: npm install --no-save --no-package-lock playwright-core@1.56.1
       - shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p shots
-          gh release download v1.9.5 -p Crystalfy-Setup.exe -D old
+          mkdir -p old && curl -fsSL -o old/Crystalfy-Setup.exe https://github.com/crystaldiscordCEO/crystalfy/raw/updates/Crystalfy-Setup.exe
           timeout 780 node tests/windows/both.mjs old/Crystalfy-Setup.exe player/Crystalfy-Setup.exe shots 2>&1 | tee shots/both.txt || true
           cp player/Crystalfy-Setup.exe shots/
       - shell: bash
