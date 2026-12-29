@@ -27,22 +27,8 @@ pub struct Size {
     height: f64,
 }
 
-#[derive(Clone, Copy, Deserialize, PartialEq)]
-#[serde(rename_all = "lowercase")]
-pub enum Drag {
-    Start,
-    Move,
-    End,
-}
-
 #[derive(Default)]
-struct Hold {
-    seat: Option<Seat>,
-    grip: Option<(i32, i32)>,
-}
-
-#[derive(Default)]
-pub struct Island(Mutex<Hold>);
+pub struct Island(Mutex<Option<Seat>>);
 
 impl Area {
     fn has(&self, x: i32, y: i32) -> bool {
@@ -123,7 +109,7 @@ pub async fn island_open(app: AppHandle, island: State<'_, Island>, seat: Option
     if app.get_webview_window(LABEL).is_some() {
         return Ok(());
     }
-    *island.0.lock().unwrap() = Hold { seat, grip: None };
+    *island.0.lock().unwrap() = seat;
     let window = WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::App("island.html".into()))
         .title("Crystalfy")
         .inner_size(1.0, 1.0)
@@ -147,7 +133,7 @@ pub async fn island_open(app: AppHandle, island: State<'_, Island>, seat: Option
 
 #[tauri::command]
 pub async fn island_fit(window: WebviewWindow, island: State<'_, Island>, size: Size) -> Result<bool, String> {
-    let seat = island.0.lock().unwrap().seat;
+    let seat = *island.0.lock().unwrap();
     let (seat, area, scale) = settle(seat, &areas(&window)).ok_or("no screen")?;
     let size = ((size.width * scale).ceil() as i32, (size.height * scale).ceil() as i32);
     arrange(&window, corner(seat, size, area), size)?;
@@ -160,20 +146,12 @@ pub async fn island_fit(window: WebviewWindow, island: State<'_, Island>, size: 
 }
 
 #[tauri::command]
-pub async fn island_drag(window: WebviewWindow, island: State<'_, Island>, step: Drag) -> Result<(), String> {
+pub async fn island_drag(window: WebviewWindow, island: State<'_, Island>, grip: (f64, f64), end: bool) -> Result<(), String> {
     let fail = |e: tauri::Error| e.to_string();
     let hand = window.cursor_position().map_err(fail)?;
-    let hand = (hand.x as i32, hand.y as i32);
-    let at = window.outer_position().map_err(fail)?;
-    if step == Drag::Start {
-        island.0.lock().unwrap().grip = Some((hand.0 - at.x, hand.1 - at.y));
-        return Ok(());
-    }
-    let grip = island.0.lock().unwrap().grip;
-    let Some(grip) = grip else { return Ok(()) };
-    let spot = (hand.0 - grip.0, hand.1 - grip.1);
+    let spot = ((hand.x - grip.0).round() as i32, (hand.y - grip.1).round() as i32);
     window.set_position(PhysicalPosition::new(spot.0, spot.1)).map_err(fail)?;
-    if step == Drag::Move {
+    if !end {
         return Ok(());
     }
     let size = window.outer_size().map_err(fail)?;
@@ -182,7 +160,7 @@ pub async fn island_drag(window: WebviewWindow, island: State<'_, Island>, step:
     let middle = (spot.0 + size.0 / 2, spot.1 + size.1 / 2);
     let area = screens.iter().find(|(area, _)| area.has(middle.0, middle.1)).or(screens.first()).ok_or("no screen")?.0;
     let seat = seat_of(corner(Seat { x: middle.0, y: spot.1, low: false }, size, area), size, area);
-    *island.0.lock().unwrap() = Hold { seat: Some(seat), grip: None };
+    *island.0.lock().unwrap() = Some(seat);
     window.emit_to("main", "island-seat", seat).map_err(fail)
 }
 

@@ -187,12 +187,9 @@
   };
   let press = null;
   let dropped = -Infinity;
-  let moving = false;
-  const follow = () => {
-    if (moving) return;
-    moving = true;
-    core.invoke("island_drag", { step: "move" }).finally(() => { moving = false; });
-  };
+  let moving = null;
+  const carry = (grip, end) => core.invoke("island_drag", { grip, end });
+  const follow = () => { moving ??= carry(press.grip, false).finally(() => { moving = null; }); };
   box.addEventListener("pointerdown", e => {
     if (e.button) return;
     if (e.target.closest("#seek") && length()) {
@@ -201,7 +198,7 @@
       progress();
       return;
     }
-    press = { x: e.screenX, y: e.screenY, id: e.pointerId, on: e.target, far: false };
+    press = { x: e.screenX, y: e.screenY, grip: [e.clientX * devicePixelRatio, e.clientY * devicePixelRatio], far: false };
   });
   box.addEventListener("pointermove", e => {
     if (scrub !== null) { scrub = part(e); progress(); return; }
@@ -209,8 +206,8 @@
     if (press.far) { follow(); return; }
     if (Math.hypot(e.screenX - press.x, e.screenY - press.y) < DRAG) return;
     press.far = true;
-    box.setPointerCapture(press.id);
-    core.invoke("island_drag", { step: "start" });
+    box.setPointerCapture(e.pointerId);
+    follow();
   });
   const release = async e => {
     if (scrub !== null) {
@@ -225,7 +222,8 @@
     press = null;
     if (!last?.far) return;
     dropped = performance.now();
-    await core.invoke("island_drag", { step: "end" });
+    await moving;
+    await carry(last.grip, true);
     fit(goal());
   };
   box.addEventListener("pointerup", release);

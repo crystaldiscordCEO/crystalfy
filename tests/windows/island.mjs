@@ -200,8 +200,9 @@ const main = async () => {
   await home.evaluate(() => { Crystal.plugins.setEnabled("tray", false); });
   await wait(500);
   await home.evaluate(() => { window.__TAURI__.window.getCurrentWindow().close(); }).catch(() => {});
-  await wait(3000);
-  check("closing the player ends the program", gone);
+  const left = [];
+  for (let i = 0; i < 16 && !gone; i++) { await wait(500); left.push((await windows()).map(w => `${w.w}x${w.h}`).join("+")); }
+  check("closing the player ends the program", gone, left);
 };
 
 try { await main(); } catch (e) { failed++; say("BROKEN", e.stack); await shot("broken"); }
