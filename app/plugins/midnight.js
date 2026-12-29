@@ -9,6 +9,7 @@ Crystal.plugin({
     const { esc, fmt } = api.ui;
     const SECOND = 1000;
     const MINUTE = 60000;
+    const DAY = 24 * 60 * MINUTE;
     const PREP = 13;
     const NEAR = 100;
     const FRESH = 3 * MINUTE;
@@ -107,7 +108,8 @@ Crystal.plugin({
       Object.assign(clock, { base: clock.base + now - clock.skew, skew: now, at: -Infinity, tried: -Infinity });
     };
 
-    const hours = at => new Date(at).toLocaleTimeString(Crystal.lang.locale, { hour: "2-digit", minute: "2-digit" });
+    const time = at => new Date(at).toLocaleTimeString(Crystal.lang.locale, { hour: "2-digit", minute: "2-digit" });
+    const hours = at => time(at) + (at - wall() > DAY ? `, ${new Date(at).toLocaleDateString(Crystal.lang.locale, { day: "numeric", month: "long" })}` : "");
     const exact = at => new Date(at).toLocaleTimeString(Crystal.lang.locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     const nextGoal = (h = 0, m = 0) => {
       const goal = new Date(wall());
@@ -116,7 +118,9 @@ Crystal.plugin({
       return goal.getTime();
     };
     const newYear = at => { const day = new Date(at); return !day.getMonth() && day.getDate() === 1 && !day.getHours() && !day.getMinutes() ? day.getFullYear() : 0; };
-    const season = () => { const day = new Date(); return day.getMonth() === 11 && day.getDate() >= 26; };
+    const season = () => { const day = new Date(wall()); return day.getMonth() === 11 && day.getDate() >= 26; };
+    const party = () => new Date(new Date(wall()).getFullYear() + 1, 0, 1).getTime();
+    const firstGoal = () => (season() && party() - wall() > ROOM * SECOND ? party() : nextGoal());
     const guest = () => !!Crystal.services?.rooms?.guest();
 
     const rate = () => (api.audio.engine ? 1 : api.audio.playbackRate || 1);
@@ -332,7 +336,7 @@ Crystal.plugin({
       stop();
       step = STEP;
       side = "";
-      const mine = { track: api.lib.packTrack(track), at, goal: plan?.goal > wall() + ROOM * SECOND ? plan.goal : nextGoal() };
+      const mine = { track: api.lib.packTrack(track), at, goal: plan?.goal > wall() + ROOM * SECOND ? plan.goal : firstGoal() };
       save(mine);
       sync();
       watch(mine);
@@ -342,6 +346,12 @@ Crystal.plugin({
       const mine = { ...plan, ...more };
       save(mine);
       watch(mine);
+    };
+    const move = goal => {
+      if (!plan) return;
+      stop();
+      change({ goal });
+      api.ui.toast(`Дроп прозвучит в ${hours(goal)}`);
     };
     const mark = () => { const t = allowed(); if (t) set(t, spot()); };
 
@@ -402,7 +412,7 @@ Crystal.plugin({
       if (stage === "done") {
         if (test) return draw("ask", true, `<div class="midnight-word ask"><b>Дроп прозвучал</b><span>Сравни его с моментом, когда отсчет дошел до нуля</span><div><button class="chip" data-midnight="early">Раньше нуля</button><button class="chip strong" data-midnight="fine">Точно в ноль</button><button class="chip" data-midnight="late">Позже нуля</button></div></div>`);
         const year = newYear(goal);
-        return draw("done", true, `<div class="midnight-word"><b>${year ? `С Новым ${year} годом!` : esc(hours(goal))}</b></div>`);
+        return draw("done", true, `<div class="midnight-word"><b>${year ? `С Новым ${year} годом!` : esc(time(goal))}</b></div>`);
       }
       const rest = goal ? left() : Infinity;
       if (goal && rest <= BIG) return draw(`n${Math.ceil(rest)}`, true, `<div class="midnight-word"><b class="num">${Math.max(1, Math.ceil(rest))}</b></div>`);
@@ -424,26 +434,28 @@ Crystal.plugin({
       const on = !!plan;
       card.hidden = !on && !season();
       const start = on ? plan.goal - plan.at / rate() * SECOND : 0;
-      const key = on ? `${plan.track.id}|${plan.at}|${plan.goal}|${clock.sure}|${!!clock.job}` : "off";
+      const far = on && newYear(plan.goal) && plan.goal - wall() > DAY;
+      const other = !on || !season() || newYear(plan.goal) && !far ? "" : `<button class="chip" data-midnight="${far ? "tonight" : "party"}">${far ? "Сегодня в полночь" : "В Новый год"}</button>`;
+      const key = on ? `${plan.track.id}|${plan.at}|${hours(plan.goal)}|${clock.sure}|${!!clock.job}|${other}` : "off";
       if (key === shown) return;
       shown = key;
       const doubt = clock.sure || clock.job || clock.tried < 0 ? "" : ". Сверить время с интернетом не вышло, пока иду по часам компьютера";
       card.innerHTML = on
-        ? `<span><b><i translate="no" style="font-style:normal">${esc(plan.track.title)}</i></b><small>Дроп на ${fmt(plan.at)} прозвучит в ${esc(hours(plan.goal))}. Песня включится сама в ${esc(exact(start))}, не закрывай Crystalfy и не усыпляй компьютер${doubt}</small></span><div><button class="chip strong" data-midnight="test">Проверить сейчас</button><input type="time" aria-label="Во сколько прозвучит дроп" value="${new Date(plan.goal).toTimeString().slice(0, 5)}"><button class="chip" data-midnight="cancel">Отменить</button></div>`
-        : `<span><b>Дроп ровно в полночь</b><small>Включи песню и нажми кнопку, когда начнется дроп. Плеер сам запустит ее так, чтобы дроп прозвучал в 00:00</small></span><div><button class="chip strong" data-midnight="mark">Дроп здесь</button></div>`;
+        ? `<span><b><i translate="no" style="font-style:normal">${esc(plan.track.title)}</i></b><small>Дроп на ${fmt(plan.at)} прозвучит в ${esc(hours(plan.goal))}. Песня включится сама в ${esc(exact(start))}, не закрывай Crystalfy и не усыпляй компьютер${doubt}</small></span><div><button class="chip strong" data-midnight="test">Проверить сейчас</button><input type="time" aria-label="Во сколько прозвучит дроп" value="${new Date(plan.goal).toTimeString().slice(0, 5)}">${other}<button class="chip" data-midnight="cancel">Отменить</button></div>`
+        : `<span><b>Дроп ровно в Новый год</b><small>Включи песню и нажми кнопку, когда начнется дроп. Плеер сам запустит ее так, чтобы дроп прозвучал в 00:00, 1 января</small></span><div><button class="chip strong" data-midnight="mark">Дроп здесь</button></div>`;
     };
     card.addEventListener("click", e => {
       const act = e.target.closest("[data-midnight]")?.dataset.midnight;
       if (act === "mark") mark();
       if (act === "test") rehearse();
+      if (act === "tonight") move(nextGoal());
+      if (act === "party") move(party());
       if (act === "cancel") cancel();
     });
     card.addEventListener("change", e => {
       const [h, m] = e.target.value.split(":").map(Number);
       if (!plan || !Number.isFinite(h) || !Number.isFinite(m)) return;
-      stop();
-      change({ goal: nextGoal(h, m) });
-      api.ui.toast(`Дроп прозвучит в ${hours(plan.goal)}`);
+      move(nextGoal(h, m));
     });
     const place = () => {
       const top = api.ui.$("#homeTop");
@@ -457,7 +469,7 @@ Crystal.plugin({
       title: "Дроп в полночь",
       icon: '<svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V8.5M9.5 2h5M19.2 5.8l1.3-1.3"/></g></svg>',
       onClick: b => {
-        if (!plan) { const t = allowed(); if (!t) return; const at = spot(); api.ui.popover(b, [{ label: "Дроп здесь", hint: fmt(at), run: () => set(t, at) }], `Прозвучит ровно в ${hours(nextGoal())}`); return; }
+        if (!plan) { const t = allowed(); if (!t) return; const at = spot(); api.ui.popover(b, [{ label: "Дроп здесь", hint: fmt(at), run: () => set(t, at) }], `Прозвучит ровно в ${hours(firstGoal())}`); return; }
         const t = api.player.current();
         const at = t && api.audio.duration ? spot() : 0;
         api.ui.popover(b, [
