@@ -1226,7 +1226,7 @@ CRYSTALFY_LANG.learn({
     "Повтор отрезка выключен": "Section repeat is off",
     "Сбросить повтор A-B": "Reset the A-B repeat",
 
-    "Песня от Crystalfy на главной странице. Меняется сама, обновлять плеер для этого не нужно": "A song from Crystalfy on the home page. It changes by itself, no need to update the player",
+    "Песни от Crystalfy на главной странице. Меняются сами, обновлять плеер для этого не нужно": "Songs from Crystalfy on the home page. They change by themselves, no need to update the player",
     "рекомендации редакции в музыкальных сервисах": "editors' picks in music services",
 
     "Поиск и полные треки с Audius бесплатно и легально, без ключей и регистрации. Там в основном независимые артисты: электроника, хип-хоп, ремиксы, лоу-фай": "Search and full tracks from Audius, free and legal, without keys and sign-up. Mostly independent artists there: electronic, hip-hop, remixes, lo-fi",
@@ -1369,6 +1369,8 @@ CRYSTALFY_LANG.learn({
     "Выключить островок": "Turn off the island",
     "У этого текста нет таймкодов, он целиком в большом островке": "These lyrics have no timing, the big island shows them whole",
     "Маленький плеер, который висит над другими программами: обложка, название, кнопки и строчки песни в такт. Включается кнопкой рядом с громкостью, выключается крестиком, три размера на выбор": "A tiny player above other programs: the cover, the title, buttons and the lyrics in time. The button next to the volume turns it on, the cross turns it off, and there are three sizes",
+    "Crystalfy советует не одну песню": "Crystalfy recommends more than one song",
+    "На главной теперь подборка от нас. Нажми на любую песню, дальше они играют подряд": "There is now a list of songs from us on the home page. Click any of them, and they play one after another",
 
     "Перенос плейлистов": "Playlist import",
     "Переносит плейлисты, альбомы и лайки из Spotify, SoundCloud, Apple Music и Яндекс Музыки просто по ссылке, без ключей и входа в аккаунт": "Moves playlists, albums and likes from Spotify, SoundCloud, Apple Music and Yandex Music with just a link, without keys or signing in",
