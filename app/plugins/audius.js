@@ -6,6 +6,7 @@ Crystal.plugin({
   inspired: "Audius API",
   tags: ["Поиск"],
   defaultEnabled: true,
+  whole: true,
   start(api) {
     let host = null;
 
@@ -75,7 +76,7 @@ Crystal.plugin({
       async find(t) {
         if (t.source === "audius" || !t.artist || !t.title) return null;
         const seconds = t.full || (t.duration > 31 ? t.duration : 0);
-        const list = await api.lib.searchIn("audius", `${t.artist} ${t.title}`);
+        const list = await songs(`${t.artist} ${t.title}`, 0) || [];
         const hit = list.find(x => norm(x.artist) === norm(t.artist) && norm(x.title) === norm(t.title) && (!seconds || Math.abs(x.duration - seconds) < 12));
         return hit ? { src: hit.src, engine: null, duration: hit.duration, link: hit.link, provider: "audius" } : null;
       }

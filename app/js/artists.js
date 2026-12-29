@@ -36,7 +36,7 @@ Crystal.artists = (() => {
     [sure, any].forEach(names => names.delete(""));
     return { sure, any };
   };
-  const EXACT = 2, CLOSE = 1, TIGHT = 3, GAP = 12, LOOSE = 45;
+  const EXACT = 2, CLOSE = 1, TIGHT = 3, GAP = 12, LOOSE = 45, SHORTER = .08;
   const IMITATOR = /(?<![a-z])covers?(?![a-z])|karaoke|tribute|кавер|караоке/i;
   const TOGETHER = /\s*(?:,|&|\+|\s(?:x|and|и|vs\.?|feat\.?|ft\.?)\s)\s*/i;
   const common = (a, b) => [...a].some(name => b.has(name));
@@ -60,7 +60,8 @@ Crystal.artists = (() => {
     if (!x.engine || x.preview) return 0;
     const seconds = t.full || (t.duration > 31 ? t.duration : 0);
     const off = seconds && x.duration ? Math.abs(x.duration - seconds) : 0;
-    if (off >= GAP && (x.duration < seconds || off >= Math.min(LOOSE, seconds / 4) || !original(t.title))) return 0;
+    const most = x.duration < seconds ? seconds * SHORTER : Math.min(LOOSE, seconds / 4);
+    if (off >= GAP && (off >= most || !original(t.title))) return 0;
     if (!own && !sungBy(x, t)) return 0;
     const official = own || uploadedBy(x, performers(lead(t.artist)));
     if (!official && IMITATOR.test(`${x.artist} ${page(x.link)}`)) return 0;

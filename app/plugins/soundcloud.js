@@ -6,6 +6,7 @@ Crystal.plugin({
   inspired: "SoundCloud API и Widget API",
   tags: ["Поиск"],
   defaultEnabled: true,
+  whole: true,
   start(api) {
     ["clientId", "clientSecret", "token"].forEach(k => localStorage.removeItem("cf.plugin.soundcloud." + k));
     let widget = null;
@@ -103,12 +104,6 @@ Crystal.plugin({
       }
     };
 
-    Crystal.services = Crystal.services || {};
-    Crystal.services.soundcloud = {
-      collect
-    };
-    api.onDispose(() => { delete Crystal.services.soundcloud; });
-
     const { norm, latin, lead, links, directory, finder, wider, fold, askFor, bareTitle, songMatch, EXACT } = Crystal.artists;
     const MONTH = 30 * 24 * 60 * 60 * 1000;
     const profiles = api.storage.get("profiles", {});
@@ -176,7 +171,7 @@ Crystal.plugin({
       const known = ` ${norm(`${t.title} ${t.artist}`)} `;
       const stranger = x => { const [first] = guests(x.title).split(" "); return !!first && !known.includes(` ${first} `); };
       const rate = (x, match) => (match === EXACT ? 0 : 1000) + (fold(x.artist) === who ? 0 : 100) + (seconds ? Math.floor(Math.abs(x.duration - seconds) / CLOSE) : 0) + (stranger(x) ? 4 : 0) - Math.log10((x.plays || 0) + 1) / 2;
-      const fits = list.map(x => ({ x, match: songMatch(x, t, own) })).filter(f => f.match);
+      const fits = list.filter(x => !t.badRefs?.includes(x.ref)).map(x => ({ x, match: songMatch(x, t, own) })).filter(f => f.match);
       const best = fits.reduce((a, b) => (a && rate(a.x, a.match) <= rate(b.x, b.match) ? a : b), null);
       return best && { engine: "soundcloud", ref: best.x.ref, link: best.x.link, duration: best.x.duration, src: null, provider: "soundcloud", ...(best.match === EXACT ? {} : { close: true }) };
     };
@@ -365,16 +360,22 @@ Crystal.plugin({
       return spare;
     };
 
-    Crystal.services.soundcloud.like = async ref => {
+    const like = async ref => {
       const found = await askServer({ like: String(ref) });
       if (!found) throw new Error("поиск не отвечает");
       return found.list;
     };
 
-    Crystal.services.soundcloud.twin = async t => {
+    const twin = async t => {
       const hit = await copyOf(t);
       return hit && { engine: "soundcloud", ref: hit.ref, link: hit.link, src: null, provider: "soundcloud" };
     };
+
+    Crystal.services = Crystal.services || {};
+    if (!api.quiet) {
+      Crystal.services.soundcloud = { collect, like, twin };
+      api.onDispose(() => { delete Crystal.services.soundcloud; });
+    }
 
     api.addUpgrader({
       id: "soundcloud-all",
