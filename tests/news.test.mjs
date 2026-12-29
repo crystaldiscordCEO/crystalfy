@@ -62,3 +62,14 @@ test("the equalizer is praised only where it reaches SoundCloud", () => {
   assert.equal(told("ios", false), false);
   assert.equal(told(null, false), false);
 });
+
+test("the island is praised only where windows can float", () => {
+  const told = native => {
+    shown.length = 0;
+    device.__TAURI__ = native;
+    return show("1.9.3", "1.9.2");
+  };
+  assert.equal(told({ core: {}, event: {} }), true);
+  assert.equal(told({ core: {} }), false);
+  assert.equal(told(undefined), false);
+});

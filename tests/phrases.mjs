@@ -103,7 +103,7 @@ export const everything = root => {
   const read = path => fs.readFileSync(new URL(path, root), "utf8");
   const all = new Map();
   const add = (file, list) => list.forEach(text => { if (!all.has(text)) all.set(text, file); });
-  add("index.html", phrases(read("app/index.html"), true));
+  for (const page of ["index.html", "island.html"]) add(page, phrases(read(`app/${page}`), true));
   for (const folder of ["app/js/", "app/plugins/"]) {
     for (const file of fs.readdirSync(new URL(folder, root)).sort()) {
       if (file.endsWith(".js") && file !== "english.js") add(file, phrases(read(folder + file)));
