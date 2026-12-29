@@ -5,33 +5,12 @@ on:
     branches: [deezer-check]
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: deezer-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-          key: windows-${{ hashFiles('Cargo.lock') }}-${{ github.run_id }}
-          restore-keys: windows-
-      - run: rustup target add x86_64-pc-windows-gnu
-      - run: cargo build --release -p crystalfy --features tauri/custom-protocol --target x86_64-pc-windows-gnu
-      - run: mkdir -p out && cp target/x86_64-pc-windows-gnu/release/crystalfy.exe target/x86_64-pc-windows-gnu/release/WebView2Loader.dll out/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: player
-          path: out
   check:
-    needs: build
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -40,11 +19,13 @@ jobs:
         with:
           name: player
           path: player
+          run-id: 52592263897
+          github-token: ${{ github.token }}
       - run: npm install --no-save --no-package-lock playwright-core@1.56.1
       - shell: bash
         run: |
           mkdir -p shots
-          timeout 600 node tests/windows/deezer.mjs player/crystalfy.exe shots 2>&1 | tee shots/deezer.txt || true
+          timeout 600 node tests/windows/video.mjs player/crystalfy.exe shots 2>&1 | tee shots/video.txt || true
       - shell: bash
         env:
           TOKEN: ${{ github.token }}
